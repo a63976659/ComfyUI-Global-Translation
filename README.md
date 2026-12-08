@@ -1,14 +1,24 @@
-# ComfyUI-Chinese-Translation
+<div align="center">
 
-**ComfyUI 中文汉化插件** — 全面、智能、兼容的 ComfyUI 界面中文翻译解决方案。
+# 🌐 ComfyUI-Global-Translation
 
-[![GitHub](https://img.shields.io/github/stars/a63976659/ComfyUI-Chinese-Translation?style=flat&logo=github)](https://github.com/a63976659/ComfyUI-Chinese-Translation)
+**ComfyUI 多语言界面翻译插件**
+
+> 跟随 ComfyUI 的语言设置，为节点、蓝图与工作流子图、菜单、设置和第三方节点界面补充译文。
+
+[![Stars](https://img.shields.io/github/stars/a63976659/ComfyUI-Global-Translation?style=social&logo=github)](https://github.com/a63976659/ComfyUI-Global-Translation)
+[![Version](https://img.shields.io/badge/version-3.5.3-2f74c0)](pyproject.toml)
+[![License](https://img.shields.io/badge/license-MIT-3da92f)](LICENSE)
+[![Language packs](https://img.shields.io/badge/language%20packs-15-8a2be2)](#使用说明)
 [![Bilibili](https://img.shields.io/badge/bilibili-猪的飞行梦-00A1D6?logo=bilibili&logoColor=white)](https://space.bilibili.com/2114638644)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-> 作者：**猪的飞行梦**
->
-> 本项目基于 [AIGODLIKE-ComfyUI-Translation](https://github.com/AIGODLIKE/AIGODLIKE-ComfyUI-Translation) 和 [ComfyUI-DD-Translation](https://github.com/Dontdrunk/ComfyUI-DD-Translation) 进行的修改，特别感谢大佬们对开源社区的杰出贡献。此项目将持续保持开源。
+### 🌍 语言 · Language
+
+**简体中文** · [English](README.en-US.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md) · [Русский](README.ru-RU.md) · [Français](README.fr-FR.md) · [Deutsch](README.de-DE.md) · [Español](README.es-ES.md) · [Italiano](README.it-IT.md) · [Português](README.pt-BR.md) · [العربية](README.ar-SA.md) · [Türkçe](README.tr-TR.md) · [فارسی](README.fa-IR.md) · [עברית](README.he-IL.md)
+
+> 作者：**猪的飞行梦** — 本项目基于 [AIGODLIKE-ComfyUI-Translation](https://github.com/AIGODLIKE/AIGODLIKE-ComfyUI-Translation) 和 [ComfyUI-DD-Translation](https://github.com/Dontdrunk/ComfyUI-DD-Translation) 进行的修改，特别感谢大佬们对开源社区的杰出贡献。此项目将持续保持开源。
+
+</div>
 
 ---
 
@@ -31,16 +41,16 @@
 
 ## 插件简介
 
-ComfyUI-Chinese-Translation 是一个专为 ComfyUI 设计的中文汉化插件。通过前后端协同工作，实现界面元素的实时中文翻译，覆盖节点、菜单、设置面板、管理器等所有可见文本，同时与 ComfyUI 官方原生翻译完美兼容。
+ComfyUI-Global-Translation 是一款多语言界面翻译插件。它跟随 ComfyUI 的语言设置（设置 → 通用 → `Comfy.Locale`），为节点、菜单、设置面板、管理器和第三方节点界面补充译文，支持翻译第三方节点动态更新的界面文字。各语言的翻译范围以对应词典为准。
 
 ### 为什么选择本插件？
 
 | 特性 | 本插件 | 其他翻译插件 |
 |------|--------|-------------|
-| 官方翻译兼容 | ✅ 不覆盖官方已有翻译 | ❌ 可能冲突 |
+| 官方翻译兼容 | ✅ 配合官方语言设置，补充界面译文 | ❌ 可能冲突 |
 | 右键菜单功能 | ✅ 翻译后功能正常 | ❌ 部分功能失效 |
 | 新旧版 UI 兼容 | ✅ 双重按钮架构 | ❌ 仅支持单一版本 |
-| 实时切换 | ✅ 无需重启 | ❌ 需要重启 |
+| 翻译开关 | ✅ 切换后刷新页面生效 | — |
 | 用户自定义标题保护 | ✅ 不覆盖用户修改 | ❌ 可能被覆盖 |
 
 ---
@@ -52,7 +62,9 @@ ComfyUI-Chinese-Translation 是一个专为 ComfyUI 设计的中文汉化插件�
 - **智能检测机制** — 自动识别已翻译文本，避免重复翻译和无限递归
 - **原生翻译兼容** — 与 ComfyUI 官方中文翻译完美共存，互不干扰
 - **上下文感知** — 根据不同界面元素类型（节点、菜单、控件等）采用最合适的翻译策略
-- **回调安全保护** — 右键菜单翻译后所有功能（断开连接、重命名等）完全正常
+- **翻译数据合并** — 同名节点按字段合并，能识别节点所属插件时优先采用对应词典
+- **自定义面板翻译** — 支持翻译节点自定义面板中的按钮、控件标签、占位提示和弹窗
+- **右键菜单翻译** — 菜单显示译文，断开连接和重命名等操作继续使用原始菜单项和值
 
 ### 🎨 美观的用户界面
 
@@ -66,35 +78,34 @@ ComfyUI-Chinese-Translation 是一个专为 ComfyUI 设计的中文汉化插件�
 
 - **实时切换** — 无需重启即可开启/关闭翻译
 - **状态持久化** — 翻译设置自动保存，重启后保持状态
-- **设置面板集成** — 在 ComfyUI 设置面板中可配置语言和按钮样式
-- **新增翻译即生效** — 添加新的翻译文件后无需重启
+- **设置面板集成** — 在 ComfyUI 设置面板中可配置开关样式与下拉选项翻译（翻译语言自动跟随 ComfyUI 官方语言设置）
+- **插件级翻译开关** — 可按插件翻译文件启用或停用节点译文
+- **刷新词典** — 添加或修改翻译文件后，刷新页面即可加载译文
 
 ### 🛡️ 稳定可靠
 
 - **完善的异常捕获** — 所有关键操作都有错误处理
-- **优雅降级** — 翻译失败时自动回退到原始文本
-- **DOM 安全保护** — 翻译不会破坏 Vue/PrimeVue 组件的事件绑定
+- **词典容错** — 跳过结构错误或无法读取的词典，并在日志中报告文件名
+- **用户内容保护** — 保留可编辑文本、提示词和工作流侧边栏中由用户命名的文件与文件夹
 - **多版本兼容** — 同时支持 ComfyUI 新旧版本界面
 
 ---
 
 ## 效果展示
-
+仅展示中英双语效果，其它语言请自行查看。切换跟随ComfyUI语言设置。
 ### 翻译开关按钮
+<img width="150" height="100" alt="中文开关1" src="https://github.com/user-attachments/assets/775bb652-3b66-404c-9531-e6147d1dbeff" />
+<img width="150" height="100" alt="英文开关1" src="https://github.com/user-attachments/assets/c1bdce29-fb07-4861-9f05-ba87049e4557" />
+<img width="150" height="100" alt="中文开关2" src="https://github.com/user-attachments/assets/40c692c6-142b-4512-94a6-ba95800254d8" />
+<img width="150" height="100" alt="英文开关2" src="https://github.com/user-attachments/assets/18c970d0-a8f8-450d-894c-19aecbd2f80b" />
+<img width="150" height="100" alt="中文开关3" src="https://github.com/user-attachments/assets/2e84be85-f06e-4bcd-9d58-bfb6f2ca6170" />
+<img width="150" height="100" alt="英文开关3" src="https://github.com/user-attachments/assets/bedb11e2-1e34-4558-8bdb-d11f6d3a18fe" />
 
-<img width="900" height="180" alt="新版开" src="https://github.com/user-attachments/assets/0e6751fb-4196-4f09-9a64-818bda07f343" />
+### 管理界面
 
-<img width="900" height="180" alt="新版-关" src="https://github.com/user-attachments/assets/13810712-12df-4bea-bdfd-5e86f3d7686e" />
+<img width="2000" height="1500" alt="设置界面" src="https://github.com/user-attachments/assets/1c1607a1-9153-4f9a-aeec-cd49458dd5b4" />
+<img width="2000" height="1500" alt="英文设置界面" src="https://github.com/user-attachments/assets/71d1c68a-3e3f-41a7-867b-8d42543faba1" />
 
-<img width="900" height="180" alt="新增按钮位置" src="https://github.com/user-attachments/assets/3ce2f0c0-bad9-4d8b-99fb-ae2b37dcaa2e" />
-
-<img width="900" height="180" alt="新增按钮位置2" src="https://github.com/user-attachments/assets/f1ca599b-7611-4120-b05d-317aced6cb75" />
-
-### 界面效果
-
-<img width="800" height="400" alt="界面效果1" src="https://github.com/user-attachments/assets/aa4e4889-33b0-4860-b973-61baf1e7f57e" />
-<img width="800" height="600" alt="界面效果2" src="https://github.com/user-attachments/assets/466e4509-af6a-4bb0-9e31-55b4cf7799e1" />
-<img width="800" height="800" alt="界面效果3" src="https://github.com/user-attachments/assets/332d471d-85b0-4aa5-8aef-e9a674bd179d" />
 
 ---
 
@@ -104,7 +115,7 @@ ComfyUI-Chinese-Translation 是一个专为 ComfyUI 设计的中文汉化插件�
 
 ```bash
 cd ComfyUI/custom_nodes
-git clone https://github.com/a63976659/ComfyUI-Chinese-Translation.git
+git clone https://github.com/a63976659/ComfyUI-Global-Translation.git
 ```
 
 安装完成后重启 ComfyUI。
@@ -114,7 +125,7 @@ git clone https://github.com/a63976659/ComfyUI-Chinese-Translation.git
 1. 打开插件文件夹ComfyUI\Custom_nodes
 2. Win11系统空白处右键，选择在终端中打开。Win10系统地址栏输入cmd回车。
 3. 点击此网页右上角的code展开，复制地址。（也可以直接复制网址）
-4. 在命令窗口输入git空格clone空格，粘贴地址并回车。输入参考`git clone https://github.com/a63976659/ComfyUI-Chinese-Translation.git`
+4. 在命令窗口输入git空格clone空格，粘贴地址并回车。输入参考`git clone https://github.com/a63976659/ComfyUI-Global-Translation.git`
 5. 安装完成，重启ComfyUI。（安装失败，开启科学上网并重试）
 
 
@@ -130,7 +141,7 @@ git clone https://github.com/a63976659/ComfyUI-Chinese-Translation.git
 ### 方法 3：手动下载（不推荐，无法更新）
 
 1. 在 GitHub 页面点击 **Code → Download ZIP**
-2. 解压到 `ComfyUI/custom_nodes/ComfyUI-Chinese-Translation`
+2. 解压到 `ComfyUI/custom_nodes/ComfyUI-Global-Translation`
 3. 重启 ComfyUI
 
 ---
@@ -139,19 +150,29 @@ git clone https://github.com/a63976659/ComfyUI-Chinese-Translation.git
 
 ### 翻译开关
 
-安装后界面会出现翻译开关按钮，点击即可切换翻译状态：
+点击工具栏上的翻译开关即可切换状态。使用键盘时，可按 Tab 聚焦按钮，再按 Enter 或空格切换。保存成功后自动刷新页面。
 
-- **开启翻译** — 按钮显示 `翻译开启 (zh-CN)`，界面文字翻译为中文
-- **关闭翻译** — 按钮显示 `翻译关闭 (原生)`，恢复原始英文界面
+- **开启翻译** — 按钮显示 `翻译开启`，界面文字翻译为当前语言（跟随 ComfyUI 官方语言设置）
+- **关闭翻译** — 按钮显示 `翻译关闭`，界面恢复 ComfyUI 和第三方节点原有的显示文字
+
+### 翻译语言
+
+翻译语言不再在插件内单独设置，而是**自动跟随 ComfyUI 官方语言设置**（设置 → 通用 → 语言 / `Comfy.Locale`）：
+
+- 可匹配 ComfyUI 官方支持的 14 种语言：中文、繁体中文、英、日、韩、俄、法、西、意、葡(巴西)、土、阿、波斯、希伯来；未覆盖的语言回退英文
+- 插件已提供德语词典（`de-DE`），ComfyUI 官方设置暂未开放德语选项。
+- 在 ComfyUI 设置中切换官方语言后，页面会自动刷新，翻译内容与本插件界面文案同时生效，无需手动重启
 
 ### 设置面板
 
-在 ComfyUI 设置中提供两个配置项：
+在 ComfyUI 设置 → 「🌐 翻译设置」中提供两个配置项，界面文案随当前语言本地化且各语言布局顺序一致：
 
 | 设置项 | 说明 | 选项 |
 |-------|------|------|
-| 🌐 翻译语言设置 | 选择翻译语言 | zh-CN（默认）等 |
-| 🎨 翻译按钮样式 | 选择按钮外观 | 胶囊分段 / 七彩渐变 / 原生低调 |
+| 🎨 开关样式 | 选择开关外观，切换后实时重绘无需刷新 | pill (胶囊分段) / gradient (七彩渐变) / plain (原生低调) |
+| 📋 下拉选项 | 是否同时翻译下拉框（COMBO）中的选项文本 | 开 / 关（修改后自动刷新生效） |
+
+设置项下方的**插件翻译管理**面板会列出当前可用的节点翻译文件。取消勾选某项可停用该文件的节点译文。列表加载成功且有可选项时，可以点击「保存并刷新」。其他语言的禁用设置会保留。保存失败时，面板会显示提示并允许重试。
 
 ### 按钮样式说明
 
@@ -160,6 +181,8 @@ git clone https://github.com/a63976659/ComfyUI-Chinese-Translation.git
 | **胶囊分段** | 蓝色滑块覆盖"开启"段，白色粗体文字 | 蓝色滑块滑至"关闭"段，灰色文字 | 现代简洁，状态一目了然 |
 | **七彩渐变** | 彩虹流动动画，白色粗体 | 灰色流动动画，深色粗体 | 希望直观醒目 |
 | **原生低调** | ComfyUI 主题色背景 | 深色背景，灰色文字 | 希望融入界面 |
+
+> 点击胶囊按钮的任意位置都可切换。保存成功后滑块移到新状态，再刷新页面。保存失败时保留原状态，可再次点击重试。
 
 ---
 
@@ -171,18 +194,20 @@ git clone https://github.com/a63976659/ComfyUI-Chinese-Translation.git
 |------|---------|------|
 | **节点名称** | 所有工作流节点的标题和显示名称 | ✅ |
 | **节点属性** | 输入/输出端口、控件标签、描述信息 | ✅ |
+| **蓝图与子图** | 已匹配词条的官方蓝图与模板子图标题，以及官方和自建子图的外露端口、控件标签和文本框占位提示 | ✅ |
 | **菜单系统** | 主菜单、右键菜单、上下文菜单 | ✅ |
 | **设置面板** | ComfyUI 设置对话框 | ✅ |
 | **管理器** | ComfyUI Manager 界面 | ✅ |
 | **模版库** | 工作流模版名称 | ✅ |
 | **界面元素** | 按钮、标签、工具提示、搜索框 | ✅ |
+| **自定义面板** | 节点自建DOM面板的按钮、标签、下拉框、提示文本、弹窗 | ✅ |
 | **队列信息** | 队列大小等动态文本 | ✅ |
 
 ### 翻译文件结构
 
 ```
 zh-CN/
-├── Nodes/          # 节点翻译（标题、输入、输出、控件）
+├── Nodes/          # 节点翻译（标题、输入、输出、控件、自定义面板）
 │   └── internal.json
 ├── Categories/     # 节点分类翻译
 │   ├── Internal.json
@@ -190,9 +215,12 @@ zh-CN/
 └── Menus/          # 菜单和界面翻译
     ├── Comfy设置菜单及管理器菜单.json
     ├── Comfy条件选项.json
+    ├── ComfyUI-子图.json
     ├── Comfy模版汉化-zdfxm.json
     └── ...
 ```
+
+> 其它语言目录（`zh-TW/`、`en-US/`、`ja-JP/`、`ko-KR/`、`ru-RU/`、`fr-FR/`、`es-ES/`、`it-IT/`、`pt-BR/`、`ar-SA/`、`tr-TR/`、`fa-IR/`、`he-IL/`）采用同样结构，按当前语言自动加载；其中 `en-US/` 用于把其它语言插件的节点还原为英文。仅包含 `Menus/` 或 `Categories/` 的语言目录也会被识别。
 
 ### 添加自定义翻译
 
@@ -210,6 +238,9 @@ zh-CN/
     },
     "widgets": {
       "widget_name": "控件名翻译"
+    },
+    "ui": {
+      "English text in panel": "面板中的中文翻译"
     }
   }
 }
@@ -218,8 +249,11 @@ zh-CN/
 > **编写提示**
 >
 > - `widgets` 的键必须使用控件的**真实名称**（源码中的参数名，如 `target_language`），而不是界面显示的 display_name（如 `Target Language`）。对于 V3 API（io.Schema）插件，建议真实名称与 display_name 两种键都写上，兼容性最佳
+> - `ui` 字段用于翻译节点内部自定义面板（通过 `addDOMWidget` 创建）中的英文文本，键为界面显示的英文原文，值为中文译文
 > - 请勿添加"恒等翻译"（值与键相同的条目，如 `"cfg": "cfg"`），此类条目没有翻译意义
 > - 注意核对键名拼写，键名与源码不一致（如 `perturb_atttn` 多打一个 t）会导致该控件翻译不生效
+
+简体中文词典将 `latent` 和 `LATENT` 统一写作「Latent」，将 `samples` 写作「采样」，编号端口写作「采样 1」「采样 2」等。`mask` 和 `masks` 统一使用「遮罩」，复合标签保留原有修饰语。其他有官方译文的条目按节点 ID、字段和界面语境采用 ComfyUI 官方译文，未覆盖的条目沿用插件译文。更新译名时保留 JSON 键和工作流选项值。
 
 在 `zh-CN/Menus/` 目录下创建 JSON 文件即可添加菜单翻译：
 
@@ -230,7 +264,17 @@ zh-CN/
 }
 ```
 
-> 添加翻译文件后无需重启 ComfyUI，切换翻译开关即可生效。
+词典文件的顶层应为 JSON 对象。找不到有效译文时显示原文，异常文件会被跳过并记入日志。词典按文件名排序，遇到同一个键时采用排序靠后的译文。能识别节点所属插件时，优先采用对应节点词典，再用其他词条补齐缺少的字段。
+
+> 添加、修改或删除词典后，刷新浏览器页面即可加载最新译文。更新插件后，先重启 ComfyUI，再刷新浏览器页面。
+
+### 蓝图与子图翻译
+
+可以从左侧「节点」→「Comfy 蓝图」把蓝图拖到画布，也可以直接打开含子图的官方模板或自建工作流。传统画布和新版节点界面都会按当前语言翻译子图的外露端口、控件标签和文本框占位提示，包括从嵌套子图提升的组件。
+
+- 官方蓝图和可识别的官方模板子图标题从当前语言的 `Menus/` 查词。自建子图保留用户命名的标题。简体中文标题和共享组件词条收录在 [ComfyUI-子图.json](zh-CN/Menus/ComfyUI-子图.json)。
+- 外露组件优先采用直接对应的内部节点译文。找不到对应译文时，按完整显示名称在当前语言的 `Menus/` 中查词，可匹配大小写、空格、下划线和连字符的差异。同一个词条可供多个子图复用。
+- 输入和输出需要不同译法时，可给共享词条加 `input.` 或 `output.` 前缀。例如 `output.depth_colored` 会将同名输出显示为「彩色深度图」。工作流仍保存原始标题、端口名和参数值。
 
 ---
 
@@ -259,12 +303,14 @@ zh-CN/
 
 | 技术 | 说明 |
 |------|------|
-| **回调包装 (Callback Wrapping)** | 翻译右键菜单文本的同时保护底层回调的 content 匹配逻辑 |
+| **原生右键菜单** | 在 ComfyUI 构建菜单后翻译标签，菜单项、回调和下拉值沿用原生数据 |
 | **双重按钮架构** | 同时兼容旧版 `.comfy-menu` 和新版 `.comfyui-menu` 两套 UI |
-| **MutationObserver 监听** | 实时检测 DOM 变化，自动翻译新出现的界面元素 |
+| **MutationObserver 监听** | 监听界面变化，同一批菜单变动共用一次扫描 |
 | **translatedValueSet** | 使用 Set 数据结构 O(1) 判断文本是否已翻译，避免重复处理 |
 | **叶子节点保护** | `innerText` 仅对无子元素的节点赋值，保护 Vue 事件绑定 |
-| **Gzip 压缩传输** | 翻译数据通过 Gzip 压缩传输，减少网络开销 |
+| **翻译缓存** | 在后台编译和压缩译文，词典与禁用项相同时复用结果 |
+| **子图匹配缓存** | 复用同一子图的匹配结果，图名或外露端口标识变化后重新匹配 |
+| **Gzip 压缩传输** | 浏览器接受 Gzip 时发送压缩数据，减少传输开销 |
 
 > 完整技术细节请参考 [TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md)
 
@@ -278,6 +324,12 @@ zh-CN/
 - **已知冲突插件** — `ComfyUI Browser` 可能存在兼容性问题
 - **浏览器支持** — 推荐使用 Chrome、Edge、360 浏览器，其他浏览器未充分测试
 
+### 译文暂未更新
+
+- **刷新网页后仍显示旧译文**。有些同步工具会覆盖词典，同时保留文件大小、修改时间和目录记录。插件可能继续使用旧缓存，重启 ComfyUI 后会重新读取词典。
+- **弹窗更新后的文字仍显示英文**。部分弹窗打开后会直接改写状态文字，新出现的文字可能暂时保持英文。
+- **子图换了连线，外露端口还显示旧译名**。在子图内把端口改接到另一个节点时，连线立即生效。保存并重新打开工作流后，外露端口会重新匹配译文。
+
 ### 环境要求
 
 | 组件 | 要求 |
@@ -289,6 +341,101 @@ zh-CN/
 ---
 
 ## 更新记录
+
+### 2026-11-18
+
+- 支持翻译官方工作流模板内嵌子图和自建子图的外露组件，涵盖嵌套子图与新提升的控件。已收录「文本转图像（MiniMax H3 Image）」及其提示词增强相关词条。
+- 模板清单缺失或损坏时，普通节点、菜单和节点库中的蓝图仍可翻译。合并同一轮新增多个控件触发的画布刷新。
+- 修复传统画布右键菜单失效、动态菜单漏译和滑块数值重复显示的问题，保留提示词、用户命名和下拉选项的实际值。
+- 修复插件翻译管理可能清空禁用项的问题。翻译开关支持键盘操作，设置保存失败后可重试。
+- 修复异常词典导致整包翻译丢失的问题，统一同名词条的匹配顺序，并补齐语言包发现和审核工具的缺项检查。
+- 翻译在后台编译并复用缓存，合并同一批菜单扫描，减少重复查找子图译文。
+- 修复 Windows 替换保存词典后沿用旧译文、词典目录暂时无法读取时整包翻译报错，以及新加入的菜单控件提示漏译的问题。
+
+### 2026-11-17
+
+- 新增官方蓝图翻译，按内部节点译文和共享菜单词典显示标题、端口、控件标签和占位提示。修复部分蓝图从节点库插入、改名后保存重开，以及新版画布标题和文本框漏译的问题。
+
+### 2026-11-16
+
+- 对齐 ComfyUI 官方简体中文的节点、分类、菜单和设置译文，补齐部分原生节点的端口标签。
+- 简体中文统一使用 `Latent` 和「采样」，并统一其他 13 种语言中原生节点的采样标签，保留端口编号。
+- 修复动态更新的界面文字漏译，补齐 VNCCS UniCanvas 工具设置和 SAM 提示的简体中文。节点界面优先采用该节点的译文，并保护下拉框的实际选项值。 ([#13](https://github.com/a63976659/ComfyUI-Global-Translation/issues/13))
+- 修复非文本节点标签可能中断工作流加载的问题，动态输入口改名后也能翻译关联控件。 ([#14](https://github.com/a63976659/ComfyUI-Global-Translation/issues/14), [#15](https://github.com/a63976659/ComfyUI-Global-Translation/issues/15))
+
+### 2026-11-11
+
+- 补齐本地节点和合作伙伴节点的简体中文翻译，修复「生成文本 V2」、Qwen Image 2.1 和 MiniMax H3 的动态端口、控件及提示词显示。
+
+### 2026-09-24
+
+- 修复一个安全问题：以前有人能通过构造的请求读到插件文件夹以外的电脑文件，现在插件只会读取自己文件夹里的翻译文件
+
+### 2026-09-21
+
+**新增阿拉伯语（ar-SA）、波斯语（fa-IR）、希伯来语（he-IL）翻译**
+
+- 完成三种 RTL（从右到左）语言的翻译包，覆盖节点、分类、菜单与设置面板；将 ComfyUI 官方语言设为 `ar-SA` / `fa-IR` / `he-IL` 即可自动启用对应界面
+
+**新版 ComfyUI 翻译开关位置升级**
+
+- 开关优先插入命令栏、与 ComfyUI-Manager 设置按钮同排；启动时锚点未就绪会由看门狗在其就绪后自动搬迁归位，并新增未挂载期防抖动与挂载后胶囊滑块位置自动重算
+
+### 2026-09-20
+
+**新增日语（ja-JP）翻译**
+
+- 完成日语翻译包，覆盖节点、分类、菜单与设置面板；将 ComfyUI 官方语言设为 `ja-JP` 即可自动启用日语界面
+
+**新增西班牙语（es-ES）翻译**
+
+- 完成西班牙语翻译包，覆盖节点、分类、菜单与设置面板；将 ComfyUI 官方语言设为 `es-ES` 即可自动启用西语界面
+
+**新增韩语（ko-KR）翻译**
+
+- 完成韩语翻译包，覆盖节点、分类、菜单与设置面板；将 ComfyUI 官方语言设为 `ko-KR` 即可自动启用韩语界面
+
+**新增土耳其语（tr-TR）翻译**
+
+- 完成土耳其语翻译包，覆盖节点、分类、菜单与设置面板；将 ComfyUI 官方语言设为 `tr-TR` 即可自动启用土耳其语界面
+
+**新增意大利语（it-IT）翻译**
+
+- 完成意大利语翻译包，覆盖节点、分类、菜单与设置面板；将 ComfyUI 官方语言设为 `it-IT` 即可自动启用意大利语界面
+
+**新增巴西葡萄牙语（pt-BR）翻译**
+
+- 完成巴西葡萄牙语翻译包，覆盖节点、分类、菜单与设置面板；将 ComfyUI 官方语言设为 `pt-BR` 即可自动启用葡语界面
+
+**新增德语（de-DE）翻译**
+
+- 提供德语翻译包，覆盖节点、分类、菜单与设置面板。
+
+### 2026-09-19
+
+**语言跟随官方设置**
+
+- 移除插件内「翻译语言」设置项，翻译语言自动跟随 ComfyUI 官方语言设置（`Comfy.Locale`）
+- 切换官方语言后页面自动刷新，翻译与插件界面文案同时生效，无需手动重启
+
+**配置界面多语言与统一布局**
+
+- 开关文字与设置界面文案覆盖 15 种语言（含繁体中文及阿拉伯语、波斯语、希伯来语 RTL 语言），未知语言回退英文
+- 各语言下设置面板布局顺序一致：开关样式 → 下拉选项 → 插件翻译管理，小节表头随语言翻译
+- 「插件翻译管理」面板不再被字典二次翻译，始终与当前界面语言一致
+- 开关开启态文案去掉 `(语言代码)` 后缀，只保留文案本身
+
+### 2026-09-12
+
+- 修复多个翻译文件包含同名节点时翻译被覆盖丢失的问题，现在会自动合并互补
+- 新增节点自定义面板翻译支持，面板里的按钮、标签、下拉框、提示文本、弹窗都能自动汉化
+- 修复控件被"转换为输入"后端口名称保持英文的问题
+- 新增翻译守护机制，后来创建的节点也能自动补上翻译
+- 感谢石头（Q:34720803）提供的优化
+
+### 2026-09-07
+
+- 修复侧边栏「工作流」列表里自己起的工作流名字被误翻译成中文的问题，现在会原样保留
 
 ### 2026-08-20
 
@@ -359,14 +506,17 @@ zh-CN/
 
 **反馈与贡献**
 
-- **问题反馈**：[GitHub Issues](https://github.com/a63976659/ComfyUI-Chinese-Translation/issues)
+- **问题反馈**：[GitHub Issues](https://github.com/a63976659/ComfyUI-Global-Translation/issues)
 - **贡献翻译**：欢迎提交 PR 补充翻译文件
 
 **支持作者**
 
 如果觉得插件不错，欢迎点个 ⭐ Star 和支持作者：
 
-![赞赏码](https://github.com/user-attachments/assets/0b1f7fc4-7820-4964-a521-8e2370642e26)
+- **赞助**：
+<img width="400" height="500" alt="微信图片_20260920163034" src="https://github.com/user-attachments/assets/47f64c6e-cc45-4395-9b9e-29f464d12df2" />
+<img width="400" height="500" alt="微信图片_20260920163043" src="https://github.com/user-attachments/assets/7bfb521a-6f24-4104-89c0-016dcf74834b" />
+
 
 ---
 
