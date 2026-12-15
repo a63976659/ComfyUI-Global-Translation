@@ -133,6 +133,14 @@ export function isProtectedUiText(element) {
     if (!element?.closest) return false;
     if (element.isContentEditable ||
         element.closest('textarea, script, style, [contenteditable]:not([contenteditable="false"])')) return true;
+    // PromptFlow renders generated prompts and saved preset content as plain text.
+    if (element.closest(`
+        .pf-variations-prompt,
+        .pf-variation-text,
+        .promptflow-preset-item-content,
+        .promptflow-autosort-category-tags,
+        .pf-lastgen-popup [style*="white-space: pre-wrap"]
+    `)) return true;
     return !!(element.closest('.workflows-sidebar-tab, [data-testid="workflows-sidebar"]') &&
         element.closest('.tree-node .node-label, .p-tree-node-label, .p-treenode-label'));
 }
