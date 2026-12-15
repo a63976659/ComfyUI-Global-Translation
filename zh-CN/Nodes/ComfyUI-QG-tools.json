@@ -326,18 +326,6 @@
     "inputs": {},
     "outputs": {}
   },
-  "QG_SetPoint": {
-    "title": "设置点",
-    "description": "给一条连线起个名字：左侧端口接上游，在「名称」框里填名字，右侧端口照常往下接。标题和端口类型会跟随上游（接图像就变成图像、接模型就变成模型），颜色按类型自动上色。同名的获取点在图的任何位置都能取到这条线的值。纯前端虚拟节点：不参与执行、不进 prompt。",
-    "inputs": {},
-    "outputs": {}
-  },
-  "QG_GetPoint": {
-    "title": "获取点",
-    "description": "在「名称」下拉里选一个设置点的名字，右侧端口就等于那条连线的值，长线可以拆成两段短线。端口类型跟随对应的设置点；类型变了以后，已经不兼容的右口连线会被自动断开，而不是留着一根看着能跑、实际错配的线。找不到同名设置点时会弹提示并标红节点。纯前端虚拟节点：不参与执行、不进 prompt。",
-    "inputs": {},
-    "outputs": {}
-  },
   "QG_WorkflowSwitches": {
     "title": "工作流开关",
     "inputs": {},
@@ -1047,7 +1035,7 @@
   },
   "QG_ColorCorrect": {
     "title": "颜色校正",
-    "description": "六个滑条走完整个调色流程：色温（冷暖）、色调（色相旋转）、明度、对比度、饱和度、伽马，按摄影调色的顺序依次作用，整批一次算完，全程 float 不做 8bit 往返，渐变不会出色阶。色温按亮度权重做过归一化，调它只变色不变亮；饱和度是按亮度的混合，拉到 -100 就是纯黑白、亮度不变；色调走 HSV 旋转，纯红转 120 度是纯绿而不是发灰。参数回到默认值就直过那一步：伽马 1.0、其余为 0 时输出与输入完全一致。",
+    "description": "十二个滑条走完整个调色流程：色温（冷暖）、色调（色相旋转）、明度、对比度、伽马、饱和度，再加自然饱和度、高光、阴影、白色、黑色和光感。按摄影调色的顺序依次作用，整批一次算完，全程 float 不做 8bit 往返，渐变不会出色阶。色温按亮度权重做过归一化，调它只变色不变亮；饱和度是按亮度的混合，拉到 -100 就是纯黑白、亮度不变；色调走 HSV 旋转，纯红转 120 度是纯绿而不是发灰。参数回到默认值就跳过那一步，全部默认时输出与输入完全一致。",
     "inputs": {
       "image": "图像",
       "temperature": "温度",
@@ -1055,7 +1043,13 @@
       "brightness": "明度",
       "contrast": "对比度",
       "saturation": "饱和度",
-      "gamma": "伽马"
+      "gamma": "伽马",
+      "vibrance": "自然饱和度",
+      "highlights": "高光",
+      "shadows": "阴影",
+      "whites": "白色",
+      "blacks": "黑色",
+      "light_feel": "光感"
     },
     "outputs": {
       "IMAGE": "图像"
@@ -1502,7 +1496,7 @@
   },
   "QG_MaskRefine": {
     "title": "遮罩精修",
-    "description": "按固定顺序把遮罩修一遍：先扩缩（按整像素放大或收缩），再补洞（全补，或只补到 max_hole_size 那么大的），然后平滑（把锯齿化掉但不加羽化），接着高斯羽化，再用导向图做边缘精修（导向滤波或 alpha matting），最后用黑白场做色阶、把灰雾抹掉。输出修好的遮罩和它的反相。",
+    "description": "遮罩精修：扩张/收缩 → 补洞 → 平滑 → 羽化 → 边缘细化 → 色阶一次跑完。羽化可选原来的高斯软边，或距离场双向羽化（向内、向外像素数分别设定）。还能按参考图做引导滤波或抠图细化，输出修好的遮罩与反相遮罩。",
     "inputs": {
       "mask": "遮罩",
       "expand": "扩缩",
@@ -1514,7 +1508,10 @@
       "edge_refine": "边缘精修",
       "preview": "预览",
       "guide_image": "导向图",
-      "max_hole_size": "最大补洞"
+      "max_hole_size": "最大补洞",
+      "feather_mode": "羽化方式",
+      "inner_feather": "向内羽化",
+      "outer_feather": "向外羽化"
     },
     "outputs": {
       "mask": "遮罩",
@@ -1826,7 +1823,8 @@
       "tile_megapixels": "单块兆像素",
       "overlap": "重叠像素",
       "multiple": "整除数",
-      "max_growth": "重绘上限"
+      "max_growth": "重绘上限",
+      "enforce_qwen_tile_limit": "Qwen 单块上限"
     },
     "outputs": {
       "tiles": "切块",
@@ -1885,7 +1883,7 @@
   },
   "QG_ImageMergeMask": {
     "title": "图像合并（遮罩）",
-    "description": "把覆盖图按遮罩叠加到背景图上：遮罩白的地方取覆盖图、黑的地方保留背景图，中间值做过渡。透明度控制覆盖图在遮罩区里的显示强度，0 就完全保留背景图。遮罩扩展按像素放大（正）或收缩（负）涂抹范围，模糊半径羽化遮罩边缘。匹配图像大小打开时先把覆盖图缩放到背景尺寸再合成；关闭时覆盖图保持自己的尺寸居中贴入背景，超出右下角的部分裁掉、不压缩主体。不接遮罩表示整幅都选。整批逐帧处理：单帧的覆盖图或遮罩会广播到背景的每一帧。",
+    "description": "把叠加图按遮罩合成到背景图上：遮罩白处显示叠加图，黑处保留背景，灰处按数值混合。旧版只做线性覆盖；现在还可选正片叠底、滤色、叠加、柔光、强光六种混合模式，并保留不透明度、遮罩外扩与羽化。尺寸不一致时可按中间对齐裁切或缩放适配。",
     "inputs": {
       "bg_image": "背景图",
       "overlay_image": "覆盖图",
@@ -1893,7 +1891,8 @@
       "mask_grow": "遮罩扩展",
       "blur_radius": "模糊半径",
       "match_size": "匹配图像大小",
-      "mask": "遮罩"
+      "mask": "遮罩",
+      "blend_mode": "混合模式"
     },
     "outputs": {
       "image": "图像"
@@ -2229,6 +2228,305 @@
     },
     "outputs": {
       "image": "图像"
+    },
+    "ui": {}
+  },
+  "QG_ClearCache": {
+    "title": "清理缓存",
+    "description": "任意连线透传，本轮结束后按开关清理缓存 / 卸载模型。",
+    "inputs": {
+      "value": "任意内容",
+      "clear_cache": "清除缓存",
+      "clear_models": "清除模型"
+    },
+    "outputs": {
+      "value": "任意内容"
+    },
+    "ui": {}
+  },
+  "QG_SetAlpha": {
+    "title": "设置 Alpha",
+    "description": "给整图或遮罩区域写入 Alpha，输出 RGBA 图像、Alpha 遮罩与数值。",
+    "inputs": {
+      "image": "图像",
+      "mask": "遮罩",
+      "alpha": "Alpha",
+      "outside_alpha": "遮罩外透明度"
+    },
+    "outputs": {
+      "image": "图像",
+      "mask": "遮罩",
+      "alpha": "透明度值"
+    },
+    "ui": {}
+  },
+  "QG_SkinBeauty": {
+    "title": "皮肤美颜",
+    "description": "八项皮肤管理，自动肤色检测 + 可选遮罩分区。",
+    "inputs": {
+      "image": "图像",
+      "mask": "遮罩",
+      "smooth": "磨皮",
+      "whiten": "美白",
+      "unify": "匀肤",
+      "plump": "丰盈",
+      "blemish": "祛斑祛痘",
+      "wrinkle": "祛法令纹",
+      "dark_circle": "祛黑眼圈",
+      "clarity": "清晰",
+      "feather": "羽化",
+      "auto_refresh": "自动刷新"
+    },
+    "outputs": {
+      "image": "图像"
+    },
+    "ui": {}
+  },
+  "QG_ColorCalibrator": {
+    "title": "颜色校准器",
+    "description": "检测改动区，只把区外颜色校回原图观感。",
+    "inputs": {
+      "image_original": "原图",
+      "image_edited": "改图",
+      "mask": "遮罩",
+      "threshold": "差异阈值",
+      "expand": "外扩",
+      "open_k": "开运算核",
+      "close_k": "闭运算核",
+      "strength": "强度",
+      "outside_mode": "区外模式",
+      "feather": "羽化"
+    },
+    "outputs": {
+      "image": "图像",
+      "mask": "遮罩",
+      "changed_ratio": "改动占比"
+    },
+    "ui": {}
+  },
+  "QG_ImageToMask": {
+    "title": "图像转遮罩",
+    "description": "从亮度、通道、Alpha 或颜色距离生成遮罩，带阈值、软边、反相与模糊。",
+    "inputs": {
+      "image": "图像",
+      "source": "来源",
+      "threshold": "阈值",
+      "softness": "软边",
+      "tolerance": "容差",
+      "color": "目标色",
+      "invert": "反相",
+      "blur": "模糊"
+    },
+    "outputs": {
+      "mask": "遮罩"
+    },
+    "ui": {}
+  },
+  "QG_MaskInvert": {
+    "title": "遮罩反相",
+    "description": "把遮罩黑白互换，中间值对称翻转，强度可调。",
+    "inputs": {
+      "mask": "遮罩",
+      "strength": "强度"
+    },
+    "outputs": {
+      "mask": "遮罩"
+    },
+    "ui": {}
+  },
+  "QG_ImageBlend": {
+    "title": "图像混合",
+    "description": "两张图逐像素混合，11 种模式，带不透明度、可选遮罩与尺寸对齐策略。",
+    "inputs": {
+      "background": "背景",
+      "foreground": "前景",
+      "blend_mode": "混合模式",
+      "opacity": "不透明度",
+      "mask": "遮罩",
+      "size_mode": "尺寸对齐"
+    },
+    "outputs": {
+      "image": "图像"
+    },
+    "ui": {}
+  },
+  "QG_ChannelMerge": {
+    "title": "通道合并",
+    "description": "把 R、G、B 合成一张图，可选写入 Alpha 第四通道。",
+    "inputs": {
+      "red": "红",
+      "green": "绿",
+      "blue": "蓝",
+      "alpha": "Alpha",
+      "fill": "填充值",
+      "keep_alpha": "保留透明通道"
+    },
+    "outputs": {
+      "image": "图像"
+    },
+    "ui": {}
+  },
+  "QG_ChannelSplit": {
+    "title": "通道拆分",
+    "description": "把图像拆成 R、G、B 单通道图与 Alpha 遮罩。",
+    "inputs": {
+      "image": "图像"
+    },
+    "outputs": {
+      "red": "红",
+      "green": "绿",
+      "blue": "蓝",
+      "alpha": "Alpha"
+    },
+    "ui": {}
+  },
+  "QG_LatentScale": {
+    "title": "Latent 缩放",
+    "description": "按倍率、指定像素宽高或长边缩放 Latent，不解码图像。",
+    "inputs": {
+      "latent": "Latent",
+      "mode": "模式",
+      "scale_by": "倍率",
+      "width": "宽",
+      "height": "高",
+      "long_side": "长边",
+      "upscale_method": "插值",
+      "align_latent": "对齐格数"
+    },
+    "outputs": {
+      "latent": "Latent",
+      "width": "宽",
+      "height": "高"
+    },
+    "ui": {}
+  },
+  "QG_LatentCrop": {
+    "title": "Latent 裁剪",
+    "description": "按像素或归一化坐标裁剪 Latent，支持收缩与补黑边。",
+    "inputs": {
+      "latent": "Latent",
+      "x": "X",
+      "y": "Y",
+      "width": "宽",
+      "height": "高",
+      "coordinate_mode": "坐标单位",
+      "out_of_bounds": "越界处理",
+      "align_latent": "对齐格数"
+    },
+    "outputs": {
+      "latent": "Latent",
+      "width": "宽",
+      "height": "高"
+    },
+    "ui": {}
+  },
+  "QG_TextCondition": {
+    "title": "文本条件判断",
+    "description": "按包含、相等、前后缀或正则判断文本，输出布尔值。",
+    "inputs": {
+      "text": "文本",
+      "pattern": "匹配内容",
+      "mode": "判断方式",
+      "case_sensitive": "区分大小写",
+      "invert": "反转结果"
+    },
+    "outputs": {
+      "boolean": "布尔"
+    },
+    "ui": {}
+  },
+  "QG_SaveVideo": {
+    "title": "保存视频",
+    "description": "把图像批次编码为 MP4/MKV/WebM 视频并保存。",
+    "inputs": {
+      "images": "图像",
+      "filename_prefix": "文件名前缀",
+      "fps": "帧率",
+      "format": "容器",
+      "codec": "编码",
+      "crf": "画质"
+    },
+    "outputs": {
+      "path": "路径"
+    },
+    "ui": {}
+  },
+  "QG_AspectRatioScale": {
+    "title": "按宽高比缩放",
+    "description": "按指定宽高比把图像和遮罩缩放或裁切到目标尺寸，并输出原始尺寸与最终宽高。",
+    "inputs": {
+      "aspect_ratio": "宽高比",
+      "proportional_width": "比例宽",
+      "proportional_height": "比例高",
+      "fit": "缩放模式",
+      "method": "采样方法",
+      "round_to_multiple": "倍数取整",
+      "scale_to_side": "缩放到边",
+      "scale_to_length": "缩放到长度",
+      "background_color": "背景颜色",
+      "image": "图像",
+      "mask": "遮罩"
+    },
+    "outputs": {
+      "image": "图像",
+      "mask": "遮罩",
+      "original_size": "原始大小",
+      "width": "宽",
+      "height": "高"
+    },
+    "ui": {}
+  },
+  "QG_KandinskyUpscale": {
+    "title": "Kandinsky SR2 超分",
+    "description": "Kandinsky ImageSR 2.0 单步生成式超分，支持 1/2/4/8/16 倍放大，模型与 VAE 直接在下拉框选择。",
+    "inputs": {
+      "image": "图像",
+      "model": "模型",
+      "precision": "精度",
+      "vae": "VAE",
+      "scale_factor": "倍率",
+      "creativity": "创造力",
+      "overlap": "重叠",
+      "tile_batch": "分块批量",
+      "decode_mode": "解码模式"
+    },
+    "outputs": {
+      "image": "图像"
+    },
+    "ui": {}
+  },
+  "QG_KandinskyMaskedDual": {
+    "title": "Kandinsky SR2 遮罩双创造力",
+    "description": "遮罩内低创造力忠实重建、遮罩外高创造力补细节的 Kandinsky 超分，边界羽化融合。",
+    "inputs": {
+      "image": "图像",
+      "mask": "遮罩",
+      "model": "模型",
+      "precision": "精度",
+      "vae": "VAE",
+      "scale_factor": "倍率",
+      "base_creativity": "基础创造力",
+      "protect_creativity": "保护创造力",
+      "feather": "羽化",
+      "overlap": "重叠",
+      "tile_batch": "分块批量"
+    },
+    "outputs": {
+      "image": "图像"
+    },
+    "ui": {}
+  },
+  "QG_BackgroundRemove": {
+    "title": "一键抠图",
+    "description": "单节点背景移除：下拉选模型，输出前景遮罩与透明底图。",
+    "inputs": {
+      "image": "图像",
+      "model": "模型",
+      "resolution": "分辨率"
+    },
+    "outputs": {
+      "rgba": "透明图像",
+      "mask": "遮罩"
     },
     "ui": {}
   }
