@@ -4215,5 +4215,247 @@
             "negative": "Prompt négatif",
             "latent": "Latent"
         }
+    },
+    "Flux3PromptBuilderKJ": {
+        "title": "Générateur de prompts FLUX.3 (KJ)",
+        "inputs": {
+            "image": "Image d'entrée",
+            "references": "Documents de référence",
+            "import_caption": "Importer le titre",
+            "bboxes": "Ensemble de boîtes englobantes"
+        },
+        "widgets": {
+            "width": "Largeur",
+            "height": "Hauteur",
+            "prompt": "Prompt (texte)",
+            "elements_data": "Données des éléments",
+            "bg_brightness": "Luminosité de l'arrière-plan",
+            "import_mode": "Mode d'importation"
+        },
+        "outputs": {
+            "prompt": "Prompt (texte)",
+            "preview": "Aperçu",
+            "bboxes": "Ensemble de boîtes englobantes",
+            "width": "Largeur",
+            "height": "Hauteur",
+            "upsampler_input": "Entrée d'agrandissement"
+        },
+        "description": "\n Constructeur de disposition visuelle pour FLUX.3 : les cadres sont joints au prompt sous forme de tableau JSON, la grille allant de 0 à 1000.  \n Dessinez les cadres sur le canvas de sortie et attribuez à chacun un ID et une description. Utilisez <ID> dans le prompt pour référencer un ID et associer les mots au cadre correspondant.  \n Utilisez les images de référence (aux mêmes dimensions que les images de référence fournies par le modèle, ref_1 prioritaire) : chaque image de référence possède son propre canvas (sélecteur de vue dans la barre d'outils). Les cadres dessinés sur une image de référence indiquent la position des objets qu'elle contient ; sélectionnez le cadre, passez en mode sortie et redessinez-le pour placer l'objet à cet endroit. Les cadres présents uniquement sur l'image de référence seront supprimés, ceux présents uniquement sur l'image de sortie seront créés.  \n Les commandes du canvas sont identiques à celles du constructeur Ideogram 4 ; un clic droit liste tous les cadres du canvas actuel."
+    },
+    "Flux3BoxReconcileKJ": {
+        "title": "Ajustement des boîtes englobantes FLUX.3 (KJ)",
+        "inputs": {
+            "caption": "Texte de légende",
+            "prompt": "Prompt (texte)"
+        },
+        "outputs": {
+            "prompt": "Prompt (texte)"
+        },
+        "description": "Réinsère les boîtes englobantes de l'utilisateur dans le mode boîtes de l'interpolateur de prompt ; réponse : les boîtes englobantes sont redistribuées sous de nouveaux ID, en récupérant les ID du modèle d'origine (également référencés par les <ID> dans le texte de légende), l'utilisateur conservant ses coordonnées exactes conformes à la description de l'interpolateur, et les lignes ajoutées ne sont suivies que si elles sont correctement formatées et référencées dans le texte de légende."
+    },
+    "ImageCompareKJ": {
+        "title": "Comparaison d'images (KJ)",
+        "inputs": {
+            "images": "Image",
+            "mask": "Masque"
+        },
+        "widgets": {
+            "fps": "Fréquence d'images"
+        },
+        "description": "Comparaison interactive d'images et de vidéos.\n Modes : **curseur** (Maj + glisser pour faire pivoter), **rectangle**, **différence**, **bascule** et **masque**.  \n Jusqu'à 4 entrées sont prises en charge, la première servant d'image de référence. Après connexion des nœuds « Charger l'image » et « Charger la vidéo », un aperçu est disponible avant l'exécution.  \n Les lots et les vidéos multiples sont lus en synchronisation, image par image, avec une qualité maximale H.264 et une avance rapide par image ; les images seules restent fixes.  \n Un masque optionnel (première image) affiche l'image comparée dans les zones blanches."
+    },
+    "InsertLatentToIndex": {
+        "title": "Insérer le Latent à l'index",
+        "inputs": {
+            "source": "Source (Latent)",
+            "destination": "Cible"
+        },
+        "widgets": {
+            "index": "Index (position)"
+        },
+        "description": "Insère un Latent à la position indiquée dans le lot de Latents du modèle d'origine."
+    },
+    "MossImagePromptWeight": {
+        "title": "Pondération du prompt MOSS Image",
+        "inputs": {
+            "model": "Modèle"
+        },
+        "widgets": {
+            "text": "Texte",
+            "strength": "Intensité"
+        },
+        "outputs": {
+            "model": "Modèle",
+            "conditioning": "Condition"
+        },
+        "description": "Applique une pondération du prompt par jeton pour MOSS-Image en mettant à l'échelle les valeurs d'attention, de la même façon que la pondération du prompt Krea2. Utilisez (word:-1) pour supprimer un concept et (word:1.5) pour accentuer un concept — cette méthode s'applique à l'encodeur Qwen3.5, contrairement à la pondération classique. Sortie : modèle + condition ; connectez les deux au sampler. Sur les versions de ComfyUI qui prennent en charge la condition de biais d'attention, l'accentuation dépend de la condition et la pondération n'est ajustée que pour les poids inférieurs à 1."
+    },
+    "MossImagePromptBuilderKJ": {
+        "title": "Générateur de prompts MOSS Image (KJ)",
+        "inputs": {
+            "image": "Image d'entrée",
+            "import_json": "Importer JSON",
+            "bboxes": "Ensemble de boîtes englobantes"
+        },
+        "widgets": {
+            "width": "Largeur",
+            "height": "Hauteur",
+            "prompt": "Prompt (texte)",
+            "elements_data": "Données des éléments",
+            "style_palette_data": "Données de palette de style",
+            "bg_brightness": "Luminosité de l'arrière-plan",
+            "import_mode": "Mode d'importation",
+            "output_format": "Format de sortie"
+        },
+        "outputs": {
+            "prompt": "Prompt (texte)",
+            "preview": "Aperçu",
+            "bboxes": "Ensemble de boîtes englobantes",
+            "width": "Largeur",
+            "height": "Hauteur"
+        },
+        "description": "Constructeur de disposition visuelle pour MOSS-Image : le texte du prompt est converti en un JSON de disposition contenant le texte descriptif de la scène ainsi qu'un élément par cadre (objet/étiquette de texte, texte descriptif, contenu textuel à rendre, boîte englobante en pixels absolus depuis le centre du canvas). S'il n'y a aucun cadre, le texte du prompt original est renvoyé tel quel.\n Dessinez les cadres sur le canvas ; sélectionnez-en un pour définir son étiquette, son texte descriptif, (pour le texte) le contenu exact à rendre, ainsi que les étiquettes et la palette optionnelles. Les lignes de méta-données/canvas/synthèse de la palette sont des champs de synthèse facultatifs. La largeur/hauteur doit correspondre aux dimensions de génération : les cadres sont en pixels absolus.\n Pondération du prompt : écrivez « weight » dans le texte descriptif de n'importe quelle valeur (par ex. « write: weight ») et connectez la sortie du prompt au champ de texte de Pondération du prompt MOSS-Image ; la pondération est alors appliquée et les marques supprimées.\n Désactivez l'upsampler de prompt lorsque vous utilisez une disposition, car il réécrit ces dispositions."
+    },
+    "TensorLoopOpen": {
+        "title": "Ouvrir la boucle de tenseurs",
+        "inputs": {
+            "mode": "Mode (sélection)",
+            "initial_value": "Valeur initiale"
+        },
+        "outputs": {
+            "flow_control": "Contrôle de flux",
+            "previous_value": "Valeur précédente",
+            "accumulated_count": "Compteur cumulé",
+            "current_iteration": "Itération actuelle"
+        },
+        "description": "Ouvre une boucle pour collecter les sorties. Deux modes pris en charge :  \n - Nombre d'itérations : exécute un nombre fixe d'itérations  \n - Nombre total d'images : continue jusqu'à ce que le cumul atteigne le nombre d'images visé  \n Transmet le contrôle de flux → TensorLoopClose. Utilisez « Valeur précédente » comme entrée de génération et connectez la sortie générée à TensorLoopClose. Traité.  \n Prend en charge les types IMAGE, MASK et Latent."
+    },
+    "TensorLoopClose": {
+        "title": "Fermer la boucle de tenseurs",
+        "inputs": {
+            "flow_control": "Contrôle de flux",
+            "processed": "Traité",
+            "overlap": "Taux de chevauchement",
+            "stop": "Mot d'arrêt"
+        },
+        "widgets": {
+            "accumulate": "Cumul"
+        },
+        "outputs": {
+            "output": "Sortie"
+        },
+        "description": "Ferme la boucle ouverte par TensorLoopOpen.\n Connexions :\n - le contrôle de flux provenant de TensorLoopOpen\n - Traité : la sortie générée par cette itération\n Prend en charge les types IMAGE, MASK et Latent"
+    },
+    "_AccumulateNode": {
+        "title": "Accumulation",
+        "inputs": {
+            "to_add": "À ajouter",
+            "accumulation": "Valeur cumulée"
+        }
+    },
+    "_WhileLoopOpen": {
+        "title": "Ouvrir la boucle While",
+        "widgets": {
+            "condition": "Condition (booléenne)"
+        },
+        "outputs": {
+            "FLOW_CONTROL": "Contrôle de flux"
+        }
+    },
+    "_WhileLoopClose": {
+        "title": "Fermer la boucle While",
+        "inputs": {
+            "flow_control": "Contrôle de flux",
+            "condition": "Condition (booléenne)"
+        }
+    },
+    "_IntOperations": {
+        "title": "Opérations sur les entrées",
+        "widgets": {
+            "operation": "Opération"
+        },
+        "outputs": {
+            "INT": "Entrée",
+            "BOOLEAN": "Booléen"
+        }
+    },
+    "_AccumulationToImageBatch": {
+        "title": "Cumuler vers le lot",
+        "inputs": {
+            "accumulation": "Valeur cumulée"
+        },
+        "widgets": {
+            "overlap_frames": "Nombre d'images de chevauchement",
+            "overlap_mode": "Mode de chevauchement"
+        },
+        "outputs": {
+            "result": "Résultat"
+        },
+        "description": "Concatène plusieurs tenseurs Image/Masque ou dictionnaires Latent en un seul lot."
+    },
+    "_ConditionalSelect": {
+        "title": "Sélection conditionnelle",
+        "inputs": {
+            "value_if_true": "Valeur lorsque la condition est vraie",
+            "value_if_false": "Valeur lorsque la condition est fausse"
+        },
+        "widgets": {
+            "condition": "Condition (booléenne)"
+        },
+        "outputs": {
+            "result": "Résultat"
+        },
+        "description": "La valeur est « when » quand la condition « return » est vraie, et « otherwise » quand elle est fausse. L'évaluation est paresseuse, donc seule la branche sélectionnée est résolue."
+    },
+    "_ImageAccumStatePack": {
+        "title": "Empaqueter l'état d'accumulation d'images",
+        "inputs": {
+            "remaining": "Quantité restante",
+            "accum": "Valeur cumulée",
+            "previous_value": "Valeur précédente",
+            "count": "Quantité",
+            "open_node_id": "ID du nœud d'ouverture",
+            "total_frames": "Nombre total d'images"
+        },
+        "widgets": {
+            "prev_accumulated_count": "Quantité cumulée précédente",
+            "blend_overlap": "Chevauchement de fusion"
+        },
+        "outputs": {
+            "loop_state": "État de la boucle",
+            "should_continue": "Continuer"
+        },
+        "description": "Convertit l'état de la boucle empaqueté en un dictionnaire unique pour la valeur_initiale 0 de Ouvrir la boucle de tenseurs."
+    },
+    "_ImageAccumStateUnpack": {
+        "title": "Dépaqueter l'état d'accumulation d'images",
+        "inputs": {
+            "loop_state": "État de la boucle"
+        },
+        "outputs": {
+            "remaining": "Quantité restante",
+            "accumulation": "Valeur cumulée",
+            "previous_value": "Valeur précédente",
+            "accumulated_count": "Compteur cumulé",
+            "count": "Quantité",
+            "open_node_id": "ID du nœud d'ouverture",
+            "total_frames": "Nombre total d'images"
+        },
+        "description": "Dépaquette l'état de la boucle depuis Ouvrir la boucle de tenseurs."
+    },
+    "_BatchOps": {
+        "title": "Opérations par lot",
+        "inputs": {
+            "batch": "Lot",
+            "batch_b": "Lot B"
+        },
+        "widgets": {
+            "operation": "Opération",
+            "amount": "Quantité"
+        },
+        "outputs": {
+            "output": "Sortie"
+        },
+        "description": "Opérations de découpage, de recadrage et de concaténation par lot."
     }
 }

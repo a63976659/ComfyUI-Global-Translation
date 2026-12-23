@@ -1,0 +1,599 @@
+{
+    "QG_Translate": {
+        "title": "LLM 번역",
+        "description": "대형 언어 모델 API를 호출해 번역하며, DeepSeek, Kimi, Qwen, GLM, SiliconFlow, OpenRouter, 로컬 Ollama 등 모든 OpenAI 호환 인터페이스를 지원합니다. 서비스 제공자(주소 / 모델 / Key)는 설정 → QG 도구에서 일괄 관리하고 여러 개를 저장할 수 있으며, 노드에서는 이름만 고릅니다. Key는 이 컴퓨터의 ComfyUI/user 폴더에 저장되므로 플러그인 폴더에도 워크플로 파일에도 비밀키가 들어가지 않습니다. 번역에 실패하면 기본적으로 원문을 그대로 넘겨 이미지 생성을 막지 않습니다(오류로 종료하도록 바꿀 수 있음). 같은 문장은 캐시되어 반복 실행해도 요금이 중복 부과되지 않습니다. SAM 3 같은 감지 모델은 영어만 인식하므로 기본 출력 언어는 영어입니다.",
+        "widgets": {
+            "text": "텍스트",
+            "provider": "서비스 제공자",
+            "to_lang": "출력 언어",
+            "from_lang": "원본 언어",
+            "api_url": "인터페이스 주소",
+            "model": "모델",
+            "api_key": "API 키",
+            "if_fail": "번역 실패 시",
+            "The text to translate. Type it here or wire a text output in (right-click the field to convert it to an input).": "번역할 텍스트입니다. 여기에 직접 입력하거나 상위 노드의 텍스트를 이 포트에 연결하세요(필드를 마우스 우클릭하면 입력 포트로 변환할 수 있음).",
+            "Which service to call. A plain name uses that provider's default model; an entry like 'DeepSeek/deepseek-reasoner' picks one specific model. The list is the built-in vendors plus every provider you saved in the settings panel; all of them speak the OpenAI chat format.": "어떤 서비스 항목을 호출할지 선택합니다. 목록 = 기본 내장 제공업체 + 설정 → QG 도구에서 추가한 항목입니다. 서비스 이름만 적으면 그 서비스의 기본 모델을 쓰고, '서비스/모델' 형식으로 적으면 특정 모델을 지정한 것이 됩니다. 주소·모델·Key는 모두 설정 패널의 해당 항목을 따릅니다.",
+            "The language to translate into. English is the default because detection models like SAM 3 read English.": "어떤 언어로 번역할지 선택합니다. 기본값은 영어입니다 — SAM 3 같은 감지 모델은 영어만 인식하기 때문입니다.",
+            "The language the text is in. auto lets the model tell for itself; pin it when the text is short and ambiguous.": "원문이 어떤 언어인지 지정합니다. auto로 두면 모델이 스스로 판단하며, 원문이 짧고 모호할 때는 직접 지정하는 것이 좋습니다.",
+            "The chat/completions address. Empty uses the picked provider's own address; filled, it overrides - this is the custom door to any other vendor.": "시스템 설정으로 옮겨졌으므로 보통 비워 두면 됩니다. 기존 워크플로에 값이 남아 있으면 그 값이 우선 적용됩니다.",
+            "The model name on that service. Empty uses the picked provider's default.": "시스템 설정으로 옮겨졌으므로 보통 비워 두면 됩니다. 기존 워크플로에 값이 남아 있으면 그 값이 우선 적용됩니다.",
+            "Leave empty and put the key in config.json under ComfyUI/user/ComfyUI-QG-Multipack/ (set it in the settings panel). What you type here is NOT saved into the workflow JSON - it only lasts for this session, so a file you share never carries a secret. Local Ollama needs no key.": "시스템 설정으로 옮겨졌으므로 보통 비워 두면 됩니다. Key는 ComfyUI/user/ComfyUI-QG-Multipack/config.json에 저장되며, 플러그인 폴더와 워크플로 어디에도 비밀키가 들어가지 않습니다. 여기에 입력한 내용은 이번 세션에만 유효하고 워크플로에 기록되지 않습니다.",
+            "When the API cannot be reached or refuses. Output original: the run goes on with the text as it is. Stop the run: the workflow stops here with the vendor's message.": "API에 연결할 수 없거나 요청이 거부될 때의 처리 방법입니다. 원문 출력: 실행을 계속하며 텍스트를 그대로 넘깁니다. 실행 종료: 워크플로가 여기서 멈추고 서비스 제공자의 오류 메시지를 표시합니다."
+        },
+        "outputs": {
+            "text": "텍스트"
+        },
+        "inputs": {
+            "text": "텍스트",
+            "provider": "서비스 제공자",
+            "to_lang": "출력 언어",
+            "from_lang": "원본 언어",
+            "api_url": "인터페이스 주소",
+            "model": "모델",
+            "api_key": "API 키",
+            "if_fail": "번역 실패 시"
+        }
+    },
+    "QG_PromptTranslate": {
+        "title": "프롬프트 번역",
+        "description": "프롬프트를 영어(또는 다른 출력 언어)로 번역한 뒤 바로 텍스트 인코더로 넘깁니다. 원문은 왼쪽 입력 포트으로 들어오며 노드에는 텍스트 상자가 표시되지 않습니다 — 프롬프트는 보통 상위 노드가 만듭니다. 번역 서비스 = 바이두 채널 2개 + 설정 패널에서 등록한 모든 OpenAI 호환 서비스입니다. 바이두는 appid와 키 한 쌍만 있으면 되고(문자당 과금, 무료 사용량 제공), '바이두 번역(대형 모델)'은 프롬프트를 더 정확히 번역해 쉼표 구문 구조와 괄호 가중치를 유지하며, 가입하지 않았으면 일반 바이두 채널로 자동 대체됩니다. 원본 언어는 자동으로 판단합니다(중국어 문자가 포함되면 중국어, 순수 ASCII면 영어로 간주). 출력 언어가 원본 언어와 같으면 요청을 보내지 않고 그대로 건너뜁니다. 번역에 실패하면 콘솔에 경고 한 줄을 남기고 원문을 넘기며 워크플로는 중단되지 않습니다. 같은 텍스트는 캐시되어 반복 실행해도 요금이 중복 부과되지 않습니다.",
+        "inputs": {
+            "source_text": "원본 텍스트",
+            "target_language": "출력 언어",
+            "translate_service": "번역 서비스",
+            "auto_unload": "VRAM 자동 해제",
+            "seed": "랜덤 시드"
+        },
+        "widgets": {
+            "source_text": "원본 텍스트",
+            "target_language": "출력 언어",
+            "translate_service": "번역 서비스",
+            "auto_unload": "VRAM 자동 해제",
+            "seed": "랜덤 시드"
+        },
+        "outputs": {
+            "translated_text": "프롬프트 출력"
+        }
+    },
+    "QG_ImageToPrompt": {
+        "title": "이미지 역추론 프롬프트",
+        "description": "이미지 한 장을 주면 비전 모델로 그것을 재현할 수 있는 프롬프트를 역추론합니다. 규칙은 설정 → QG 도구 → 프롬프트 규칙에서 관리하며(추가·삭제·수정 가능, 기본 항목도 변경 가능) 출력 형태를 결정합니다: 픽셀 단위 서술은 200~400자의 긴 단락, Tag 태그 흐름은 가중치가 포함된 쉼표 태그 30~60개, 자연어 짧은 서술은 60~90단어 영어 단락(SDXL / Flux용), 이미지 편집 지시는 user prompt와 함께 편집 지시 한 줄, 영상 동작 프롬프트는 첫 프레임 서술 + 움직임으로 출력합니다. 비전 서비스는 '서비스 제공자/모델' 형식으로 고르고, 주소와 Key는 설정 → QG 도구 → API 서비스 제공자에서 가져오며 워크플로 파일에는 비밀키가 남지 않습니다. 한 서비스에 여러 모델을 등록할 수 있고 드롭다운에 하나씩 표시됩니다. 이미지는 긴 변을 1024로 압축한 뒤 전송하고, batch는 프레임마다 독립적으로 역추론하며, 병합 텍스트는 ---로 구분하고, 다른 출력 포트에 프레임별 목록을 담습니다. 실행 중에는 노드 아래에 수신된 텍스트가 실시간으로 표시되므로 마냥 기다릴 필요가 없습니다. 서비스가 어떤 파라미터를 지원하지 않으면 자동으로 낮춰 재시도하고, 사고 체인은 요청과 출력 양쪽에서 각각 한 번씩 끕니다.",
+        "inputs": {
+            "image": "이미지",
+            "rule": "규칙 프리셋",
+            "custom_rule": "사용자 정의 규칙",
+            "custom_rule_content": "사용자 정의 규칙 내용",
+            "user_prompt": "추가 요구사항",
+            "vlm_service": "비전 서비스",
+            "auto_unload": "VRAM 자동 해제",
+            "seed": "랜덤 시드"
+        },
+        "widgets": {
+            "rule": "규칙 프리셋",
+            "custom_rule": "사용자 정의 규칙",
+            "custom_rule_content": "사용자 정의 규칙 내용",
+            "user_prompt": "추가 요구사항",
+            "vlm_service": "비전 서비스",
+            "auto_unload": "VRAM 자동 해제",
+            "seed": "랜덤 시드"
+        }
+    },
+    "QG_PromptOptimize": {
+        "title": "프롬프트 최적화",
+        "description": "투박한 프롬프트를 넣으면 바로 이미지 생성에 쓸 수 있는 프롬프트가 나옵니다. 규칙은 설정 → QG 도구 → 프롬프트 규칙의 '프롬프트 최적화 규칙' 페이지에서 관리합니다: 확장-범용은 소재를 바꾸지 않고 주체·의상·구도·환경·광선·화질을 보강하고, 다듬기-정제는 중복 제거와 순서 조정만 하며 새 요소를 더하지 않고, 확장-디테일 질감은 소재와 빛과 그림자의 미세 묘사를 집중하고, 재작성-영어는 쉼표 구문으로 출력해 SDXL / Flux에 넣습니다. 원문은 텍스트 상자에 입력하거나 상위 노드의 텍스트 출력을 연결합니다(두 경로가 합쳐집니다). 실행 중에는 노드 아래에 모델이 이미 출력한 텍스트가 실시간으로 표시됩니다. 괄호 가중치 (word:1.2), [word], LoRA 태그 <lora:name:0.8>은 그대로 보존됩니다 — 규칙에 명시하고 출력 단에서 한 번 더 보호합니다. LLM 서비스는 '서비스 제공자' 또는 '서비스 제공자/모델' 형식으로 고르며, 주소와 Key는 설정 → QG 도구 → API 서비스 제공자에서 가져오고 워크플로 파일에는 비밀키가 남지 않습니다. 순수 텍스트 작업이라 어떤 대화 모델이든 실행할 수 있습니다. 실패하면 원본을 그대로 출력하지 않고 바로 오류를 내어, 하류에서 최적화된 줄 오해하는 일이 없도록 합니다.",
+        "inputs": {
+            "extra_text": "다른 경로 텍스트",
+            "text": "원문 입력",
+            "rule": "규칙 프리셋",
+            "custom_rule": "사용자 정의 규칙",
+            "custom_rule_content": "사용자 정의 규칙 내용",
+            "llm_service": "LLM 서비스",
+            "auto_unload": "VRAM 자동 해제",
+            "seed": "랜덤 시드"
+        },
+        "widgets": {
+            "text": "원문 입력",
+            "rule": "규칙 프리셋",
+            "custom_rule": "사용자 정의 규칙",
+            "custom_rule_content": "사용자 정의 규칙 내용",
+            "llm_service": "LLM 서비스",
+            "auto_unload": "VRAM 자동 해제",
+            "seed": "랜덤 시드",
+            "extra_text": "다른 경로 텍스트"
+        }
+    },
+    "QG_MaskByName": {
+        "title": "텍스트로 마스크 만들기",
+        "description": "문장 하나로 대상(예: '빨간 재킷', '그 강아지')을 설명하면 SAM 3가 이미지에서 해당하는 물체를 찾아 마스크와 투명 배경 누끼를 출력하고, 노드에 색을 입힌 미리보기를 바로 표시합니다. 아무것도 찾지 못하면 기본적으로 오류를 내고 파이프라인을 종료합니다(빈 마스크를 출력하고 계속 실행하도록 바꿀 수 있음). 감지는 ComfyUI 기본 제공 SAM3_Detect 노드를 재사용하며, SAM 3 체크포인트는 노드 드롭다운에서 바로 고릅니다(sam3.1_multiplex_fp16.safetensors, models/checkpoints에 배치). 노드 내부에서 로드하므로 체크포인트 로더를 따로 놓을 필요도, CLIP를 별도로 다운로드할 필요도 없습니다. '찾기'는 이 노드만 실행하므로 마스크를 먼저 확인한 뒤 전체 그림을 돌릴 수 있습니다. 여러 개 일치하면 모두 병합하거나 가장 큰 것만 선택할 수 있고, 마스크 안에서 대상에 속하지 않은 잔여 노이즈를 자동으로 제거하며(면적 비율 조정 가능), 내부 구멍 메우기·외부 확장·가장자리 연화를 지원합니다. 작은 물체를 찾지 못하면 '확신도'를 낮춰 다시 시도해 보세요.",
+        "inputs": {
+            "image": "이미지",
+            "The picture to search.": "검색할 이미지입니다.",
+            "checkpoint": "체크포인트",
+            "name": "이름",
+            "several": "여러 일치",
+            "grow": "외부 확장",
+            "soften": "연화",
+            "if_nothing": "못 찾았을 때",
+            "preview": "미리보기",
+            "drop_small": "잔여 덩어리 제거",
+            "small_size": "잔여 덩어리 면적",
+            "threshold": "확신도",
+            "fill_holes": "구멍 메우기",
+            "free_vram": "VRAM 해제"
+        },
+        "widgets": {
+            "checkpoint": "체크포인트",
+            "name": "이름",
+            "several": "여러 일치",
+            "grow": "외부 확장",
+            "soften": "연화",
+            "if_nothing": "못 찾았을 때",
+            "preview": "미리보기",
+            "drop_small": "잔여 덩어리 제거",
+            "small_size": "잔여 덩어리 면적",
+            "threshold": "확신도",
+            "fill_holes": "구멍 메우기",
+            "free_vram": "VRAM 해제",
+            "The SAM 3 checkpoint: sam3.1_multiplex_fp16.safetensors, in models/checkpoints (or any checkpoints folder added through extra_model_paths.yaml). Loaded inside this node - no Checkpoint Loader needed. The file's text reader does the name reading; no separate CLIP.": "SAM 3 체크포인트: sam3.1_multiplex_fp16.safetensors(models/checkpoints, 또는 extra_model_paths.yaml에 설정한 checkpoints 폴더에 배치). 노드 내부에서 로드하므로 체크포인트 로더가 필요 없고, 파일에 들어 있는 텍스트 리더가 이름 읽기를 담당하므로 별도의 CLIP이 필요하지 않습니다.",
+            "What to find, in a few plain words: \"the dog\", \"the red jacket\". For several things, put a comma between the names.": "무엇을 찾을지 평범한 단어 몇 개로 적습니다. 예: '그 강아지', '빨간 재킷'. 여러 물체를 찾으려면 쉼표로 구분하세요.",
+            "When more than one thing matches: mask all of them joined, or only the biggest one.": "여러 물체가 일치할 때: 모두 합쳐 하나의 마스크로 만들거나 면적이 가장 큰 하나만 선택합니다.",
+            "Pixels to grow the mask past the thing's edge. 0 keeps the exact outline.": "마스크를 바깥쪽으로 몇 픽셀 확장할지입니다. 0이면 정확한 윤곽을 유지합니다.",
+            "Soften the mask's edge by this many pixels. 0 keeps a hard edge.": "마스크 가장자리를 몇 픽셀 연화할지입니다. 0이면 하드 엣지를 유지합니다.",
+            "When nothing matches the name. Stop the run: the workflow stops here with a message, and nothing after this node runs. Empty mask: the run goes on with a mask of nothing.": "아무것도 일치하지 않을 때의 처리 방법입니다. 실행 종료: 워크플로가 여기서 멈추고 메시지를 표시하며 이 노드 이후는 실행하지 않습니다. 빈 마스크: 실행을 계속하며 완전히 검은 마스크를 출력합니다.",
+            "Show what was found, tinted and outlined, on this node. Off skips writing the preview file to the temp folder.": "노드에서 색을 입히고 외곽선을 그린 검색 결과를 표시합니다. 끄면 임시 미리보기 파일 작성을 생략할 수 있습니다.",
+            "Remove stray white specks the search sometimes leaves next to the thing - small separate islands in the mask that are not part of it. The biggest piece always stays.": "검색이 가끔 대상 옆에 남기는 작은 흰 반점을 제거합니다 — 마스크 안에서 따로 떨어져 나간, 대상에 속하지 않은 섬입니다. 면적이 가장 큰 덩어리는 항상 유지됩니다.",
+            "How small a separate piece must be to count as a stray speck: a percent of the biggest piece's area. Only used when drop_small is on.": "얼마나 작아야 잔여 노이즈로 보는지: 가장 큰 덩어리 면적의 백분율로 계산합니다. '잔여 덩어리 제거'가 켜진 경우에만 적용됩니다.",
+            "How sure SAM 3 must be that something matches the name. Lower it when a small thing is missed. Raise it when it picks up something that is not the thing.": "SAM 3가 '일치'로 판정하는 데 필요한 최소 확신도입니다. 작은 물체를 놓치면 낮추고, 대상이 아닌 것을 포함시켰다면 높이세요.",
+            "Fill gaps that lie fully inside the mask, like the spots segmentation leaves in hair or cloth. On gives a solid shape.": "마스크 내부에 완전히 갇힌 빈틈(분할이 머리칼이나 천에 남기기 쉬운 구멍)을 메웁니다. 켜면 알찬 형태가 됩니다.",
+            "Take SAM 3 out of the graphics card's memory right after the search. Turn it on in a workflow that loads a big model after this node; off keeps the next search a little faster.": "검색이 끝나자마자 SAM 3를 VRAM에서 해제합니다. 이후에 대형 모델을 로드해야 하는 워크플로에서는 켜 두는 것이 좋으며, 끄면 다음 검색이 조금 더 빠릅니다."
+        },
+        "outputs": {
+            "mask": "마스크",
+            "cut_out": "누끼",
+            "found": "찾은 개수"
+        }
+    },
+    "QG_FaceRectify": {
+        "title": "QG 얼굴 자동 보정",
+        "description": "기울어지거나 상하좌우가 뒤집힌 얼굴 사진을 자동으로 바로잡습니다. 절차: 먼저 0°/90°/180°/270° 네 방향으로 얼굴을 감지해 올바른 방향을 찾습니다(가로·세로 촬영이 뒤집힌 문제 해결). 이후 5점 얼굴 랜드마크의 좌우 눈 중심을 잇는 선으로 기울기 각도를 계산하고 이미지 중심으로 회전시킵니다(Lanczos4, 가장자리 복제 패딩으로 검은 모서리 없음). 회전 후 중앙 크롭으로 원본 크기로 되돌리고, 기울기 각도에 따라 네 변에서 회전으로 생긴 흐린 가장자리를 잘라 냅니다(자르기량 = 변 길이 × 각도^0.8 ÷ 100 ÷ 가장자리 크롭, 가장자리 크롭이 클수록 적게 자름). 따라서 살짝 기울었을 때 최종 크기가 원본보다 약간 작아집니다. 얼굴을 감지하지 못하거나 모델이 없거나 예외가 생기면 원본 이미지를 그대로 통과시키고 파이프라인을 중단하지 않습니다. dlib과 팩에 내장된 shape_predictor_5_face_landmarks.dat 모델에 의존합니다.",
+        "inputs": {
+            "image": "이미지",
+            "enable_fix": "보정 켜기",
+            "edge_trim": "가장자리 크롭"
+        },
+        "widgets": {
+            "enable_fix": "보정 켜기",
+            "edge_trim": "가장자리 크롭"
+        },
+        "outputs": {
+            "image": "보정된 이미지"
+        }
+    },
+    "QG_BiRefNet": {
+        "title": "QG BiRefNet 배경 제거",
+        "description": "BiRefNet 이진 이미지 분할 모델로 고정밀 누끼를 뽑아 내며, 머리카락이나 반투명 가장자리 처리에 좋습니다. 절차: 이미지를 모델 추론 해상도(정사각형, 32 배수)로 축소해 전경 확률을 추론한 뒤 다시 원본 크기로 되돌립니다. 이어서 민감도 게인, 가우시안 블러, 마스크 오프셋(Max/MinFilter 침식·팽창), 선택적 반전, 선택적 전경 정제를 순서대로 적용하고, 마지막으로 배경 유형에 따라 투명 RGBA 또는 단색 배경 합성 이미지를 출력합니다. 출력은 세 경로: IMAGE(누끼 결과), MASK(단채널 마스크), MASK_IMAGE(마스크의 3채널 시각화). 모델 탐색 순서: models/RMBG/BiRefNet/ 공유 캐시(ComfyUI-RMBG 플러그인과 호환) → extra_model_paths.yaml로 마운트한 BiRefNet·RMBG 카테고리 폴더. 마운트된 라이브러리의 ZhengPeng7 공식 네이밍 가중치(예: General.safetensors, General-Lite.safetensors)는 해당 변형으로 자동 인식됩니다(두 네이밍은 같은 파일). 모두 없을 때만 HuggingFace에서 공유 캐시로 다운로드합니다.",
+        "inputs": {
+            "image": "이미지",
+            "model": "모델",
+            "sensitivity": "민감도",
+            "mask_blur": "마스크 블러",
+            "mask_offset": "마스크 오프셋",
+            "invert_output": "출력 반전",
+            "refine_foreground": "전경 정제 최적화",
+            "unload_model": "모델 VRAM 해제",
+            "background": "배경 유형",
+            "background_color": "배경색"
+        },
+        "widgets": {
+            "model": "모델",
+            "sensitivity": "민감도",
+            "mask_blur": "마스크 블러",
+            "mask_offset": "마스크 오프셋",
+            "invert_output": "출력 반전",
+            "refine_foreground": "전경 정제 최적화",
+            "unload_model": "모델 VRAM 해제",
+            "background": "배경 유형",
+            "background_color": "배경색"
+        },
+        "outputs": {
+            "IMAGE": "이미지",
+            "MASK": "마스크",
+            "MASK_IMAGE": "마스크 미리보기"
+        }
+    },
+    "QG_Note": {
+        "title": "QG 주석",
+        "description": "캔버스에 두는 메모 / 제목 주석입니다. 순수 표시 노드이며 출력은 전혀 없고 실행 큐에 들어가지 않습니다. 두 번 클릭해 텍스트를 편집하며, 편집 중에는 위쪽 도구 모음에서 글자 크기, 좌·중·우 정렬, 줄 간격, 텍스트 색상, 배경색과 투명도, 둥근 모서리, 외곽선을 조정할 수 있습니다. 중국어는 자동으로 줄이 갈리며, 텍스트 안의 http(s) 링크, www 링크, [[표시 텍스트|URL]] 형식은 클릭 가능한 파란 링크가 됩니다. 마우스 우클릭을 누른 채 좌우로 드래그하면 텍스트와 판을 등배율로 축소·확대하고, 오른쪽 아래 모서리를 끌면 판 크기만 바뀝니다. 우클릭 메뉴에서 노드 고정(고정하면 클릭이 아래 노드로 통과), 텍스트 복사, 배색 프리셋 전환, 스타일 재설정을 할 수 있습니다. 텍스트와 스타일 모두 워크플로와 함께 저장됩니다."
+    },
+    "QG_QwenTextEncode": {
+        "title": "Qwen Image 2.1 텍스트 인코딩",
+        "inputs": {
+            "image_01": "이미지 1",
+            "image_02": "이미지 2",
+            "image_03": "이미지 3",
+            "image_04": "이미지 4",
+            "image_05": "이미지 5",
+            "image_06": "이미지 6",
+            "image_07": "이미지 7",
+            "image_08": "이미지 8",
+            "image_09": "이미지 9",
+            "image_10": "이미지 10",
+            "clip": "clip",
+            "vae": "vae",
+            "mask": "mask",
+            "prompt": "긍정 프롬프트",
+            "negative_prompt": "부정 프롬프트",
+            "latent_width": "Latent 너비",
+            "latent_height": "Latent 높이",
+            "mode": "참고 이미지 크기 모드",
+            "ref_image_size": "참조 이미지 크기"
+        },
+        "widgets": {
+            "prompt": "긍정 프롬프트",
+            "negative_prompt": "부정 프롬프트",
+            "latent_width": "Latent 너비",
+            "latent_height": "Latent 높이",
+            "mode": "참고 이미지 크기 모드",
+            "ref_image_size": "참조 이미지 크기"
+        }
+    },
+    "QG_QwenRestore": {
+        "title": "Qwen Image 2.1 캔버스 복원",
+        "inputs": {
+            "image": "image",
+            "info": "info"
+        }
+    },
+    "QG_QwenPromptOptimizer": {
+        "title": "Qwen image 2.1 프롬프트 최적화",
+        "inputs": {
+            "图像_01": "이미지 1",
+            "图像_02": "이미지 2",
+            "图像_03": "이미지 3",
+            "图像_04": "이미지 4",
+            "图像_05": "이미지 5",
+            "图像_06": "이미지 6",
+            "图像_07": "이미지 7",
+            "图像_08": "이미지 8",
+            "图像_09": "이미지 9",
+            "图像_10": "이미지 10",
+            "用户提示词": "사용자 프롬프트",
+            "文生图模型": "텍스트-이미지 생성 모델",
+            "图生图模型": "이미지-이미지 생성 모델",
+            "视觉模型": "비전 모델",
+            "输出语言": "출력 언어",
+            "透明背景": "투명 배경",
+            "种子值": "시드 값",
+            "种子模式": "시드 모드",
+            "卸载模型": "모델 언로드"
+        },
+        "widgets": {
+            "用户提示词": "사용자 프롬프트",
+            "文生图模型": "텍스트-이미지 생성 모델",
+            "图生图模型": "이미지-이미지 생성 모델",
+            "视觉模型": "비전 모델",
+            "输出语言": "출력 언어",
+            "透明背景": "투명 배경",
+            "种子值": "시드 값",
+            "种子模式": "시드 모드",
+            "卸载模型": "모델 언로드"
+        }
+    },
+    "QG_IDPhotoParams": {
+        "title": "QG 증명사진 파라미터",
+        "description": "'이 사진을 어떤 모습으로 만들지'를 노드 하나에 모았습니다: 크기, 배경색, 렌더링 방식, 인쇄 dpi. 출력 파라미터 한 경로를 누끼·배경 교체 노드에 연결하고, 계산된 픽셀 너비·높이와 dpi는 따로 뽑아 냅니다 — 배치 노드의 사진 DPI에 이 라인을 그대로 연결하면 되므로 숫자를 손으로 옮겨 적을 필요가 없습니다. 배경색은 드롭다운이며 화면에는 한국어로 표시됩니다. 다른 색이 필요하면 '사용자 정의'를 고른 뒤 색 값을 입력하세요.",
+        "inputs": {
+            "preset": "크기",
+            "bg_color": "배경색",
+            "bg_custom": "사용자 정의 색 값",
+            "bg_color_2": "그라데이션 두 번째 색",
+            "render": "렌더링",
+            "dpi": "DPI",
+            "custom_width": "사용자 정의 너비(custom 전용)",
+            "custom_height": "사용자 정의 높이(custom 전용)"
+        },
+        "widgets": {
+            "preset": "크기",
+            "bg_color": "배경색",
+            "bg_custom": "사용자 정의 색 값",
+            "bg_color_2": "그라데이션 두 번째 색",
+            "render": "렌더링",
+            "dpi": "DPI",
+            "custom_width": "사용자 정의 너비(custom 전용)",
+            "custom_height": "사용자 정의 높이(custom 전용)"
+        },
+        "outputs": {
+            "params": "파라미터",
+            "width": "너비",
+            "height": "높음",
+            "dpi": "DPI"
+        }
+    },
+    "QG_PortraitMatte": {
+        "title": "QG 인물 누끼·배경 교체",
+        "description": "인물을 배경에서 떼어 내 단색 또는 그라데이션 배경으로 교체하고 증명사진 구도로 자릅니다. 크기와 배경색은 '증명사진 파라미터' 노드가 정해 주고, 이 노드는 누끼와 보정 방식만 다룹니다. 누끼에는 onnx 모델을 씁니다: modnet 계열은 빠르고(입력 512), rmbg / birefnet은 느리지만 가장자리가 더 정확하며, 모델을 ComfyUI/models/background_removal에 두면 드롭다운에 나타납니다. 완성 이미지, 목표 크기의 마스크, 긴 변이 600픽셀 이상인 고해상도본을 출력합니다. 배치 입력은 프레임마다 처리하고, 어떤 프레임에서 얼굴을 찾지 못하면 등배율로 축소·확대해 목표 크기에 넣은 뒤 중앙에 배치합니다.",
+        "inputs": {
+            "image": "입력 이미지",
+            "params": "파라미터",
+            "matting_model": "누끼 모델",
+            "face_alignment": "얼굴 정렬",
+            "change_bg_only": "배경만 교체",
+            "crop_only": "자르기만",
+            "head_height": "머리 높이 비율",
+            "top_distance": "상단 거리",
+            "whitening_strength": "피부 미백 강도",
+            "brightness_strength": "밝기 강도",
+            "contrast_strength": "대비 강도",
+            "saturation_strength": "채도 강도",
+            "sharpen_strength": "샤픈 강도"
+        },
+        "widgets": {
+            "params": "파라미터",
+            "matting_model": "누끼 모델",
+            "face_alignment": "얼굴 정렬",
+            "change_bg_only": "배경만 교체",
+            "crop_only": "자르기만",
+            "head_height": "머리 높이 비율",
+            "top_distance": "상단 거리",
+            "whitening_strength": "피부 미백 강도",
+            "brightness_strength": "밝기 강도",
+            "contrast_strength": "대비 강도",
+            "saturation_strength": "채도 강도",
+            "sharpen_strength": "샤픈 강도"
+        },
+        "outputs": {
+            "image": "완성 이미지",
+            "mask": "마스크",
+            "hd": "고해상도 이미지"
+        }
+    },
+    "QG_IDPhotoCrop": {
+        "title": "QG 증명사진 크롭",
+        "description": "인물 사진을 지정 크기의 증명사진으로 자릅니다. 1인치, 미국 비자, 358×441 전자 신분증 등이 프리셋에 들어 있습니다. 눈선을 자동으로 수평으로 맞추고, 얼굴이 화면 너비의 지정 비율을 차지하게 하며, 구도가 맞지 않는 부분은 배경색이나 화면 상단에서 뽑은 색으로 채웁니다. 이미지 전체는 한 번만 리샘플합니다 — 자르기 상자를 원본에서 바로 계산해 어파인 변환 한 번으로 결과를 냅니다. 채워 넣은 영역의 마스크, 보충 여부에 대한 불리언, 실제로 사용한 DPI, 그리고 얼굴 상자·눈선·자르기 상자를 원본 위에 그려 놓은 위치 안내 이미지를 출력해 눈으로 파라미터를 확인할 수 있게 합니다. 배치 입력은 프레임마다 처리하며, 얼굴을 찾지 못한 프레임은 원본을 그대로 넘기지 않고 등배율로 목표 크기에 맞춰 중앙에 배치합니다.",
+        "inputs": {
+            "image": "이미지",
+            "preset": "프리셋 크기",
+            "custom_width": "사용자 정의 너비",
+            "custom_height": "사용자 정의 높이",
+            "unit": "단위",
+            "dpi": "DPI",
+            "face_ratio": "얼굴 크기",
+            "eye_line": "수직 오프셋",
+            "auto_rotate": "얼굴 보정",
+            "face_pick": "얼굴이 여러 개일 때 선택",
+            "max_side": "감지 다운샘플링",
+            "fill_mode": "패딩 모드",
+            "fill_color": "패딩 색상"
+        },
+        "widgets": {
+            "preset": "프리셋 크기",
+            "custom_width": "사용자 정의 너비",
+            "custom_height": "사용자 정의 높이",
+            "unit": "단위",
+            "dpi": "DPI",
+            "face_ratio": "얼굴 크기",
+            "eye_line": "수직 오프셋",
+            "auto_rotate": "얼굴 보정",
+            "face_pick": "얼굴이 여러 개일 때 선택",
+            "max_side": "감지 다운샘플링",
+            "fill_mode": "패딩 모드",
+            "fill_color": "패딩 색상"
+        },
+        "outputs": {
+            "image": "크롭 후 이미지",
+            "mask": "마스크 확장",
+            "filled": "확장 여부",
+            "dpi": "DPI",
+            "guide": "위치 안내 이미지"
+        }
+    },
+    "QG_PhotoSheet": {
+        "title": "QG 사진 배치",
+        "description": "사진을 인화지 크기에 맞춰 빈틈없이 배치합니다. 인화지 너비·높이(센티미터), 해상도, 안전 여백, 사진 간격을 입력하면, 들어갈 만큼만 중앙 정렬로 균등 간격을 두고 배치합니다. 인화지, 여백, 간격은 센티미터 단위이고 외곽선과 글자 크기는 픽셀 단위입니다 — 파라미터 이름에 명시되어 있습니다. 사진이 들어가지 않으면 빈 종이를 주지 않고 실제 수치를 보여 주며 바로 오류를 냅니다. 배치 입력은 프레임마다 인화지를 하나씩 출력합니다. 자르기 표시를 그리거나 아래에 설명 한 줄을 넣는 옵션을 켤 수 있습니다.",
+        "inputs": {
+            "image": "이미지",
+            "paper_w": "인화지 너비",
+            "paper_h": "인화지 높이",
+            "dpi": "해상도",
+            "margin": "안전 여백",
+            "spacing": "사진 간격",
+            "border": "외곽선",
+            "cut_marks": "자르기 모서리 표시",
+            "auto_orient": "자동 가로·세로",
+            "caption": "설명 텍스트",
+            "font": "글꼴",
+            "font_size": "글자 크기",
+            "auto_fit": "자동 축소",
+            "photo_dpi": "사진 DPI"
+        },
+        "widgets": {
+            "paper_w": "인화지 너비",
+            "paper_h": "인화지 높이",
+            "dpi": "해상도",
+            "margin": "안전 여백",
+            "spacing": "사진 간격",
+            "border": "외곽선",
+            "cut_marks": "자르기 모서리 표시",
+            "auto_orient": "자동 가로·세로",
+            "caption": "설명 텍스트",
+            "font": "글꼴",
+            "font_size": "글자 크기",
+            "auto_fit": "자동 축소",
+            "photo_dpi": "사진 DPI"
+        },
+        "outputs": {
+            "sheet": "배치 이미지",
+            "columns": "열 수",
+            "rows": "행 수",
+            "total": "총 장 수"
+        }
+    },
+    "QG_IDCardSheet": {
+        "title": "QG 신분증 인쇄면 배치",
+        "description": "기울게 촬영한 카드를 바로잡아 용지에 배치합니다. 앞면(그리고 선택으로 뒷면) 이미지 + 마스크를 주면, 노드가 마스크로 네 귀퉁이를 찾아 왜곡을 펴 정면 이미지로 만들고, 둥근 모서리와 그림자를 더한 뒤 센티미터 기준으로 용지 중앙에 배치합니다. 한 면만 쓴다면 뒷면의 두 라인을 모두 제거하세요.",
+        "inputs": {
+            "front_image": "앞면 이미지",
+            "front_mask": "앞면 마스크",
+            "paper_w": "용지 너비(cm)",
+            "paper_h": "용지 높이(cm)",
+            "dpi": "인쇄 dpi",
+            "gap": "간격(cm)",
+            "card_w": "카드 너비(cm)",
+            "card_h": "카드 높이(cm)",
+            "corner_pct": "둥근 모서리(%)",
+            "rotate_180": "180° 회전",
+            "shadow_offset": "그림자 오프셋(mm)",
+            "shadow_blur": "그림자 블러(mm)",
+            "shadow_opacity": "그림자 불투명도",
+            "auto_contrast": "자동 대비",
+            "auto_tone": "자동 톤",
+            "grayscale": "흑백",
+            "bg_color": "배경색",
+            "back_image": "뒷면 이미지",
+            "back_mask": "뒷면 마스크"
+        },
+        "widgets": {
+            "paper_w": "용지 너비(cm)",
+            "paper_h": "용지 높이(cm)",
+            "dpi": "인쇄 dpi",
+            "gap": "간격(cm)",
+            "card_w": "카드 너비(cm)",
+            "card_h": "카드 높이(cm)",
+            "corner_pct": "둥근 모서리(%)",
+            "rotate_180": "180° 회전",
+            "shadow_offset": "그림자 오프셋(mm)",
+            "shadow_blur": "그림자 블러(mm)",
+            "shadow_opacity": "그림자 불투명도",
+            "auto_contrast": "자동 대비",
+            "auto_tone": "자동 톤",
+            "grayscale": "흑백",
+            "bg_color": "배경색"
+        },
+        "outputs": {
+            "image": "이미지"
+        }
+    },
+    "QG_Watermark": {
+        "title": "QG 대각 워터마크",
+        "description": "어떤 이미지에든 대각 방향으로 텍스트 워터마크를 타일처럼 얕힙니다. 글꼴 탐지는 사진 배치 노드와 같은 로직을 사용하며, 이 컴퓨터에서 실제로 읽을 수 있는 글꼴만 드롭다운에 표시합니다.",
+        "inputs": {
+            "image": "이미지",
+            "text": "워터마크 텍스트",
+            "font": "워터마크 글꼴",
+            "size": "글자 크기(px)",
+            "color": "색상",
+            "opacity": "불투명도",
+            "spacing": "간격(px)",
+            "angle": "각도"
+        },
+        "widgets": {
+            "text": "워터마크 텍스트",
+            "font": "워터마크 글꼴",
+            "size": "글자 크기(px)",
+            "color": "색상",
+            "opacity": "불투명도",
+            "spacing": "간격(px)",
+            "angle": "각도"
+        },
+        "outputs": {
+            "image": "이미지"
+        }
+    },
+    "QG_DualColorPicker": {
+        "title": "QG 2색 선택기",
+        "description": "색상 모드와 주색·보조색 두 경로를 고르면 세 개의 문자열을 출력해 하류 노드에서 쓰게 합니다. 모드 값은 영어로 저장됩니다: solid(단색) / vertical_gradient(상하 그라데이션) / radial_gradient(중앙 그라데이션). 색 값은 모두 소문자 #rrggbb로 통일되며, #rgb, # 접두사가 없는 형태, 투명도가 포함된 8자리, RGB 튜플 모두 받아들이고, 잘못된 값이면 기본색으로 대체합니다. 두 색 컨트롤을 클릭하면 팔레트가 뜨며, 색 값을 직접 입력해도 됩니다.",
+        "inputs": {
+            "mode": "모드",
+            "primary_color": "주색",
+            "secondary_color": "보조색"
+        },
+        "widgets": {
+            "mode": "모드",
+            "primary_color": "주색",
+            "secondary_color": "보조색"
+        },
+        "outputs": {
+            "mode": "모드",
+            "primary_color": "주색",
+            "secondary_color": "보조색"
+        }
+    },
+    "QG_ColorConvert": {
+        "title": "QG 색상 변환",
+        "description": "여러 표기법의 색상 문자열을 목표 형식으로 변환합니다. 입력은 #이 있거나 없는 16진수(3자리는 자동 확장), RGB 정수, HSL 백분율, 0-1 부동소수점을 지원하며, 전각 쉼표와 괄호도 받아들이고, 해석에 실패하면 흰색으로 대체합니다. 출력은 두 경로입니다: 문자열은 선택한 형식으로 변환한 결과이고, 색상 컨트롤은 항상 정규화된 소문자 #rrggbb입니다. 드롭다운 값은 #HEX / HEX / RGB / HSL 원문을 유지하며(저장값과 API는 그대로), 화면에는 설명이 달린 형식 이름을 표시합니다.",
+        "inputs": {
+            "color": "색 값",
+            "format": "변환 후"
+        },
+        "widgets": {
+            "color": "색 값",
+            "format": "변환 후"
+        },
+        "outputs": {
+            "string": "문자열",
+            "color_control": "색상 컨트롤"
+        }
+    },
+    "QG_CustomColor": {
+        "title": "QG 사용자 정의 색상",
+        "description": "너비와 높이로 단색 또는 그라데이션 배경 이미지를 만들어 출력합니다. 모드 드롭다운은 단색 / 상하 그라데이션 / 중앙 그라데이션이며(저장값은 영어 solid / vertical_gradient / radial_gradient로 2색 선택기와 같은 체계), 색상1 / 색상2는 색 막대를 클릭하면 팔레트가 뜹니다. 축소·확대가 그라데이션 진행률 또는 반경을 조절하고(100이 표준, 0은 특별한 의미, 100을 넘으면 두 색 사이로 제한), 입자는 grayscale 노이즈를 얹습니다. 잘못된 색 값은 각각의 기본색으로 대체합니다.",
+        "inputs": {
+            "width": "너비",
+            "height": "높이",
+            "mode": "모드",
+            "color1": "색상1",
+            "color2": "색상2",
+            "scale": "축소·확대",
+            "grain": "그레인"
+        },
+        "widgets": {
+            "width": "너비",
+            "height": "높이",
+            "mode": "모드",
+            "color1": "색상1",
+            "color2": "색상2",
+            "scale": "축소·확대",
+            "grain": "그레인"
+        },
+        "outputs": {
+            "image": "이미지"
+        }
+    },
+    "QG_DominantColor": {
+        "title": "QG 주색 추출",
+        "description": "이미지 전체에서 가장 많이 쓰인 색을 세어 대문자 #RRGGBB 문자열로 출력합니다. 절차: 다운샘플 배율로 LANCZOS 축소 → 검은 가장자리/흰 가장자리 픽셀 제거(평균 밝기 <15 또는 >240, 전부가 제거되면 전체로 대체) → 색상 허용 오차에 따라 각 채널을 양자화해 버킷으로 분리 → 픽셀이 가장 많은 버킷 선택(빈도가 같으면 밝기가 더 높은 것). 배치 이미지에서는 첫 프레임만 사용하며, 허용 오차가 0이면 원색 단위로 셉니다. Goohaitools의 'Guhai - 주색 추출' 규격을 참고한 독립 구현입니다(GPL-3.0, 업스트림 소스 코드 복사 없음).",
+        "inputs": {
+            "image": "이미지",
+            "downsample": "다운샘플 배율",
+            "tolerance": "색상 허용 오차"
+        },
+        "widgets": {
+            "downsample": "다운샘플 배율",
+            "tolerance": "색상 허용 오차"
+        },
+        "outputs": {
+            "hex": "주색 HEX"
+        }
+    },
+    "QG_FaceAlign": {
+        "title": "QG 얼굴 정렬",
+        "description": "대상 이미지의 얼굴을 참조 이미지에 맞춥니다. 얼굴 면적 비율로 전체 이미지를 축소·확대하고, 눈선 각도 차이만큼 회전시키며(끄기 가능), 대상 얼굴 중심을 참조 얼굴 중심에 정렬한 뒤 참조 이미지 크기로 잘라 냅니다. 참조 이미지를 연결하지 않으면 대상 이미지를 그림 중심 기준으로 수평만 맞춥니다. 얼굴이 여러 개면 그림 중심에서 가장 가까운 하나를 씁니다. 채움 모드는 회전이나 캔버스 확장으로 생긴 빈 영역의 배경색(사용자 지정 색상, 또는 네 변의 픽셀에 적응하는 테두리 색)을 결정합니다. 얼굴을 찾지 못하면 대상 이미지를 그대로 반환합니다. 얼굴 감지는 이 팩의 _face_helpers를 재사용합니다: mediapipe를 우선하고, 모델이 없으면 face_landmarker.task를 필요할 때 자동 다운로드하며, mediapipe가 없으면 OpenCV Haar로 대체합니다. Goohaitools의 'Guhai - 얼굴 정렬' 규격을 참고한 독립 구현입니다(GPL-3.0, 업스트림 소스 코드 복사 없음).",
+        "inputs": {
+            "target_image": "대상 이미지",
+            "reference_image": "참고 이미지",
+            "confidence": "얼굴 신뢰도",
+            "angle_align": "각도 정렬",
+            "fill_mode": "패딩 모드",
+            "custom_fill_color": "사용자 정의 채우기 색"
+        },
+        "widgets": {
+            "confidence": "얼굴 신뢰도",
+            "angle_align": "각도 정렬",
+            "fill_mode": "패딩 모드",
+            "custom_fill_color": "사용자 정의 채우기 색"
+        },
+        "outputs": {
+            "image": "이미지"
+        }
+    }
+}

@@ -1,0 +1,1411 @@
+{
+    "BananaGrokImageSafePyNode": {
+        "title": "Узел безопасности изображений BananaGrok",
+        "description": ""
+    },
+    "BananaGrokVideoSafePyNode": {
+        "title": "Узел безопасности видео BananaGrok",
+        "description": ""
+    },
+    "TEHappyHVideoSafePyNode": {
+        "title": "Узел безопасности видео TEHappyH",
+        "description": ""
+    },
+    "WanVideoEnhanceAVideo": {
+        "title": "Wan Video: улучшение видео",
+        "widgets": {
+            "weight": "Вес",
+            "start_percent": "Начальный процент",
+            "end_percent": "Конечный процент"
+        },
+        "outputs": {
+            "feta_args": "feta_args"
+        },
+        "description": "https://github.com/NUS-HPC-AI-Lab/Enhance-A-Video"
+    },
+    "WanVideoSetBlockSwap": {
+        "title": "Wan Video: настройка обмена блоками",
+        "inputs": {
+            "model": "Модель",
+            "block_swap_args": "Параметры обмена блоками"
+        },
+        "outputs": {
+            "model": "Модель"
+        },
+        "description": ""
+    },
+    "WanVideoSetRadialAttention": {
+        "title": "Wan Video: настройка радиального внимания",
+        "inputs": {
+            "model": "Модель"
+        },
+        "widgets": {
+            "dense_attention_mode": "Режим плотного внимания",
+            "dense_blocks": "Плотные блоки",
+            "dense_vace_blocks": "Плотные блоки VACE",
+            "dense_timesteps": "Плотные временные шаги",
+            "decay_factor": "Фактор затухания",
+            "block_size": "Размер блока"
+        },
+        "outputs": {
+            "model": "Модель"
+        },
+        "description": "Настраивает параметры радиального внимания; плотное внимание означает обычное внимание."
+    },
+    "WanVideoBlockList": {
+        "title": "Wan Video: список блоков",
+        "widgets": {
+            "blocks": "Блок"
+        },
+        "outputs": {
+            "block_list": "Список блоков"
+        },
+        "description": "Список блоков через запятую для применения обмена блоками. Можно использовать диапазоны, например '0-5' или '0,2,3-5'. Подключается ко входу dense_blocks узла 'WanVideoSetRadialAttention'."
+    },
+    "WanVideoTextEncodeCached": {
+        "title": "Wan Video: текстовое кодирование (кэш)",
+        "inputs": {
+            "model_name": "Название модели",
+            "extender_args": "Параметры расширителя"
+        },
+        "widgets": {
+            "precision": "Точность вычислений",
+            "positive_prompt": "Положительный промпт",
+            "negative_prompt": "Отрицательный промпт",
+            "quantization": "Квантование",
+            "use_disk_cache": "Использовать дисковый кэш",
+            "device": "Устройство"
+        },
+        "outputs": {
+            "text_embeds": "Текстовые эмбеддинги двух промптов",
+            "negative_text_embeds": "Текстовые эмбеддинги только отрицательного промпта (для NAG)",
+            "positive_prompt": "Положительный промпт с результатом расширения"
+        },
+        "description": "Кодирует текстовые промпты в текстовые эмбеддинги. Узел загружает T5 и полностью выгружает его после завершения, не занимая VRAM или оперативную память. Если промпт уже кэширован, T5 не загружается. Отрицательный выход используется для NAG и содержит только эмбеддинги отрицательного промпта. Кроме того, можно подключить модель Qwen LLM, чтобы расширить положительный промпт с помощью одного из исходных шаблонов Wan или пользовательского системного промпта."
+    },
+    "WanVideoTextEncode": {
+        "title": "Wan Video: текстовое кодирование",
+        "inputs": {
+            "t5": "t5",
+            "model_to_offload": "Модель для выгрузки"
+        },
+        "widgets": {
+            "positive_prompt": "Положительный промпт",
+            "negative_prompt": "Отрицательный промпт",
+            "force_offload": "Принудительная выгрузка",
+            "use_disk_cache": "Использовать дисковый кэш",
+            "device": "Устройство"
+        },
+        "outputs": {
+            "text_embeds": "Текстовые эмбеддинги"
+        },
+        "description": "Кодирует текстовые промпты в текстовые эмбеддинги. Для обхода базовых промптов можно ввести несколько промптов, разделённых символом '|'; они будут равномерно распределены по длительности видео."
+    },
+    "WanVideoTextEncodeSingle": {
+        "title": "Wan Video: кодирование одного текста",
+        "inputs": {
+            "t5": "t5",
+            "model_to_offload": "Модель для выгрузки"
+        },
+        "widgets": {
+            "prompt": "Промпт",
+            "force_offload": "Принудительная выгрузка",
+            "use_disk_cache": "Использовать дисковый кэш",
+            "device": "Устройство"
+        },
+        "outputs": {
+            "text_embeds": "Текстовые эмбеддинги"
+        },
+        "description": "Кодирует текстовый промпт в текстовые эмбеддинги."
+    },
+    "WanVideoApplyNAG": {
+        "title": "Wan Video: применение NAG",
+        "inputs": {
+            "original_text_embeds": "Исходные текстовые эмбеддинги",
+            "nag_text_embeds": "Текстовые эмбеддинги NAG"
+        },
+        "widgets": {
+            "nag_scale": "Масштаб NAG",
+            "nag_tau": "NAG tau",
+            "nag_alpha": "Прозрачность NAG",
+            "inplace": "На месте"
+        },
+        "outputs": {
+            "text_embeds": "Текстовые эмбеддинги"
+        },
+        "description": "Добавляет эмбеддинги NAG-промпта к исходным эмбеддингам промпта: 'https://github.com/ChenDarYen/Normalized-Attention-Guidance'."
+    },
+    "WanVideoTextEmbedBridge": {
+        "title": "Wan Video: мост текстовых эмбеддингов",
+        "inputs": {
+            "positive": "Положительный промпт",
+            "negative": "Отрицательный промпт"
+        },
+        "outputs": {
+            "text_embeds": "Текстовые эмбеддинги"
+        },
+        "description": "Мост между штатными текстовыми эмбеддингами ComfyUI и текстовыми эмбеддингами WanVideoWrapper."
+    },
+    "WanVideoClipVisionEncode": {
+        "title": "Wan Video: кодирование CLIP Vision",
+        "inputs": {
+            "clip": "Модель CLIP",
+            "image_1": "Изображение 1",
+            "image_2": "Изображение 2",
+            "negative_image": "Отрицательное изображение"
+        },
+        "widgets": {
+            "strength_1": "Интенсивность 1",
+            "strength_2": "Интенсивность 2",
+            "crop": "Обрезка",
+            "combine_embeds": "Объединять эмбеддинги",
+            "force_offload": "Принудительная выгрузка",
+            "tiles": "Блоки",
+            "ratio": "Пропорция"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": ""
+    },
+    "WanVideoRealisDanceLatents": {
+        "title": "Wan Video: Latent танца Realis",
+        "inputs": {
+            "ref_latent": "Опорный Latent",
+            "smpl_latent": "SMPL Latent",
+            "hamer_latent": "HAMER Latent"
+        },
+        "widgets": {
+            "pose_cond_start_percent": "Начальный процент условия позы",
+            "pose_cond_end_percent": "Конечный процент условия позы"
+        },
+        "outputs": {
+            "add_cond_latents": "Добавить Latent условия"
+        },
+        "description": ""
+    },
+    "WanVideoAddStandInLatent": {
+        "title": "Wan Video: добавление замещающего Latent",
+        "inputs": {
+            "embeds": "Эмбеддинги",
+            "ip_image_latent": "Latent IP-изображения"
+        },
+        "widgets": {
+            "freq_offset": "Смещение частоты"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": ""
+    },
+    "WanVideoAddBindweaveEmbeds": {
+        "title": "Wan Video: добавление эмбеддингов Bindweave",
+        "inputs": {
+            "embeds": "Эмбеддинги",
+            "reference_latents": "Опорный Latent",
+            "ref_masks": "Опорная маска",
+            "qwenvl_embeds_pos": "Положительные эмбеддинги QwenVL",
+            "qwenvl_embeds_neg": "Отрицательные эмбеддинги QwenVL"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения",
+            "image_embed_preview": "Предпросмотр эмбеддингов изображения",
+            "mask_preview": "Предпросмотр маски"
+        },
+        "description": ""
+    },
+    "TextImageEncodeQwenVL": {
+        "title": "Кодирование текста и изображения QwenVL",
+        "inputs": {
+            "clip": "CLIP",
+            "image": "Изображение"
+        },
+        "widgets": {
+            "prompt": "Промпт"
+        },
+        "outputs": {
+            "qwenvl_embeds": "Эмбеддинги QwenVL"
+        },
+        "description": ""
+    },
+    "WanVideoAddMTVMotion": {
+        "title": "Wan Video: добавление движения MTV",
+        "inputs": {
+            "embeds": "Эмбеддинги",
+            "mtv_crafter_motion": "Движение MTV Crafter"
+        },
+        "widgets": {
+            "strength": "Интенсивность",
+            "start_percent": "Начальный процент",
+            "end_percent": "Конечный процент"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": ""
+    },
+    "WanVideoAddStoryMemLatents": {
+        "title": "Wan Video: добавление Latent памяти истории",
+        "inputs": {
+            "vae": "VAE",
+            "embeds": "Эмбеддинги",
+            "memory_images": "Изображения памяти"
+        },
+        "widgets": {
+            "rope_negative_offset": "Отрицательное смещение RoPE",
+            "rope_negative_offset_frames": "Кадры отрицательного смещения RoPE"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": ""
+    },
+    "WanVideoSVIProEmbeds": {
+        "title": "Wan Video: эмбеддинги SVIPro",
+        "inputs": {
+            "anchor_samples": "Якорная выборка",
+            "prev_samples": "Предыдущая выборка"
+        },
+        "widgets": {
+            "num_frames": "Количество кадров",
+            "motion_latent_count": "Количество Latent движения"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": ""
+    },
+    "WanVideoImageToVideoEncode": {
+        "title": "Wan Video: кодирование изображения в видео",
+        "inputs": {
+            "vae": "VAE",
+            "clip_embeds": "Эмбеддинги CLIP",
+            "start_image": "Начальное изображение",
+            "end_image": "Конечное изображение",
+            "control_embeds": "Управляющие эмбеддинги",
+            "temporal_mask": "Временные маски",
+            "extra_latents": "Дополнительный Latent",
+            "add_cond_latents": "Добавить Latent условия",
+            "empty_frame_pad_image": "Изображение для заполнения пустых кадров"
+        },
+        "widgets": {
+            "width": "Ширина",
+            "height": "Высота",
+            "num_frames": "Количество кадров",
+            "noise_aug_strength": "Интенсивность усиления шума",
+            "start_latent_strength": "Интенсивность начального Latent",
+            "end_latent_strength": "Интенсивность конечного Latent",
+            "force_offload": "Принудительная выгрузка",
+            "fun_or_fl2v_model": "Модель Fun или FL2V",
+            "tiled_vae": "Блочный VAE",
+            "augment_empty_frames": "Дополнять пустые кадры"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": ""
+    },
+    "WanVideoAnimateEmbeds": {
+        "title": "Wan Video: эмбеддинги анимации",
+        "inputs": {
+            "vae": "VAE",
+            "clip_embeds": "Эмбеддинги CLIP",
+            "ref_images": "Опорное изображение",
+            "pose_images": "Изображение позы",
+            "face_images": "Изображения лица",
+            "bg_images": "Фоновое изображение",
+            "mask": "Маска",
+            "start_ref_image": "Начальное опорное изображение",
+            "transition_video": "Переходное видео",
+            "prefix_frames": "Кадры префикса"
+        },
+        "widgets": {
+            "width": "Ширина",
+            "height": "Высота",
+            "num_frames": "Количество кадров",
+            "force_offload": "Принудительная выгрузка",
+            "frame_window_size": "Размер окна кадров",
+            "colormatch": "Сопоставление цвета",
+            "pose_strength": "Сила позы",
+            "face_strength": "Интенсивность лица",
+            "tiled_vae": "Блочный VAE",
+            "Prefix & Transition Video by wuwukasi(bilibili)": "Префикс и переходное видео (от wuwukasi (bilibili))"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": ""
+    },
+    "WanVideoUniLumosEmbeds": {
+        "title": "Wan Video: эмбеддинги UniLumos",
+        "inputs": {
+            "foreground_latents": "Latent переднего плана",
+            "background_latents": "Фоновый Latent"
+        },
+        "widgets": {
+            "width": "Ширина",
+            "height": "Высота",
+            "num_frames": "Количество кадров"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": ""
+    },
+    "WanVideoEmptyEmbeds": {
+        "title": "Wan Video: пустые эмбеддинги",
+        "inputs": {
+            "control_embeds": "Управляющие эмбеддинги",
+            "extra_latents": "Дополнительный Latent"
+        },
+        "widgets": {
+            "width": "Ширина",
+            "height": "Высота",
+            "num_frames": "Количество кадров"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": ""
+    },
+    "WanVideoAddExtraLatent": {
+        "title": "Wan Video: добавление дополнительного Latent",
+        "inputs": {
+            "embeds": "Эмбеддинги",
+            "extra_latents": "Дополнительный Latent"
+        },
+        "widgets": {
+            "latent_index": "Индекс Latent"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": ""
+    },
+    "WanVideoAddLucyEditLatents": {
+        "title": "Wan Video: добавление Latent редактирования Lucy",
+        "inputs": {
+            "embeds": "Эмбеддинги",
+            "extra_latents": "Дополнительный Latent"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": ""
+    },
+    "WanVideoMiniMaxRemoverEmbeds": {
+        "title": "Wan Video: эмбеддинги удаления MiniMax",
+        "inputs": {
+            "latents": "Latent",
+            "mask_latents": "Маска Latent"
+        },
+        "widgets": {
+            "width": "Ширина",
+            "height": "Высота",
+            "num_frames": "Количество кадров"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": ""
+    },
+    "WanVideoPhantomEmbeds": {
+        "title": "Wan Video: фантомные эмбеддинги",
+        "inputs": {
+            "phantom_latent_1": "Фантомный Latent 1",
+            "phantom_latent_2": "Фантомный Latent 2",
+            "phantom_latent_3": "Фантомный Latent 3",
+            "phantom_latent_4": "Фантомный Latent 4",
+            "vace_embeds": "Эмбеддинги VACE"
+        },
+        "widgets": {
+            "num_frames": "Количество кадров",
+            "phantom_cfg_scale": "Масштабирование фантомного CFG",
+            "phantom_start_percent": "Начальный процент фантома",
+            "phantom_end_percent": "Процент окончания фантома"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": ""
+    },
+    "WanVideoControlEmbeds": {
+        "title": "Wan Video: управляющие эмбеддинги",
+        "inputs": {
+            "latents": "Latent",
+            "fun_ref_image": "Опорное изображение Fun"
+        },
+        "widgets": {
+            "start_percent": "Начальный процент",
+            "end_percent": "Конечный процент"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": ""
+    },
+    "WanVideoAddControlEmbeds": {
+        "title": "Wan Video: добавление управляющих эмбеддингов",
+        "inputs": {
+            "embeds": "Эмбеддинги",
+            "latents": "Latent",
+            "fun_ref_image": "Опорное изображение Fun"
+        },
+        "widgets": {
+            "start_percent": "Начальный процент",
+            "end_percent": "Конечный процент"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": ""
+    },
+    "WanVideoAddPusaNoise": {
+        "title": "Wan Video: добавление шума Pusa",
+        "inputs": {
+            "embeds": "Эмбеддинги"
+        },
+        "widgets": {
+            "noise_multipliers": "Множитель шума",
+            "noisy_steps": "Количество шагов с шумом"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": "Добавляет множители шума для Latent и временных шагов при использовании flowmatch_pusa."
+    },
+    "WanVideoSLG": {
+        "title": "Wan Video: SLG",
+        "widgets": {
+            "blocks": "Блок",
+            "start_percent": "Начальный процент",
+            "end_percent": "Конечный процент"
+        },
+        "outputs": {
+            "slg_args": "Параметры SLG"
+        },
+        "description": "Пропускать безусловную обработку выбранных блоков."
+    },
+    "WanVideoVACEEncode": {
+        "title": "Wan Video: кодирование VACE",
+        "inputs": {
+            "vae": "VAE",
+            "input_frames": "Входной кадр",
+            "ref_images": "Опорное изображение",
+            "input_masks": "Входная маска",
+            "prev_vace_embeds": "Предыдущие эмбеддинги VACE"
+        },
+        "widgets": {
+            "width": "Ширина",
+            "height": "Высота",
+            "num_frames": "Количество кадров",
+            "strength": "Интенсивность",
+            "vace_start_percent": "Начальный процент VACE",
+            "vace_end_percent": "Процент окончания VACE",
+            "tiled_vae": "Блочный VAE"
+        },
+        "outputs": {
+            "vace_embeds": "Эмбеддинги VACE"
+        },
+        "description": ""
+    },
+    "WanVideoContextOptions": {
+        "title": "Wan Video: параметры контекста",
+        "inputs": {
+            "reference_latent": "Опорный Latent"
+        },
+        "widgets": {
+            "context_schedule": "Планирование контекста",
+            "context_frames": "Кадры контекста",
+            "context_stride": "Контекстный шаг (stride)",
+            "context_overlap": "Перекрытие контекста",
+            "freenoise": "Свободный шум",
+            "verbose": "Подробный журнал",
+            "fuse_method": "Метод слияния"
+        },
+        "outputs": {
+            "context_options": "Параметры контекста"
+        },
+        "description": "Параметры контекста Wan Video позволяют разделить видео на контекстные окна и попытаться объединить эти окна, чтобы создавать видео длиннее, чем изначально допускают модель и память."
+    },
+    "WanVideoLoopArgs": {
+        "title": "Wan Video: параметры цикла",
+        "widgets": {
+            "shift_skip": "Пропуск смещения",
+            "start_percent": "Начальный процент",
+            "end_percent": "Конечный процент"
+        },
+        "outputs": {
+            "loop_args": "Параметры цикла"
+        },
+        "description": "Цикл со смещением Latent, показанным на https://github.com/YisuiTT/Mobius/."
+    },
+    "WanVideoExperimentalArgs": {
+        "title": "Wan Video: экспериментальные параметры",
+        "widgets": {
+            "video_attention_split_steps": "Шаги разделения внимания видео",
+            "cfg_zero_star": "CFG-Zero*",
+            "use_zero_init": "Использовать нулевую инициализацию",
+            "zero_star_steps": "Шаги CFG-Zero*",
+            "use_fresca": "Использовать Fresca",
+            "fresca_scale_low": "Нижний масштаб Fresca",
+            "fresca_scale_high": "Верхний масштаб Fresca",
+            "fresca_freq_cutoff": "Частотный срез Fresca",
+            "use_tcfg": "Использовать TCFG",
+            "raag_alpha": "Прозрачность RAAG",
+            "bidirectional_sampling": "Двунаправленное сэмплирование",
+            "temporal_score_rescaling": "Масштабирование временной оценки",
+            "tsr_k": "TSR k",
+            "tsr_sigma": "TSR σ"
+        },
+        "outputs": {
+            "exp_args": "Экспериментальные параметры"
+        },
+        "description": "Экспериментальные возможности."
+    },
+    "WanVideoFreeInitArgs": {
+        "title": "Wan Video: параметры свободной инициализации",
+        "widgets": {
+            "freeinit_num_iters": "Количество итераций FreeInit",
+            "freeinit_method": "Метод свободной инициализации",
+            "freeinit_n": "Параметр n FreeInit",
+            "freeinit_d_s": "Пространственный параметр d_s FreeInit",
+            "freeinit_d_t": "Временной параметр d_t FreeInit"
+        },
+        "outputs": {
+            "freeinit_args": "Параметры свободной инициализации"
+        },
+        "description": "https://github.com/TianxingWu/FreeInit; FreeInit — простой и эффективный метод улучшения временной согласованности видео, генерируемого диффузными моделями."
+    },
+    "WanVideoRoPEFunction": {
+        "title": "Wan Video: функция RoPE",
+        "inputs": {
+            "rope_function": "Функция RoPE"
+        },
+        "widgets": {
+            "ntk_scale_f": "Масштаб частоты NTK",
+            "ntk_scale_h": "Масштаб высоты NTK",
+            "ntk_scale_w": "Масштаб ширины NTK"
+        },
+        "outputs": {
+            "rope_function": "Функция RoPE"
+        },
+        "description": ""
+    },
+    "WanVideoAddTTMLatents": {
+        "title": "Wan Video: добавление TTM Latent",
+        "inputs": {
+            "embeds": "Эмбеддинги",
+            "reference_latents": "Опорный Latent",
+            "mask": "Маска"
+        },
+        "widgets": {
+            "start_step": "Начальный шаг",
+            "end_step": "Конечный шаг"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": "https://github.com/time-to-move/TTM"
+    },
+    "WanVideoDecode": {
+        "title": "Wan Video: декодирование",
+        "inputs": {
+            "vae": "VAE",
+            "samples": "Сэмплы"
+        },
+        "widgets": {
+            "enable_vae_tiling": "Включить плиточный режим VAE",
+            "tile_x": "Блоки по оси X",
+            "tile_y": "Блоки по оси Y",
+            "tile_stride_x": "Шаг блока по оси X",
+            "tile_stride_y": "Шаг блока по оси Y",
+            "normalization": "Нормализация"
+        },
+        "outputs": {
+            "images": "Изображение"
+        },
+        "description": ""
+    },
+    "WanVideoEncodeLatentBatch": {
+        "title": "Wan Video: кодирование пакета Latent",
+        "inputs": {
+            "vae": "VAE",
+            "images": "Изображение"
+        },
+        "widgets": {
+            "enable_vae_tiling": "Включить плиточный режим VAE",
+            "tile_x": "Блоки по оси X",
+            "tile_y": "Блоки по оси Y",
+            "tile_stride_x": "Шаг блока по оси X",
+            "tile_stride_y": "Шаг блока по оси Y"
+        },
+        "outputs": {
+            "samples": "Сэмплы"
+        },
+        "description": "Кодирует пакет изображений по отдельности и создаёт пакет Latent-видео, где каждое видео состоит из одного кадра. Подходит для инициализации I2V, например для инициализации нескольких контекстных окон."
+    },
+    "WanVideoEncode": {
+        "title": "Wan Video: кодирование",
+        "inputs": {
+            "vae": "VAE",
+            "image": "Изображение",
+            "mask": "Маска"
+        },
+        "widgets": {
+            "enable_vae_tiling": "Включить плиточный режим VAE",
+            "tile_x": "Блоки по оси X",
+            "tile_y": "Блоки по оси Y",
+            "tile_stride_x": "Шаг блока по оси X",
+            "tile_stride_y": "Шаг блока по оси Y",
+            "noise_aug_strength": "Интенсивность усиления шума",
+            "latent_strength": "Интенсивность Latent"
+        },
+        "outputs": {
+            "samples": "Сэмплы"
+        },
+        "description": ""
+    },
+    "WanAnimatePlusBernini": {
+        "title": "Wan Animate Plus Bernini",
+        "inputs": {
+            "vae": "VAE",
+            "source_video": "Исходное видео",
+            "reference_video": "Опорное видео",
+            "reference_image_1": "Опорное изображение 1",
+            "reference_image_2": "Опорное изображение 2",
+            "reference_image_3": "Опорное изображение 3",
+            "reference_image_4": "Опорное изображение 4",
+            "reference_image_5": "Опорное изображение 5",
+            "reference_image_6": "Опорное изображение 6",
+            "reference_image_7": "Опорное изображение 7",
+            "reference_image_8": "Опорное изображение 8"
+        },
+        "widgets": {
+            "width": "Ширина",
+            "height": "Высота",
+            "num_frames": "Количество кадров",
+            "ref_max_size": "Максимальный размер опорного изображения",
+            "force_offload": "Принудительная выгрузка",
+            "tiled_vae": "Блочный VAE",
+            "by wuwukasi(bilibili)": "Автор: wuwukasi (bilibili)"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения"
+        },
+        "description": "Контекстное условие Bernini для WanAnimatePlus.\n\nИсходное видео, опорные изображения или опорное видео кодируются с помощью VAE и добавляются к эмбеддингам изображения как дополнительные контекстные Latents.\nМодель Wan добавляет к этим токенам source_id RoPE, разделённый по потокам."
+    },
+    "WanVideoBlockSwap": {
+        "title": "Wan Video: обмен блоками",
+        "widgets": {
+            "blocks_to_swap": "Блоки для обмена",
+            "offload_img_emb": "Выгрузить эмбеддинги изображения",
+            "offload_txt_emb": "Выгрузить эмбеддинги текста",
+            "use_non_blocking": "Использовать неблокирующий режим",
+            "vace_blocks_to_swap": "Блоки VACE для обмена",
+            "prefetch_blocks": "Предзагрузка блоков",
+            "block_swap_debug": "Отладка обмена блоков"
+        },
+        "outputs": {
+            "block_swap_args": "Параметры обмена блоками"
+        },
+        "description": "Настройки обмена блоков, снижают использование VRAM за счёт обмена блоков в память ЦП"
+    },
+    "WanVideoVRAMManagement": {
+        "title": "Wan Video: управление VRAM",
+        "widgets": {
+            "offload_percent": "Процент выгрузки"
+        },
+        "outputs": {
+            "vram_management_args": "Параметры управления VRAM"
+        },
+        "description": "Альтернативный метод выгрузки из DiffSynth-Studio, который снижает использование памяти более агрессивно, чем обмен блоками, но может работать медленнее."
+    },
+    "WanVideoTorchCompileSettings": {
+        "title": "Wan Video: настройки компиляции Torch",
+        "widgets": {
+            "backend": "Бэкенд",
+            "fullgraph": "Полный граф",
+            "mode": "Режим",
+            "dynamic": "Динамический",
+            "dynamo_cache_size_limit": "Ограничение размера кэша Dynamo",
+            "compile_transformer_blocks_only": "Компилировать только блоки Transformer",
+            "dynamo_recompile_limit": "Лимит повторной компиляции Dynamo",
+            "force_parameter_static_shapes": "Принудительные статические формы параметров",
+            "allow_unmerged_lora_compile": "Разрешать компиляцию неслитых LoRA"
+        },
+        "outputs": {
+            "torch_compile_args": "Параметры компиляции Torch"
+        },
+        "description": "Настройки torch.compile. При подключении к загрузчику модели выполняется попытка применить torch.compile к выбранным слоям. Требуется Triton; рекомендуется torch > 2.7.0."
+    },
+    "WanVideoLoraSelect": {
+        "title": "Wan Video: выбор LoRA",
+        "inputs": {
+            "lora": "lora",
+            "blocks": "Блок"
+        },
+        "widgets": {
+            "strength": "Интенсивность",
+            "prev_lora": "Предыдущая LoRA",
+            "low_mem_load": "Загрузка с низким потреблением памяти",
+            "merge_loras": "Объединять LoRA"
+        },
+        "outputs": {
+            "lora": "lora"
+        },
+        "description": "Выбор модели LoRA из ComfyUI/models/loras."
+    },
+    "WanVideoLoraSelectByName": {
+        "title": "Wan Video: выбор LoRA по имени",
+        "inputs": {
+            "blocks": "Блок"
+        },
+        "widgets": {
+            "lora_name": "Имя LoRA",
+            "strength": "Интенсивность",
+            "prev_lora": "Предыдущая LoRA",
+            "low_mem_load": "Загрузка с низким потреблением памяти",
+            "merge_loras": "Объединять LoRA"
+        },
+        "description": ""
+    },
+    "WanVideoLoraSelectMulti": {
+        "title": "Wan Video: выбор нескольких LoRA",
+        "inputs": {
+            "lora_0": "LoRA 0",
+            "lora_1": "LoRA 1",
+            "lora_2": "LoRA 2",
+            "lora_3": "LoRA 3",
+            "lora_4": "LoRA 4",
+            "blocks": "Блок"
+        },
+        "widgets": {
+            "strength_0": "Интенсивность 0",
+            "strength_1": "Интенсивность 1",
+            "strength_2": "Интенсивность 2",
+            "strength_3": "Интенсивность 3",
+            "strength_4": "Интенсивность 4",
+            "prev_lora": "Предыдущая LoRA",
+            "low_mem_load": "Загрузка с низким потреблением памяти",
+            "merge_loras": "Объединять LoRA"
+        },
+        "outputs": {
+            "lora": "lora"
+        },
+        "description": "Выбор модели LoRA из ComfyUI/models/loras."
+    },
+    "WanVideoVACEModelSelect": {
+        "title": "Wan Video: выбор модели VACE",
+        "inputs": {
+            "vace_model": "Модель VACE"
+        },
+        "outputs": {
+            "extra_model": "Дополнительная модель"
+        },
+        "description": "При использовании модели без VACE требуется модель VACE, загружаемая из 'ComfyUI/models/diffusion_models'."
+    },
+    "WanVideoExtraModelSelect": {
+        "title": "Wan Video: выбор дополнительной модели",
+        "inputs": {
+            "extra_model": "Дополнительная модель"
+        },
+        "widgets": {
+            "prev_model": "Предыдущая модель"
+        },
+        "outputs": {
+            "extra_model": "Дополнительная модель"
+        },
+        "description": "Дополнительная модель для загрузки и добавления к основной, например VACE или MTV Crafter, из 'ComfyUI/models/diffusion_models'."
+    },
+    "WanVideoLoraBlockEdit": {
+        "title": "Wan Video: редактирование блоков LoRA",
+        "widgets": {
+            "layer_filter": "Фильтр слоёв"
+        },
+        "outputs": {
+            "blocks": "Изменённая модель LoRA"
+        },
+        "description": ""
+    },
+    "WanVideoSetLoRAs": {
+        "title": "Wan Video: настройка LoRA",
+        "inputs": {
+            "model": "Модель",
+            "lora": "LoRA"
+        },
+        "outputs": {
+            "model": "Модель"
+        },
+        "description": "Применяет веса LoRA непосредственно к линейным слоям модели без объединения LoRA."
+    },
+    "WanVideoSetAttentionModeOverride": {
+        "title": "Wan Video: переопределение режима внимания",
+        "inputs": {
+            "model": "Модель",
+            "attention_mode": "Режим внимания",
+            "blocks": "Блок"
+        },
+        "widgets": {
+            "start_step": "Начальный шаг",
+            "end_step": "Конечный шаг",
+            "verbose": "Подробный журнал"
+        },
+        "outputs": {
+            "model": "Модель"
+        },
+        "description": "Переопределяет режим внимания для модели на определённых шагах (step) и/или диапазонах блоков."
+    },
+    "WanVideoUltraVicoSettings": {
+        "title": "Wan Video: настройки UltraVico",
+        "inputs": {
+            "model": "Модель"
+        },
+        "widgets": {
+            "alpha": "Прозрачность"
+        },
+        "outputs": {
+            "model": "Модель"
+        },
+        "description": "Настраивает параметры UltraVico. Режим внимания всё ещё должен быть sageattn_ultravico; подробнее см. https://github.com/thu-ml/DiT-Extrapolation."
+    },
+    "WanVideoModelLoader": {
+        "title": "Wan Video: загрузчик модели",
+        "inputs": {
+            "model": "Модель",
+            "attention_mode": "Режим внимания",
+            "compile_args": "Параметры компиляции",
+            "block_swap_args": "Параметры обмена блоками"
+        },
+        "widgets": {
+            "base_precision": "Базовая точность",
+            "quantization": "Квантование",
+            "load_device": "Устройство загрузки",
+            "lora": "LoRA",
+            "vram_management_args": "Параметры управления VRAM",
+            "extra_model": "Дополнительная модель",
+            "fantasytalking_model": "Модель FantasyTalking",
+            "multitalk_model": "Модель MultiTalk",
+            "fantasyportrait_model": "Модель FantasyPortrait",
+            "rms_norm_function": "Функция RMS-нормализации"
+        },
+        "outputs": {
+            "model": "Модель"
+        },
+        "description": ""
+    },
+    "WanVideoVAELoader": {
+        "title": "Wan Video: загрузчик VAE",
+        "inputs": {
+            "model_name": "Название модели",
+            "compile_args": "Параметры компиляции"
+        },
+        "widgets": {
+            "precision": "Точность вычислений",
+            "use_cpu_cache": "Использовать кэш CPU",
+            "verbose": "Подробный журнал"
+        },
+        "outputs": {
+            "vae": "VAE"
+        },
+        "description": "Загрузка модели Wan VAE из 'ComfyUI/models/VAE'."
+    },
+    "WanVideoTinyVAELoader": {
+        "title": "Wan Video: загрузчик миниатюрного VAE",
+        "inputs": {
+            "model_name": "Название модели"
+        },
+        "widgets": {
+            "precision": "Точность вычислений",
+            "parallel": "Параллельно"
+        },
+        "outputs": {
+            "vae": "VAE"
+        },
+        "description": "Загрузка модели Wan VAE из 'ComfyUI/models/VAE_approx'."
+    },
+    "LoadWanVideoT5TextEncoder": {
+        "title": "Загрузка текстового энкодера Wan Video T5",
+        "inputs": {
+            "model_name": "Название модели"
+        },
+        "widgets": {
+            "precision": "Точность вычислений",
+            "load_device": "Устройство загрузки",
+            "quantization": "Квантование"
+        },
+        "outputs": {
+            "wan_t5_model": "Модель Wan T5"
+        },
+        "description": "Загрузка модели текстового энкодера Wan из 'ComfyUI/models/LLM'."
+    },
+    "LoadWanVideoClipTextEncoder": {
+        "title": "Загрузка текстового энкодера Wan Video CLIP",
+        "inputs": {
+            "model_name": "Название модели"
+        },
+        "widgets": {
+            "precision": "Точность вычислений",
+            "load_device": "Устройство загрузки"
+        },
+        "outputs": {
+            "wan_clip_vision": "Модель Wan CLIP Vision"
+        },
+        "description": "Загрузка модели Wan CLIP Vision из 'ComfyUI/models/clip_vision'."
+    },
+    "WanVideoSampler": {
+        "title": "Wan Video: сэмплер",
+        "inputs": {
+            "model": "Модель",
+            "image_embeds": "Эмбеддинг изображения",
+            "scheduler": "Планировщик",
+            "text_embeds": "Текстовые эмбеддинги",
+            "samples": "Сэмплы",
+            "feta_args": "Параметры FETA",
+            "context_options": "Параметры контекста",
+            "cache_args": "Параметры кеша",
+            "flowedit_args": "Параметры редактирования потока",
+            "slg_args": "Параметры SLG",
+            "rope_function": "Функция RoPE",
+            "loop_args": "Параметры цикла",
+            "experimental_args": "Экспериментальные параметры",
+            "sigmas": "Уровни шума (Sigmas)",
+            "unianimate_poses": "Позы UniAnimate",
+            "fantasytalking_embeds": "Эмбеддинги FantasyTalking",
+            "uni3c_embeds": "Эмбеддинги Uni3C",
+            "multitalk_embeds": "Эмбеддинги MultiTalk",
+            "freeinit_args": "Параметры FreeInit"
+        },
+        "widgets": {
+            "steps": "Число шагов (steps)",
+            "cfg": "CFG",
+            "shift": "Shift",
+            "seed": "Случайное зерно",
+            "force_offload": "Принудительная выгрузка",
+            "riflex_freq_index": "Индекс частот RiFlex",
+            "denoise_strength": "Сила удаления шума",
+            "batched_cfg": "Пакетный CFG",
+            "start_step": "Начальный шаг",
+            "end_step": "Конечный шаг",
+            "add_noise_to_samples": "Добавлять шум к сэмплам"
+        },
+        "outputs": {
+            "samples": "Сэмплы",
+            "denoised_samples": "Сэмплы после удаления шума"
+        },
+        "description": ""
+    },
+    "WanVideoSamplerFromSettings": {
+        "title": "Wan Video: сэмплер по настройкам",
+        "inputs": {
+            "sampler_inputs": "Входы сэмплера"
+        },
+        "description": "Вспомогательный узел только для более аккуратного вида; других функций нет. Полезен для предпросмотра в реальном времени, поскольку основной узел сэмплера стал перегруженным."
+    },
+    "WanVideoSamplerExtraArgs": {
+        "title": "Wan Video: дополнительные параметры сэмплера",
+        "inputs": {
+            "feta_args": "Параметры FETA",
+            "context_options": "Параметры контекста",
+            "cache_args": "Параметры кеша",
+            "slg_args": "Параметры SLG",
+            "rope_function": "Функция RoPE",
+            "loop_args": "Параметры цикла",
+            "experimental_args": "Экспериментальные параметры",
+            "unianimate_poses": "Позы UniAnimate",
+            "fantasytalking_embeds": "Эмбеддинги FantasyTalking",
+            "uni3c_embeds": "Эмбеддинги Uni3C",
+            "multitalk_embeds": "Эмбеддинги MultiTalk"
+        },
+        "widgets": {
+            "riflex_freq_index": "Индекс частот RiFlex"
+        },
+        "outputs": {
+            "extra_args": "Дополнительные параметры"
+        },
+        "description": ""
+    },
+    "WanVideoSamplerv2": {
+        "title": "Wan Video: сэмплер v2",
+        "inputs": {
+            "model": "Модель",
+            "image_embeds": "Эмбеддинг изображения",
+            "scheduler": "Планировщик",
+            "text_embeds": "Текстовые эмбеддинги",
+            "samples": "Сэмплы",
+            "extra_args": "Дополнительные параметры"
+        },
+        "widgets": {
+            "cfg": "CFG",
+            "seed": "Случайное зерно",
+            "force_offload": "Принудительная выгрузка",
+            "add_noise_to_samples": "Добавлять шум к сэмплам"
+        },
+        "description": ""
+    },
+    "WanVideoScheduler": {
+        "title": "Wan Video: планировщик",
+        "inputs": {
+            "scheduler": "Планировщик",
+            "sigmas": "Уровни шума (Sigmas)"
+        },
+        "widgets": {
+            "steps": "Число шагов (steps)",
+            "shift": "Shift",
+            "start_step": "Начальный шаг",
+            "end_step": "Конечный шаг",
+            "enhance_hf": "Усиление высоких частот (HF)"
+        },
+        "outputs": {
+            "sigmas": "Уровни шума (Sigmas)",
+            "steps": "Число шагов (steps)",
+            "shift": "Shift",
+            "scheduler": "Планировщик",
+            "start_step": "Начальный шаг",
+            "end_step": "Конечный шаг"
+        },
+        "description": ""
+    },
+    "WanVideoSchedulerv2": {
+        "title": "Wan Video: планировщик v2",
+        "inputs": {
+            "scheduler": "Планировщик",
+            "sigmas": "Уровни шума (Sigmas)"
+        },
+        "widgets": {
+            "steps": "Число шагов (steps)",
+            "shift": "Shift",
+            "start_step": "Начальный шаг",
+            "end_step": "Конечный шаг",
+            "enhance_hf": "Усиление высоких частот (HF)"
+        },
+        "outputs": {
+            "scheduler": "Планировщик"
+        },
+        "description": ""
+    },
+    "WanVideoTeaCache": {
+        "title": "Wan Video: TeaCache",
+        "widgets": {
+            "rel_l1_thresh": "Порог rel_l1",
+            "start_step": "Начальный шаг",
+            "end_step": "Конечный шаг",
+            "cache_device": "Устройство кэша",
+            "use_coefficients": "Использовать коэффициенты",
+            "mode": "Режим"
+        },
+        "outputs": {
+            "cache_args": "Параметры кеша"
+        },
+        "description": "Модифицирует модель WanVideo для использования TeaCache. Ускоряет вывод, кэшируя результат и используя его напрямую вместо выполнения шага. Для лучшего результата подберите подходящий коэффициент для модели. Ранние шаги никогда не пропускаются; при слишком агрессивных значениях их можно пропустить, что ухудшит движение. Более позднее начало также помогает уменьшить эту проблему. Без коэффициента порог должен быть примерно в 10 раз меньше, чем при использовании коэффициента. Официальные рекомендуемые значения: https://github.com/ali-vilab/TeaCache/tree/main/TeaCache4Wan2.1"
+    },
+    "WanVideoMagCache": {
+        "title": "Wan Video: MagCache",
+        "widgets": {
+            "magcache_thresh": "Порог MagCache",
+            "magcache_K": "MagCache_K",
+            "start_step": "Начальный шаг",
+            "end_step": "Конечный шаг",
+            "cache_device": "Устройство кэша"
+        },
+        "outputs": {
+            "cache_args": "Параметры кеша"
+        },
+        "description": "MagCache для WanVideoWrapper. Источник: https://github.com/Zehong-Ma/MagCache"
+    },
+    "WanVideoEasyCache": {
+        "title": "Wan Video: EasyCache",
+        "widgets": {
+            "easycache_thresh": "Порог EasyCache",
+            "start_step": "Начальный шаг",
+            "end_step": "Конечный шаг",
+            "cache_device": "Устройство кэша"
+        },
+        "outputs": {
+            "cache_args": "Параметры кеша"
+        },
+        "description": "EasyCache для WanVideoWrapper. Источник: https://github.com/H-EmbodVis/EasyCache"
+    },
+    "WanVideoWanDrawWanMoveTracks": {
+        "title": "WanVideoWanDrawWanMoveTracks",
+        "inputs": {
+            "images": "Изображение",
+            "tracks": "Траектория"
+        },
+        "widgets": {
+            "line_resolution": "Разрешение линии",
+            "circle_size": "Размер круга",
+            "opacity": "Непрозрачность",
+            "line_width": "Толщина линии"
+        },
+        "outputs": {
+            "image": "Изображение"
+        },
+        "description": ""
+    },
+    "WanVideoAddWanMoveTracks": {
+        "title": "Wan Video: AddWanMoveTracks",
+        "inputs": {
+            "image_embeds": "Эмбеддинг изображения",
+            "track_mask": "Маска траектории",
+            "track_coords": "Координаты траектории",
+            "tracks": "Траектория"
+        },
+        "widgets": {
+            "strength": "Интенсивность"
+        },
+        "outputs": {
+            "image_embeds": "Эмбеддинг изображения",
+            "tracks": "Траектория"
+        },
+        "description": ""
+    },
+    "TE_image_pro_gpt_image_2": {
+        "title": "TE MAN GPT Image 2",
+        "inputs": {
+            "image_1": "Изображение 1",
+            "image_2": "Изображение 2",
+            "image_3": "Изображение 3",
+            "image_4": "Изображение 4",
+            "image_5": "Изображение 5",
+            "image_6": "Изображение 6",
+            "image_7": "Изображение 7",
+            "image_8": "Изображение 8",
+            "image_9": "Изображение 9"
+        },
+        "widgets": {
+            "api_key": "API-ключ",
+            "api_base_url": "Базовый адрес API",
+            "batch_size": "Размер пакета"
+        },
+        "outputs": {
+            "images": "Группа изображений",
+            "text": "Текст"
+        },
+        "description": ""
+    },
+    "TE_image_pro_banana": {
+        "title": "TE MAN Gemini Image",
+        "inputs": {
+            "image_1": "Изображение 1",
+            "image_2": "Изображение 2",
+            "image_3": "Изображение 3",
+            "image_4": "Изображение 4",
+            "image_5": "Изображение 5",
+            "image_6": "Изображение 6",
+            "image_7": "Изображение 7",
+            "image_8": "Изображение 8",
+            "image_9": "Изображение 9"
+        },
+        "widgets": {
+            "api_key": "API-ключ",
+            "api_base_url": "Базовый адрес API",
+            "batch_size": "Размер пакета",
+            "aspect_ratio": "Соотношение сторон",
+            "seed": "Случайное зерно",
+            "image_size": "Размер изображения"
+        },
+        "outputs": {
+            "images": "Группа изображений",
+            "text": "Текст"
+        },
+        "description": ""
+    },
+    "TE_image_pro_special_async2": {
+        "title": "TE MAN Gemini Special Channel",
+        "inputs": {
+            "image_1": "Изображение 1",
+            "image_2": "Изображение 2",
+            "image_3": "Изображение 3",
+            "image_4": "Изображение 4",
+            "image_5": "Изображение 5",
+            "image_6": "Изображение 6",
+            "image_7": "Изображение 7",
+            "image_8": "Изображение 8",
+            "image_9": "Изображение 9"
+        },
+        "widgets": {
+            "api_key": "API-ключ",
+            "api_base_url": "Базовый адрес API",
+            "batch_size": "Размер пакета",
+            "aspect_ratio": "Соотношение сторон",
+            "seed": "Случайное зерно",
+            "image_size": "Размер изображения",
+            "model_type": "Тип модели"
+        },
+        "outputs": {
+            "images": "Группа изображений",
+            "text": "Текст"
+        },
+        "description": ""
+    },
+    "TE_image_pro_grok_image": {
+        "title": "TE MAN Grok Image",
+        "inputs": {
+            "image_1": "Изображение 1",
+            "image_2": "Изображение 2",
+            "image_3": "Изображение 3",
+            "image_4": "Изображение 4",
+            "image_5": "Изображение 5",
+            "image_6": "Изображение 6",
+            "image_7": "Изображение 7",
+            "image_8": "Изображение 8",
+            "image_9": "Изображение 9"
+        },
+        "widgets": {
+            "api_key": "API-ключ",
+            "api_base_url": "Базовый адрес API",
+            "size": "Размер",
+            "aspect_ratio": "Соотношение сторон",
+            "seed": "Случайное зерно",
+            "timeout_s": "Тайм-аут (секунды)",
+            "image_count": "Количество изображений"
+        },
+        "outputs": {
+            "images": "Группа изображений",
+            "text": "Текст"
+        },
+        "description": ""
+    },
+    "TE_image_pro_grok_video": {
+        "title": "TE MAN Grok Video",
+        "inputs": {
+            "image": "Изображение"
+        },
+        "widgets": {
+            "api_key": "API-ключ",
+            "api_base_url": "Базовый адрес API",
+            "model": "Модель",
+            "seconds": "Секунды",
+            "size": "Размер",
+            "resolution_name": "Название разрешения",
+            "seed": "Случайное зерно",
+            "timeout_s": "Тайм-аут (секунды)",
+            "preset": "Пресет"
+        },
+        "outputs": {
+            "video": "Видео",
+            "video_url": "URL видео",
+            "response": "Ответ"
+        },
+        "description": ""
+    },
+    "TE_image_pro_jimeng_video_2": {
+        "title": "TE MAN Jimeng Video 2",
+        "inputs": {
+            "image": "Изображение",
+            "image_2": "Изображение 2",
+            "image_3": "Изображение 3",
+            "image_4": "Изображение 4",
+            "image_5": "Изображение 5",
+            "image_6": "Изображение 6",
+            "image_7": "Изображение 7",
+            "image_8": "Изображение 8",
+            "image_9": "Изображение 9",
+            "audio": "Аудио",
+            "audio_2": "Аудио 2",
+            "audio_3": "Аудио 3"
+        },
+        "widgets": {
+            "duration": "Длительность",
+            "aspect_ratio": "Соотношение сторон",
+            "api_key": "API-ключ",
+            "api_base_url": "Базовый URL API",
+            "seed": "Случайное зерно",
+            "poll_interval_s": "Интервал опроса (секунды)"
+        },
+        "outputs": {
+            "video": "Видео",
+            "video_url": "URL видео",
+            "task_id": "ID задачи",
+            "response": "Ответ"
+        },
+        "description": "Узел генерации видео."
+    },
+    "TE_image_pro_sora2_video": {
+        "title": "TE MAN sora2 Video",
+        "inputs": {
+            "image": "Изображение"
+        },
+        "widgets": {
+            "api_key": "API-ключ",
+            "api_base_url": "Базовый URL API",
+            "model": "Модель",
+            "aspect_ratio": "Соотношение сторон",
+            "resolution": "Разрешение",
+            "seconds": "Секунды",
+            "seed": "Случайное зерно",
+            "timeout_s": "Тайм-аут (секунды)"
+        },
+        "outputs": {
+            "video": "Видео",
+            "video_url": "URL видео",
+            "response": "Ответ"
+        },
+        "description": "Генерирует видео с использованием модели sora2."
+    },
+    "TE_image_pro_te_veo_video": {
+        "title": "TE MAN VEO Video",
+        "inputs": {
+            "reference_image_1": "Опорное изображение 1",
+            "reference_image_2": "Опорное изображение 2",
+            "reference_image_3": "Опорное изображение 3",
+            "last_frame_image": "Изображение последнего кадра"
+        },
+        "widgets": {
+            "api_key": "API-ключ",
+            "api_base_url": "Базовый URL API",
+            "aspect_ratio": "Соотношение сторон",
+            "seed": "Случайное зерно",
+            "poll_interval_s": "Интервал опроса (секунды)"
+        },
+        "outputs": {
+            "video": "Видео"
+        },
+        "description": ""
+    },
+    "TE_image_pro_happyh_video": {
+        "title": "TE MAN HappyH Video",
+        "inputs": {
+            "image_1": "Изображение 1",
+            "image_2": "Изображение 2",
+            "image_3": "Изображение 3",
+            "image_4": "Изображение 4",
+            "image_5": "Изображение 5",
+            "image_6": "Изображение 6",
+            "image_7": "Изображение 7",
+            "image_8": "Изображение 8",
+            "image_9": "Изображение 9"
+        },
+        "widgets": {
+            "api_key": "API-ключ",
+            "api_base_url": "Базовый URL API",
+            "mode": "Режим",
+            "ratio": "Пропорция",
+            "duration": "Длительность",
+            "seed": "Случайное зерно",
+            "poll_interval_s": "Интервал опроса (секунды)",
+            "timeout_s": "Тайм-аут (секунды)"
+        },
+        "outputs": {
+            "video": "Видео",
+            "video_url": "URL видео",
+            "task_id": "ID задачи",
+            "response": "Ответ"
+        },
+        "description": "Миниатюрный город, построенный из картона и крышек от бутылок, оживает ночью. Медленно проезжает картонный поезд, а зажжённые между ним огоньки освещают путь вперёд."
+    },
+    "WanMove_native": {
+        "title": "WanMove Native",
+        "inputs": {
+            "positive": "Положительное условие",
+            "track_coords": "Координаты траектории",
+            "track_mask": "Маска траектории"
+        },
+        "outputs": {
+            "positive": "Положительное условие",
+            "tracks": "Траектория"
+        },
+        "description": ""
+    }
+}

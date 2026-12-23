@@ -1,0 +1,73 @@
+{
+    "SelfLiftH3Sampler": {
+        "title": "🎬 SelfLift kademeli örnekleyici (MiniMax H3)",
+        "description": "SelfLift kademeli çözünürlük artırma örnekleyici: Önce düşük çözünürlükte ilk yarıyı örnekler, Artifact-Aware Consistency Lift ile temiz bitiş noktasını tam çözünürlüğe yükseltir ve ardından yeniden gürültü ekleyerek ikinci yarıyı tamamlar. MiniMax H3 iç içe AV Latent yapıları için uygundur.",
+        "inputs": {
+            "model": "Model girdisi",
+            "positive": "Pozitif istem",
+            "negative": "Negatif istem",
+            "vae": "VAE",
+            "latent_image": "Hedef boş Latent",
+            "sampler": "Örnekleyici",
+            "sigmas": "Gürültü düzeyleri (Sigmas)",
+            "highres_tiling": "Yüksek çözünürlük parçaları"
+        },
+        "widgets": {
+            "seed": "Rastgele tohum",
+            "cfg": "CFG",
+            "transition_step": "Çözünürlük geçiş adımı",
+            "lowres_scale": "Düşük çözünürlük ölçeği",
+            "rho": "Piksel çapası düzeltme oranı",
+            "w_min": "Düzeltme yoğunluğu alt sınırı",
+            "w_max": "Düzeltme yoğunluğu üst sınırı",
+            "upscaler_model": "Büyütme modeli",
+            "highres_tiling": "Yüksek çözünürlük parçaları",
+            "Video VAE used for the pixel re-encode anchor at the resolution transition.": "Çözünürlük geçişinde piksel yeniden kodlama çapası için kullanılan video VAE.",
+            "All-zero target-resolution latent (e.g. Empty MiniMax H3 AV Latent), defines size and duration. Encoded/init latents and noise masks are not supported; supply keyframes through conditioning.": "Tamamen sıfır hedef çözünürlüklü Latent (örneğin Empty MiniMax H3 AV Latent), çıktı boyutunu ve süresini belirler. Kodlanmış Latent, başlatma Latent'i ve gürültü maskeleri desteklenmez; anahtar kareleri conditioning üzerinden sağlayın.",
+            "Standard Euler only; SelfLift reuses its transition-step prediction to keep the original NFE count.": "Yalnızca standart Euler örnekleyici desteklenir; SelfLift, özgün NFE sayısını korumak için geçiş adımı tahminini yeniden kullanır.",
+            "Number of low-resolution denoiser evaluations. The paper uses 6 of 8 NFEs for its 8-step image model; H3 requires independent validation.": "Düşük çözünürlüklü gürültü giderici değerlendirme sayısı. Özgün makale, 8 adımlı görsel modelinde 8 NFE'nin 6'sını kullanır; H3 için uygun değerin ayrıca doğrulanması gerekir.",
+            "Spatial scale of the low-resolution prefix (paper: 0.5).": "Düşük çözünürlüklü ön ekin uzamsal ölçek oranı (makalede önerilen: 0.5).",
+            "Fraction of highest-risk spatiotemporal locations corrected toward the pixel-VAE anchor. The H3 default 0 uses only the external latent upscaler and skips the VAE round trip. For SelfLift-zero with upscaler_model=none, start near 0.6.": "Piksel VAE çapasına doğru düzeltilen yüksek riskli zamansal-mekânsal konumların oranı. H3 varsayılanı olan 0, yalnızca harici Latent büyütücüsünü kullanır ve VAE gidiş-dönüşünü atlar. SelfLift-zero (upscaler_model=none) kullanılıyorsa denemeye 0.6 civarında başlanması önerilir.",
+            "Correction-strength floor. H3's widespread nearest-lift error can require 1.0; 0.5 is the paper's image-model setting.": "Düzeltme yoğunluğu alt sınırı. H3'te yaygın olan nearest-lift hatası 1.0 gerektirebilir; makaledeki görsel modeli varsayılanı 0.5'tir.",
+            "Correction-strength ceiling. Keep at 1.0 for the H3 SelfLift-zero diagnostic.": "Düzeltme yoğunluğu üst sınırı. H3 SelfLift-zero tanı senaryosunda 1.0 olarak bırakın.",
+            "External H3 latent upscaler (models/latent_upscale_models). The first detected H3 model is selected by default; 'none' uses nearest-neighbor lifting.": "Harici H3 Latent büyütme modeli (models/latent_upscale_models konumunda). Varsayılan olarak algılanan ilk H3 modeli seçilir; 'none' ise çözünürlük artırmak için en yakın komşu enterpolasyonunu kullanır.",
+            "Experimental: select 1–8 spatial tiles from available memory at high-resolution preparation. Audio input and references remain complete; only the first tile's audio prediction is retained. Quality and speed may change.": "Deneysel: Kullanılabilir belleğe göre yüksek çözünürlüklü ön işleme için 1–8 uzamsal parça otomatik seçilir. Ses girdisi ve referans kareler eksiksiz kalır; yalnızca ilk parçanın ses tahmini korunur. Kalite ve hız değişebilir."
+        },
+        "outputs": {
+            "LATENT": "Latent"
+        }
+    },
+    "SelfLiftImageSampler": {
+        "title": "🖼️ SelfLift kademeli örnekleyici (görsel)",
+        "description": "SelfLift-zero görsel kademeli çözünürlük artırma örnekleyici: Yalnızca en yakın komşu Latent büyütmesi ve isteğe bağlı piksel VAE düzeltmesi kullanır. Düzeltilmiş akış (rectified-flow) görsel modelleriyle uyumludur.",
+        "inputs": {
+            "model": "Model girdisi",
+            "positive": "Pozitif istem",
+            "negative": "Negatif istem",
+            "vae": "VAE",
+            "latent_image": "Hedef boş Latent",
+            "sampler": "Örnekleyici",
+            "sigmas": "Gürültü düzeyleri (Sigmas)"
+        },
+        "widgets": {
+            "seed": "Rastgele tohum",
+            "cfg": "CFG",
+            "transition_step": "Çözünürlük geçiş adımı",
+            "lowres_scale": "Düşük çözünürlük ölçeği",
+            "rho": "Piksel çapası düzeltme oranı",
+            "w_min": "Düzeltme yoğunluğu alt sınırı",
+            "w_max": "Düzeltme yoğunluğu üst sınırı",
+            "latent_upsample": "Latent büyütme",
+            "VAE used for the pixel re-encode anchor at the resolution transition.": "Çözünürlük geçişinde piksel yeniden kodlama çapası için kullanılan VAE.",
+            "All-zero target-resolution latent (e.g. Empty Latent Image), defines the output size. Encoded/init latents and noise masks are not supported.": "Tamamen sıfır hedef çözünürlüklü Latent (örneğin Empty Latent Image), çıktı boyutunu belirler. Kodlanmış Latent, başlatma Latent'i ve gürültü maskeleri desteklenmez.",
+            "Standard Euler only; SelfLift reuses its transition-step prediction to keep the original NFE count.": "Yalnızca standart Euler örnekleyici desteklenir; SelfLift, özgün NFE sayısını korumak için geçiş adımı tahminini yeniden kullanır.",
+            "Number of low-resolution denoiser evaluations. Paper: 3 of 4 for FLUX.2-Klein, 6 of 8 for Z-Image-Turbo.": "Düşük çözünürlüklü gürültü giderici değerlendirme sayısı. Makale önerisi: FLUX.2-Klein için 4 adımın 3'ü; Z-Image-Turbo için 8 adımın 6'sı.",
+            "Spatial scale of the low-resolution prefix (paper: 0.5).": "Düşük çözünürlüklü ön ekin uzamsal ölçek oranı (makalede önerilen: 0.5).",
+            "Fraction of locations corrected toward the pixel-VAE anchor. Paper: 0.4 for FLUX.2-Klein, 0.3 for Z-Image-Turbo.": "Piksel VAE çapasına doğru düzeltilen konumların oranı. Makale önerisi: FLUX.2-Klein için 0.4, Z-Image-Turbo için 0.3.",
+            "Interpolation for the direct latent lift (paper: nearest).": "Doğrudan Latent büyütmesinde kullanılan enterpolasyon yöntemi (makale önerisi: en yakın komşu)."
+        },
+        "outputs": {
+            "LATENT": "Latent"
+        }
+    }
+}

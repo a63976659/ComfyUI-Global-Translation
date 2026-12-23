@@ -1,0 +1,1411 @@
+{
+    "BananaGrokImageSafePyNode": {
+        "title": "Nodo de seguridad de imágenes BananaGrok",
+        "description": ""
+    },
+    "BananaGrokVideoSafePyNode": {
+        "title": "Nodo de seguridad de vídeos BananaGrok",
+        "description": ""
+    },
+    "TEHappyHVideoSafePyNode": {
+        "title": "Nodo de seguridad de vídeos TEHappyH",
+        "description": ""
+    },
+    "WanVideoEnhanceAVideo": {
+        "title": "Nodo de mejora de vídeo Wan",
+        "widgets": {
+            "weight": "Peso",
+            "start_percent": "Porcentaje de inicio",
+            "end_percent": "Porcentaje de fin"
+        },
+        "outputs": {
+            "feta_args": "feta_args"
+        },
+        "description": "https://github.com/NUS-HPC-AI-Lab/Enhance-A-Video"
+    },
+    "WanVideoSetBlockSwap": {
+        "title": "Configurar intercambio de bloques de Wan Video",
+        "inputs": {
+            "model": "Modelo",
+            "block_swap_args": "Parámetros de intercambio de bloques"
+        },
+        "outputs": {
+            "model": "Modelo"
+        },
+        "description": ""
+    },
+    "WanVideoSetRadialAttention": {
+        "title": "Configurar atención radial de Wan Video",
+        "inputs": {
+            "model": "Modelo"
+        },
+        "widgets": {
+            "dense_attention_mode": "Modo de atención densa",
+            "dense_blocks": "Bloques densos",
+            "dense_vace_blocks": "Bloques VACE densos",
+            "dense_timesteps": "Pasos de tiempo densos",
+            "decay_factor": "Factor de decaimiento",
+            "block_size": "Tamaño de bloque"
+        },
+        "outputs": {
+            "model": "Modelo"
+        },
+        "description": "Configura los parámetros de atención radial; la atención densa es la atención convencional."
+    },
+    "WanVideoBlockList": {
+        "title": "Lista de bloques de Wan Video",
+        "widgets": {
+            "blocks": "Bloque"
+        },
+        "outputs": {
+            "block_list": "Lista de bloques"
+        },
+        "description": "Lista de bloques separados por comas para aplicar el intercambio de bloques. También admite rangos como '0-5' o '0,2,3-5' y puede conectarse a la entrada dense_blocks del nodo 'WanVideoSetRadialAttention'."
+    },
+    "WanVideoTextEncodeCached": {
+        "title": "Codificación de texto Wan Video (en caché)",
+        "inputs": {
+            "model_name": "Nombre del modelo",
+            "extender_args": "Parámetros de extensión"
+        },
+        "widgets": {
+            "precision": "Precisión",
+            "positive_prompt": "Instrucción positiva",
+            "negative_prompt": "Instrucción negativa",
+            "quantization": "Cuantización",
+            "use_disk_cache": "Usar caché en disco",
+            "device": "Dispositivo"
+        },
+        "outputs": {
+            "text_embeds": "Embeddings de texto de ambas instrucciones",
+            "negative_text_embeds": "Embeddings de texto solo de la instrucción negativa (para NAG)",
+            "positive_prompt": "Instrucción positiva que muestra el resultado de la extensión"
+        },
+        "description": "Codifica instrucciones de texto como embeddings de texto. Este nodo carga T5 y lo descarga por completo al terminar, sin ocupar VRAM ni memoria. Si la instrucción ya está en caché, no carga T5. La salida negativa se usa para NAG y contiene solo los embeddings de la instrucción negativa. También puedes proporcionar un modelo Qwen LLM para ampliar la instrucción positiva con una de las plantillas originales de Wan o con una instrucción de sistema personalizada."
+    },
+    "WanVideoTextEncode": {
+        "title": "Codificación de texto Wan Video",
+        "inputs": {
+            "t5": "t5",
+            "model_to_offload": "Modelo que se descargará de la memoria"
+        },
+        "widgets": {
+            "positive_prompt": "Instrucción positiva",
+            "negative_prompt": "Instrucción negativa",
+            "force_offload": "Forzar descarga de memoria",
+            "use_disk_cache": "Usar caché en disco",
+            "device": "Dispositivo"
+        },
+        "outputs": {
+            "text_embeds": "Embedding de texto"
+        },
+        "description": "Codifica instrucciones de texto como embeddings de texto. Para el recorrido de instrucciones base, puedes introducir varias instrucciones separadas por '|', que se distribuirán uniformemente a lo largo de la duración del vídeo."
+    },
+    "WanVideoTextEncodeSingle": {
+        "title": "Codificación de texto individual Wan Video",
+        "inputs": {
+            "t5": "t5",
+            "model_to_offload": "Modelo que se descargará de la memoria"
+        },
+        "widgets": {
+            "prompt": "Instrucción",
+            "force_offload": "Forzar descarga de memoria",
+            "use_disk_cache": "Usar caché en disco",
+            "device": "Dispositivo"
+        },
+        "outputs": {
+            "text_embeds": "Embedding de texto"
+        },
+        "description": "Codifica instrucciones de texto como embeddings de texto."
+    },
+    "WanVideoApplyNAG": {
+        "title": "Aplicar NAG en Wan Video",
+        "inputs": {
+            "original_text_embeds": "Embedding de texto original",
+            "nag_text_embeds": "Embedding de texto NAG"
+        },
+        "widgets": {
+            "nag_scale": "Escala NAG",
+            "nag_tau": "NAG tau",
+            "nag_alpha": "Valor alfa de NAG",
+            "inplace": "In situ"
+        },
+        "outputs": {
+            "text_embeds": "Embedding de texto"
+        },
+        "description": "Añade los embeddings de instrucción NAG a los embeddings de instrucción originales: 'https://github.com/ChenDarYen/Normalized-Attention-Guidance'"
+    },
+    "WanVideoTextEmbedBridge": {
+        "title": "Puente de embeddings de texto Wan Video",
+        "inputs": {
+            "positive": "Instrucción positiva",
+            "negative": "Instrucción negativa"
+        },
+        "outputs": {
+            "text_embeds": "Embedding de texto"
+        },
+        "description": "Puente entre los embeddings de texto nativos de ComfyUI y los embeddings de texto de WanVideoWrapper."
+    },
+    "WanVideoClipVisionEncode": {
+        "title": "Codificación visual CLIP de Wan Video",
+        "inputs": {
+            "clip": "Modelo CLIP",
+            "image_1": "Imagen 1",
+            "image_2": "Imagen 2",
+            "negative_image": "Imagen negativa"
+        },
+        "widgets": {
+            "strength_1": "Intensidad 1",
+            "strength_2": "Intensidad 2",
+            "crop": "Recorte",
+            "combine_embeds": "Combinar embeddings",
+            "force_offload": "Forzar descarga de memoria",
+            "tiles": "Mosaicos",
+            "ratio": "Proporción"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": ""
+    },
+    "WanVideoRealisDanceLatents": {
+        "title": "Latentes de baile Realis para Wan Video",
+        "inputs": {
+            "ref_latent": "Latente de referencia",
+            "smpl_latent": "SMPL Latent",
+            "hamer_latent": "HAMER Latent"
+        },
+        "widgets": {
+            "pose_cond_start_percent": "Porcentaje de inicio de condición de pose",
+            "pose_cond_end_percent": "Porcentaje de fin de condición de pose"
+        },
+        "outputs": {
+            "add_cond_latents": "Añadir latentes de condición"
+        },
+        "description": ""
+    },
+    "WanVideoAddStandInLatent": {
+        "title": "Añadir latente sustituto en Wan Video",
+        "inputs": {
+            "embeds": "Embedding",
+            "ip_image_latent": "Latente de imagen IP"
+        },
+        "widgets": {
+            "freq_offset": "Desplazamiento de frecuencia"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": ""
+    },
+    "WanVideoAddBindweaveEmbeds": {
+        "title": "Añadir embeddings Bindweave a Wan Video",
+        "inputs": {
+            "embeds": "Embedding",
+            "reference_latents": "Latente de referencia",
+            "ref_masks": "Máscara de referencia",
+            "qwenvl_embeds_pos": "Embedding positivo QwenVL",
+            "qwenvl_embeds_neg": "Embedding negativo QwenVL"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen",
+            "image_embed_preview": "Vista previa del embedding de imagen",
+            "mask_preview": "Vista previa de la máscara"
+        },
+        "description": ""
+    },
+    "TextImageEncodeQwenVL": {
+        "title": "Codificación de texto e imagen QwenVL",
+        "inputs": {
+            "clip": "CLIP",
+            "image": "Imagen"
+        },
+        "widgets": {
+            "prompt": "Instrucción"
+        },
+        "outputs": {
+            "qwenvl_embeds": "Embedding QwenVL"
+        },
+        "description": ""
+    },
+    "WanVideoAddMTVMotion": {
+        "title": "Añadir movimiento MTV a Wan Video",
+        "inputs": {
+            "embeds": "Embedding",
+            "mtv_crafter_motion": "Movimiento MTV Crafter"
+        },
+        "widgets": {
+            "strength": "Intensidad",
+            "start_percent": "Porcentaje de inicio",
+            "end_percent": "Porcentaje de fin"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": ""
+    },
+    "WanVideoAddStoryMemLatents": {
+        "title": "Añadir latentes de memoria narrativa a Wan Video",
+        "inputs": {
+            "vae": "VAE",
+            "embeds": "Embedding",
+            "memory_images": "Imagen de memoria"
+        },
+        "widgets": {
+            "rope_negative_offset": "Desplazamiento negativo de RoPE",
+            "rope_negative_offset_frames": "Fotogramas de desplazamiento negativo de RoPE"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": ""
+    },
+    "WanVideoSVIProEmbeds": {
+        "title": "Embeddings SVIPro para Wan Video",
+        "inputs": {
+            "anchor_samples": "Muestras ancla",
+            "prev_samples": "Muestras anteriores"
+        },
+        "widgets": {
+            "num_frames": "Número de fotogramas",
+            "motion_latent_count": "Cantidad de latentes de movimiento"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": ""
+    },
+    "WanVideoImageToVideoEncode": {
+        "title": "Codificación de imagen a vídeo Wan Video",
+        "inputs": {
+            "vae": "VAE",
+            "clip_embeds": "Embedding de CLIP",
+            "start_image": "Imagen inicial",
+            "end_image": "Imagen final",
+            "control_embeds": "Embedding de control",
+            "temporal_mask": "Máscara temporal",
+            "extra_latents": "Latentes adicionales",
+            "add_cond_latents": "Añadir latentes de condición",
+            "empty_frame_pad_image": "Imagen de relleno para fotogramas vacíos"
+        },
+        "widgets": {
+            "width": "Ancho",
+            "height": "Alto",
+            "num_frames": "Número de fotogramas",
+            "noise_aug_strength": "Intensidad de aumento de ruido",
+            "start_latent_strength": "Intensidad del latente inicial",
+            "end_latent_strength": "Intensidad del latente final",
+            "force_offload": "Forzar descarga de memoria",
+            "fun_or_fl2v_model": "Modelo Fun o FL2V",
+            "tiled_vae": "VAE en mosaicos",
+            "augment_empty_frames": "Aumentar fotogramas vacíos"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": ""
+    },
+    "WanVideoAnimateEmbeds": {
+        "title": "Embeddings de animación Wan Video",
+        "inputs": {
+            "vae": "VAE",
+            "clip_embeds": "Embedding de CLIP",
+            "ref_images": "Imagen de referencia",
+            "pose_images": "Imagen de pose",
+            "face_images": "Imagen facial",
+            "bg_images": "Imagen de fondo",
+            "mask": "Máscara",
+            "start_ref_image": "Imagen de referencia inicial",
+            "transition_video": "Vídeo de transición",
+            "prefix_frames": "Fotogramas de prefijo"
+        },
+        "widgets": {
+            "width": "Ancho",
+            "height": "Alto",
+            "num_frames": "Número de fotogramas",
+            "force_offload": "Forzar descarga de memoria",
+            "frame_window_size": "Tamaño de ventana de fotogramas",
+            "colormatch": "Coincidencia de color",
+            "pose_strength": "Intensidad de pose",
+            "face_strength": "Intensidad facial",
+            "tiled_vae": "VAE en mosaicos",
+            "Prefix & Transition Video by wuwukasi(bilibili)": "Vídeo de prefijo y transición de wuwukasi(bilibili)"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": ""
+    },
+    "WanVideoUniLumosEmbeds": {
+        "title": "Embeddings UniLumos para Wan Video",
+        "inputs": {
+            "foreground_latents": "Latente en primer plano",
+            "background_latents": "Latente de fondo"
+        },
+        "widgets": {
+            "width": "Ancho",
+            "height": "Alto",
+            "num_frames": "Número de fotogramas"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": ""
+    },
+    "WanVideoEmptyEmbeds": {
+        "title": "Embeddings vacíos Wan Video",
+        "inputs": {
+            "control_embeds": "Embedding de control",
+            "extra_latents": "Latentes adicionales"
+        },
+        "widgets": {
+            "width": "Ancho",
+            "height": "Alto",
+            "num_frames": "Número de fotogramas"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": ""
+    },
+    "WanVideoAddExtraLatent": {
+        "title": "Añadir latente adicional a Wan Video",
+        "inputs": {
+            "embeds": "Embedding",
+            "extra_latents": "Latentes adicionales"
+        },
+        "widgets": {
+            "latent_index": "Índice de latente"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": ""
+    },
+    "WanVideoAddLucyEditLatents": {
+        "title": "Añadir latentes de edición Lucy a Wan Video",
+        "inputs": {
+            "embeds": "Embedding",
+            "extra_latents": "Latentes adicionales"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": ""
+    },
+    "WanVideoMiniMaxRemoverEmbeds": {
+        "title": "Eliminar embeddings MiniMax en Wan Video",
+        "inputs": {
+            "latents": "Latent",
+            "mask_latents": "Latente de máscara"
+        },
+        "widgets": {
+            "width": "Ancho",
+            "height": "Alto",
+            "num_frames": "Número de fotogramas"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": ""
+    },
+    "WanVideoPhantomEmbeds": {
+        "title": "Embeddings Phantom para Wan Video",
+        "inputs": {
+            "phantom_latent_1": "Latente Phantom 1",
+            "phantom_latent_2": "Latente Phantom 2",
+            "phantom_latent_3": "Latente Phantom 3",
+            "phantom_latent_4": "Latente Phantom 4",
+            "vace_embeds": "Embedding VACE"
+        },
+        "widgets": {
+            "num_frames": "Número de fotogramas",
+            "phantom_cfg_scale": "Escala CFG Phantom",
+            "phantom_start_percent": "Porcentaje de inicio Phantom",
+            "phantom_end_percent": "Porcentaje de fin Phantom"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": ""
+    },
+    "WanVideoControlEmbeds": {
+        "title": "Embeddings de control Wan Video",
+        "inputs": {
+            "latents": "Latent",
+            "fun_ref_image": "Imagen de referencia Fun"
+        },
+        "widgets": {
+            "start_percent": "Porcentaje de inicio",
+            "end_percent": "Porcentaje de fin"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": ""
+    },
+    "WanVideoAddControlEmbeds": {
+        "title": "Añadir embeddings de control a Wan Video",
+        "inputs": {
+            "embeds": "Embedding",
+            "latents": "Latent",
+            "fun_ref_image": "Imagen de referencia Fun"
+        },
+        "widgets": {
+            "start_percent": "Porcentaje de inicio",
+            "end_percent": "Porcentaje de fin"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": ""
+    },
+    "WanVideoAddPusaNoise": {
+        "title": "Añadir ruido Pusa a Wan Video",
+        "inputs": {
+            "embeds": "Embedding"
+        },
+        "widgets": {
+            "noise_multipliers": "Multiplicadores de ruido",
+            "noisy_steps": "Pasos con ruido"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": "Al usar flowmatch_pusa, añade multiplicadores de ruido para Latent y los pasos de tiempo."
+    },
+    "WanVideoSLG": {
+        "title": "Wan Video SLG",
+        "widgets": {
+            "blocks": "Bloque",
+            "start_percent": "Porcentaje de inicio",
+            "end_percent": "Porcentaje de fin"
+        },
+        "outputs": {
+            "slg_args": "Parámetros SLG"
+        },
+        "description": "Omite lo incondicional en los bloques seleccionados."
+    },
+    "WanVideoVACEEncode": {
+        "title": "Codificación VACE de Wan Video",
+        "inputs": {
+            "vae": "VAE",
+            "input_frames": "Fotogramas de entrada",
+            "ref_images": "Imagen de referencia",
+            "input_masks": "Máscaras de entrada",
+            "prev_vace_embeds": "Embedding VACE anterior"
+        },
+        "widgets": {
+            "width": "Ancho",
+            "height": "Alto",
+            "num_frames": "Número de fotogramas",
+            "strength": "Intensidad",
+            "vace_start_percent": "Porcentaje de inicio VACE",
+            "vace_end_percent": "Porcentaje de fin VACE",
+            "tiled_vae": "VAE en mosaicos"
+        },
+        "outputs": {
+            "vace_embeds": "Embedding VACE"
+        },
+        "description": ""
+    },
+    "WanVideoContextOptions": {
+        "title": "Opciones de contexto de Wan Video",
+        "inputs": {
+            "reference_latent": "Latente de referencia"
+        },
+        "widgets": {
+            "context_schedule": "Programación de contexto",
+            "context_frames": "Fotogramas de contexto",
+            "context_stride": "Salto de contexto",
+            "context_overlap": "Superposición de contexto",
+            "freenoise": "Ruido libre",
+            "verbose": "Registro detallado",
+            "fuse_method": "Método de fusión"
+        },
+        "outputs": {
+            "context_options": "Opciones de contexto"
+        },
+        "description": "Opciones de contexto de Wan Video que permiten dividir el vídeo en ventanas de contexto e intentar fusionarlas para generar contenido más largo de lo que el modelo y la memoria permitirían por sí solos."
+    },
+    "WanVideoLoopArgs": {
+        "title": "Parámetros de bucle Wan Video",
+        "widgets": {
+            "shift_skip": "Omitir desplazamiento",
+            "start_percent": "Porcentaje de inicio",
+            "end_percent": "Porcentaje de fin"
+        },
+        "outputs": {
+            "loop_args": "Parámetros de bucle"
+        },
+        "description": "Realiza un bucle mediante el desplazamiento de Latent mostrado en https://github.com/YisuiTT/Mobius/"
+    },
+    "WanVideoExperimentalArgs": {
+        "title": "Parámetros experimentales de Wan Video",
+        "widgets": {
+            "video_attention_split_steps": "Pasos de división de atención del vídeo",
+            "cfg_zero_star": "CFG Zero Star",
+            "use_zero_init": "Usar inicialización cero",
+            "zero_star_steps": "Pasos Zero Star",
+            "use_fresca": "Usar Fresca",
+            "fresca_scale_low": "Escala baja de Fresca",
+            "fresca_scale_high": "Escala alta de Fresca",
+            "fresca_freq_cutoff": "Frecuencia de corte de Fresca",
+            "use_tcfg": "Usar TCFG",
+            "raag_alpha": "Valor alfa de RAAG",
+            "bidirectional_sampling": "Muestreo bidireccional",
+            "temporal_score_rescaling": "Reescalado de puntuación temporal",
+            "tsr_k": "TSR k",
+            "tsr_sigma": "TSR σ"
+        },
+        "outputs": {
+            "exp_args": "Parámetros experimentales"
+        },
+        "description": "Contenido experimental"
+    },
+    "WanVideoFreeInitArgs": {
+        "title": "Parámetros de inicialización libre de Wan Video",
+        "widgets": {
+            "freeinit_num_iters": "Número de iteraciones FreeInit",
+            "freeinit_method": "Método FreeInit",
+            "freeinit_n": "Valor n de FreeInit",
+            "freeinit_d_s": "Dimensión espacial FreeInit",
+            "freeinit_d_t": "Dimensión temporal FreeInit"
+        },
+        "outputs": {
+            "freeinit_args": "Parámetros FreeInit"
+        },
+        "description": "https://github.com/TianxingWu/FreeInit; FreeInit es un método sencillo y eficaz para mejorar la coherencia temporal de los vídeos generados por modelos de difusión."
+    },
+    "WanVideoRoPEFunction": {
+        "title": "Función RoPE de Wan Video",
+        "inputs": {
+            "rope_function": "Función RoPE"
+        },
+        "widgets": {
+            "ntk_scale_f": "Escala de frecuencia NTK",
+            "ntk_scale_h": "Escala de altura NTK",
+            "ntk_scale_w": "Escala de ancho NTK"
+        },
+        "outputs": {
+            "rope_function": "Función RoPE"
+        },
+        "description": ""
+    },
+    "WanVideoAddTTMLatents": {
+        "title": "Añadir latentes TTM a Wan Video",
+        "inputs": {
+            "embeds": "Embedding",
+            "reference_latents": "Latente de referencia",
+            "mask": "Máscara"
+        },
+        "widgets": {
+            "start_step": "Paso inicial",
+            "end_step": "Paso final"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": "https://github.com/time-to-move/TTM"
+    },
+    "WanVideoDecode": {
+        "title": "Decodificación Wan Video",
+        "inputs": {
+            "vae": "VAE",
+            "samples": "Muestreo"
+        },
+        "widgets": {
+            "enable_vae_tiling": "Activar mosaicos VAE",
+            "tile_x": "Mosaicos en el eje X",
+            "tile_y": "Mosaicos en el eje Y",
+            "tile_stride_x": "Paso de mosaicos en el eje X",
+            "tile_stride_y": "Paso de mosaicos en el eje Y",
+            "normalization": "Normalización"
+        },
+        "outputs": {
+            "images": "Imagen"
+        },
+        "description": ""
+    },
+    "WanVideoEncodeLatentBatch": {
+        "title": "Codificación de lote de latentes Wan Video",
+        "inputs": {
+            "vae": "VAE",
+            "images": "Imagen"
+        },
+        "widgets": {
+            "enable_vae_tiling": "Activar mosaicos VAE",
+            "tile_x": "Mosaicos en el eje X",
+            "tile_y": "Mosaicos en el eje Y",
+            "tile_stride_x": "Paso de mosaicos en el eje X",
+            "tile_stride_y": "Paso de mosaicos en el eje Y"
+        },
+        "outputs": {
+            "samples": "Muestreo"
+        },
+        "description": "Codifica por separado un lote de imágenes para generar un lote de vídeos Latent en los que cada vídeo contiene un solo fotograma. Es útil para la inicialización I2V, por ejemplo, para inicializar varias ventanas de contexto."
+    },
+    "WanVideoEncode": {
+        "title": "Codificación Wan Video",
+        "inputs": {
+            "vae": "VAE",
+            "image": "Imagen",
+            "mask": "Máscara"
+        },
+        "widgets": {
+            "enable_vae_tiling": "Activar mosaicos VAE",
+            "tile_x": "Mosaicos en el eje X",
+            "tile_y": "Mosaicos en el eje Y",
+            "tile_stride_x": "Paso de mosaicos en el eje X",
+            "tile_stride_y": "Paso de mosaicos en el eje Y",
+            "noise_aug_strength": "Intensidad de aumento de ruido",
+            "latent_strength": "Intensidad latente"
+        },
+        "outputs": {
+            "samples": "Muestreo"
+        },
+        "description": ""
+    },
+    "WanAnimatePlusBernini": {
+        "title": "Wan Animate Plus Bernini",
+        "inputs": {
+            "vae": "VAE",
+            "source_video": "Vídeo de origen",
+            "reference_video": "Vídeo de referencia",
+            "reference_image_1": "Imagen de referencia 1",
+            "reference_image_2": "Imagen de referencia 2",
+            "reference_image_3": "Imagen de referencia 3",
+            "reference_image_4": "Imagen de referencia 4",
+            "reference_image_5": "Imagen de referencia 5",
+            "reference_image_6": "Imagen de referencia 6",
+            "reference_image_7": "Imagen de referencia 7",
+            "reference_image_8": "Imagen de referencia 8"
+        },
+        "widgets": {
+            "width": "Ancho",
+            "height": "Alto",
+            "num_frames": "Número de fotogramas",
+            "ref_max_size": "Tamaño máximo de referencia",
+            "force_offload": "Forzar descarga de memoria",
+            "tiled_vae": "VAE en mosaicos",
+            "by wuwukasi(bilibili)": "Autor: wuwukasi (Bilibili)"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen"
+        },
+        "description": "Condición de contexto Bernini para WanAnimatePlus.\n\nCodifica el vídeo de origen, las imágenes de referencia y el vídeo de referencia mediante el VAE y los adjunta a los embeddings de imagen como tokens de contexto adicionales (Latents de contexto).\nEl modelo Wan añade a estos tokens el RoPE source_id particionado por flujo."
+    },
+    "WanVideoBlockSwap": {
+        "title": "Intercambio de bloques Wan Video",
+        "widgets": {
+            "blocks_to_swap": "Bloques que se intercambiarán",
+            "offload_img_emb": "Descargar embedding de imagen",
+            "offload_txt_emb": "Descargar embedding de texto",
+            "use_non_blocking": "Usar modo no bloqueante",
+            "vace_blocks_to_swap": "Bloques VACE que se intercambiarán",
+            "prefetch_blocks": "Bloques de precarga",
+            "block_swap_debug": "Depuración del intercambio de bloques"
+        },
+        "outputs": {
+            "block_swap_args": "Parámetros de intercambio de bloques"
+        },
+        "description": "Ajustes de intercambio de bloques que reducen el uso de VRAM al intercambiar bloques con la memoria de la CPU."
+    },
+    "WanVideoVRAMManagement": {
+        "title": "Gestión de VRAM Wan Video",
+        "widgets": {
+            "offload_percent": "Porcentaje de descarga"
+        },
+        "outputs": {
+            "vram_management_args": "Parámetros de gestión de VRAM"
+        },
+        "description": "Método de descarga alternativo de DiffSynth-Studio que reduce el uso de memoria de forma más agresiva que el intercambio de bloques, aunque puede ser más lento."
+    },
+    "WanVideoTorchCompileSettings": {
+        "title": "Ajustes de compilación Torch de Wan Video",
+        "widgets": {
+            "backend": "Motor de ejecución",
+            "fullgraph": "Grafo completo",
+            "mode": "Modo",
+            "dynamic": "Dinámico",
+            "dynamo_cache_size_limit": "Límite de tamaño de caché de Dynamo",
+            "compile_transformer_blocks_only": "Compilar solo bloques Transformer",
+            "dynamo_recompile_limit": "Límite de recompilación de Dynamo",
+            "force_parameter_static_shapes": "Forzar formas estáticas en los parámetros",
+            "allow_unmerged_lora_compile": "Permitir compilación con LoRA no fusionada"
+        },
+        "outputs": {
+            "torch_compile_args": "Parámetros de compilación Torch"
+        },
+        "description": "Ajustes de torch.compile. Cuando se conecta a un cargador de modelos, intenta aplicar torch.compile a las capas seleccionadas. Requiere Triton y se recomienda torch > 2.7.0."
+    },
+    "WanVideoLoraSelect": {
+        "title": "Selección LoRA de Wan Video",
+        "inputs": {
+            "lora": "lora",
+            "blocks": "Bloque"
+        },
+        "widgets": {
+            "strength": "Intensidad",
+            "prev_lora": "LoRA anterior",
+            "low_mem_load": "Carga con poca memoria",
+            "merge_loras": "Fusionar LoRA"
+        },
+        "outputs": {
+            "lora": "lora"
+        },
+        "description": "Selecciona un modelo LoRA de 'ComfyUI/models/loras'."
+    },
+    "WanVideoLoraSelectByName": {
+        "title": "Selección de LoRA por nombre en Wan Video",
+        "inputs": {
+            "blocks": "Bloque"
+        },
+        "widgets": {
+            "lora_name": "Nombre de LoRA",
+            "strength": "Intensidad",
+            "prev_lora": "LoRA anterior",
+            "low_mem_load": "Carga con poca memoria",
+            "merge_loras": "Fusionar LoRA"
+        },
+        "description": ""
+    },
+    "WanVideoLoraSelectMulti": {
+        "title": "Selección múltiple de LoRA en Wan Video",
+        "inputs": {
+            "lora_0": "LoRA 0",
+            "lora_1": "LoRA 1",
+            "lora_2": "LoRA 2",
+            "lora_3": "LoRA 3",
+            "lora_4": "LoRA 4",
+            "blocks": "Bloque"
+        },
+        "widgets": {
+            "strength_0": "Intensidad 0",
+            "strength_1": "Intensidad 1",
+            "strength_2": "Intensidad 2",
+            "strength_3": "Intensidad 3",
+            "strength_4": "Intensidad 4",
+            "prev_lora": "LoRA anterior",
+            "low_mem_load": "Carga con poca memoria",
+            "merge_loras": "Fusionar LoRA"
+        },
+        "outputs": {
+            "lora": "lora"
+        },
+        "description": "Selecciona un modelo LoRA de 'ComfyUI/models/loras'."
+    },
+    "WanVideoVACEModelSelect": {
+        "title": "Selección de modelo VACE de Wan Video",
+        "inputs": {
+            "vace_model": "Modelo VACE"
+        },
+        "outputs": {
+            "extra_model": "Modelo adicional"
+        },
+        "description": "Modelo VACE que debe usarse cuando el modelo principal no incluye VACE. Se carga desde 'ComfyUI/models/diffusion_models'."
+    },
+    "WanVideoExtraModelSelect": {
+        "title": "Selección de modelo adicional Wan Video",
+        "inputs": {
+            "extra_model": "Modelo adicional"
+        },
+        "widgets": {
+            "prev_model": "Modelo anterior"
+        },
+        "outputs": {
+            "extra_model": "Modelo adicional"
+        },
+        "description": "Modelo adicional que se cargará y añadirá al modelo principal, por ejemplo, VACE o MTV Crafter. La ruta es 'ComfyUI/models/diffusion_models'."
+    },
+    "WanVideoLoraBlockEdit": {
+        "title": "Edición de bloques LoRA Wan Video",
+        "widgets": {
+            "layer_filter": "Filtro de capas"
+        },
+        "outputs": {
+            "blocks": "Modelo LoRA modificado"
+        },
+        "description": ""
+    },
+    "WanVideoSetLoRAs": {
+        "title": "Establecer LoRA en Wan Video",
+        "inputs": {
+            "model": "Modelo",
+            "lora": "LoRA"
+        },
+        "outputs": {
+            "model": "Modelo"
+        },
+        "description": "Aplica los pesos de LoRA directamente a las capas lineales del modelo. Esta operación no fusiona la LoRA."
+    },
+    "WanVideoSetAttentionModeOverride": {
+        "title": "Anulación del modo de atención Wan Video",
+        "inputs": {
+            "model": "Modelo",
+            "attention_mode": "Modo de atención",
+            "blocks": "Bloque"
+        },
+        "widgets": {
+            "start_step": "Paso inicial",
+            "end_step": "Paso final",
+            "verbose": "Registro detallado"
+        },
+        "outputs": {
+            "model": "Modelo"
+        },
+        "description": "Anula el modo de atención del modelo en un step específico o en un intervalo de bloques."
+    },
+    "WanVideoUltraVicoSettings": {
+        "title": "Ajustes UltraVico de Wan Video",
+        "inputs": {
+            "model": "Modelo"
+        },
+        "widgets": {
+            "alpha": "Valor alfa"
+        },
+        "outputs": {
+            "model": "Modelo"
+        },
+        "description": "Configura los parámetros de UltraVico. El modo de atención sigue debiendo establecerse en sageattn_ultravico. Más información en https://github.com/thu-ml/DiT-Extrapolation"
+    },
+    "WanVideoModelLoader": {
+        "title": "Cargador de modelos Wan Video",
+        "inputs": {
+            "model": "Modelo",
+            "attention_mode": "Modo de atención",
+            "compile_args": "Parámetros de compilación",
+            "block_swap_args": "Parámetros de intercambio de bloques"
+        },
+        "widgets": {
+            "base_precision": "Precisión base",
+            "quantization": "Cuantización",
+            "load_device": "Dispositivo de carga",
+            "lora": "LoRA",
+            "vram_management_args": "Parámetros de gestión de VRAM",
+            "extra_model": "Modelo adicional",
+            "fantasytalking_model": "Modelo FantasyTalking",
+            "multitalk_model": "Modelo MultiTalk",
+            "fantasyportrait_model": "Modelo FantasyPortrait",
+            "rms_norm_function": "Función de normalización RMS"
+        },
+        "outputs": {
+            "model": "Modelo"
+        },
+        "description": ""
+    },
+    "WanVideoVAELoader": {
+        "title": "Cargador VAE Wan Video",
+        "inputs": {
+            "model_name": "Nombre del modelo",
+            "compile_args": "Parámetros de compilación"
+        },
+        "widgets": {
+            "precision": "Precisión",
+            "use_cpu_cache": "Usar caché en CPU",
+            "verbose": "Registro detallado"
+        },
+        "outputs": {
+            "vae": "VAE"
+        },
+        "description": "Carga un modelo Wan VAE desde 'ComfyUI/models/VAE'."
+    },
+    "WanVideoTinyVAELoader": {
+        "title": "Cargador de VAE diminuto Wan Video",
+        "inputs": {
+            "model_name": "Nombre del modelo"
+        },
+        "widgets": {
+            "precision": "Precisión",
+            "parallel": "Paralelo"
+        },
+        "outputs": {
+            "vae": "VAE"
+        },
+        "description": "Carga un modelo Wan VAE desde 'ComfyUI/models/VAE_approx'."
+    },
+    "LoadWanVideoT5TextEncoder": {
+        "title": "Cargar codificador de texto T5 de Wan Video",
+        "inputs": {
+            "model_name": "Nombre del modelo"
+        },
+        "widgets": {
+            "precision": "Precisión",
+            "load_device": "Dispositivo de carga",
+            "quantization": "Cuantización"
+        },
+        "outputs": {
+            "wan_t5_model": "Modelo Wan T5"
+        },
+        "description": "Carga el modelo de codificador de texto Wan desde 'ComfyUI/models/LLM'."
+    },
+    "LoadWanVideoClipTextEncoder": {
+        "title": "Cargar codificador de texto CLIP de Wan Video",
+        "inputs": {
+            "model_name": "Nombre del modelo"
+        },
+        "widgets": {
+            "precision": "Precisión",
+            "load_device": "Dispositivo de carga"
+        },
+        "outputs": {
+            "wan_clip_vision": "Modelo visual CLIP Wan"
+        },
+        "description": "Carga el modelo visual CLIP Wan desde 'ComfyUI/models/clip_vision'."
+    },
+    "WanVideoSampler": {
+        "title": "Muestreador Wan Video",
+        "inputs": {
+            "model": "Modelo",
+            "image_embeds": "Embedding de imagen",
+            "scheduler": "Programador",
+            "text_embeds": "Embedding de texto",
+            "samples": "Muestreo",
+            "feta_args": "Parámetros FETA",
+            "context_options": "Opciones de contexto",
+            "cache_args": "Parámetros de caché",
+            "flowedit_args": "Parámetros de edición de flujo",
+            "slg_args": "Parámetros SLG",
+            "rope_function": "Función RoPE",
+            "loop_args": "Parámetros de bucle",
+            "experimental_args": "Parámetros experimentales",
+            "sigmas": "Nivel de ruido (Sigmas)",
+            "unianimate_poses": "Poses UniAnimate",
+            "fantasytalking_embeds": "Embeddings FantasyTalking",
+            "uni3c_embeds": "Embeddings Uni3C",
+            "multitalk_embeds": "Embeddings MultiTalk",
+            "freeinit_args": "Parámetros FreeInit"
+        },
+        "widgets": {
+            "steps": "Número de pasos",
+            "cfg": "CFG",
+            "shift": "Shift",
+            "seed": "Semilla aleatoria",
+            "force_offload": "Forzar descarga de memoria",
+            "riflex_freq_index": "Índice de frecuencia RiFlex",
+            "denoise_strength": "Intensidad de eliminación de ruido",
+            "batched_cfg": "CFG por lotes",
+            "start_step": "Paso inicial",
+            "end_step": "Paso final",
+            "add_noise_to_samples": "Añadir ruido a las muestras"
+        },
+        "outputs": {
+            "samples": "Muestreo",
+            "denoised_samples": "Muestras sin ruido"
+        },
+        "description": ""
+    },
+    "WanVideoSamplerFromSettings": {
+        "title": "Muestreador Wan Video desde ajustes",
+        "inputs": {
+            "sampler_inputs": "Entradas del muestreador"
+        },
+        "description": "Nodo utilitario que solo hace que la interfaz quede más ordenada y no añade funciones. Resulta útil para la vista previa en tiempo real porque el nodo del muestreador principal se ha vuelto demasiado recargado."
+    },
+    "WanVideoSamplerExtraArgs": {
+        "title": "Parámetros adicionales del muestreador Wan Video",
+        "inputs": {
+            "feta_args": "Parámetros FETA",
+            "context_options": "Opciones de contexto",
+            "cache_args": "Parámetros de caché",
+            "slg_args": "Parámetros SLG",
+            "rope_function": "Función RoPE",
+            "loop_args": "Parámetros de bucle",
+            "experimental_args": "Parámetros experimentales",
+            "unianimate_poses": "Poses UniAnimate",
+            "fantasytalking_embeds": "Embeddings FantasyTalking",
+            "uni3c_embeds": "Embeddings Uni3C",
+            "multitalk_embeds": "Embeddings MultiTalk"
+        },
+        "widgets": {
+            "riflex_freq_index": "Índice de frecuencia RiFlex"
+        },
+        "outputs": {
+            "extra_args": "Parámetros adicionales"
+        },
+        "description": ""
+    },
+    "WanVideoSamplerv2": {
+        "title": "Muestreador Wan Video v2",
+        "inputs": {
+            "model": "Modelo",
+            "image_embeds": "Embedding de imagen",
+            "scheduler": "Programador",
+            "text_embeds": "Embedding de texto",
+            "samples": "Muestreo",
+            "extra_args": "Parámetros adicionales"
+        },
+        "widgets": {
+            "cfg": "CFG",
+            "seed": "Semilla aleatoria",
+            "force_offload": "Forzar descarga de memoria",
+            "add_noise_to_samples": "Añadir ruido a las muestras"
+        },
+        "description": ""
+    },
+    "WanVideoScheduler": {
+        "title": "Programador Wan Video",
+        "inputs": {
+            "scheduler": "Programador",
+            "sigmas": "Nivel de ruido (Sigmas)"
+        },
+        "widgets": {
+            "steps": "Número de pasos",
+            "shift": "Shift",
+            "start_step": "Paso inicial",
+            "end_step": "Paso final",
+            "enhance_hf": "Mejorar frecuencias altas"
+        },
+        "outputs": {
+            "sigmas": "Nivel de ruido (Sigmas)",
+            "steps": "Número de pasos",
+            "shift": "Shift",
+            "scheduler": "Programador",
+            "start_step": "Paso inicial",
+            "end_step": "Paso final"
+        },
+        "description": ""
+    },
+    "WanVideoSchedulerv2": {
+        "title": "Programador Wan Video v2",
+        "inputs": {
+            "scheduler": "Programador",
+            "sigmas": "Nivel de ruido (Sigmas)"
+        },
+        "widgets": {
+            "steps": "Número de pasos",
+            "shift": "Shift",
+            "start_step": "Paso inicial",
+            "end_step": "Paso final",
+            "enhance_hf": "Mejorar frecuencias altas"
+        },
+        "outputs": {
+            "scheduler": "Programador"
+        },
+        "description": ""
+    },
+    "WanVideoTeaCache": {
+        "title": "TeaCache de Wan Video",
+        "widgets": {
+            "rel_l1_thresh": "Umbral rel_l1",
+            "start_step": "Paso inicial",
+            "end_step": "Paso final",
+            "cache_device": "Dispositivo de caché",
+            "use_coefficients": "Usar coeficientes",
+            "mode": "Modo"
+        },
+        "outputs": {
+            "cache_args": "Parámetros de caché"
+        },
+        "description": "Modifica el modelo WanVideo para usar TeaCache. Acelera la inferencia al guardar la salida en caché y utilizarla directamente en lugar de ejecutar los pasos. Elegir coeficientes adecuados para el modelo ofrece los mejores resultados. Los primeros pasos no deben omitirse; unos valores demasiado agresivos pueden hacer que se omitan y dañar el movimiento. Retrasar el paso de inicio también ayuda a mejorar este problema. Cuando no se usan coeficientes, el umbral debe ser aproximadamente 10 veces menor que cuando se usan. Valores recomendados oficialmente: https://github.com/ali-vilab/TeaCache/tree/main/TeaCache4Wan2.1"
+    },
+    "WanVideoMagCache": {
+        "title": "MagCache de Wan Video",
+        "widgets": {
+            "magcache_thresh": "Umbral de MagCache",
+            "magcache_K": "MagCache_K",
+            "start_step": "Paso inicial",
+            "end_step": "Paso final",
+            "cache_device": "Dispositivo de caché"
+        },
+        "outputs": {
+            "cache_args": "Parámetros de caché"
+        },
+        "description": "MagCache para WanVideoWrapper. Fuente: https://github.com/Zehong-Ma/MagCache"
+    },
+    "WanVideoEasyCache": {
+        "title": "EasyCache de Wan Video",
+        "widgets": {
+            "easycache_thresh": "Umbral de EasyCache",
+            "start_step": "Paso inicial",
+            "end_step": "Paso final",
+            "cache_device": "Dispositivo de caché"
+        },
+        "outputs": {
+            "cache_args": "Parámetros de caché"
+        },
+        "description": "EasyCache para WanVideoWrapper. Fuente: https://github.com/H-EmbodVis/EasyCache"
+    },
+    "WanVideoWanDrawWanMoveTracks": {
+        "title": "WanVideoWanDrawWanMoveTracks",
+        "inputs": {
+            "images": "Imagen",
+            "tracks": "Trayectorias"
+        },
+        "widgets": {
+            "line_resolution": "Resolución de línea",
+            "circle_size": "Tamaño del círculo",
+            "opacity": "Opacidad",
+            "line_width": "Ancho de línea"
+        },
+        "outputs": {
+            "image": "Imagen"
+        },
+        "description": ""
+    },
+    "WanVideoAddWanMoveTracks": {
+        "title": "Añadir trayectorias WanMove a Wan Video",
+        "inputs": {
+            "image_embeds": "Embedding de imagen",
+            "track_mask": "Máscara de trayectoria",
+            "track_coords": "Coordenadas de trayectoria",
+            "tracks": "Trayectorias"
+        },
+        "widgets": {
+            "strength": "Intensidad"
+        },
+        "outputs": {
+            "image_embeds": "Embedding de imagen",
+            "tracks": "Trayectorias"
+        },
+        "description": ""
+    },
+    "TE_image_pro_gpt_image_2": {
+        "title": "TE MAN GPT Image 2",
+        "inputs": {
+            "image_1": "Imagen 1",
+            "image_2": "Imagen 2",
+            "image_3": "Imagen 3",
+            "image_4": "Imagen 4",
+            "image_5": "Imagen 5",
+            "image_6": "Imagen 6",
+            "image_7": "Imagen 7",
+            "image_8": "Imagen 8",
+            "image_9": "Imagen 9"
+        },
+        "widgets": {
+            "api_key": "Clave API",
+            "api_base_url": "URL base de la API",
+            "batch_size": "Tamaño del lote"
+        },
+        "outputs": {
+            "images": "Grupo de imágenes",
+            "text": "Texto"
+        },
+        "description": ""
+    },
+    "TE_image_pro_banana": {
+        "title": "Imagen Gemini de TE MAN",
+        "inputs": {
+            "image_1": "Imagen 1",
+            "image_2": "Imagen 2",
+            "image_3": "Imagen 3",
+            "image_4": "Imagen 4",
+            "image_5": "Imagen 5",
+            "image_6": "Imagen 6",
+            "image_7": "Imagen 7",
+            "image_8": "Imagen 8",
+            "image_9": "Imagen 9"
+        },
+        "widgets": {
+            "api_key": "Clave API",
+            "api_base_url": "URL base de la API",
+            "batch_size": "Tamaño del lote",
+            "aspect_ratio": "Relación de aspecto",
+            "seed": "Semilla aleatoria",
+            "image_size": "Tamaño de imagen"
+        },
+        "outputs": {
+            "images": "Grupo de imágenes",
+            "text": "Texto"
+        },
+        "description": ""
+    },
+    "TE_image_pro_special_async2": {
+        "title": "Canal especial Gemini de TE MAN",
+        "inputs": {
+            "image_1": "Imagen 1",
+            "image_2": "Imagen 2",
+            "image_3": "Imagen 3",
+            "image_4": "Imagen 4",
+            "image_5": "Imagen 5",
+            "image_6": "Imagen 6",
+            "image_7": "Imagen 7",
+            "image_8": "Imagen 8",
+            "image_9": "Imagen 9"
+        },
+        "widgets": {
+            "api_key": "Clave API",
+            "api_base_url": "URL base de la API",
+            "batch_size": "Tamaño del lote",
+            "aspect_ratio": "Relación de aspecto",
+            "seed": "Semilla aleatoria",
+            "image_size": "Tamaño de imagen",
+            "model_type": "Tipo de modelo"
+        },
+        "outputs": {
+            "images": "Grupo de imágenes",
+            "text": "Texto"
+        },
+        "description": ""
+    },
+    "TE_image_pro_grok_image": {
+        "title": "Imagen Grok de TE MAN",
+        "inputs": {
+            "image_1": "Imagen 1",
+            "image_2": "Imagen 2",
+            "image_3": "Imagen 3",
+            "image_4": "Imagen 4",
+            "image_5": "Imagen 5",
+            "image_6": "Imagen 6",
+            "image_7": "Imagen 7",
+            "image_8": "Imagen 8",
+            "image_9": "Imagen 9"
+        },
+        "widgets": {
+            "api_key": "Clave API",
+            "api_base_url": "URL base de la API",
+            "size": "Tamaño",
+            "aspect_ratio": "Relación de aspecto",
+            "seed": "Semilla aleatoria",
+            "timeout_s": "Tiempo de espera_s",
+            "image_count": "Número de imágenes"
+        },
+        "outputs": {
+            "images": "Grupo de imágenes",
+            "text": "Texto"
+        },
+        "description": ""
+    },
+    "TE_image_pro_grok_video": {
+        "title": "Vídeo Grok de TE MAN",
+        "inputs": {
+            "image": "Imagen"
+        },
+        "widgets": {
+            "api_key": "Clave API",
+            "api_base_url": "URL base de la API",
+            "model": "Modelo",
+            "seconds": "Segundos",
+            "size": "Tamaño",
+            "resolution_name": "Nombre de la resolución",
+            "seed": "Semilla aleatoria",
+            "timeout_s": "Tiempo de espera_s",
+            "preset": "Preajuste"
+        },
+        "outputs": {
+            "video": "Vídeo",
+            "video_url": "URL del vídeo",
+            "response": "Respuesta"
+        },
+        "description": ""
+    },
+    "TE_image_pro_jimeng_video_2": {
+        "title": "Vídeo Jimeng 2 de TE MAN",
+        "inputs": {
+            "image": "Imagen",
+            "image_2": "Imagen 2",
+            "image_3": "Imagen 3",
+            "image_4": "Imagen 4",
+            "image_5": "Imagen 5",
+            "image_6": "Imagen 6",
+            "image_7": "Imagen 7",
+            "image_8": "Imagen 8",
+            "image_9": "Imagen 9",
+            "audio": "Señal de audio",
+            "audio_2": "Audio 2",
+            "audio_3": "Audio 3"
+        },
+        "widgets": {
+            "duration": "Duración",
+            "aspect_ratio": "Relación de aspecto",
+            "api_key": "Clave API",
+            "api_base_url": "URL base de la API",
+            "seed": "Semilla aleatoria",
+            "poll_interval_s": "Intervalo de sondeo (segundos)"
+        },
+        "outputs": {
+            "video": "Vídeo",
+            "video_url": "URL del vídeo",
+            "task_id": "ID de tarea",
+            "response": "Respuesta"
+        },
+        "description": "Nodo de generación de vídeo"
+    },
+    "TE_image_pro_sora2_video": {
+        "title": "Vídeo sora2 de TE MAN",
+        "inputs": {
+            "image": "Imagen"
+        },
+        "widgets": {
+            "api_key": "Clave API",
+            "api_base_url": "URL base de la API",
+            "model": "Modelo",
+            "aspect_ratio": "Relación de aspecto",
+            "resolution": "Resolución",
+            "seconds": "Segundos",
+            "seed": "Semilla aleatoria",
+            "timeout_s": "Tiempo de espera_s"
+        },
+        "outputs": {
+            "video": "Vídeo",
+            "video_url": "URL del vídeo",
+            "response": "Respuesta"
+        },
+        "description": "Genera vídeos con el modelo sora2."
+    },
+    "TE_image_pro_te_veo_video": {
+        "title": "Vídeo VEO de TE MAN",
+        "inputs": {
+            "reference_image_1": "Imagen de referencia 1",
+            "reference_image_2": "Imagen de referencia 2",
+            "reference_image_3": "Imagen de referencia 3",
+            "last_frame_image": "Imagen del último fotograma"
+        },
+        "widgets": {
+            "api_key": "Clave API",
+            "api_base_url": "URL base de la API",
+            "aspect_ratio": "Relación de aspecto",
+            "seed": "Semilla aleatoria",
+            "poll_interval_s": "Intervalo de sondeo (segundos)"
+        },
+        "outputs": {
+            "video": "Vídeo"
+        },
+        "description": ""
+    },
+    "TE_image_pro_happyh_video": {
+        "title": "Vídeo HappyH de TE MAN",
+        "inputs": {
+            "image_1": "Imagen 1",
+            "image_2": "Imagen 2",
+            "image_3": "Imagen 3",
+            "image_4": "Imagen 4",
+            "image_5": "Imagen 5",
+            "image_6": "Imagen 6",
+            "image_7": "Imagen 7",
+            "image_8": "Imagen 8",
+            "image_9": "Imagen 9"
+        },
+        "widgets": {
+            "api_key": "Clave API",
+            "api_base_url": "URL base de la API",
+            "mode": "Modo",
+            "ratio": "Proporción",
+            "duration": "Duración",
+            "seed": "Semilla aleatoria",
+            "poll_interval_s": "Intervalo de sondeo (segundos)",
+            "timeout_s": "Tiempo de espera (segundos)"
+        },
+        "outputs": {
+            "video": "Vídeo",
+            "video_url": "URL del vídeo",
+            "task_id": "ID de tarea",
+            "response": "Respuesta"
+        },
+        "description": "Una pequeña ciudad construida con cartón y tapas de botellas cobra vida por la noche. Un tren de cartón avanza lentamente entre pequeñas luces que iluminan su camino."
+    },
+    "WanMove_native": {
+        "title": "WanMove nativo",
+        "inputs": {
+            "positive": "Condición positiva",
+            "track_coords": "Coordenadas de trayectoria",
+            "track_mask": "Máscara de trayectoria"
+        },
+        "outputs": {
+            "positive": "Condición positiva",
+            "tracks": "Trayectorias"
+        },
+        "description": ""
+    }
+}

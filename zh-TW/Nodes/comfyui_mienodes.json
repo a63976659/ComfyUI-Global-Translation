@@ -1,0 +1,1653 @@
+{
+    "AspectRatioFromSize|Mie": {
+        "title": "🐑 從尺寸獲取寬高比 ",
+        "widgets": {
+            "width": "寬度",
+            "height": "高度"
+        },
+        "outputs": {
+            "aspect_ratio": "寬高比"
+        },
+        "description": "根據像素寬度和高度計算簡化的W:H比例字串"
+    },
+    "ShowAnything|Mie": {
+        "title": "🐑 顯示任意內容",
+        "inputs": {
+            "anything": "任意內容"
+        },
+        "description": ""
+    },
+    "ShowAndSaveAnything|Mie": {
+        "title": "🐑 顯示並儲存任意內容",
+        "inputs": {
+            "anything": "任意內容"
+        },
+        "widgets": {
+            "save_to_log": "儲存到日誌",
+            "log_file_name": "日誌檔案名稱"
+        },
+        "description": "類似「ShowAnythingMie」，但還會追加結構化日誌行。\n\n日誌條目為JSON-Lines格式，包含時間戳、目前節點的ID/標題/類型、連接到「任意信號thing」的上遊節點（ID/標題/類型）以及結果。檔案按大小輪轉，存儲在「<插件>/logs/」目錄中；用戶可選擇檔案名稱。"
+    },
+    "SaveAnythingAsFile|Mie": {
+        "title": "🐑 將任意內容儲存為檔案",
+        "inputs": {
+            "data": "資料"
+        },
+        "widgets": {
+            "directory": "目錄",
+            "file_name": "檔案名稱",
+            "save_format": "儲存格式"
+        },
+        "description": ""
+    },
+    "CompareFiles|Mie": {
+        "title": "🐑 比較檔案",
+        "widgets": {
+            "file1_path": "檔案1路徑",
+            "file2_path": "檔案2路徑",
+            "file_format": "檔案格式"
+        },
+        "description": ""
+    },
+    "GetAbsolutePath|Mie": {
+        "title": "🐑 獲取絕對路徑",
+        "widgets": {
+            "relative_path": "相對路徑"
+        },
+        "outputs": {
+            "absolute_path": "絕對路徑"
+        },
+        "description": ""
+    },
+    "GetFileInfo|Mie": {
+        "title": "🐑 獲取檔案資訊",
+        "widgets": {
+            "file_path": "檔案路徑",
+            "hash_algorithm": "哈希算法"
+        },
+        "outputs": {
+            "file_info": "檔案資訊"
+        },
+        "description": ""
+    },
+    "GetFileBasename|Mie": {
+        "title": "🐑 獲取檔案基名",
+        "widgets": {
+            "file_path": "檔案路徑"
+        },
+        "outputs": {
+            "basename": "基名"
+        },
+        "description": "返回檔案路徑的基名，不含檔案副檔名。\n\n當需要從輸入檔案（如驅動影片、參考影像）派生快取鍵或輸出檔案名稱時使用。輸出為純字串，可拼接至字串Concat|Mie鏈中。\n\n輸入：\n- 檔案_path：字串類型路徑（絕對路徑或相對於ComfyUI的底數_path）。非字串輸入返回空字串。\n\n輸出：\n- 底數名稱：路徑的最終組件，例如「輸入/影片.mp4」或「/abs/path/影片.mp4」對應「影片」。\n\n這僅為控制平面工具：無磁碟I/O、無哈希計算、除計算字串外無副作用。不強制要求檔案存在；調用方可後續運行FileExists|Mie檢查。"
+    },
+    "GetDirectoryFilesInfo|Mie": {
+        "title": "🐑 獲取目錄檔案資訊",
+        "widgets": {
+            "directory_path": "目錄路徑",
+            "hash_algorithm": "哈希算法",
+            "pattern": "匹配模式"
+        },
+        "outputs": {
+            "directory_files_info": "目錄檔案資訊"
+        },
+        "description": ""
+    },
+    "CopyFiles|Mie": {
+        "title": "🐑 複製檔案",
+        "widgets": {
+            "source_directory": "源目錄",
+            "destination_directory": "目標目錄",
+            "pattern": "匹配模式",
+            "delete_origin": "刪除源檔案",
+            "mock": "模擬運行"
+        },
+        "outputs": {
+            "copied_file_count": "複製檔案數",
+            "log": "日誌"
+        },
+        "description": ""
+    },
+    "DeleteFiles|Mie": {
+        "title": "🐑 刪除檔案",
+        "widgets": {
+            "path": "路徑",
+            "mock": "模擬運行"
+        },
+        "outputs": {
+            "log": "日誌"
+        },
+        "description": ""
+    },
+    "ClassicAspectRatio|Mie": {
+        "title": "🐑 經典寬高比",
+        "inputs": {
+            "resolution": "解析度"
+        },
+        "widgets": {
+            "ratio": "比例"
+        },
+        "outputs": {
+            "width": "寬度",
+            "height": "高度"
+        },
+        "description": ""
+    },
+    "FileExists|Mie": {
+        "title": "🐑 檔案是否存在",
+        "widgets": {
+            "file_path": "檔案路徑"
+        },
+        "outputs": {
+            "exists": "是否存在"
+        },
+        "description": "輕量級單檔案路徑存在性檢查。\n\n設計極簡：僅調用一次「os.path.is檔案()」，不查詢大小/哈希/修改時間（如需使用「GetFileInfo|Mie」）。路徑原樣使用（絕對路徑或相對於ComfyUI目前工作目錄）；可搭配「GetAbsolutePath|Mie」先解析工作流相對路徑。\n\n空/含空白的輸入視為不存在，不會拋出異常，因此可安全連接至快取門，在路徑未生成前使用。"
+    },
+    "IfElse|Mie": {
+        "title": "🐑 條件分支",
+        "inputs": {
+            "condition": "條件",
+            "then_value": "條件為真時的值",
+            "else_value": "條件為假時的值"
+        },
+        "outputs": {
+            "value": "值"
+        },
+        "description": "由外部布林值驅動的通用if/else路由。\n\n與「MieLoopIfIsLast」（僅辨識循環的「is_last」標誌）和「MieLoopIfCurrentIdx」（僅比較循環索引）不同——此節點可接收上遊任意位置計算的布林值，用於選擇分支。布林值通常是「FileExists|Mie」的輸出（快取命中/未命中），但也可以是圖中其他任意條件。\n\n「then_值」和「else_值」為「任意信號_typ」，因此任何資料類型（影像、影片、字串、字典、循環次數_ctx等）均可透過。未連接的分支回退為「None」。"
+    },
+    "SaveImageBatch|Mie": {
+        "title": "🐑 儲存影像批次",
+        "inputs": {
+            "images": "影像"
+        },
+        "widgets": {
+            "file_path": "檔案路徑"
+        },
+        "description": "將ComfyUI的影像批次（N,H,W,3 float32，範圍[0,1]）以無損.pt檔案格式持久化存儲。\n\n路徑原樣使用（絕對路徑或相對於ComfyUI目前工作目錄）。按需建立父目錄。這是SCAIL-2材質快取循環使用的快取寫入端：81影格的SCAIL-2材質批次是工作流中耗時部分，因此我們將其一次性持久化，後續運行同一源影片時直接載入。\n\n選擇.pt而非.mp4是因為資料完全是ComfyUI的影像張量（無編解碼往返），檔案路徑具有確定性（VHS按影格率/計數器自動編號），且磁碟大小接近N*H*W*3*4位元組。"
+    },
+    "LoadImageBatch|Mie": {
+        "title": "🐑 載入影像批次",
+        "inputs": {
+            "fallback": "備用值"
+        },
+        "widgets": {
+            "file_path": "檔案路徑"
+        },
+        "outputs": {
+            "images": "影像"
+        },
+        "description": "SaveImageBatch|Mie的逆操作：載入.pt格式的影像批次。\n\n設計用於快取門：當檔案_path缺失或為空時，節點回退到可選的備用影像輸入（通常是剛生成的材質批次）。若備用也未連接，則返回空批次，確保下遊圖仍能接收有效影像並決定後續操作。\n\n僅當消費者需要單獨的存在信號時，才在FileExists|Mie後連接此節點——此節點內部已完成存在性檢查，因此多數調用點無需IfElse包裝。"
+    },
+    "SaveAny|Mie": {
+        "title": "🐑 任意內容儲存",
+        "inputs": {
+            "value": "值"
+        },
+        "widgets": {
+            "file_path": "檔案路徑"
+        },
+        "description": "透過pickle將任意Python物件持久化到確定的檔案路徑。\n\n是SaveImageBatch|Mie的通用同類節點：它不對ComfyUI的IMAGE張量執行torch.save，而是使用原生pickle，因此調用方可透過相同的檔案門控機制往返傳遞任意資料（字典、SAM3_TRACK_DATA等自訂插件輸出、清單等）。當值類型不符合SaveImageBatch|Mie的IMAGE約定時使用此節點——例如為SCAIL2ColoredMask提供輸入的SAM3驅動/參考軌跡字典。\n\n可與LoadAny|Mie、FileExists|Mie、IfElse|Mie配合，構建與351[0]/351[1] IMAGE快取結構相同的快取門（詳見v5工作流）。"
+    },
+    "LoadAny|Mie": {
+        "title": "🐑 任意內容載入",
+        "inputs": {
+            "fallback": "回退值"
+        },
+        "widgets": {
+            "file_path": "檔案路徑"
+        },
+        "outputs": {
+            "value": "值"
+        },
+        "description": "SaveAny|Mie的反向操作：從檔案路徑反序列化（unpickle）任意Python物件。\n\n與LoadImageBatch|Mie的約定一致：當檔案缺失或為空時，回退到可選的通配符回退輸入；若回退輸入也未連接，則返回None，使下遊圖仍能接收到有效（None）值並自行決定處理邏輯。僅當使用者需要單獨的存在性信號時才與FileExists|Mie配合——此節點已在內部完成存在性檢查。"
+    },
+    "LoadOrCompute|Mie": {
+        "title": "🐑 載入或計算",
+        "inputs": {
+            "value": "值"
+        },
+        "widgets": {
+            "cache_path": "快取路徑"
+        },
+        "outputs": {
+            "value": "值"
+        },
+        "description": "磁碟快取門，在快取命中時可跳過自身上遊節點。\n\n這是基於ComfyUI官方惰性求值（Lazy Evaluation）機制構建的單個ComfyUI節點，實現了「載入或計算-儲存」模式。它替代了``LoadAny + SaveAny + IfElse``組合（以及舊版MieLoopCacheMarker圖重寫方法）：``值``上遊的計算完全透過``check_lazy_status``在運行時控制，無需修改圖結構。\n\n約定：\n  - ``cache_路徑``是提前解析的字串（必須在調用``check_lazy_status``前已知）。根據T22的快取鍵設計，它源自高負載目標上遊的輸入（影片檔案名稱/尺寸/模式/影格範圍），因此絕不依賴惰性的``值``本身。\n  - ``值``是``任意信號_typ``類型，且聲明為``lazy=True``。引擎不會預先計算它，而是先調用``check_lazy_status``。\n  - 命中（檔案存在）：``check_lazy_status``返回``[]``→引擎完全跳過上遊節點→``execute``載入並返回快取的有效載荷。這是核心優勢：快取命中時，高開銷的上遊節點（如SAM3_VideoTrack）不會運行。\n  - 未命中（檔案缺失）：``check_lazy_status``返回``[\"值\"]``→引擎運行上遊節點→``execute``接收新計算的值，將其持久化到``cache_路徑``並返回。\n\n設計決策（符合用戶需求）：\n  - 空/空白的``cache_路徑``會拋出異常（選項B）：沒有合理的理由在未設定快取鍵的情況下連接此節點。靜默透傳會掩蓋連接錯誤。\n  - 序列化邏輯與SaveAny/LoadAny一致：使用pickle處理任意Python物件（如SAM3TrackData字典等）。IMAGE批次應使用SaveImageBatch/LoadImageBatch快取為無損.pt格式；此節點是通用pickle變體。\n  - 單一職責：它不知道上遊節點計算的內容，是任意惰性輸入的通用門。\n\n參考：ComfyUI惰性求值文檔及``comfy_extras/nodes_logic.py``中的``SwitchNode``，以獲取權威的``check_lazy_status``約定。"
+    },
+    "ImageHash|Mie": {
+        "title": "🐑 影像哈希",
+        "inputs": {
+            "images": "影像"
+        },
+        "widgets": {
+            "frame_limit": "影格限制"
+        },
+        "outputs": {
+            "hash": "哈希值"
+        },
+        "description": "ComfyUI影像批次的確定性內容哈希，以字串形式返回。\n\n解決了檔案名稱未作為字串輸出的輸入的快取鍵問題——最典型的是``LoadImage``（其``影像``控制項存儲檔案名稱，但僅輸出IMAGE/MASK）和``VHS_LoadVideo``（其``影片``控制項隱藏在VHS_VIDEOINFO輸出後）。透過對IMAGE張量進行哈希，我們得到一個穩定的鍵，可跟蹤用戶選擇的實際內容，無需手動同步檔案名稱，也無需遍歷圖來讀取上遊控制項。\n\n用法：將其直接連接到IMAGE源的下遊（參考影像用LoadImage，驅動影片用VHS_LoadVideo），並將生成的短哈希拼接至字串Concat|Mie快取鍵鏈中。單個節點，完全自動：用戶只需操作LoadImage/VHS控制項。\n\n``影格限制``控制哈希的批次範圍：\n  - 0 ：哈希整個批次（用於參考影像——1影格，耗時<10ms）\n  - >0：僅哈希前N影格（用於驅動影片標識）。驅動影片僅透過哈希其第一影格（影格限制=1）來辨識：兩個不同的影片幾乎肯定在第0影格不同，因此這是可靠的標識鍵，且成本可忽略（無論影片長度如何，約10ms）。完整81影格的哈希將花費約100ms以上，且對標識無額外價值。\n\n確定性：\n  - 輸入在哈希前會被分離、移至CPU並轉為連續記憶體，因此值相同的GPU張量和CPU張量會得到相同的哈希。\n  - 使用sha256對原始float32位元組進行哈希；截斷為12個十六進位字元（48位）——對每個用戶的快取目錄而言，碰撞風險極低。"
+    },
+    "AnyToString|Mie": {
+        "title": "🐑 任意轉字串",
+        "inputs": {
+            "value": "值"
+        },
+        "outputs": {
+            "string": "字串"
+        },
+        "description": "透過 ``str()`` 將任意 Python 值轉換為 STRING。\n\n是 IntTo字串 的通用同級節點：接受任意類型（BOOLEAN、INT、FLOAT、STRING 或任意通配符）並返回其字串表示。用於將標量組件拼接至 字串Concat|Mie 快取鍵鏈中，當源並非 STRING 類型時使用——例如 替換_眾數 BOOLEAN（True/False → \"True\"/\"False\"）或 寬度 INT（512 → \"512\"）。\n\n新工作流建議優先使用此節點而非 IntTo字串；IntTo字串 僅為相容已提交的舊圖而保留。"
+    },
+    "RoundToMultiple|Mie": {
+        "title": "🐑 四捨五入到倍數",
+        "inputs": {
+            "rounding": "取整方式"
+        },
+        "widgets": {
+            "value": "值",
+            "multiple": "倍數"
+        },
+        "outputs": {
+            "float": "浮點數",
+            "int": "整數"
+        },
+        "description": "將數字調整為另一個數字的倍數（向上取整/向下取整/四捨五入）。"
+    },
+    "StringConcat|Mie": {
+        "title": "🐑 字串拼接",
+        "widgets": {
+            "str1": "字串1",
+            "str2": "字串2",
+            "delimiter": "分隔符"
+        },
+        "outputs": {
+            "result": "結果"
+        },
+        "description": ""
+    },
+    "IntToString|Mie": {
+        "title": "🐑 整數轉字串",
+        "widgets": {
+            "value": "值"
+        },
+        "outputs": {
+            "string": "字串"
+        },
+        "description": "將 INT（或數字字串）轉換為其十進位字串形式。\n\n當需要將 int 組件/連結（例如 MieLoopGetIndex、PrimitiveInt）拼接至 STRING 路徑或檔案名稱構建器（例如 字串Concat|Mie）時使用此節點。輸出為純 STRING，因此下遊 字串Concat 可靜態解析它。\n\n替代 ComfyUI-CR-Node 第三方設定中的 \"CR Integer To 字串\" 節點。用於將循環索引拼接至 LoadOrCompute|Mie 或類似檔案名稱構建器的快取路徑 字串Concat 中。\n\n輸入：\n- 值：INT（已連結或字面值）。浮點數將向零截斷；數字字串會被解析；非數字輸入回退為 \"0\"。"
+    },
+    "StringFormat|Mie": {
+        "title": "🐑 字串格式化",
+        "widgets": {
+            "template": "模板"
+        },
+        "outputs": {
+            "result": "結果"
+        },
+        "description": "使用最多 N 個位置值格式化 Python str.格式 風格的模板。\n\n模板使用 {0}、{1}、{2}……佔位符（PEP 3101）。未連接的值視為空字串，因此部分接線的節點仍能生成可用結果——例如引用 {2} 但僅連接 值_0/值_1 的模板會渲染為 ``\"foo + bar + \"``，而非因 IndexError 崩潰。隨著用戶連接更多組件，值槽數量會自動增長：前端 UX 參見 js/字串FormatAutogrow.js（Bernini Conditioning 風格）。\n\n輸入：\n- template：格式字串，多行 STRING 組件。\n- 值_0..值_{N-1}：位置參數，STRING 類型。節點放置時預設顯示前 DEFAULT_FORMAT_VALUES 個槽；每次最後一個可見槽連接後，JS 擴展會追加一個槽，最多 MAX_FORMAT_VALUES。\n\n輸出：\n- result：格式化後的字串。若 str.格式 拋出異常（括號不匹配、無法解析的規範等），錯誤會被記錄並返回原始模板，因此用戶仍可在連線上檢查。"
+    },
+    "StringHash|Mie": {
+        "title": "🐑 字串哈希",
+        "widgets": {
+            "text": "文字",
+            "length": "長度"
+        },
+        "outputs": {
+            "hash": "哈希值"
+        },
+        "description": "將 STRING 哈希為短十六進位摘要，用於快取鍵檔案名稱。\n\n與 ImageHash|Mie 配套，適用於已為 STRING 的輸入（例如 SAM3 提示詞）。使快取鍵的提示詞組件保持簡短、確定性且無檔案名稱禁用字元（空格、斜槓），因此快取鍵模板無需擔心提示詞措辭，直接拼接哈希即可。\n\n預設與 ImageHash|Mie 匹配：12 個十六進位字元（48位）的 sha256，對每個用戶快取目錄而言碰撞安全。\n\n輸入：\n- 文字：要哈希的 STRING。None/空會生成常量標記（\"0\" * 長度），因此未連接的輸入仍能生成有效檔案名稱組件而非崩潰。\n- 長度：INT 組件，保留的十六進位字元數。預設 12，範圍 [4, 64]。\n\n輸出：\n- hash：sha256(文字.編碼(\"utf-8\"))[:長度] 的小寫十六進位。"
+    },
+    "_MieTextAnnotationBase|Mie": {
+        "title": "🐑 _Mie文字注釋基類",
+        "description": "SimpleText/RichText 注釋節點的共用無操作配置。"
+    },
+    "BatchRenameFiles|Mie": {
+        "title": "🐑 批量重命名檔案",
+        "inputs": {
+            "trigger_signal": "觸發信號"
+        },
+        "widgets": {
+            "directory": "目錄",
+            "file_extension": "檔案副檔名",
+            "numbering_format": "編號格式",
+            "update_caption_as_well": "同時更新標題",
+            "prefix": "前綴"
+        },
+        "outputs": {
+            "updated_file_count": "更新檔案數",
+            "log": "日誌"
+        },
+        "description": ""
+    },
+    "BatchDeleteFiles|Mie": {
+        "title": "🐑 批量刪除檔案",
+        "inputs": {
+            "trigger_signal": "觸發信號"
+        },
+        "widgets": {
+            "directory": "目錄",
+            "file_extension": "檔案副檔名",
+            "prefix": "前綴"
+        },
+        "outputs": {
+            "deleted_file_count": "已刪除檔案數",
+            "log": "日誌"
+        },
+        "description": ""
+    },
+    "BatchEditTextFiles|Mie": {
+        "title": "🐑 批量編輯文字檔案",
+        "inputs": {
+            "trigger_signal": "觸發信號"
+        },
+        "widgets": {
+            "directory": "目錄",
+            "operation": "操作",
+            "file_extension": "檔案副檔名",
+            "target_text": "目標文字",
+            "new_text": "新文字"
+        },
+        "outputs": {
+            "updated_file_count": "更新檔案數",
+            "log": "日誌"
+        },
+        "description": ""
+    },
+    "BatchSyncImageCaptionFiles|Mie": {
+        "title": "🐑 批量同步影像標題檔案",
+        "inputs": {
+            "trigger_signal": "觸發信號"
+        },
+        "widgets": {
+            "directory": "目錄",
+            "caption_content": "標題內容"
+        },
+        "outputs": {
+            "log": "日誌"
+        },
+        "description": ""
+    },
+    "SummaryTextFiles|Mie": {
+        "title": "🐑 匯總文字檔案",
+        "inputs": {
+            "trigger_signal": "觸發信號"
+        },
+        "widgets": {
+            "directory": "目錄",
+            "add_separator": "新增分隔符",
+            "save_to_file": "儲存到檔案",
+            "file_extension": "檔案副檔名",
+            "summary_file_name": "匯總檔案名稱"
+        },
+        "outputs": {
+            "log": "日誌"
+        },
+        "description": ""
+    },
+    "BatchConvertImageFiles|Mie": {
+        "title": "🐑 批量轉換影像檔案",
+        "inputs": {
+            "trigger_signal": "觸發信號"
+        },
+        "widgets": {
+            "directory": "目錄",
+            "target_format": "目標格式",
+            "save_original": "儲存原始檔案"
+        },
+        "outputs": {
+            "converted_file_count": "轉換檔案數",
+            "log": "日誌"
+        },
+        "description": ""
+    },
+    "DedupImageFiles|Mie": {
+        "title": "🐑 去重影像檔案",
+        "inputs": {
+            "trigger_signal": "觸發信號"
+        },
+        "widgets": {
+            "directory": "目錄",
+            "max_distance_threshold": "最大距離閾值"
+        },
+        "outputs": {
+            "deleted_file_count": "已刪除檔案數",
+            "log": "日誌"
+        },
+        "description": ""
+    },
+    "ModelDownloader|Mie": {
+        "title": "🐑 模型下載器",
+        "inputs": {
+            "trigger_signal": "觸發信號"
+        },
+        "widgets": {
+            "url": "網址",
+            "save_path": "儲存路徑",
+            "override": "覆蓋",
+            "use_hf_mirror": "使用Hugging Face鏡像",
+            "rename_to": "重命名為",
+            "hf_token": "Hugging Face權杖",
+            "skip_ssl_verify": "跳過SSL驗證",
+            "timeout": "超時時間"
+        },
+        "outputs": {
+            "log": "日誌"
+        },
+        "description": ""
+    },
+    "HFRepoDownloader|Mie": {
+        "title": "🐑 HF倉庫下載器",
+        "inputs": {
+            "trigger_signal": "觸發信號"
+        },
+        "widgets": {
+            "url_or_repo_id": "網址或倉庫ID",
+            "save_path": "儲存路徑",
+            "use_hf_mirror": "使用Hugging Face鏡像",
+            "hf_token": "Hugging Face權杖",
+            "revision": "版本",
+            "allow_patterns": "允許的模式",
+            "exclude_patterns": "排除的模式"
+        },
+        "outputs": {
+            "log": "日誌"
+        },
+        "description": ""
+    },
+    "BerniniPromptGenerator|Mie": {
+        "title": "🐑 Bernini提示詞產生器",
+        "inputs": {
+            "llm_service_connector": "LLM服務連接器",
+            "task_type": "任務類型",
+            "source": "來源",
+            "reference_images": "參考影像",
+            "reference_video": "參考影片"
+        },
+        "widgets": {
+            "user_prompt": "用戶提示詞",
+            "seed": "隨機種子",
+            "video_frames": "影片影格",
+            "reference_video_frames": "參考影片影格",
+            "image_detail": "影像細節",
+            "temperature": "溫度",
+            "top_p": "top_p",
+            "max_tokens": "最大token數",
+            "timeout": "超時時間"
+        },
+        "outputs": {
+            "bernini_prompt": "Bernini提示詞"
+        },
+        "description": "ComfyUI節點，使用Bernini任務模板重寫用戶提示詞。\n可選模式：\n  t2i, t2v, i2i, r2i, ri2i, i2v, v2v, mv2v, r2v, vi2v, rv2v, vrc2v, ads2v\n注意：`ri2i`是MieNodes擴展任務（不屬於上遊bytedance/Bernini的12任務集），用於填補`i2i`（單來源影像）和`r2i`（參考驅動的新影像）之間的對稱空白。"
+    },
+    "CustomSystemPromptGenerator|Mie": {
+        "title": "🐑 自訂系統提示詞產生器",
+        "inputs": {
+            "llm_service_connector": "LLM服務連接器",
+            "system_prompt_name": "系統提示詞名稱",
+            "source": "來源",
+            "reference_images": "參考影像",
+            "reference_video": "參考影片"
+        },
+        "widgets": {
+            "input_text": "輸入文字",
+            "seed": "隨機種子",
+            "video_frames": "影片影格",
+            "reference_video_frames": "參考影片影格",
+            "image_detail": "影像細節",
+            "temperature": "溫度",
+            "max_tokens": "最大token數"
+        },
+        "outputs": {
+            "custom_prompt": "自訂提示詞"
+        },
+        "description": "對LLM運行任何內建/用戶自訂系統提示詞，支援可選媒體。"
+    },
+    "AddCustomSystemPrompt|Mie": {
+        "title": "🐑 新增自訂系統提示詞",
+        "widgets": {
+            "prompt_name": "提示詞名稱",
+            "system_prompt": "系統提示詞"
+        },
+        "outputs": {
+            "success": "成功",
+            "log": "日誌"
+        },
+        "description": "將用戶定義的系統提示詞持久化到user_system_提示詞s.json。"
+    },
+    "RemoveCustomSystemPrompt|Mie": {
+        "title": "🐑 移除自訂系統提示詞",
+        "inputs": {
+            "preset_name": "預設名稱"
+        },
+        "outputs": {
+            "success": "成功",
+            "log": "日誌"
+        },
+        "description": "刪除用戶定義的系統提示詞（下拉清單僅顯示用戶提示詞）。"
+    },
+    "Ideogram4PromptGenerator|Mie": {
+        "title": "🐑 Ideogram4提示詞產生器",
+        "inputs": {
+            "llm_service_connector": "LLM服務連接器",
+            "composition_mode": "合成模式",
+            "aspect_ratio": "寬高比"
+        },
+        "widgets": {
+            "user_prompt": "用戶提示詞",
+            "seed": "隨機種子",
+            "temperature": "溫度",
+            "timeout": "超時時間"
+        },
+        "outputs": {
+            "ideogram4_prompt": "Ideogram4提示詞"
+        },
+        "description": "ComfyUI節點：透過LLM將純文字轉換為經過驗證的Ideogram 4 JSON格式說明。"
+    },
+    "Krea2PromptGenerator|Mie": {
+        "title": "🐑 Krea2提示詞產生器",
+        "inputs": {
+            "llm_service_connector": "LLM服務連接器",
+            "aspect_ratio": "寬高比"
+        },
+        "widgets": {
+            "user_prompt": "用戶提示詞",
+            "seed": "隨機種子",
+            "temperature": "溫度",
+            "timeout": "超時時間",
+            "max_tokens": "最大token數"
+        },
+        "outputs": {
+            "krea2_prompt": "Krea2提示詞"
+        },
+        "description": "ComfyUI節點：純文字→擴展後的Krea-2影像提示詞段落。將用戶的創意發送到已配置的LLM，並使用Krea-2官方的``擴展.txt``系統提示詞（逐字包含），返回單段落答案。可選的``寬高比``提示會在用戶訊息中轉發；傳入``\"auto\"``讓模型自行決定。"
+    },
+    "PromptGenerator|Mie": {
+        "title": "🐑 提示詞產生器",
+        "inputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "widgets": {
+            "input_text": "輸入文字",
+            "mode": "模式",
+            "seed": "隨機種子"
+        },
+        "outputs": {
+            "prompt": "提示詞"
+        },
+        "description": ""
+    },
+    "KontextPromptGenerator|Mie": {
+        "title": "🐑 Kon文字提示詞產生器",
+        "inputs": {
+            "llm_service_connector": "LLM服務連接器",
+            "preset": "預設"
+        },
+        "widgets": {
+            "image1_description": "影像1描述",
+            "image2_description": "影像2描述",
+            "edit_instruction": "編輯指令",
+            "seed": "隨機種子"
+        },
+        "outputs": {
+            "kontext_prompt": "Kon文字提示詞"
+        },
+        "description": ""
+    },
+    "AddUserKontextPreset|Mie": {
+        "title": "🐑 新增用戶Kon文字預設",
+        "widgets": {
+            "preset_name": "預設名稱",
+            "system_prompt": "系統提示詞"
+        },
+        "outputs": {
+            "success": "成功",
+            "log": "日誌"
+        },
+        "description": ""
+    },
+    "RemoveUserKontextPreset|Mie": {
+        "title": "🐑 移除用戶Kon文字預設",
+        "inputs": {
+            "preset_name": "預設名稱"
+        },
+        "outputs": {
+            "success": "成功",
+            "log": "日誌"
+        },
+        "description": ""
+    },
+    "FrameTransitionPromptGenerator|Mie": {
+        "title": "🐑 影格過渡提示詞產生器",
+        "inputs": {
+            "llm_service_connector": "LLM服務連接器",
+            "model": "模型"
+        },
+        "widgets": {
+            "start_image_description": "起始影像描述",
+            "end_image_description": "結束影像描述",
+            "seed": "隨機種子"
+        },
+        "outputs": {
+            "transition_prompt": "過渡提示詞"
+        },
+        "description": ""
+    },
+    "HunyuanVideoT2VPromptGenerator|Mie": {
+        "title": "🐑 混元文生影片提示詞產生器",
+        "inputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "widgets": {
+            "input_text": "輸入文字",
+            "seed": "隨機種子"
+        },
+        "outputs": {
+            "hyvideo_t2v_prompt": "混元文生影片提示詞"
+        },
+        "description": ""
+    },
+    "HunyuanVideoI2VPromptGenerator|Mie": {
+        "title": "🐑 混元圖生影片提示詞產生器",
+        "inputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "widgets": {
+            "image_description": "影像描述",
+            "input_text": "輸入文字",
+            "seed": "隨機種子"
+        },
+        "outputs": {
+            "hyvideo_i2v_prompt": "混元圖生影片提示詞"
+        },
+        "description": ""
+    },
+    "ZImagePromptGenerator|Mie": {
+        "title": "🐑 Z影像提示詞產生器",
+        "inputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "widgets": {
+            "prompt": "提示詞",
+            "seed": "隨機種子"
+        },
+        "outputs": {
+            "zimage_prompt": "Z影像提示詞"
+        },
+        "description": ""
+    },
+    "ZImagePromptGeneratorWithImageInput|Mie": {
+        "title": "🐑 帶影像輸入的Z影像提示詞產生器",
+        "inputs": {
+            "llm_service_connector": "LLM服務連接器",
+            "image": "影像"
+        },
+        "widgets": {
+            "prompt": "提示詞",
+            "seed": "隨機種子",
+            "image_detail": "影像細節"
+        },
+        "outputs": {
+            "zimage_prompt": "Z影像提示詞"
+        },
+        "description": ""
+    },
+    "Flux2PromptGenerator|Mie": {
+        "title": "🐑 Flux2提示詞產生器",
+        "inputs": {
+            "llm_service_connector": "大語言模型服務連接器"
+        },
+        "widgets": {
+            "input_text": "輸入文字",
+            "seed": "隨機種子"
+        },
+        "outputs": {
+            "flux2_prompt_json": "Flux2提示詞JSON"
+        },
+        "description": ""
+    },
+    "FluxKleinT2VPromptGenerator|Mie": {
+        "title": "🐑 FluxKlein文字轉影片提示詞產生器",
+        "inputs": {
+            "llm_service_connector": "大語言模型服務連接器"
+        },
+        "widgets": {
+            "input_text": "輸入文字",
+            "seed": "隨機種子"
+        },
+        "outputs": {
+            "flux_klein_t2v_prompt": "FluxKlein文字轉影片提示詞"
+        },
+        "description": ""
+    },
+    "LTX2PromptGenerator|Mie": {
+        "title": "🐑 LTX2提示詞產生器",
+        "inputs": {
+            "llm_service_connector": "大語言模型服務連接器"
+        },
+        "widgets": {
+            "input_text": "輸入文字",
+            "seed": "隨機種子"
+        },
+        "outputs": {
+            "ltx2_prompt": "LTX2提示詞"
+        },
+        "description": ""
+    },
+    "Scail2PromptGenerator|Mie": {
+        "title": "🐑 Scail2提示詞產生器",
+        "inputs": {
+            "llm_service_connector": "大語言模型服務連接器",
+            "task_type": "任務類型",
+            "driving_video": "驅動影片",
+            "reference_images": "參考影像"
+        },
+        "widgets": {
+            "user_prompt": "用戶提示詞",
+            "seed": "隨機種子",
+            "num_frames": "影格數",
+            "image_detail": "影像細節",
+            "temperature": "溫度",
+            "max_tokens_caption": "字幕最大token數",
+            "max_tokens_enhance": "增強最大token數",
+            "timeout": "超時時間"
+        },
+        "outputs": {
+            "scail2_prompt": "Scail2提示詞"
+        },
+        "description": "ComfyUI節點：使用SCAIL-2的兩階段流程重寫用戶提示詞。可選模式：字元替換、動作遷移。輸出：包含增強後SCAIL-2提示詞的單個字串。中間階段1的字幕會透過mie_log記錄用於調試，但不作為埠返回。"
+    },
+    "TextTranslator|Mie": {
+        "title": "🐑 文字翻譯器",
+        "inputs": {
+            "llm_service_connector": "大語言模型服務連接器"
+        },
+        "widgets": {
+            "text": "文字",
+            "target_language": "目標語言"
+        },
+        "outputs": {
+            "translated_text": "翻譯後的文字"
+        },
+        "description": ""
+    },
+    "MieLoopStart|Mie": {
+        "title": "🐑 Mie循環開始",
+        "widgets": {
+            "loop_id": "循環ID",
+            "param_type": "參數類型",
+            "param_mode": "參數模式",
+            "initial_state_json": "初始狀態JSON",
+            "int_list": "整數清單",
+            "float_list": "浮點數清單",
+            "string_list": "字串清單",
+            "json_list": "JSON清單",
+            "int_range_start": "整數範圍起始",
+            "int_range_end": "整數範圍結束",
+            "int_range_step": "整數範圍步長",
+            "float_range_start": "浮點數範圍起始",
+            "float_range_end": "浮點數範圍結束",
+            "float_range_step": "浮點數範圍步長",
+            "int_decrement_total": "整數遞減總量",
+            "int_decrement_step": "整數遞減步長",
+            "float_decrement_total": "浮點數遞減總量",
+            "float_decrement_step": "浮點數遞減步長",
+            "meta_json": "元資料JSON",
+            "resume_loop_ctx": "恢復循環上下文"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文",
+            "index": "索引",
+            "count": "計數",
+            "is_last": "是否最後一個"
+        },
+        "description": ""
+    },
+    "MieLoopResume|Mie": {
+        "title": "🐑 Mie循環恢復",
+        "widgets": {
+            "loop_ctx_json": "循環上下文JSON"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "description": ""
+    },
+    "MieLoopBodyIn|Mie": {
+        "title": "🐑 Mie循環體輸入",
+        "inputs": {
+            "loop_ctx": "循環上下文",
+            "anchor": "錨點"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文",
+            "anchor": "錨點"
+        },
+        "description": ""
+    },
+    "MieLoopBodyOut|Mie": {
+        "title": "🐑 Mie循環體輸出",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "state_json": "狀態JSON"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文",
+            "state_json": "狀態JSON"
+        },
+        "description": ""
+    },
+    "MieLoopEnd|Mie": {
+        "title": "🐑 Mie循環結束",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "state_json": "狀態JSON",
+            "debug": "調試"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文",
+            "done": "完成"
+        },
+        "description": ""
+    },
+    "MieLoopGetIndex|Mie": {
+        "title": "🐑 Mie循環獲取索引",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "outputs": {
+            "index": "索引"
+        },
+        "description": ""
+    },
+    "MieLoopIfCurrentIdx|Mie": {
+        "title": "🐑 Mie循環目前索引條件",
+        "inputs": {
+            "loop_ctx": "循環上下文",
+            "operator": "運算符",
+            "then_value": "滿足條件值",
+            "else_value": "不滿足條件值"
+        },
+        "widgets": {
+            "compare_value": "比較值"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文",
+            "value": "值"
+        },
+        "description": "根據目前循環索引選擇兩個值中的一個進行路由。使用所選運算符將ctx['索引']與compare_值比較，返回調用方連接的滿足條件值或不滿足條件值中的一個。輸出僅為選中的分支——布林判斷本身不暴露（可透過傳遞True/False作為兩個分支，利用路由值推斷判斷結果）。then_值和else_值聲明為任意信號_typ，因此任何資料類型（影像、字串、字典、循環上下文等）都可流通；未連接的分支會回退到None。"
+    },
+    "MieLoopIfIsFirst|Mie": {
+        "title": "🐑 Mie循環是否首次條件",
+        "inputs": {
+            "loop_ctx": "循環上下文",
+            "then_value": "首次值",
+            "else_value": "非首次值"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文",
+            "value": "值"
+        },
+        "description": "根據是否為第一輪選擇兩個值中的一個進行路由。當ctx['索引'] == 0時返回首次值，否則返回非首次值。輸出僅為選中的分支——布林判斷本身不暴露（路由值隱含該判斷）。then_值/else_值為任意類型，因此任何資料類型都可流通；未連接的分支會回退到None。"
+    },
+    "MieLoopIfIsLast|Mie": {
+        "title": "🐑 Mie循環是否最後一輪條件",
+        "inputs": {
+            "loop_ctx": "循環上下文",
+            "then_value": "最後一輪值",
+            "else_value": "非最後一輪值"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文",
+            "value": "值"
+        },
+        "description": "根據是否為最後一輪選擇兩個值中的一個進行路由。當ctx['is_last']為True時返回最後一輪值，否則返回非最後一輪值。輸出僅為選中的分支——布林判斷本身不暴露。then_值/else_值為任意類型，因此任何資料類型都可流通；未連接的分支會回退到None。"
+    },
+    "MieLoopParamGetInt|Mie": {
+        "title": "🐑 Mie循環獲取整數參數",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "key": "鍵",
+            "default_value": "預設值"
+        },
+        "description": ""
+    },
+    "MieLoopParamGetFloat|Mie": {
+        "title": "🐑 Mie循環獲取浮點數參數",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "key": "鍵",
+            "default_value": "預設值"
+        },
+        "description": ""
+    },
+    "MieLoopParamGetString|Mie": {
+        "title": "🐑 Mie循環獲取字串參數",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "key": "鍵",
+            "default_value": "預設值"
+        },
+        "description": ""
+    },
+    "MieLoopParamGetBool|Mie": {
+        "title": "🐑 Mie循環獲取布林參數",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "key": "鍵",
+            "default_value": "預設值"
+        },
+        "description": ""
+    },
+    "MieLoopStateGetInt|Mie": {
+        "title": "🐑 Mie循環獲取整數狀態",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "key": "鍵",
+            "default_value": "預設值"
+        },
+        "description": ""
+    },
+    "MieLoopStateGetFloat|Mie": {
+        "title": "🐑 Mie循環狀態獲取浮點值",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "key": "鍵",
+            "default_value": "預設值"
+        },
+        "description": ""
+    },
+    "MieLoopStateGetString|Mie": {
+        "title": "🐑 Mie循環狀態獲取字串值",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "key": "鍵",
+            "default_value": "預設值"
+        },
+        "description": ""
+    },
+    "MieLoopStateGetBool|Mie": {
+        "title": "🐑 Mie循環狀態獲取布林值",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "key": "鍵",
+            "default_value": "預設值"
+        },
+        "description": ""
+    },
+    "MieLoopStateSet|Mie": {
+        "title": "🐑 Mie循環狀態設定",
+        "widgets": {
+            "base_state_json": "基礎狀態JSON",
+            "key1": "鍵 1",
+            "value1_json": "值 1 JSON",
+            "key2": "鍵 2",
+            "value2_json": "值 2 JSON",
+            "key3": "鍵 3",
+            "value3_json": "值 3 JSON"
+        },
+        "outputs": {
+            "state_json": "狀態JSON"
+        },
+        "description": ""
+    },
+    "MieImageSelectFrame|Mie": {
+        "title": "🐑 Mie影像選擇影格",
+        "inputs": {
+            "images": "影像"
+        },
+        "widgets": {
+            "index": "索引"
+        },
+        "outputs": {
+            "image": "影像"
+        },
+        "description": ""
+    },
+    "MieLoopStateSetImage|Mie": {
+        "title": "🐑 Mie循環狀態設定影像",
+        "inputs": {
+            "loop_ctx": "循環上下文",
+            "image": "影像"
+        },
+        "widgets": {
+            "key": "鍵"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "description": ""
+    },
+    "MieLoopStateSetImageBatch|Mie": {
+        "title": "🐑 Mie循環狀態設定影像批次",
+        "inputs": {
+            "loop_ctx": "循環上下文",
+            "image": "影像"
+        },
+        "widgets": {
+            "key": "鍵"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文",
+            "count": "數量"
+        },
+        "description": "將影像批次存儲到循環狀態中，並報告其影格數。該節點與 :class:`MieLoopStateSetImage` 功能類似，但適用於批次維度（``形狀[0]``）大於1的IMAGE張量。整個張量會存儲在單個鍵下，以便下遊的 :class:`MieLoopStateGetImage`（或其他影像使用節點）可一次性讀取完整批次。預設鍵（``feedback_影像_批次``）特意與單影像設定器的預設鍵（``feedback_影像``）區分開，這樣兩個節點可在同一工作流中共存，不會互相覆蓋。``計數`` 輸出會直接呈現批次維度，因此調用者無需獲取張量即可得知存儲的影格數。"
+    },
+    "MieLoopStateSetInt|Mie": {
+        "title": "🐑 Mie循環狀態設定整數值",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "key": "鍵",
+            "value": "值"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "description": ""
+    },
+    "MieLoopStateSetFloat|Mie": {
+        "title": "🐑 Mie循環狀態設定浮點值",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "key": "鍵",
+            "value": "值"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "description": ""
+    },
+    "MieLoopStateSetString|Mie": {
+        "title": "🐑 Mie循環狀態設定字串值",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "key": "鍵",
+            "value": "值"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "description": ""
+    },
+    "MieLoopStateSetBool|Mie": {
+        "title": "🐑 Mie循環狀態設定布林值",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "key": "鍵",
+            "value": "值"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "description": ""
+    },
+    "MieLoopStateGetImage|Mie": {
+        "title": "🐑 Mie循環狀態獲取影像",
+        "inputs": {
+            "loop_ctx": "循環上下文",
+            "fallback_image": "備用影像"
+        },
+        "widgets": {
+            "key": "鍵"
+        },
+        "outputs": {
+            "image": "影像",
+            "found": "是否找到"
+        },
+        "description": ""
+    },
+    "MieLoopStateCleanupImage|Mie": {
+        "title": "🐑 Mie循環狀態清理影像",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "key": "鍵"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文",
+            "cleaned": "已清理"
+        },
+        "description": ""
+    },
+    "MieLoopCollectImage|Mie": {
+        "title": "🐑 Mie循環收集影像",
+        "inputs": {
+            "loop_ctx": "循環上下文",
+            "image": "影像"
+        },
+        "widgets": {
+            "offload_to_disk": "卸載到磁碟",
+            "offload_dir": "卸載目錄"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "description": ""
+    },
+    "MieLoopFinalizeImages|Mie": {
+        "title": "🐑 Mie循環完成影像處理",
+        "inputs": {
+            "loop_ctx": "循環上下文",
+            "done": "已完成"
+        },
+        "widgets": {
+            "avoid_oom": "避免OOM"
+        },
+        "outputs": {
+            "images": "影像",
+            "merged_path": "合併路徑"
+        },
+        "description": "完成影像收集器的處理，並將結果流式合併到磁碟。專為長時間運行的SCAIL風格循環設計，若合併步驟出現OOM（記憶體不足），會導致整個運行結果丟失。該節點始終以分塊方式將合併結果流式寫入 ``<offload_dir>/merged.pt``，第二階段使用numpy.memmap支援，因此進程內峰值記憶體僅受限於約1個分塊（SCAIL-2 30批次場景下約3.5 GB），而非最終結果加分塊的總大小（約24.5 GB）。若發生任何失敗，每個批次的 ``影像_*.pt`` 檔案都會保留（遵循失敗時保留的約定），用戶可透過 ``scripts/manual_merge_offloaded_影像s.py`` 恢復資料。輸入項被刻意精簡——分塊大小和輸出路徑為內部參數，用戶無法錯誤配置導致循環中途出現OOM。唯一可調整的選項是 ``avoid_oom``，預設開啟，提示資訊警告：在長時間循環中關閉該選項可能導致運行結果丟失。"
+    },
+    "MieLoopCleanupImages|Mie": {
+        "title": "🐑 Mie循環清理影像",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文",
+            "cleaned": "已清理"
+        },
+        "description": ""
+    },
+    "MieImageGrid|Mie": {
+        "title": "🐑 Mie影像網格",
+        "inputs": {
+            "images": "影像"
+        },
+        "widgets": {
+            "cols": "列數",
+            "pad": "間距"
+        },
+        "outputs": {
+            "grid": "網格"
+        },
+        "description": ""
+    },
+    "MieLoopCollectText|Mie": {
+        "title": "🐑 Mie循環收集文字",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "text": "文字"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "description": ""
+    },
+    "MieLoopFinalizeTextList|Mie": {
+        "title": "🐑 Mie循環完成文字清單",
+        "inputs": {
+            "loop_ctx": "循環上下文",
+            "done": "已完成"
+        },
+        "outputs": {
+            "text_list_json": "文字清單JSON"
+        },
+        "description": ""
+    },
+    "MieLoopCleanupText|Mie": {
+        "title": "🐑 Mie循環清理文字",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文",
+            "cleaned": "已清理"
+        },
+        "description": ""
+    },
+    "MieLoopCollectJSON|Mie": {
+        "title": "🐑 Mie循環收集JSON",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "widgets": {
+            "item_json": "項目JSON"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "description": ""
+    },
+    "MieLoopCollectAudio|Mie": {
+        "title": "🐑 Mie循環收集音訊",
+        "inputs": {
+            "loop_ctx": "循環上下文",
+            "audio": "音訊"
+        },
+        "widgets": {
+            "offload_to_disk": "卸載到磁碟",
+            "offload_dir": "卸載目錄"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "description": ""
+    },
+    "MieLoopFinalizeAudio|Mie": {
+        "title": "🐑 Mie循環完成音訊",
+        "inputs": {
+            "loop_ctx": "循環上下文",
+            "done": "完成"
+        },
+        "outputs": {
+            "audio": "音訊"
+        },
+        "description": ""
+    },
+    "MieLoopCleanupAudio|Mie": {
+        "title": "🐑 Mie循環清理音訊",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文",
+            "cleaned": "已清理"
+        },
+        "description": ""
+    },
+    "MieLoopFinalizeJSONList|Mie": {
+        "title": "🐑 Mie循環完成JSON清單",
+        "inputs": {
+            "loop_ctx": "循環上下文",
+            "done": "完成"
+        },
+        "outputs": {
+            "json_list": "JSON清單"
+        },
+        "description": ""
+    },
+    "MieLoopCleanupJSON|Mie": {
+        "title": "🐑 Mie循環清理JSON",
+        "inputs": {
+            "loop_ctx": "循環上下文"
+        },
+        "outputs": {
+            "loop_ctx": "循環上下文",
+            "cleaned": "已清理"
+        },
+        "description": ""
+    },
+    "WavConcat|Mie": {
+        "title": "🐑 Wav音訊拼接",
+        "inputs": {
+            "audio1": "音訊1",
+            "audio2": "音訊2"
+        },
+        "widgets": {
+            "mute_audio1": "靜音音訊1",
+            "mute_audio2": "靜音音訊2",
+            "start_spacer": "起始間隔",
+            "middle_spacer": "中間間隔",
+            "end_spacer": "結束間隔"
+        },
+        "outputs": {
+            "concatenated_audio": "拼接後的音訊"
+        },
+        "description": ""
+    },
+    "SingleImageToVideo|Mie": {
+        "title": "🐑 單影像轉影片",
+        "inputs": {
+            "images": "影像"
+        },
+        "widgets": {
+            "filename_prefix": "檔案名稱前綴",
+            "save_output": "儲存輸出",
+            "fps": "影格率",
+            "duration": "時長",
+            "translation_x": "X軸平移",
+            "translation_y": "Y軸平移",
+            "scale": "縮放比例"
+        },
+        "outputs": {
+            "video_path": "影片路徑"
+        },
+        "description": ""
+    },
+    "AddNumberWatermarkForImage|Mie": {
+        "title": "🐑 為影像新增數字水印",
+        "inputs": {
+            "images": "影像"
+        },
+        "widgets": {
+            "start_number": "起始數字",
+            "position_x": "X軸位置",
+            "position_y": "Y軸位置",
+            "font_scale": "字型縮放",
+            "color_r": "紅色分量",
+            "color_g": "綠色分量",
+            "color_b": "藍色分量",
+            "thickness": "線條粗細",
+            "outline": "輪廓",
+            "outline_thickness": "輪廓粗細"
+        },
+        "description": ""
+    },
+    "AddTextWatermarkForImage|Mie": {
+        "title": "🐑 為影像新增文字水印",
+        "inputs": {
+            "images": "影像"
+        },
+        "widgets": {
+            "text": "文字",
+            "font_size": "字型大小",
+            "position_x": "X軸位置",
+            "position_y": "Y軸位置",
+            "color_r": "紅色分量",
+            "color_g": "綠色分量",
+            "color_b": "藍色分量",
+            "outline": "輪廓",
+            "outline_width": "輪廓寬度",
+            "align": "對齊方式"
+        },
+        "description": ""
+    },
+    "QwenTTSNode|Mie": {
+        "title": "🐑 Qwen文字轉語音節點",
+        "inputs": {
+            "tts_connector": "TTS連接器"
+        },
+        "widgets": {
+            "text": "文字",
+            "voice": "語音音色",
+            "model": "模型",
+            "language_type": "語言類型",
+            "api_key": "API金鑰"
+        },
+        "outputs": {
+            "audio": "音訊"
+        },
+        "description": ""
+    },
+    "SetGeneralLLMServiceConnector|Mie": {
+        "title": "🐑 設定通用LLM服務連接器",
+        "widgets": {
+            "api_url": "API位址",
+            "api_token": "API權杖",
+            "model_select": "模型選擇",
+            "config_file": "配置檔案",
+            "config_key": "配置鍵",
+            "prefer_local_config": "優先本地配置"
+        },
+        "outputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "description": ""
+    },
+    "SetGithubModelsLLMServiceConnector|Mie": {
+        "title": "🐑 設定Github模型LLM服務連接器",
+        "widgets": {
+            "api_token": "API權杖",
+            "model_select": "模型選擇",
+            "custom_model": "自訂模型",
+            "config_file": "配置檔案",
+            "config_key": "配置鍵",
+            "prefer_local_config": "優先本地配置"
+        },
+        "outputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "description": ""
+    },
+    "SetSiliconFlowLLMServiceConnector|Mie": {
+        "title": "🐑 設定SiliconF下限 LLM服務連接器",
+        "widgets": {
+            "api_token": "API權杖",
+            "model_select": "模型選擇",
+            "custom_model": "自訂模型",
+            "config_file": "配置檔案",
+            "config_key": "配置鍵",
+            "prefer_local_config": "優先本地配置"
+        },
+        "outputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "description": ""
+    },
+    "SetZhiPuLLMServiceConnector|Mie": {
+        "title": "🐑 設定智譜LLM服務連接器",
+        "widgets": {
+            "api_token": "API權杖",
+            "model_select": "模型選擇",
+            "custom_model": "自訂模型",
+            "config_file": "配置檔案",
+            "config_key": "配置鍵",
+            "prefer_local_config": "優先本地配置"
+        },
+        "outputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "description": ""
+    },
+    "SetZhiPuCodeLLMServiceConnector|Mie": {
+        "title": "🐑 設定智譜代碼LLM服務連接器",
+        "widgets": {
+            "api_token": "API權杖",
+            "model_select": "模型選擇",
+            "custom_model": "自訂模型",
+            "config_file": "配置檔案",
+            "config_key": "配置鍵",
+            "prefer_local_config": "優先本地配置"
+        },
+        "outputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "description": ""
+    },
+    "SetKimiLLMServiceConnector|Mie": {
+        "title": "🐑 設定Kimi LLM服務連接器",
+        "widgets": {
+            "api_token": "API權杖",
+            "model_select": "模型選擇",
+            "custom_model": "自訂模型",
+            "config_file": "配置檔案",
+            "config_key": "配置鍵",
+            "prefer_local_config": "優先本地配置"
+        },
+        "outputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "description": ""
+    },
+    "SetDeepSeekLLMServiceConnector|Mie": {
+        "title": "🐑 設定深度求索LLM服務連接器",
+        "widgets": {
+            "api_token": "API權杖",
+            "model_select": "模型選擇",
+            "custom_model": "自訂模型",
+            "config_file": "配置檔案",
+            "config_key": "配置鍵",
+            "prefer_local_config": "優先本地配置"
+        },
+        "outputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "description": ""
+    },
+    "SetMiniMaxLLMServiceConnector|Mie": {
+        "title": "🐑 設定MiniMax LLM服務連接器",
+        "widgets": {
+            "api_token": "API權杖",
+            "model_select": "模型選擇",
+            "custom_model": "自訂模型",
+            "config_file": "配置檔案",
+            "config_key": "配置鍵",
+            "prefer_local_config": "優先本地配置"
+        },
+        "outputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "description": "標準MiniMax開放平臺連接器。\n\n當您擁有從MiniMax開發者控制臺頒發的標準MiniMax開放平臺API金鑰（`eyJ...` JWT格式）時，請使用此節點。對於Token計劃/編碼計劃（以`sk-cp-...`為前綴）的金鑰，請改用`SetMiniMaxTokenPlanLLMServiceConnector`節點。"
+    },
+    "SetMiniMaxTokenPlanLLMServiceConnector|Mie": {
+        "title": "🐑 設定MiniMax Token計劃LLM服務連接器",
+        "widgets": {
+            "api_token": "API權杖",
+            "model_select": "模型選擇",
+            "custom_model": "自訂模型",
+            "config_file": "配置檔案",
+            "config_key": "配置鍵",
+            "prefer_local_config": "優先本地配置"
+        },
+        "outputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "description": "MiniMax Token計劃/編碼計劃連接器。\n\n當您擁有Token計劃/編碼計劃API金鑰（以`sk-cp-...`為前綴）時，請使用此節點。M3是該層級的主打模型；舊版M2.7/M2.5系列保留用於向後相容。"
+    },
+    "SetMiMoLLMServiceConnector|Mie": {
+        "title": "🐑 設定小米MiMo大語言模型服務連接器",
+        "widgets": {
+            "api_token": "API金鑰",
+            "model_select": "模型選擇",
+            "custom_model": "自訂模型",
+            "config_file": "配置檔案",
+            "config_key": "配置金鑰",
+            "prefer_local_config": "優先使用本地配置"
+        },
+        "outputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "description": "標準小米MiMo開放平臺連接器。\n\n當你擁有從MiMo開發者控制臺頒發的標準MiMo API金鑰（格式為`sk-xxxxx`）時使用此節點。對於Token計劃/編碼計劃（前綴為`tp-xxxxx`）的金鑰，請改用`SetMiMoTokenPlanLLMServiceConnector`。"
+    },
+    "SetMiMoTokenPlanLLMServiceConnector|Mie": {
+        "title": "🐑 設定小米MiMo Token計劃大語言模型服務連接器",
+        "widgets": {
+            "api_token": "API金鑰",
+            "model_select": "模型選擇",
+            "custom_model": "自訂模型",
+            "config_file": "配置檔案",
+            "config_key": "配置金鑰",
+            "prefer_local_config": "優先使用本地配置"
+        },
+        "outputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "description": "小米MiMo Token計劃/編碼計劃連接器。\n\n當你擁有前綴為`tp-xxxxx`的Token計劃/編碼計劃API金鑰時使用此節點。Token計劃是固定費用訂閱，擁有自己的基礎URL和計費方式；模型陣容與標準層級共享。"
+    },
+    "SetGeminiLLMServiceConnector|Mie": {
+        "title": "🐑 設定Ge最小值i大語言模型服務連接器",
+        "widgets": {
+            "api_token": "API金鑰",
+            "model_select": "模型選擇",
+            "custom_model": "自訂模型",
+            "config_file": "配置檔案",
+            "config_key": "配置金鑰",
+            "prefer_local_config": "優先使用本地配置"
+        },
+        "outputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "description": ""
+    },
+    "SetBailianLLMServiceConnector|Mie": {
+        "title": "🐑 設定百鍊大語言模型服務連接器",
+        "widgets": {
+            "api_token": "API金鑰",
+            "model_select": "模型選擇",
+            "custom_model": "自訂模型",
+            "config_file": "配置檔案",
+            "config_key": "配置金鑰",
+            "prefer_local_config": "優先使用本地配置"
+        },
+        "outputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "description": ""
+    },
+    "CheckLLMServiceConnectivity|Mie": {
+        "title": "🐑 檢查大語言模型服務連通性",
+        "inputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "outputs": {
+            "log": "日誌"
+        },
+        "description": ""
+    },
+    "CallLLMService|Mie": {
+        "title": "🐑 調用大語言模型服務",
+        "inputs": {
+            "llm_service_connector": "LLM服務連接器",
+            "image": "影像"
+        },
+        "widgets": {
+            "input_text": "輸入文字",
+            "temperature": "溫度",
+            "top_p": "核採樣概率",
+            "max_tokens": "最大權杖數",
+            "seed": "隨機種子",
+            "image_detail": "影像細節"
+        },
+        "outputs": {
+            "response": "回應"
+        },
+        "description": ""
+    },
+    "Translator|Mie": {
+        "title": "🐑 翻譯器",
+        "inputs": {
+            "llm_service_connector": "LLM服務連接器"
+        },
+        "widgets": {
+            "target_language": "目標語言"
+        },
+        "outputs": {
+            "translated_text": "翻譯文字"
+        },
+        "description": ""
+    },
+    "SimpleTextNode|Mie": {
+        "title": "🐑 簡單文字節點",
+        "description": ""
+    },
+    "RichTextNode|Mie": {
+        "title": "🐑 富文字節點",
+        "description": ""
+    },
+    "AboutAuthorNode|Mie": {
+        "title": "🐑 關於作者節點",
+        "description": ""
+    },
+    "SetBailianTTSConnector|Mie": {
+        "title": "🐑 設定百鍊語音合成連接器",
+        "widgets": {
+            "api_token": "API金鑰",
+            "config_file": "配置檔案",
+            "config_key": "配置金鑰",
+            "prefer_local_config": "優先使用本地配置"
+        },
+        "outputs": {
+            "tts_connector": "語音合成連接器"
+        },
+        "description": ""
+    }
+}

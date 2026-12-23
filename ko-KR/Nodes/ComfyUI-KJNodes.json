@@ -4215,5 +4215,247 @@
             "negative": "부정 프롬프트",
             "latent": "Latent"
         }
+    },
+    "Flux3PromptBuilderKJ": {
+        "title": "FLUX.3 프롬프트 생성기 (KJ)",
+        "inputs": {
+            "image": "이미지",
+            "references": "참조 문서",
+            "import_caption": "캡션 가져오기",
+            "bboxes": "바운딩 박스 세트"
+        },
+        "widgets": {
+            "width": "너비",
+            "height": "높이",
+            "prompt": "프롬프트",
+            "elements_data": "요소 데이터",
+            "bg_brightness": "배경 밝기",
+            "import_mode": "가져오기 모드"
+        },
+        "outputs": {
+            "prompt": "프롬프트",
+            "preview": "미리보기",
+            "bboxes": "바운딩 박스 세트",
+            "width": "너비",
+            "height": "높이",
+            "upsampler_input": "업스케일러 입력"
+        },
+        "description": "\n FLUX.3용 비주얼 레이아웃 빌더: 박스가 JSON 표 형식으로 프롬프트에 첨부되며, 메시 범위는 0-1000입니다.  \n 출력 캔버스에 박스를 그리고 각 박스에 ID와 설명을 할당합니다. 프롬프트에서 <ID>를 사용해 ID를 참조하면 단어가 해당 박스와 연결됩니다.  \n 참조 이미지 사용(모델이 제시한 참조 이미지와 동일한 크기, ref_1 우선): 각 참조 이미지에는 독립적인 캔버스가 있습니다(도구 모음의 뷰 선택기). 참조 이미지에 그린 박스는 그 안의 객체 위치를 표시합니다. 해당 박스를 선택한 뒤 출력 모드로 전환해서 다시 그리면 객체를 그 위치에 배치할 수 있습니다. 참조 이미지에만 있는 박스는 제거되고, 출력 이미지에만 있는 박스는 생성됩니다.  \n 캔버스 제어 기능은 Ideogram 4 빌더와 동일하며, 마우스 우클릭하면 현재 캔버스의 모든 박스가 목록으로 표시됩니다."
+    },
+    "Flux3BoxReconcileKJ": {
+        "title": "FLUX.3 바운딩 박스 조정 (KJ)",
+        "inputs": {
+            "caption": "설명 텍스트",
+            "prompt": "프롬프트"
+        },
+        "outputs": {
+            "prompt": "프롬프트"
+        },
+        "description": "사용자의 바운딩 박스를 프롬프트 보간기의 바운딩 박스 모드로 되돌려 넣습니다. 답변: 바운딩 박스가 새 ID로 다시 배치되고, 원본 모델 ID(설명 텍스트에 포함된 <ID> 참조도 포함)를 가져오며, 사용자는 정확한 좌표를 보간기 설명과 일치시킨 상태로 유지하고, 추가된 줄은 설명 텍스트에서 형식이 올바르고 참조될 때만 따릅니다."
+    },
+    "ImageCompareKJ": {
+        "title": "이미지 비교 (KJ)",
+        "inputs": {
+            "images": "이미지",
+            "mask": "마스크"
+        },
+        "widgets": {
+            "fps": "프레임 레이트"
+        },
+        "description": "인터랙티브 이미지 및 비디오 비교.\n 모드: **슬라이더**(Shift+드래그로 회전), **사각형 박스**, **차이값**, **전환**, **마스크**.  \n 최대 4개 입력을 지원하며 첫 번째가 참조 이미지입니다. “이미지 불러오기”와 “비디오 불러오기” 노드를 연결하면 실행 전에 미리볼 수 있습니다.  \n 여러 배치와 비디오는 프레임 단위로 동기 재생되며 최고 품질은 H.264이고 프레임 빨리감기를 지원합니다. 단일 이미지는 정지 상태로 유지됩니다.  \n 선택 항목인 마스크(첫 번째 프레임)의 흰색 영역에 비교 대상 이미지가 표시됩니다."
+    },
+    "InsertLatentToIndex": {
+        "title": "인덱스에 Latent 삽입",
+        "inputs": {
+            "source": "원본",
+            "destination": "대상"
+        },
+        "widgets": {
+            "index": "인덱스"
+        },
+        "description": "원본 모델의 Latent 배치에서 하나의 Latent를 지정된 위치에 삽입합니다."
+    },
+    "MossImagePromptWeight": {
+        "title": "MOSS 이미지 프롬프트 가중치",
+        "inputs": {
+            "model": "모델"
+        },
+        "widgets": {
+            "text": "텍스트",
+            "strength": "강도"
+        },
+        "outputs": {
+            "model": "모델",
+            "conditioning": "컨디셔닝"
+        },
+        "description": "어텐션 값 스케일링으로 MOSS-Image의 토큰별 프롬프트 가중치를 적용합니다. 방식은 Krea2 프롬프트 가중치와 동일합니다. (word:-1)을 사용하면 개념이 제거되고, (word:1.5)를 사용하면 개념이 강조됩니다 — 이 방식은 Qwen3.5 인코더에는 적용되지만 일반적인 가중치 방식은 적용되지 않습니다. 모델 + 컨디셔닝을 출력하니 둘 다 샘플러에 연결하세요. 어텐션 바이어스 컨디셔닝을 지원하는 ComfyUI에서는 강조 효과가 컨디셔닝에 의존하며, 가중치가 1보다 낮은 모델에만 가중치 조정이 수행됩니다."
+    },
+    "MossImagePromptBuilderKJ": {
+        "title": "MOSS 이미지 프롬프트 생성기 (KJ)",
+        "inputs": {
+            "image": "이미지",
+            "import_json": "JSON 가져오기",
+            "bboxes": "바운딩 박스 세트"
+        },
+        "widgets": {
+            "width": "너비",
+            "height": "높이",
+            "prompt": "프롬프트",
+            "elements_data": "요소 데이터",
+            "style_palette_data": "스타일 팔레트 데이터",
+            "bg_brightness": "배경 밝기",
+            "import_mode": "가져오기 모드",
+            "output_format": "출력 형식"
+        },
+        "outputs": {
+            "prompt": "프롬프트",
+            "preview": "미리보기",
+            "bboxes": "바운딩 박스 세트",
+            "width": "너비",
+            "height": "높이"
+        },
+        "description": "MOSS-Image용 비주얼 레이아웃 빌더: 프롬프트 텍스트가 JSON 레이아웃으로 변환되며, 여기에는 씬 설명 텍스트와 각 박스에 해당하는 항목(라벨: 객체/캐릭터/텍스트, 설명 텍스트, 렌더링할 텍스트 내용, 캔버스 중심을 기준으로 한 픽셀 크기 바운딩 박스)이 포함됩니다. 박스가 없으면 원본 프롬프트 텍스트를 그대로 출력합니다.\n 캔버스에 박스를 그리고 그중 하나를 선택해 라벨, 설명 텍스트, (텍스트의 경우) 렌더링할 실제 문구, 선택적 라벨과 팔레트를 설정합니다. 메타데이터/캔버스/요약 팔레트 줄은 선택적인 요약 항목입니다. 너비/높이는 생성 크기와 일치해야 하며, 박스는 절대 픽셀 크기입니다.\n 프롬프트 가중치: 아무 값의 설명 텍스트에나 “weight”처럼 작성하고(예: “write: weight”) 프롬프트 텍스트 출력을 MOSS-Image 프롬프트 가중치의 텍스트 입력창에 연결하면 가중치가 적용되고 마커가 제거됩니다.\n 레이아웃을 사용할 때는 프롬프트 업스케일러를 끄세요. 업스케일러가 이 레이아웃을 다시 써버리기 때문입니다."
+    },
+    "TensorLoopOpen": {
+        "title": "텐서 루프 열기",
+        "inputs": {
+            "mode": "모드",
+            "initial_value": "초기값"
+        },
+        "outputs": {
+            "flow_control": "플로우 컨트롤",
+            "previous_value": "이전 값",
+            "accumulated_count": "누적 개수",
+            "current_iteration": "현재 반복"
+        },
+        "description": "출력을 수집하는 루프를 엽니다. 두 가지 모드를 지원합니다:  \n - 반복 횟수: 정해진 횟수만큼 반복 실행  \n - 총 프레임 수: 누적 프레임이 목표 프레임 수에 도달할 때까지 계속 실행  \n 스레드의 플로우 컨트롤을 TensorLoopClose로 전달합니다. “이전 값”을 생성 입력으로 사용하고, 생성된 출력을 TensorLoopClose에 연결하세요. 처리됨.  \n IMAGE, MASK, Latent 타입을 지원합니다."
+    },
+    "TensorLoopClose": {
+        "title": "텐서 루프 닫기",
+        "inputs": {
+            "flow_control": "플로우 컨트롤",
+            "processed": "처리됨",
+            "overlap": "겹침 정도",
+            "stop": "정지 단어"
+        },
+        "widgets": {
+            "accumulate": "누적"
+        },
+        "outputs": {
+            "output": "출력"
+        },
+        "description": "TensorLoopOpen으로 시작한 루프를 닫습니다.\n 연결:\n - TensorLoopOpen에서 온 플로우 컨트롤\n - 처리됨: 이번 반복에서 생성된 출력\n IMAGE, MASK, Latent 타입 지원"
+    },
+    "_AccumulateNode": {
+        "title": "누적",
+        "inputs": {
+            "to_add": "추가할 값",
+            "accumulation": "누적값"
+        }
+    },
+    "_WhileLoopOpen": {
+        "title": "While 루프 열기",
+        "widgets": {
+            "condition": "컨디셔닝"
+        },
+        "outputs": {
+            "FLOW_CONTROL": "플로우 컨트롤"
+        }
+    },
+    "_WhileLoopClose": {
+        "title": "While 루프 닫기",
+        "inputs": {
+            "flow_control": "플로우 컨트롤",
+            "condition": "컨디셔닝"
+        }
+    },
+    "_IntOperations": {
+        "title": "입력 연산",
+        "widgets": {
+            "operation": "연산"
+        },
+        "outputs": {
+            "INT": "입력",
+            "BOOLEAN": "불리언"
+        }
+    },
+    "_AccumulationToImageBatch": {
+        "title": "배치로 누적",
+        "inputs": {
+            "accumulation": "누적값"
+        },
+        "widgets": {
+            "overlap_frames": "겹침 프레임 수",
+            "overlap_mode": "겹침 모드"
+        },
+        "outputs": {
+            "result": "결과"
+        },
+        "description": "여러 이미지/마스크 텐서 또는 Latent 딕셔너리를 하나의 배치로 연결합니다."
+    },
+    "_ConditionalSelect": {
+        "title": "조건 선택",
+        "inputs": {
+            "value_if_true": "조건이 참일 때 값",
+            "value_if_false": "조건이 거짓일 때 값"
+        },
+        "widgets": {
+            "condition": "컨디셔닝"
+        },
+        "outputs": {
+            "result": "결과"
+        },
+        "description": "“return” 조건이 참이면 “when”의 값을, 거짓이면 “otherwise”의 값을 사용합니다. 지연 평가로 선택된 브랜치만 해석합니다."
+    },
+    "_ImageAccumStatePack": {
+        "title": "이미지 누적 팩 묶기",
+        "inputs": {
+            "remaining": "남은 개수",
+            "accum": "누적값",
+            "previous_value": "이전 값",
+            "count": "수량",
+            "open_node_id": "시작 노드 ID",
+            "total_frames": "총 프레임 수"
+        },
+        "widgets": {
+            "prev_accumulated_count": "이전 누적 수량",
+            "blend_overlap": "블렌드 겹침"
+        },
+        "outputs": {
+            "loop_state": "루프 상태",
+            "should_continue": "계속"
+        },
+        "description": "팩의 루프 상태를 “텐서 루프 열기”의 초기_값 0에 들어갈 단일 딕셔너리로 변환합니다."
+    },
+    "_ImageAccumStateUnpack": {
+        "title": "이미지 누적 팩 풀기",
+        "inputs": {
+            "loop_state": "루프 상태"
+        },
+        "outputs": {
+            "remaining": "남은 개수",
+            "accumulation": "누적값",
+            "previous_value": "이전 값",
+            "accumulated_count": "누적 개수",
+            "count": "수량",
+            "open_node_id": "시작 노드 ID",
+            "total_frames": "총 프레임 수"
+        },
+        "description": "“텐서 루프 열기”에서 루프 상태를 풀어냅니다."
+    },
+    "_BatchOps": {
+        "title": "배치 작업",
+        "inputs": {
+            "batch": "배치",
+            "batch_b": "배치 B"
+        },
+        "widgets": {
+            "operation": "연산",
+            "amount": "수량"
+        },
+        "outputs": {
+            "output": "출력"
+        },
+        "description": "배치 슬라이스, 크롭, 이어붙이기 작업."
     }
 }

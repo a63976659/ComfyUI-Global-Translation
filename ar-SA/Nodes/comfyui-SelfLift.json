@@ -1,0 +1,73 @@
+{
+    "SelfLiftH3Sampler": {
+        "title": "🎬 أخذ العينات التدريجي SelfLift (MiniMax H3)",
+        "description": "أخذ العينات التدريجي لرفع دقة SelfLift: يُجري أخذ العينات في النصف الأول بدقة منخفضة، ثم يرفع النهاية النظيفة إلى الدقة الكاملة باستخدام Artifact-Aware Consistency Lift، ويعيد إضافة الضوضاء لإكمال النصف الثاني. مناسب لـ AV Latent المتداخل في MiniMax H3.",
+        "inputs": {
+            "model": "النموذج",
+            "positive": "موجّه موجب",
+            "negative": "الموجّه السلبي",
+            "vae": "VAE",
+            "latent_image": "Latent فارغ مستهدف",
+            "sampler": "العيّان",
+            "sigmas": "مستويات الضوضاء (Sigmas)",
+            "highres_tiling": "كتلات عالية الدقة"
+        },
+        "widgets": {
+            "seed": "البذرة",
+            "cfg": "CFG",
+            "transition_step": "عدد خطوات انتقال الدقة",
+            "lowres_scale": "تكبير الدقة المنخفضة",
+            "rho": "نسبة تصحيح مرتكز البكسل",
+            "w_min": "الحد الأدنى لشدة التصحيح",
+            "w_max": "الحد الأقصى لشدة التصحيح",
+            "upscaler_model": "نموذج التكبير",
+            "highres_tiling": "كتلات عالية الدقة",
+            "Video VAE used for the pixel re-encode anchor at the resolution transition.": "VAE الفيديو المستخدم لإعادة ترميز مرتكز البكسل عند انتقال الدقة.",
+            "All-zero target-resolution latent (e.g. Empty MiniMax H3 AV Latent), defines size and duration. Encoded/init latents and noise masks are not supported; supply keyframes through conditioning.": "Latent مستهدف مملوء بالأصفار وبدقة مستهدفة (مثل Empty MiniMax H3 AV Latent) يحدد أبعاد الإخراج ومدته. لا يدعم Latent المرمّز أو Latent التهيئة أو أقنعة الضوضاء؛ يُرجى تمرير الإطارات المفتاحية عبر conditioning.",
+            "Standard Euler only; SelfLift reuses its transition-step prediction to keep the original NFE count.": "يدعم أخذ العينات Euler القياسي فقط؛ يعيد SelfLift استخدام تنبؤات خطوات الانتقال للحفاظ على عدد NFE الأصلي دون تغيير.",
+            "Number of low-resolution denoiser evaluations. The paper uses 6 of 8 NFEs for its 8-step image model; H3 requires independent validation.": "عدد مرات تقييم مُزيل الضوضاء (denoiser) بدقة منخفضة. استخدمت الورقة الأصلية NFE بقيمة 6/8 في نموذج صور من 8 خطوات؛ يحتاج H3 إلى التحقق من القيمة المناسبة بشكل مستقل.",
+            "Spatial scale of the low-resolution prefix (paper: 0.5).": "نسبة التكبير المكاني للبادئة منخفضة الدقة (القيمة الموصى بها في الورقة: 0.5).",
+            "Fraction of highest-risk spatiotemporal locations corrected toward the pixel-VAE anchor. The H3 default 0 uses only the external latent upscaler and skips the VAE round trip. For SelfLift-zero with upscaler_model=none, start near 0.6.": "نسبة المواقع الزمنية المكانية عالية الخطأ التي تُصحّح نحو مرتكز VAE البكسل. القيمة الافتراضية 0 في H3 تستخدم مُكبّر Latent الخارجي فقط وتتجاوز الذهاب والعودة عبر VAE؛ عند استخدام SelfLift-zero (upscaler_model=none) يُنصح بالبدء بالتجربة قرب 0.6.",
+            "Correction-strength floor. H3's widespread nearest-lift error can require 1.0; 0.5 is the paper's image-model setting.": "الحد الأدنى لشدة التصحيح. قد تتطلب أخطاء nearest-lift المنتشرة في H3 قيمة 1.0؛ القيمة الافتراضية المستخدمة في نموذج الصور بالورقة هي 0.5.",
+            "Correction-strength ceiling. Keep at 1.0 for the H3 SelfLift-zero diagnostic.": "الحد الأقصى لشدة التصحيح. يُترك عند 1.0 في سيناريوهات تشخيص H3 SelfLift-zero.",
+            "External H3 latent upscaler (models/latent_upscale_models). The first detected H3 model is selected by default; 'none' uses nearest-neighbor lifting.": "نموذج H3 Latent الخارجي لرفع الدقة (موجود في models/latent_upscale_models)، ويُختار أول نموذج H3 مكتشف افتراضيًا؛ تستخدم 'none' الاستيفاء بأقرب جار لرفع الدقة.",
+            "Experimental: select 1–8 spatial tiles from available memory at high-resolution preparation. Audio input and references remain complete; only the first tile's audio prediction is retained. Quality and speed may change.": "تجريبي: اختيار 1–8 كتل مكانية تلقائيًا للمعالجة المسبقة عالية الدقة وفقًا لذاكرة GPU المتاحة. يبقى مدخل الصوت والإطارات المرجعية كاملين، ولا يُحتفظ إلا بتنبؤ الصوت للكتلة الأولى. قد تتغير الجودة والسرعة."
+        },
+        "outputs": {
+            "LATENT": "Latent"
+        }
+    },
+    "SelfLiftImageSampler": {
+        "title": "🖼️ أخذ العينات التدريجي SelfLift (صور)",
+        "description": "أخذ العينات التدريجي لرفع دقة صور SelfLift-zero: يستخدم فقط رفع دقة Latent بأقرب جار مع تصحيح اختياري عبر VAE البكسل. متوافق مع نماذج الصور rectified-flow.",
+        "inputs": {
+            "model": "النموذج",
+            "positive": "موجّه موجب",
+            "negative": "الموجّه السلبي",
+            "vae": "VAE",
+            "latent_image": "Latent فارغ مستهدف",
+            "sampler": "العيّان",
+            "sigmas": "مستويات الضوضاء (Sigmas)"
+        },
+        "widgets": {
+            "seed": "البذرة",
+            "cfg": "CFG",
+            "transition_step": "عدد خطوات انتقال الدقة",
+            "lowres_scale": "تكبير الدقة المنخفضة",
+            "rho": "نسبة تصحيح مرتكز البكسل",
+            "w_min": "الحد الأدنى لشدة التصحيح",
+            "w_max": "الحد الأقصى لشدة التصحيح",
+            "latent_upsample": "تكبير Latent",
+            "VAE used for the pixel re-encode anchor at the resolution transition.": "VAE المستخدم لإعادة ترميز مرتكز البكسل عند انتقال الدقة.",
+            "All-zero target-resolution latent (e.g. Empty Latent Image), defines the output size. Encoded/init latents and noise masks are not supported.": "Latent مستهدف مملوء بالأصفار وبدقة مستهدفة (مثل Empty Latent Image) يحدد أبعاد الإخراج. لا يدعم Latent المرمّز أو Latent التهيئة أو أقنعة الضوضاء.",
+            "Standard Euler only; SelfLift reuses its transition-step prediction to keep the original NFE count.": "يدعم أخذ العينات Euler القياسي فقط؛ يعيد SelfLift استخدام تنبؤات خطوات الانتقال للحفاظ على عدد NFE الأصلي دون تغيير.",
+            "Number of low-resolution denoiser evaluations. Paper: 3 of 4 for FLUX.2-Klein, 6 of 8 for Z-Image-Turbo.": "عدد مرات تقييم مُزيل الضوضاء (denoiser) بدقة منخفضة. توصي الورقة باستخدام 3 من 4 خطوات لـ FLUX.2-Klein، و6 من 8 خطوات لـ Z-Image-Turbo.",
+            "Spatial scale of the low-resolution prefix (paper: 0.5).": "نسبة التكبير المكاني للبادئة منخفضة الدقة (القيمة الموصى بها في الورقة: 0.5).",
+            "Fraction of locations corrected toward the pixel-VAE anchor. Paper: 0.4 for FLUX.2-Klein, 0.3 for Z-Image-Turbo.": "نسبة المواقع المصحّحة نحو مرتكز VAE البكسل. توصي الورقة بقيمة 0.4 لـ FLUX.2-Klein و0.3 لـ Z-Image-Turbo.",
+            "Interpolation for the direct latent lift (paper: nearest).": "طريقة الاستيفاء المستخدمة لرفع دقة Latent مباشرةً (توصي الورقة بأقرب جار)."
+        },
+        "outputs": {
+            "LATENT": "Latent"
+        }
+    }
+}

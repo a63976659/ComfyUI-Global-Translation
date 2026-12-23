@@ -1,0 +1,73 @@
+{
+    "SelfLiftH3Sampler": {
+        "title": "🎬 SelfLift 漸進式取樣器（MiniMax H3）",
+        "description": "SelfLift 漸進式解析度提升取樣器：先在低解析度下取樣前半段，透過 Artifact-Aware Consistency Lift 將乾淨的終點提升至完整解析度，再重新加入雜訊完成後半段。適用於 MiniMax H3 巢狀 AV Latent。",
+        "inputs": {
+            "model": "模型",
+            "positive": "正向提示詞",
+            "negative": "負向提示詞",
+            "vae": "VAE",
+            "latent_image": "目標空白 Latent",
+            "sampler": "取樣器",
+            "sigmas": "雜訊程度（Sigmas）",
+            "highres_tiling": "高解析度分區塊"
+        },
+        "widgets": {
+            "seed": "隨機種子",
+            "cfg": "CFG",
+            "transition_step": "解析度轉換步數",
+            "lowres_scale": "低解析度縮放",
+            "rho": "像素錨點校正比例",
+            "w_min": "校正強度下限",
+            "w_max": "校正強度上限",
+            "upscaler_model": "放大模型",
+            "highres_tiling": "高解析度分區塊",
+            "Video VAE used for the pixel re-encode anchor at the resolution transition.": "解析度轉換時，像素重新編碼錨點所使用的影片 VAE。",
+            "All-zero target-resolution latent (e.g. Empty MiniMax H3 AV Latent), defines size and duration. Encoded/init latents and noise masks are not supported; supply keyframes through conditioning.": "全零目標解析度 Latent（例如 Empty MiniMax H3 AV Latent），用於決定輸出尺寸與時長。不支援編碼後 Latent、初始化 Latent 與雜訊遮罩；請透過 conditioning 傳入關鍵影格。",
+            "Standard Euler only; SelfLift reuses its transition-step prediction to keep the original NFE count.": "僅支援標準 Euler 取樣器；SelfLift 會復用其轉換步預測，以保持原始 NFE 次數不變。",
+            "Number of low-resolution denoiser evaluations. The paper uses 6 of 8 NFEs for its 8-step image model; H3 requires independent validation.": "低解析度去噪器評估次數。原論文在 8 步影像模型中使用 6/8 的 NFE；H3 需要自行驗證合適數值。",
+            "Spatial scale of the low-resolution prefix (paper: 0.5).": "低解析度前段的空間縮放比例（論文建議值：0.5）。",
+            "Fraction of highest-risk spatiotemporal locations corrected toward the pixel-VAE anchor. The H3 default 0 uses only the external latent upscaler and skips the VAE round trip. For SelfLift-zero with upscaler_model=none, start near 0.6.": "向像素 VAE 錨點校正的高風險時空位置比例。H3 預設 0 僅使用外部 Latent 上取樣器，略過 VAE 往返；若使用 SelfLift-zero（upscaler_model=none），建議從 0.6 附近開始測試。",
+            "Correction-strength floor. H3's widespread nearest-lift error can require 1.0; 0.5 is the paper's image-model setting.": "校正強度下限。H3 中普遍存在的 nearest-lift 誤差可能需要 1.0；論文影像模型的建議值為 0.5。",
+            "Correction-strength ceiling. Keep at 1.0 for the H3 SelfLift-zero diagnostic.": "校正強度上限。在 H3 SelfLift-zero 診斷情境下保持為 1.0。",
+            "External H3 latent upscaler (models/latent_upscale_models). The first detected H3 model is selected by default; 'none' uses nearest-neighbor lifting.": "外部 H3 Latent 上取樣模型（位於 models/latent_upscale_models），預設選取偵測到的第一個 H3 模型；'none' 則使用最近鄰插值提升解析度。",
+            "Experimental: select 1–8 spatial tiles from available memory at high-resolution preparation. Audio input and references remain complete; only the first tile's audio prediction is retained. Quality and speed may change.": "實驗性：依可用顯示記憶體自動選擇 1–8 個空間分區塊進行高解析度預處理。音訊輸入與參考影格保持完整，僅保留首個分區塊的音訊預測。畫質與速度可能改變。"
+        },
+        "outputs": {
+            "LATENT": "Latent"
+        }
+    },
+    "SelfLiftImageSampler": {
+        "title": "🖼️ SelfLift 漸進式取樣器（影像）",
+        "description": "SelfLift-zero 影像漸進式解析度提升取樣器：僅使用最近鄰 Latent 提升與選用的像素 VAE 校正。相容 rectified-flow 影像模型。",
+        "inputs": {
+            "model": "模型",
+            "positive": "正向提示詞",
+            "negative": "負向提示詞",
+            "vae": "VAE",
+            "latent_image": "目標空白 Latent",
+            "sampler": "取樣器",
+            "sigmas": "雜訊程度（Sigmas）"
+        },
+        "widgets": {
+            "seed": "隨機種子",
+            "cfg": "CFG",
+            "transition_step": "解析度轉換步數",
+            "lowres_scale": "低解析度縮放",
+            "rho": "像素錨點校正比例",
+            "w_min": "校正強度下限",
+            "w_max": "校正強度上限",
+            "latent_upsample": "Latent 放大",
+            "VAE used for the pixel re-encode anchor at the resolution transition.": "解析度轉換時，像素重新編碼錨點所使用的 VAE。",
+            "All-zero target-resolution latent (e.g. Empty Latent Image), defines the output size. Encoded/init latents and noise masks are not supported.": "全零目標解析度 Latent（例如 Empty Latent Image），用於決定輸出尺寸。不支援編碼後 Latent、初始化 Latent 與雜訊遮罩。",
+            "Standard Euler only; SelfLift reuses its transition-step prediction to keep the original NFE count.": "僅支援標準 Euler 取樣器；SelfLift 會復用其轉換步預測，以保持原始 NFE 次數不變。",
+            "Number of low-resolution denoiser evaluations. Paper: 3 of 4 for FLUX.2-Klein, 6 of 8 for Z-Image-Turbo.": "低解析度去噪器評估次數。論文建議：FLUX.2-Klein 使用 4 步中的 3 步；Z-Image-Turbo 使用 8 步中的 6 步。",
+            "Spatial scale of the low-resolution prefix (paper: 0.5).": "低解析度前段的空間縮放比例（論文建議值：0.5）。",
+            "Fraction of locations corrected toward the pixel-VAE anchor. Paper: 0.4 for FLUX.2-Klein, 0.3 for Z-Image-Turbo.": "向像素 VAE 錨點校正的位置比例。論文建議：FLUX.2-Klein 為 0.4，Z-Image-Turbo 為 0.3。",
+            "Interpolation for the direct latent lift (paper: nearest).": "直接 Latent 提升所使用的插值方式（論文建議：最近鄰）。"
+        },
+        "outputs": {
+            "LATENT": "Latent"
+        }
+    }
+}

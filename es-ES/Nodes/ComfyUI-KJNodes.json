@@ -4215,5 +4215,247 @@
             "negative": "Prompt negativo",
             "latent": "Latent"
         }
+    },
+    "Flux3PromptBuilderKJ": {
+        "title": "Generador de prompts FLUX.3 (KJ)",
+        "inputs": {
+            "image": "Imagen",
+            "references": "Documentos de referencia",
+            "import_caption": "Importar título",
+            "bboxes": "Conjunto de cuadros límite"
+        },
+        "widgets": {
+            "width": "Anchura",
+            "height": "Altura",
+            "prompt": "Prompt (texto)",
+            "elements_data": "Datos de elementos",
+            "bg_brightness": "Brillo del fondo",
+            "import_mode": "Modo de importación"
+        },
+        "outputs": {
+            "prompt": "Prompt (texto)",
+            "preview": "Vista previa",
+            "bboxes": "Conjunto de cuadros límite",
+            "width": "Anchura",
+            "height": "Altura",
+            "upsampler_input": "Entrada de ampliación"
+        },
+        "description": "\n Constructor de diseños visuales para FLUX.3: los cuadros se añaden al prompt en forma de tabla JSON, con un rango de malla de 0-1000.  \n Dibuja cuadros en el lienzo de salida y asigna a cada cuadro un ID y una descripción. En el prompt usa <ID> para referirte al ID y asociar las palabras con el cuadro correspondiente.  \n Usa imágenes de referencia (con el mismo tamaño que las imágenes de referencia del modelo, ref_1 tiene prioridad): cada imagen de referencia tiene su propio lienzo (selector de vistas en la barra de herramientas). Los cuadros dibujados en la imagen de referencia marcan la posición de los objetos que contiene; selecciona ese cuadro, cambia al modo de salida y vuelve a dibujarlo para colocar el objeto en esa posición. Los cuadros que solo existen en la imagen de referencia se eliminarán; los que solo existen en la imagen de salida se crearán.  \n Los controles del lienzo son los mismos que los del constructor de Ideogram 4; haz clic con el botón derecho para listar todos los cuadros del lienzo actual."
+    },
+    "Flux3BoxReconcileKJ": {
+        "title": "Ajuste de cuadros límite FLUX.3 (KJ)",
+        "inputs": {
+            "caption": "Texto de descripción",
+            "prompt": "Prompt (texto)"
+        },
+        "outputs": {
+            "prompt": "Prompt (texto)"
+        },
+        "description": "Vuelve a colocar los cuadros límite del usuario en el modo de cuadros límite del interpolador de prompts; resultado: los cuadros límite se replanifican con IDs nuevos, se recuperan los IDs del modelo original (también incluidos como referencias <ID> en el texto de descripción), el usuario mantiene sus coordenadas exactas cuando coinciden con la descripción del interpolador, y las líneas añadidas solo se siguen si están correctamente formateadas y referenciadas en el texto de descripción."
+    },
+    "ImageCompareKJ": {
+        "title": "Comparación de imágenes (KJ)",
+        "inputs": {
+            "images": "Imagen",
+            "mask": "Máscara"
+        },
+        "widgets": {
+            "fps": "FPS (tasa de fotogramas)"
+        },
+        "description": "Comparación interactiva de imágenes y vídeos.\n Modos: **deslizador** (Shift+arrastrar para rotar), **cuadro rectangular**, **diferencia**, **alternar** y **máscara**.  \n Admite un máximo de 4 entradas; la primera es la imagen de referencia. Tras conectar los nodos “Cargar imagen” y “Cargar vídeo” podrás previsualizar antes de ejecutar.  \n Varios lotes y vídeos se reproducen sincronizados, fotograma a fotograma, con calidad máxima H.264 y avance rápido de fotogramas; las imágenes sueltas permanecen estáticas.  \n La máscara opcional (primer fotograma) muestra la imagen comparada en las zonas blancas."
+    },
+    "InsertLatentToIndex": {
+        "title": "Insertar Latent en el índice",
+        "inputs": {
+            "source": "Origen",
+            "destination": "Objetivo"
+        },
+        "widgets": {
+            "index": "Índice"
+        },
+        "description": "Inserta un Latent en la posición indicada dentro del lote de Latent del modelo original."
+    },
+    "MossImagePromptWeight": {
+        "title": "Peso del prompt de imagen MOSS",
+        "inputs": {
+            "model": "Modelo"
+        },
+        "widgets": {
+            "text": "Texto",
+            "strength": "Intensidad"
+        },
+        "outputs": {
+            "model": "Modelo",
+            "conditioning": "Condición"
+        },
+        "description": "Ajusta los pesos de prompt por token de MOSS-Image escalando los valores de atención, igual que el peso del prompt de Krea2. Usa (word:-1) para eliminar un concepto y (word:1.5) para enfatizarlo; este método funciona con el codificador Qwen3.5, donde el método de pesos habitual no funciona. Devuelve modelo + condición; conecta ambas salidas al muestreador. En ComfyUI con condiciones de sesgo de atención, el efecto del énfasis depende de la condición y solo se re-ponderan los modelos con peso inferior a 1."
+    },
+    "MossImagePromptBuilderKJ": {
+        "title": "Generador de prompts de imagen MOSS (KJ)",
+        "inputs": {
+            "image": "Imagen",
+            "import_json": "Importar JSON",
+            "bboxes": "Conjunto de cuadros límite"
+        },
+        "widgets": {
+            "width": "Anchura",
+            "height": "Altura",
+            "prompt": "Prompt (texto)",
+            "elements_data": "Datos de elementos",
+            "style_palette_data": "Datos de paleta de estilo",
+            "bg_brightness": "Brillo del fondo",
+            "import_mode": "Modo de importación",
+            "output_format": "Formato de salida"
+        },
+        "outputs": {
+            "prompt": "Prompt (texto)",
+            "preview": "Vista previa",
+            "bboxes": "Conjunto de cuadros límite",
+            "width": "Anchura",
+            "height": "Altura"
+        },
+        "description": "Constructor de diseños visuales para MOSS-Image: el texto del prompt se convierte en un diseño JSON que incluye el texto de descripción de la escena y un elemento por cuadro (etiqueta de objeto/personaje/texto, texto de descripción, contenido de texto que se debe renderizar y cuadro límite en píxeles medido desde el centro del lienzo). Si no hay cuadros, se emite directamente el texto original del prompt.\n Dibuja cuadros en el lienzo; selecciona uno para definir su etiqueta, su texto de descripción, (en el caso del texto) las palabras concretas que se deben renderizar y, de forma opcional, la etiqueta y la paleta. Las filas de paleta de metadatos/lienzo/resumen son campos de resumen opcionales. La anchura y la altura deben coincidir con las dimensiones de generación: los cuadros usan píxeles absolutos.\n Pesos del prompt: escribe “weight” en el texto de descripción de cualquier valor (por ejemplo, “write: weight”) y conecta la salida de texto del prompt al cuadro de texto de Peso del prompt de imagen MOSS; esa función aplica los pesos y elimina la marca.\n Desactiva el ampliador de prompts cuando uses diseños, porque los reescribe."
+    },
+    "TensorLoopOpen": {
+        "title": "Abrir bucle de tensor",
+        "inputs": {
+            "mode": "Modo",
+            "initial_value": "Valor inicial"
+        },
+        "outputs": {
+            "flow_control": "Control de flujo",
+            "previous_value": "Valor anterior",
+            "accumulated_count": "Recuento acumulado",
+            "current_iteration": "Iteración actual"
+        },
+        "description": "Abre un bucle para recopilar salidas. Admite dos modos:  \n - Nº de iteraciones: ejecuta una cantidad fija de iteraciones  \n - Nº total de fotogramas: sigue ejecutando hasta que la acumulación alcance los fotogramas objetivo  \n Encadena el control de flujo → TensorLoopClose. Usa el “valor anterior” como entrada de generación y conecta la salida generada a TensorLoopClose. Procesado.  \n Admite los tipos IMAGE, MASK y Latent."
+    },
+    "TensorLoopClose": {
+        "title": "Cerrar bucle de tensor",
+        "inputs": {
+            "flow_control": "Control de flujo",
+            "processed": "Procesado",
+            "overlap": "Grado de superposición",
+            "stop": "Palabra de parada"
+        },
+        "widgets": {
+            "accumulate": "Acumular"
+        },
+        "outputs": {
+            "output": "Salida"
+        },
+        "description": "Cierra el bucle iniciado por TensorLoopOpen.\n Conexiones:\n - control de flujo desde TensorLoopOpen\n - Procesado: la salida generada en esta iteración\n Admite los tipos IMAGE, MASK y Latent"
+    },
+    "_AccumulateNode": {
+        "title": "Acumulación",
+        "inputs": {
+            "to_add": "Por añadir",
+            "accumulation": "Valor acumulado"
+        }
+    },
+    "_WhileLoopOpen": {
+        "title": "Abrir bucle While",
+        "widgets": {
+            "condition": "Condición"
+        },
+        "outputs": {
+            "FLOW_CONTROL": "Control de flujo"
+        }
+    },
+    "_WhileLoopClose": {
+        "title": "Cerrar bucle While",
+        "inputs": {
+            "flow_control": "Control de flujo",
+            "condition": "Condición"
+        }
+    },
+    "_IntOperations": {
+        "title": "Operaciones de entrada",
+        "widgets": {
+            "operation": "Matemáticas"
+        },
+        "outputs": {
+            "INT": "Entrada",
+            "BOOLEAN": "Booleano"
+        }
+    },
+    "_AccumulationToImageBatch": {
+        "title": "Acumulación a lote",
+        "inputs": {
+            "accumulation": "Valor acumulado"
+        },
+        "widgets": {
+            "overlap_frames": "Fotogramas de superposición",
+            "overlap_mode": "Modo de superposición"
+        },
+        "outputs": {
+            "result": "Resultado"
+        },
+        "description": "Une varios tensores de imagen/máscara o diccionarios de Latent en un solo lote."
+    },
+    "_ConditionalSelect": {
+        "title": "Selección condicional",
+        "inputs": {
+            "value_if_true": "Valor si la condición es verdadera",
+            "value_if_false": "Valor si la condición es falsa"
+        },
+        "widgets": {
+            "condition": "Condición"
+        },
+        "outputs": {
+            "result": "Resultado"
+        },
+        "description": "Si la condición de “retorno” es verdadera, el valor es “when”; si es falsa, el valor es “otherwise”. Emplea evaluación diferida, por lo que solo resuelve la rama seleccionada."
+    },
+    "_ImageAccumStatePack": {
+        "title": "Empaquetar acumulación de imágenes",
+        "inputs": {
+            "remaining": "Cantidad restante",
+            "accum": "Valor acumulado",
+            "previous_value": "Valor anterior",
+            "count": "Cantidad",
+            "open_node_id": "ID del nodo inicial",
+            "total_frames": "Total de fotogramas"
+        },
+        "widgets": {
+            "prev_accumulated_count": "Cantidad acumulada anterior",
+            "blend_overlap": "Mezcla de superposición"
+        },
+        "outputs": {
+            "loop_state": "Estado del bucle",
+            "should_continue": "Continuar"
+        },
+        "description": "Convierte el estado del bucle empaquetado en un único diccionario para el valor inicial de Abrir bucle de tensor."
+    },
+    "_ImageAccumStateUnpack": {
+        "title": "Desempaquetar acumulación de imágenes",
+        "inputs": {
+            "loop_state": "Estado del bucle"
+        },
+        "outputs": {
+            "remaining": "Cantidad restante",
+            "accumulation": "Valor acumulado",
+            "previous_value": "Valor anterior",
+            "accumulated_count": "Recuento acumulado",
+            "count": "Cantidad",
+            "open_node_id": "ID del nodo inicial",
+            "total_frames": "Total de fotogramas"
+        },
+        "description": "Desempaqueta el estado del bucle desde Abrir bucle de tensor."
+    },
+    "_BatchOps": {
+        "title": "Operaciones por lotes",
+        "inputs": {
+            "batch": "Por lote",
+            "batch_b": "Lote B"
+        },
+        "widgets": {
+            "operation": "Matemáticas",
+            "amount": "Cantidad"
+        },
+        "outputs": {
+            "output": "Salida"
+        },
+        "description": "Operaciones de corte, recorte y unión por lotes."
     }
 }

@@ -4215,5 +4215,247 @@
             "negative": "負面提示詞",
             "latent": "Latent"
         }
+    },
+    "Flux3PromptBuilderKJ": {
+        "title": "FLUX.3 提示詞產生器 (KJ)",
+        "inputs": {
+            "image": "影像",
+            "references": "參考文件",
+            "import_caption": "導入標題",
+            "bboxes": "邊界框集合"
+        },
+        "widgets": {
+            "width": "寬度",
+            "height": "高度",
+            "prompt": "提示詞",
+            "elements_data": "元素數據",
+            "bg_brightness": "背景亮度",
+            "import_mode": "導入模式"
+        },
+        "outputs": {
+            "prompt": "提示詞",
+            "preview": "預覽",
+            "bboxes": "邊界框集合",
+            "width": "寬度",
+            "height": "高度",
+            "upsampler_input": "放大 輸入"
+        },
+        "description": "\n FLUX.3 的視覺版面建構器：方框以 JSON 表格形式附加到提示詞上，網格範圍為 0-1000。  \n 在輸出畫布上繪製方框，並為每個方框分配 ID 和描述。在提示詞中使用 <ID> 引用 ID，將詞語與對應的方框關聯起來。  \n 使用參考影像（與模型所給參考影像的尺寸相同，ref_1 優先）：每個參考影像都有獨立的畫布（工具列檢視選擇器）。在參考影像上繪製的方框會標記出其中的物件位置；選取該方框後，切換至輸出模式並重新繪製，即可將物件放置到該位置。僅存在於參考影像上的方框將被移除，僅存在於輸出影像上的方框將被建立。  \n 畫布控制功能與 Ideogram 4 建構器相同；右鍵點擊可列出目前畫布中的所有方框。"
+    },
+    "Flux3BoxReconcileKJ": {
+        "title": "FLUX.3 邊界框調整 (KJ)",
+        "inputs": {
+            "caption": "說明文字",
+            "prompt": "提示詞"
+        },
+        "outputs": {
+            "prompt": "提示詞"
+        },
+        "description": "將使用者的邊界框重新放入提示詞插值器的邊界框模式中，答案：邊界框在新的ID下被重新規劃，取得原始模型ID（也包含在說明文字中的<ID>引用），使用者保持其精確座標與插值器描述一致，以及新增的行數在說明文字中格式正確且被引用時才跟隨。"
+    },
+    "ImageCompareKJ": {
+        "title": "影像對比 (KJ)",
+        "inputs": {
+            "images": "影像",
+            "mask": "遮罩"
+        },
+        "widgets": {
+            "fps": "幀率"
+        },
+        "description": "互動式影像與影片對比。\n 模式：**滑桿**（Shift+拖曳旋轉）、**矩形框**、**差值**、**切換**和**遮罩**。  \n 最多支援4個輸入，第一個為參考影像。連結“載入影像”和“載入影片”節點後，執行前可預覽。  \n 多個批次和影片會同步播放，逐影格進行，最高品質為H.264，並支援影格快進；其中單一影像保持靜止。  \n 可選的遮罩（第一影格）會在白色區域顯示被比較的影像。"
+    },
+    "InsertLatentToIndex": {
+        "title": "插入Latent到索引",
+        "inputs": {
+            "source": "來源",
+            "destination": "目標"
+        },
+        "widgets": {
+            "index": "索引"
+        },
+        "description": "在原始模型的Latent批次中，將一個Latent插入到指定位置。"
+    },
+    "MossImagePromptWeight": {
+        "title": "MOSS影像 提示詞權重",
+        "inputs": {
+            "model": "模型"
+        },
+        "widgets": {
+            "text": "文字",
+            "strength": "強度"
+        },
+        "outputs": {
+            "model": "模型",
+            "conditioning": "條件"
+        },
+        "description": "透過注意力值縮放為MOSS-Image的令牌提示詞權重，方法與Krea2 提示詞權重相同。使用（word:-1）移除一個概念，使用（word:1.5）強調一個概念——該方法適用於Qwen3.5編碼器，而普通權重方式不適用。輸出模型+條件；將兩者都連接到取樣器。在支援注意力偏差條件的ComfyUI上，強調效果取決於條件，且僅對權重低於1的模型進行權重調整。"
+    },
+    "MossImagePromptBuilderKJ": {
+        "title": "MOSS影像 提示詞產生器 (KJ)",
+        "inputs": {
+            "image": "影像",
+            "import_json": "導入JSON",
+            "bboxes": "邊界框集合"
+        },
+        "widgets": {
+            "width": "寬度",
+            "height": "高度",
+            "prompt": "提示詞",
+            "elements_data": "元素數據",
+            "style_palette_data": "風格調色板數據",
+            "bg_brightness": "背景亮度",
+            "import_mode": "導入模式",
+            "output_format": "輸出格式"
+        },
+        "outputs": {
+            "prompt": "提示詞",
+            "preview": "預覽",
+            "bboxes": "邊界框集合",
+            "width": "寬度",
+            "height": "高度"
+        },
+        "description": "MOSS-Image 的視覺版面建構器：提示文字會轉換為一個 JSON 版面，包含場景描述文字以及每個方框對應的一個項目（標籤物件/字元/文字、描述文字、需要渲染的文字內容、從畫布中心起始的像素大小邊界框）。若無方框，則直接輸出原始提示文字。\n 在畫布上繪製方框；選擇其中一個以設定其標籤、描述文字、（對於文字）要渲染的具體文字，以及可選的標籤和調色板。中繼資料/畫布/摘要調色板列是可選的摘要欄位。寬度/高度必須與產生尺寸匹配：方框為絕對像素尺寸。\n 提示權重：在任意值的描述文字中寫入“weight”（如“write: weight”），並將提示文字輸出連接到 MOSS-Image 提示權重的文字輸入框，該功能會套用權重並移除標記。\n 使用版面時請關閉提示上取樣器，因為它會重寫這些版面。"
+    },
+    "TensorLoopOpen": {
+        "title": "開啟張量循環",
+        "inputs": {
+            "mode": "模式",
+            "initial_value": "初始值"
+        },
+        "outputs": {
+            "flow_control": "流程控制",
+            "previous_value": "前一個值",
+            "accumulated_count": "累計計數",
+            "current_iteration": "目前迭代"
+        },
+        "description": "開啟循環以收集輸出。支援兩種模式：  \n - 迭代次數：執行固定次數的迭代  \n - 總影格數：持續執行，直到累計達到目標影格數  \n 執行緒流控制 → TensorLoopClose。將“上一個值”作為產生輸入，並將產生的輸出連接到 TensorLoopClose。已處理。  \n 支援 IMAGE、MASK 和 Latent 類型。"
+    },
+    "TensorLoopClose": {
+        "title": "關閉張量循環",
+        "inputs": {
+            "flow_control": "流程控制",
+            "processed": "已處理",
+            "overlap": "重疊度",
+            "stop": "停止詞"
+        },
+        "widgets": {
+            "accumulate": "累計"
+        },
+        "outputs": {
+            "output": "輸出"
+        },
+        "description": "關閉由 TensorLoopOpen 開始的循環。\n 連線：\n - 來自 TensorLoopOpen 的流量控制\n - 已處理：本迭代產生的輸出\n 支援 IMAGE、MASK 和 Latent 類型"
+    },
+    "_AccumulateNode": {
+        "title": "累積",
+        "inputs": {
+            "to_add": "待新增",
+            "accumulation": "累計值"
+        }
+    },
+    "_WhileLoopOpen": {
+        "title": "While循環開啟",
+        "widgets": {
+            "condition": "條件"
+        },
+        "outputs": {
+            "FLOW_CONTROL": "流程控制"
+        }
+    },
+    "_WhileLoopClose": {
+        "title": "While循環關閉",
+        "inputs": {
+            "flow_control": "流程控制",
+            "condition": "條件"
+        }
+    },
+    "_IntOperations": {
+        "title": "輸入 運算",
+        "widgets": {
+            "operation": "運算"
+        },
+        "outputs": {
+            "INT": "輸入",
+            "BOOLEAN": "布林"
+        }
+    },
+    "_AccumulationToImageBatch": {
+        "title": "累積到批次",
+        "inputs": {
+            "accumulation": "累計值"
+        },
+        "widgets": {
+            "overlap_frames": "重疊影格數",
+            "overlap_mode": "重疊模式"
+        },
+        "outputs": {
+            "result": "結果"
+        },
+        "description": "將多個 影像/遮罩 張量或Latent字典連線成一個批次。"
+    },
+    "_ConditionalSelect": {
+        "title": "條件選擇",
+        "inputs": {
+            "value_if_true": "條件為真時的值",
+            "value_if_false": "條件為假時的值"
+        },
+        "widgets": {
+            "condition": "條件"
+        },
+        "outputs": {
+            "result": "結果"
+        },
+        "description": "當“返回”條件為真時，值為“when”；當為假時，值為“otherwise”。它採用延遲求值，因此僅解析選定的分支。"
+    },
+    "_ImageAccumStatePack": {
+        "title": "影像累積包壓縮",
+        "inputs": {
+            "remaining": "剩餘數量",
+            "accum": "累計值",
+            "previous_value": "前一個值",
+            "count": "數量",
+            "open_node_id": "開始節點ID",
+            "total_frames": "總影格數"
+        },
+        "widgets": {
+            "prev_accumulated_count": "之前累計數量",
+            "blend_overlap": "混合重疊"
+        },
+        "outputs": {
+            "loop_state": "循環狀態",
+            "should_continue": "繼續"
+        },
+        "description": "將 包 循環狀態轉換為 開啟張量循環 的 初始_值0 中的單一字典。"
+    },
+    "_ImageAccumStateUnpack": {
+        "title": "影像累積包解壓",
+        "inputs": {
+            "loop_state": "循環狀態"
+        },
+        "outputs": {
+            "remaining": "剩餘數量",
+            "accumulation": "累計值",
+            "previous_value": "前一個值",
+            "accumulated_count": "累計計數",
+            "count": "數量",
+            "open_node_id": "開始節點ID",
+            "total_frames": "總影格數"
+        },
+        "description": "從 開啟張量循環 中解包循環狀態。"
+    },
+    "_BatchOps": {
+        "title": "批次操作",
+        "inputs": {
+            "batch": "批次",
+            "batch_b": "批次B"
+        },
+        "widgets": {
+            "operation": "運算",
+            "amount": "數量"
+        },
+        "outputs": {
+            "output": "輸出"
+        },
+        "description": "批次切片、裁切和拼接操作。"
     }
 }

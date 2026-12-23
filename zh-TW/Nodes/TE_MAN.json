@@ -1,0 +1,1411 @@
+{
+    "BananaGrokImageSafePyNode": {
+        "title": "BananaGrok 影像安全節點",
+        "description": ""
+    },
+    "BananaGrokVideoSafePyNode": {
+        "title": "BananaGrok 影片安全節點",
+        "description": ""
+    },
+    "TEHappyHVideoSafePyNode": {
+        "title": "TEHappyH 影片安全節點",
+        "description": ""
+    },
+    "WanVideoEnhanceAVideo": {
+        "title": "Wan 影片增強節點",
+        "widgets": {
+            "weight": "權重",
+            "start_percent": "起始百分比",
+            "end_percent": "結束百分比"
+        },
+        "outputs": {
+            "feta_args": "feta_args"
+        },
+        "description": "https://github.com/NUS-HPC-AI-Lab/Enhance-A-Video"
+    },
+    "WanVideoSetBlockSwap": {
+        "title": "Wan 影片區塊交換設定",
+        "inputs": {
+            "model": "模型",
+            "block_swap_args": "區塊交換參數"
+        },
+        "outputs": {
+            "model": "模型"
+        },
+        "description": ""
+    },
+    "WanVideoSetRadialAttention": {
+        "title": "Wan 影片徑向注意力設定",
+        "inputs": {
+            "model": "模型"
+        },
+        "widgets": {
+            "dense_attention_mode": "密集注意力模式",
+            "dense_blocks": "密集區塊",
+            "dense_vace_blocks": "密集 Vace 區塊",
+            "dense_timesteps": "密集時間步",
+            "decay_factor": "衰減因子",
+            "block_size": "區塊大小"
+        },
+        "outputs": {
+            "model": "模型"
+        },
+        "description": "設定徑向注意力參數；密集注意力指一般注意力"
+    },
+    "WanVideoBlockList": {
+        "title": "Wan 影片區塊清單",
+        "widgets": {
+            "blocks": "區塊"
+        },
+        "outputs": {
+            "block_list": "區塊清單"
+        },
+        "description": "以逗號分隔的區塊清單，用於套用區塊交換；也可使用 '0-5' 或 '0,2,3-5' 等範圍，並連接至 'WanVideoSetRadialAttention' 節點的 dense_blocks 輸入。"
+    },
+    "WanVideoTextEncodeCached": {
+        "title": "Wan 影片文字編碼 (快取)",
+        "inputs": {
+            "model_name": "模型名稱",
+            "extender_args": "擴充參數"
+        },
+        "widgets": {
+            "precision": "精度",
+            "positive_prompt": "正面提示詞",
+            "negative_prompt": "負面提示詞",
+            "quantization": "量化",
+            "use_disk_cache": "使用磁碟快取",
+            "device": "裝置"
+        },
+        "outputs": {
+            "text_embeds": "兩種提示的文字嵌入",
+            "negative_text_embeds": "僅含負面提示的文字嵌入 (用於 NAG)",
+            "positive_prompt": "顯示提示擴充結果的正面提示"
+        },
+        "description": "將文字提示編碼為文字嵌入。此節點會載入 T5，完成後完全卸載，不佔用 VRAM 或記憶體。若提示已有快取，則不會載入 T5。負向輸出用於 NAG，僅包含負面提示嵌入。此外，可提供 Qwen LLM 模型，以原始 Wan 範本之一或自訂系統提示擴充正面提示。"
+    },
+    "WanVideoTextEncode": {
+        "title": "Wan 影片文字編碼",
+        "inputs": {
+            "t5": "t5",
+            "model_to_offload": "要卸載的模型"
+        },
+        "widgets": {
+            "positive_prompt": "正面提示詞",
+            "negative_prompt": "負面提示詞",
+            "force_offload": "強制卸載",
+            "use_disk_cache": "使用磁碟快取",
+            "device": "裝置"
+        },
+        "outputs": {
+            "text_embeds": "文字嵌入"
+        },
+        "description": "將文字提示編碼為文字嵌入。進行基礎提示走訪時，可輸入多個以 '|' 分隔的提示，它們會均勻分布於影片時長中。"
+    },
+    "WanVideoTextEncodeSingle": {
+        "title": "Wan 影片單一文字編碼",
+        "inputs": {
+            "t5": "t5",
+            "model_to_offload": "要卸載的模型"
+        },
+        "widgets": {
+            "prompt": "提示詞",
+            "force_offload": "強制卸載",
+            "use_disk_cache": "使用磁碟快取",
+            "device": "裝置"
+        },
+        "outputs": {
+            "text_embeds": "文字嵌入"
+        },
+        "description": "將文字提示編碼為文字嵌入。"
+    },
+    "WanVideoApplyNAG": {
+        "title": "Wan 影片套用 NAG",
+        "inputs": {
+            "original_text_embeds": "原始文字嵌入",
+            "nag_text_embeds": "NAG 文字嵌入"
+        },
+        "widgets": {
+            "nag_scale": "NAG 縮放",
+            "nag_tau": "NAG tau",
+            "nag_alpha": "NAG 不透明度",
+            "inplace": "就地"
+        },
+        "outputs": {
+            "text_embeds": "文字嵌入"
+        },
+        "description": "將 NAG 提示嵌入加入原始提示嵌入：'https://github.com/ChenDarYen/Normalized-Attention-Guidance'"
+    },
+    "WanVideoTextEmbedBridge": {
+        "title": "Wan 影片文字嵌入橋接",
+        "inputs": {
+            "positive": "正面提示",
+            "negative": "負面提示"
+        },
+        "outputs": {
+            "text_embeds": "文字嵌入"
+        },
+        "description": "ComfyUI 原生文字嵌入與 WanVideoWrapper 文字嵌入之間的橋接"
+    },
+    "WanVideoClipVisionEncode": {
+        "title": "Wan 影片 Clip 視覺編碼",
+        "inputs": {
+            "clip": "CLIP 視覺",
+            "image_1": "影像 1",
+            "image_2": "影像 2",
+            "negative_image": "負面影像"
+        },
+        "widgets": {
+            "strength_1": "強度 1",
+            "strength_2": "強度 2",
+            "crop": "裁切",
+            "combine_embeds": "合併嵌入",
+            "force_offload": "強制卸載",
+            "tiles": "分塊",
+            "ratio": "比例"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoRealisDanceLatents": {
+        "title": "Wan 影片 Realis 舞蹈 Latent",
+        "inputs": {
+            "ref_latent": "參考 Latent",
+            "smpl_latent": "SMPL Latent",
+            "hamer_latent": "HAMER Latent"
+        },
+        "widgets": {
+            "pose_cond_start_percent": "姿勢條件起始百分比",
+            "pose_cond_end_percent": "姿勢條件結束百分比"
+        },
+        "outputs": {
+            "add_cond_latents": "加入條件 Latent"
+        },
+        "description": ""
+    },
+    "WanVideoAddStandInLatent": {
+        "title": "Wan 影片加入替代 Latent",
+        "inputs": {
+            "embeds": "嵌入",
+            "ip_image_latent": "IP 影像 Latent"
+        },
+        "widgets": {
+            "freq_offset": "頻率偏移"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoAddBindweaveEmbeds": {
+        "title": "Wan 影片加入 Bindweave 嵌入",
+        "inputs": {
+            "embeds": "嵌入",
+            "reference_latents": "參考 Latent",
+            "ref_masks": "參考遮罩",
+            "qwenvl_embeds_pos": "QwenVL 正面嵌入",
+            "qwenvl_embeds_neg": "QwenVL 負面嵌入"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入",
+            "image_embed_preview": "影像嵌入預覽",
+            "mask_preview": "遮罩預覽"
+        },
+        "description": ""
+    },
+    "TextImageEncodeQwenVL": {
+        "title": "文字影像編碼 QwenVL",
+        "inputs": {
+            "clip": "CLIP",
+            "image": "影像"
+        },
+        "widgets": {
+            "prompt": "提示詞"
+        },
+        "outputs": {
+            "qwenvl_embeds": "QwenVL 嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoAddMTVMotion": {
+        "title": "Wan 影片加入 MTV 運動",
+        "inputs": {
+            "embeds": "嵌入",
+            "mtv_crafter_motion": "MTV Crafter 運動"
+        },
+        "widgets": {
+            "strength": "強度",
+            "start_percent": "起始百分比",
+            "end_percent": "結束百分比"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoAddStoryMemLatents": {
+        "title": "Wan 影片加入故事記憶 Latent",
+        "inputs": {
+            "vae": "VAE",
+            "embeds": "嵌入",
+            "memory_images": "記憶影像"
+        },
+        "widgets": {
+            "rope_negative_offset": "RoPE 負偏移",
+            "rope_negative_offset_frames": "RoPE 負偏移影格"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoSVIProEmbeds": {
+        "title": "Wan 影片 SVIPro 嵌入",
+        "inputs": {
+            "anchor_samples": "錨點樣本",
+            "prev_samples": "前序樣本"
+        },
+        "widgets": {
+            "num_frames": "影格數",
+            "motion_latent_count": "運動 Latent 數量"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoImageToVideoEncode": {
+        "title": "Wan 影片圖片轉影片編碼",
+        "inputs": {
+            "vae": "VAE",
+            "clip_embeds": "CLIP 視覺嵌入",
+            "start_image": "起始影像",
+            "end_image": "結束影像",
+            "control_embeds": "控制嵌入",
+            "temporal_mask": "時間遮罩",
+            "extra_latents": "額外 Latent",
+            "add_cond_latents": "加入條件 Latent",
+            "empty_frame_pad_image": "空影格填充影像"
+        },
+        "widgets": {
+            "width": "寬度",
+            "height": "高度",
+            "num_frames": "影格數",
+            "noise_aug_strength": "雜訊增強強度",
+            "start_latent_strength": "起始 Latent 強度",
+            "end_latent_strength": "結束 Latent 強度",
+            "force_offload": "強制卸載",
+            "fun_or_fl2v_model": "Fun 或 FL2V 模型",
+            "tiled_vae": "分塊 VAE",
+            "augment_empty_frames": "增強空影格"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoAnimateEmbeds": {
+        "title": "Wan 影片動畫嵌入",
+        "inputs": {
+            "vae": "VAE",
+            "clip_embeds": "CLIP 視覺嵌入",
+            "ref_images": "參考影像",
+            "pose_images": "姿勢影像",
+            "face_images": "臉部影像",
+            "bg_images": "背景影像",
+            "mask": "遮罩",
+            "start_ref_image": "起始參考影像",
+            "transition_video": "轉場影片",
+            "prefix_frames": "前綴影格"
+        },
+        "widgets": {
+            "width": "寬度",
+            "height": "高度",
+            "num_frames": "影格數",
+            "force_offload": "強制卸載",
+            "frame_window_size": "影格視窗大小",
+            "colormatch": "色彩匹配",
+            "pose_strength": "姿態強度",
+            "face_strength": "面部強度",
+            "tiled_vae": "分塊 VAE",
+            "Prefix & Transition Video by wuwukasi(bilibili)": "前綴與轉場影片 (來自 wuwukasi(bilibili))"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoUniLumosEmbeds": {
+        "title": "Wan 影片 UniLumos 嵌入",
+        "inputs": {
+            "foreground_latents": "前景 Latent",
+            "background_latents": "背景 Latent"
+        },
+        "widgets": {
+            "width": "寬度",
+            "height": "高度",
+            "num_frames": "影格數"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoEmptyEmbeds": {
+        "title": "Wan 影片空嵌入",
+        "inputs": {
+            "control_embeds": "控制嵌入",
+            "extra_latents": "額外 Latent"
+        },
+        "widgets": {
+            "width": "寬度",
+            "height": "高度",
+            "num_frames": "影格數"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoAddExtraLatent": {
+        "title": "Wan 影片加入額外 Latent",
+        "inputs": {
+            "embeds": "嵌入",
+            "extra_latents": "額外 Latent"
+        },
+        "widgets": {
+            "latent_index": "Latent 索引"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoAddLucyEditLatents": {
+        "title": "Wan 影片加入 Lucy 編輯 Latent",
+        "inputs": {
+            "embeds": "嵌入",
+            "extra_latents": "額外 Latent"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoMiniMaxRemoverEmbeds": {
+        "title": "Wan 影片 MiniMax 移除嵌入",
+        "inputs": {
+            "latents": "Latent",
+            "mask_latents": "遮罩 Latent"
+        },
+        "widgets": {
+            "width": "寬度",
+            "height": "高度",
+            "num_frames": "影格數"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoPhantomEmbeds": {
+        "title": "Wan 影片幻影嵌入",
+        "inputs": {
+            "phantom_latent_1": "幻影 Latent 1",
+            "phantom_latent_2": "幻影 Latent 2",
+            "phantom_latent_3": "幻影 Latent 3",
+            "phantom_latent_4": "幻影 Latent 4",
+            "vace_embeds": "VACE 嵌入"
+        },
+        "widgets": {
+            "num_frames": "影格數",
+            "phantom_cfg_scale": "幻影 CFG 縮放",
+            "phantom_start_percent": "幻影起始百分比",
+            "phantom_end_percent": "幻影結束百分比"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoControlEmbeds": {
+        "title": "Wan 影片控制嵌入",
+        "inputs": {
+            "latents": "Latent",
+            "fun_ref_image": "Fun 參考影像"
+        },
+        "widgets": {
+            "start_percent": "起始百分比",
+            "end_percent": "結束百分比"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoAddControlEmbeds": {
+        "title": "Wan 影片加入控制嵌入",
+        "inputs": {
+            "embeds": "嵌入",
+            "latents": "Latent",
+            "fun_ref_image": "Fun 參考影像"
+        },
+        "widgets": {
+            "start_percent": "起始百分比",
+            "end_percent": "結束百分比"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoAddPusaNoise": {
+        "title": "Wan 影片加入 Pusa 雜訊",
+        "inputs": {
+            "embeds": "嵌入"
+        },
+        "widgets": {
+            "noise_multipliers": "雜訊乘數",
+            "noisy_steps": "含雜訊步數"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": "使用 flowmatch_pusa 時加入 Latent 與時間步雜訊乘數。"
+    },
+    "WanVideoSLG": {
+        "title": "Wan 影片 SLG",
+        "widgets": {
+            "blocks": "區塊",
+            "start_percent": "起始百分比",
+            "end_percent": "結束百分比"
+        },
+        "outputs": {
+            "slg_args": "SLG 參數"
+        },
+        "description": "略過所選區塊的無條件項（un）"
+    },
+    "WanVideoVACEEncode": {
+        "title": "Wan 影片 VACE 編碼",
+        "inputs": {
+            "vae": "VAE",
+            "input_frames": "輸入影格",
+            "ref_images": "參考影像",
+            "input_masks": "輸入遮罩",
+            "prev_vace_embeds": "前一個 VACE 嵌入"
+        },
+        "widgets": {
+            "width": "寬度",
+            "height": "高度",
+            "num_frames": "影格數",
+            "strength": "強度",
+            "vace_start_percent": "VACE 起始百分比",
+            "vace_end_percent": "VACE 結束百分比",
+            "tiled_vae": "分塊 VAE"
+        },
+        "outputs": {
+            "vace_embeds": "VACE 嵌入"
+        },
+        "description": ""
+    },
+    "WanVideoContextOptions": {
+        "title": "Wan 影片上下文選項",
+        "inputs": {
+            "reference_latent": "參考 Latent"
+        },
+        "widgets": {
+            "context_schedule": "上下文排程",
+            "context_frames": "上下文影格",
+            "context_stride": "上下文步幅",
+            "context_overlap": "上下文重疊",
+            "freenoise": "自由雜訊",
+            "verbose": "詳細日誌",
+            "fuse_method": "融合方法"
+        },
+        "outputs": {
+            "context_options": "上下文選項"
+        },
+        "description": "Wan 影片的上下文選項，可將影片拆分為上下文視窗，並嘗試混合這些視窗，以產生超過模型與記憶體原本限制的長度。"
+    },
+    "WanVideoLoopArgs": {
+        "title": "Wan 影片迴圈參數",
+        "widgets": {
+            "shift_skip": "偏移略過",
+            "start_percent": "起始百分比",
+            "end_percent": "結束百分比"
+        },
+        "outputs": {
+            "loop_args": "迴圈參數"
+        },
+        "description": "透過 https://github.com/YisuiTT/Mobius/ 所示的 Latent 偏移進行迴圈。"
+    },
+    "WanVideoExperimentalArgs": {
+        "title": "Wan 影片實驗參數",
+        "widgets": {
+            "video_attention_split_steps": "影片注意力分割步數",
+            "cfg_zero_star": "CFG Zero Star",
+            "use_zero_init": "使用零初始化",
+            "zero_star_steps": "Zero Star 步數",
+            "use_fresca": "使用 Fresca",
+            "fresca_scale_low": "Fresca 低縮放",
+            "fresca_scale_high": "Fresca 高縮放",
+            "fresca_freq_cutoff": "Fresca 頻率截止",
+            "use_tcfg": "使用 TCFG",
+            "raag_alpha": "RAAG 不透明度",
+            "bidirectional_sampling": "雙向取樣",
+            "temporal_score_rescaling": "時間分數重新縮放",
+            "tsr_k": "TSR k",
+            "tsr_sigma": "TSR σ"
+        },
+        "outputs": {
+            "exp_args": "實驗參數"
+        },
+        "description": "實驗性內容"
+    },
+    "WanVideoFreeInitArgs": {
+        "title": "Wan 影片自由初始化參數",
+        "widgets": {
+            "freeinit_num_iters": "自由疊代次數",
+            "freeinit_method": "自由初始化方法",
+            "freeinit_n": "自由初始化 n 值",
+            "freeinit_d_s": "自由初始化空間維度",
+            "freeinit_d_t": "自由初始化時間維度"
+        },
+        "outputs": {
+            "freeinit_args": "自由初始化參數"
+        },
+        "description": "https://github.com/TianxingWu/FreeInit；FreeInit 是一種簡潔有效的方法，用於提升擴散模型所產生影片的時間一致性。"
+    },
+    "WanVideoRoPEFunction": {
+        "title": "Wan 影片 RoPE 函式",
+        "inputs": {
+            "rope_function": "RoPE 函式"
+        },
+        "widgets": {
+            "ntk_scale_f": "NTK 頻率縮放",
+            "ntk_scale_h": "NTK 高度縮放",
+            "ntk_scale_w": "NTK 寬度縮放"
+        },
+        "outputs": {
+            "rope_function": "RoPE 函式"
+        },
+        "description": ""
+    },
+    "WanVideoAddTTMLatents": {
+        "title": "Wan 影片加入 TTMLatent",
+        "inputs": {
+            "embeds": "嵌入",
+            "reference_latents": "參考 Latent",
+            "mask": "遮罩"
+        },
+        "widgets": {
+            "start_step": "起始 step",
+            "end_step": "結束 step"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": "https://github.com/time-to-move/TTM"
+    },
+    "WanVideoDecode": {
+        "title": "Wan 影片解碼",
+        "inputs": {
+            "vae": "VAE",
+            "samples": "Latent 樣本"
+        },
+        "widgets": {
+            "enable_vae_tiling": "啟用 VAE 分塊",
+            "tile_x": "X 軸分塊",
+            "tile_y": "Y 軸分塊",
+            "tile_stride_x": "X 軸分塊步長",
+            "tile_stride_y": "Y 軸分塊步長",
+            "normalization": "正規化"
+        },
+        "outputs": {
+            "images": "影像"
+        },
+        "description": ""
+    },
+    "WanVideoEncodeLatentBatch": {
+        "title": "Wan 影片編碼 Latent 批次",
+        "inputs": {
+            "vae": "VAE",
+            "images": "影像"
+        },
+        "widgets": {
+            "enable_vae_tiling": "啟用 VAE 分塊",
+            "tile_x": "X 軸分塊",
+            "tile_y": "Y 軸分塊",
+            "tile_stride_x": "X 軸分塊步長",
+            "tile_stride_y": "Y 軸分塊步長"
+        },
+        "outputs": {
+            "samples": "Latent 樣本"
+        },
+        "description": "分別編碼一批影像，產生 Latent 影片批次，其中每部影片皆為單一影格；適用於 I2V 初始化情境，例如初始化多個上下文視窗。"
+    },
+    "WanVideoEncode": {
+        "title": "Wan 影片編碼",
+        "inputs": {
+            "vae": "VAE",
+            "image": "影像",
+            "mask": "遮罩"
+        },
+        "widgets": {
+            "enable_vae_tiling": "啟用 VAE 分塊",
+            "tile_x": "X 軸分塊",
+            "tile_y": "Y 軸分塊",
+            "tile_stride_x": "X 軸分塊步長",
+            "tile_stride_y": "Y 軸分塊步長",
+            "noise_aug_strength": "雜訊增強強度",
+            "latent_strength": "Latent 強度"
+        },
+        "outputs": {
+            "samples": "Latent 樣本"
+        },
+        "description": ""
+    },
+    "WanAnimatePlusBernini": {
+        "title": "Wan 動畫 Plus 伯爾尼尼",
+        "inputs": {
+            "vae": "VAE",
+            "source_video": "來源影片",
+            "reference_video": "參考影片",
+            "reference_image_1": "參考影像 1",
+            "reference_image_2": "參考影像 2",
+            "reference_image_3": "參考影像 3",
+            "reference_image_4": "參考影像 4",
+            "reference_image_5": "參考影像 5",
+            "reference_image_6": "參考影像 6",
+            "reference_image_7": "參考影像 7",
+            "reference_image_8": "參考影像 8"
+        },
+        "widgets": {
+            "width": "寬度",
+            "height": "高度",
+            "num_frames": "影格數",
+            "ref_max_size": "參考最大尺寸",
+            "force_offload": "強制卸載",
+            "tiled_vae": "分塊 VAE",
+            "by wuwukasi(bilibili)": "作者：wuwukasi (嗶哩嗶哩)"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入"
+        },
+        "description": "用於 WanAnimatePlus 的伯爾尼尼上下文條件。\n\n透過 VAE 編碼來源影片/參考影像/參考影片，並將它們作為額外的上下文權杖（上下文 Latents）附加至影像嵌入中。\nWan 模型會為這些權杖加入依流程分配的來源_id RoPE。"
+    },
+    "WanVideoBlockSwap": {
+        "title": "Wan 影片區塊交換",
+        "widgets": {
+            "blocks_to_swap": "要交換的區塊",
+            "offload_img_emb": "卸載影像嵌入",
+            "offload_txt_emb": "卸載文字嵌入",
+            "use_non_blocking": "使用非封鎖",
+            "vace_blocks_to_swap": "要交換的 VACE 區塊",
+            "prefetch_blocks": "預先擷取區塊",
+            "block_swap_debug": "區塊交換偵錯"
+        },
+        "outputs": {
+            "block_swap_args": "區塊交換參數"
+        },
+        "description": "區塊交換設定，透過將區塊交換至 CPU 記憶體來減少 VRAM 使用。"
+    },
+    "WanVideoVRAMManagement": {
+        "title": "Wan 影片 VRAM 管理",
+        "widgets": {
+            "offload_percent": "卸載百分比"
+        },
+        "outputs": {
+            "vram_management_args": "VRAM 管理參數"
+        },
+        "description": "來自 DiffSynth-Studio 的替代卸載方法，比區塊交換更積極地減少記憶體使用，但速度可能較慢。"
+    },
+    "WanVideoTorchCompileSettings": {
+        "title": "Wan 影片 Torch 編譯設定",
+        "widgets": {
+            "backend": "後端",
+            "fullgraph": "完整圖",
+            "mode": "模式",
+            "dynamic": "動態",
+            "dynamo_cache_size_limit": "Dynamo 快取大小上限",
+            "compile_transformer_blocks_only": "僅編譯 Transformer 區塊",
+            "dynamo_recompile_limit": "Dynamo 重新編譯上限",
+            "force_parameter_static_shapes": "強制參數使用靜態形狀",
+            "allow_unmerged_lora_compile": "允許未合併 LoRA 編譯"
+        },
+        "outputs": {
+            "torch_compile_args": "Torch 編譯參數"
+        },
+        "description": "torch.compile 設定；連接至模型載入器時，會嘗試對選定層執行 torch.compile。需要 Triton，建議使用 torch > 2.7.0。"
+    },
+    "WanVideoLoraSelect": {
+        "title": "Wan 影片 LoRA 選擇",
+        "inputs": {
+            "lora": "lora",
+            "blocks": "區塊"
+        },
+        "widgets": {
+            "strength": "強度",
+            "prev_lora": "前一個 LoRA",
+            "low_mem_load": "低記憶體載入",
+            "merge_loras": "合併 LoRA"
+        },
+        "outputs": {
+            "lora": "lora"
+        },
+        "description": "從 ComfyUI/models/loras 選擇 LoRA 模型。"
+    },
+    "WanVideoLoraSelectByName": {
+        "title": "Wan 影片依名稱選擇 LoRA",
+        "inputs": {
+            "blocks": "區塊"
+        },
+        "widgets": {
+            "lora_name": "LoRA 名稱",
+            "strength": "強度",
+            "prev_lora": "前一個 LoRA",
+            "low_mem_load": "低記憶體載入",
+            "merge_loras": "合併 LoRA"
+        },
+        "description": ""
+    },
+    "WanVideoLoraSelectMulti": {
+        "title": "Wan 影片多選 LoRA",
+        "inputs": {
+            "lora_0": "LoRA 0",
+            "lora_1": "LoRA 1",
+            "lora_2": "LoRA 2",
+            "lora_3": "LoRA 3",
+            "lora_4": "LoRA 4",
+            "blocks": "區塊"
+        },
+        "widgets": {
+            "strength_0": "強度 0",
+            "strength_1": "強度 1",
+            "strength_2": "強度 2",
+            "strength_3": "強度 3",
+            "strength_4": "強度 4",
+            "prev_lora": "前一個 LoRA",
+            "low_mem_load": "低記憶體載入",
+            "merge_loras": "合併 LoRA"
+        },
+        "outputs": {
+            "lora": "lora"
+        },
+        "description": "從 ComfyUI/models/loras 選擇 LoRA 模型。"
+    },
+    "WanVideoVACEModelSelect": {
+        "title": "Wan 影片 VACE 模型選擇",
+        "inputs": {
+            "vace_model": "VACE 模型"
+        },
+        "outputs": {
+            "extra_model": "額外模型"
+        },
+        "description": "使用不含 VACE 的模型時，可載入所需的 VACE 模型，路徑為 ComfyUI/models/diffusion_models。"
+    },
+    "WanVideoExtraModelSelect": {
+        "title": "Wan 影片額外模型選擇",
+        "inputs": {
+            "extra_model": "額外模型"
+        },
+        "widgets": {
+            "prev_model": "前一個模型"
+        },
+        "outputs": {
+            "extra_model": "額外模型"
+        },
+        "description": "要載入並加入主模型的額外模型，例如 VACE 或 MTV Crafter，路徑為 ComfyUI/models/diffusion_models。"
+    },
+    "WanVideoLoraBlockEdit": {
+        "title": "Wan 影片 LoRA 區塊編輯",
+        "widgets": {
+            "layer_filter": "層過濾"
+        },
+        "outputs": {
+            "blocks": "修改後的 LoRA 模型"
+        },
+        "description": ""
+    },
+    "WanVideoSetLoRAs": {
+        "title": "Wan 影片設定 LoRA",
+        "inputs": {
+            "model": "模型",
+            "lora": "LoRA"
+        },
+        "outputs": {
+            "model": "模型"
+        },
+        "description": "將 LoRA 權重直接套用至模型的線性層；此操作不會合併 LoRA。"
+    },
+    "WanVideoSetAttentionModeOverride": {
+        "title": "Wan 影片注意力模式覆寫",
+        "inputs": {
+            "model": "模型",
+            "attention_mode": "注意力模式",
+            "blocks": "區塊"
+        },
+        "widgets": {
+            "start_step": "起始 step",
+            "end_step": "結束 step",
+            "verbose": "詳細日誌"
+        },
+        "outputs": {
+            "model": "模型"
+        },
+        "description": "在模型的特定 step 和/或區塊範圍覆寫注意力模式。"
+    },
+    "WanVideoUltraVicoSettings": {
+        "title": "Wan 影片 UltraVico 設定",
+        "inputs": {
+            "model": "模型"
+        },
+        "widgets": {
+            "alpha": "不透明度"
+        },
+        "outputs": {
+            "model": "模型"
+        },
+        "description": "設定 UltraVico 參數；注意力模式仍須設為 sageattn_ultravico，詳見 https://github.com/thu-ml/DiT-Extrapolation。"
+    },
+    "WanVideoModelLoader": {
+        "title": "Wan 影片模型載入器",
+        "inputs": {
+            "model": "模型",
+            "attention_mode": "注意力模式",
+            "compile_args": "編譯參數",
+            "block_swap_args": "區塊交換參數"
+        },
+        "widgets": {
+            "base_precision": "基礎精度",
+            "quantization": "量化",
+            "load_device": "載入裝置",
+            "lora": "LoRA",
+            "vram_management_args": "VRAM 管理參數",
+            "extra_model": "額外模型",
+            "fantasytalking_model": "FantasyTalking 模型",
+            "multitalk_model": "MultiTalk 模型",
+            "fantasyportrait_model": "FantasyPortrait 模型",
+            "rms_norm_function": "RMS 正規化函式"
+        },
+        "outputs": {
+            "model": "模型"
+        },
+        "description": ""
+    },
+    "WanVideoVAELoader": {
+        "title": "Wan 影片 VAE 載入器",
+        "inputs": {
+            "model_name": "模型名稱",
+            "compile_args": "編譯參數"
+        },
+        "widgets": {
+            "precision": "精度",
+            "use_cpu_cache": "使用 CPU 快取",
+            "verbose": "詳細日誌"
+        },
+        "outputs": {
+            "vae": "VAE"
+        },
+        "description": "從 ComfyUI/models/VAE 載入 Wan VAE 模型。"
+    },
+    "WanVideoTinyVAELoader": {
+        "title": "Wan 影片微型 VAE 載入器",
+        "inputs": {
+            "model_name": "模型名稱"
+        },
+        "widgets": {
+            "precision": "精度",
+            "parallel": "平行"
+        },
+        "outputs": {
+            "vae": "VAE"
+        },
+        "description": "從 ComfyUI/models/VAE_approx 載入 Wan VAE 模型。"
+    },
+    "LoadWanVideoT5TextEncoder": {
+        "title": "載入 Wan 影片 T5 文字編碼器",
+        "inputs": {
+            "model_name": "模型名稱"
+        },
+        "widgets": {
+            "precision": "精度",
+            "load_device": "載入裝置",
+            "quantization": "量化"
+        },
+        "outputs": {
+            "wan_t5_model": "Wan T5 模型"
+        },
+        "description": "從 ComfyUI/models/LLM 載入 Wan 文字編碼器模型。"
+    },
+    "LoadWanVideoClipTextEncoder": {
+        "title": "載入 Wan 影片 Clip 文字編碼器",
+        "inputs": {
+            "model_name": "模型名稱"
+        },
+        "widgets": {
+            "precision": "精度",
+            "load_device": "載入裝置"
+        },
+        "outputs": {
+            "wan_clip_vision": "Wan Clip 視覺模型"
+        },
+        "description": "從 ComfyUI/models/clip_vision 載入 Wan Clip 視覺模型。"
+    },
+    "WanVideoSampler": {
+        "title": "Wan 影片取樣器",
+        "inputs": {
+            "model": "模型",
+            "image_embeds": "影像嵌入",
+            "scheduler": "排程器",
+            "text_embeds": "文字嵌入",
+            "samples": "Latent 樣本",
+            "feta_args": "FETA 參數",
+            "context_options": "上下文選項",
+            "cache_args": "快取參數",
+            "flowedit_args": "流編輯參數",
+            "slg_args": "SLG 參數",
+            "rope_function": "RoPE 函式",
+            "loop_args": "迴圈參數",
+            "experimental_args": "實驗參數",
+            "sigmas": "雜訊層級（Sigmas）",
+            "unianimate_poses": "UniAnimate 姿勢",
+            "fantasytalking_embeds": "FantasyTalking 嵌入",
+            "uni3c_embeds": "Uni3C 嵌入",
+            "multitalk_embeds": "MultiTalk 嵌入",
+            "freeinit_args": "FreeInit 參數"
+        },
+        "widgets": {
+            "steps": "step 數",
+            "cfg": "CFG",
+            "shift": "Shift",
+            "seed": "隨機種子",
+            "force_offload": "強制卸載",
+            "riflex_freq_index": "RiFlex 頻率索引",
+            "denoise_strength": "去噪強度",
+            "batched_cfg": "批次 CFG",
+            "start_step": "起始 step",
+            "end_step": "結束 step",
+            "add_noise_to_samples": "為取樣加入雜訊"
+        },
+        "outputs": {
+            "samples": "Latent 樣本",
+            "denoised_samples": "去噪後的取樣結果"
+        },
+        "description": ""
+    },
+    "WanVideoSamplerFromSettings": {
+        "title": "Wan 影片依設定取樣器",
+        "inputs": {
+            "sampler_inputs": "取樣器輸入"
+        },
+        "description": "精簡介面用的實用節點，沒有其他功能；由於主取樣器節點已變得雜亂，此節點對即時預覽很有用。"
+    },
+    "WanVideoSamplerExtraArgs": {
+        "title": "Wan 影片取樣器額外參數",
+        "inputs": {
+            "feta_args": "FETA 參數",
+            "context_options": "上下文選項",
+            "cache_args": "快取參數",
+            "slg_args": "SLG 參數",
+            "rope_function": "RoPE 函式",
+            "loop_args": "迴圈參數",
+            "experimental_args": "實驗參數",
+            "unianimate_poses": "UniAnimate 姿勢",
+            "fantasytalking_embeds": "FantasyTalking 嵌入",
+            "uni3c_embeds": "Uni3C 嵌入",
+            "multitalk_embeds": "MultiTalk 嵌入"
+        },
+        "widgets": {
+            "riflex_freq_index": "RiFlex 頻率索引"
+        },
+        "outputs": {
+            "extra_args": "額外參數"
+        },
+        "description": ""
+    },
+    "WanVideoSamplerv2": {
+        "title": "Wan 影片取樣器 v2",
+        "inputs": {
+            "model": "模型",
+            "image_embeds": "影像嵌入",
+            "scheduler": "排程器",
+            "text_embeds": "文字嵌入",
+            "samples": "Latent 樣本",
+            "extra_args": "額外參數"
+        },
+        "widgets": {
+            "cfg": "CFG",
+            "seed": "隨機種子",
+            "force_offload": "強制卸載",
+            "add_noise_to_samples": "為取樣加入雜訊"
+        },
+        "description": ""
+    },
+    "WanVideoScheduler": {
+        "title": "Wan 影片排程器",
+        "inputs": {
+            "scheduler": "排程器",
+            "sigmas": "雜訊層級（Sigmas）"
+        },
+        "widgets": {
+            "steps": "step 數",
+            "shift": "Shift",
+            "start_step": "起始 step",
+            "end_step": "結束 step",
+            "enhance_hf": "增強 HF"
+        },
+        "outputs": {
+            "sigmas": "雜訊層級（Sigmas）",
+            "steps": "step 數",
+            "shift": "Shift",
+            "scheduler": "排程器",
+            "start_step": "起始 step",
+            "end_step": "結束 step"
+        },
+        "description": ""
+    },
+    "WanVideoSchedulerv2": {
+        "title": "Wan 影片排程器 v2",
+        "inputs": {
+            "scheduler": "排程器",
+            "sigmas": "雜訊層級（Sigmas）"
+        },
+        "widgets": {
+            "steps": "step 數",
+            "shift": "Shift",
+            "start_step": "起始 step",
+            "end_step": "結束 step",
+            "enhance_hf": "增強 HF"
+        },
+        "outputs": {
+            "scheduler": "排程器"
+        },
+        "description": ""
+    },
+    "WanVideoTeaCache": {
+        "title": "Wan 影片 TeaCache",
+        "widgets": {
+            "rel_l1_thresh": "rel_l1 閾值",
+            "start_step": "起始 step",
+            "end_step": "結束 step",
+            "cache_device": "快取裝置",
+            "use_coefficients": "使用係數",
+            "mode": "模式"
+        },
+        "outputs": {
+            "cache_args": "快取參數"
+        },
+        "description": "為 WanVideo 模型套用修補程式以使用 TeaCache。透過快取輸出並直接使用，而非執行每個步驟，可加快推理速度。為模型選擇合適的係數可獲得最佳效果。早期步驟絕不可略過；若使用過於激進的數值，可能會略過這些步驟而損害運動效果。延後起始步驟也有助於改善此問題。不使用係數時，閾值應約比使用係數時小 10 倍。官方建議值：https://github.com/ali-vilab/TeaCache/tree/main/TeaCache4Wan2.1"
+    },
+    "WanVideoMagCache": {
+        "title": "Wan 影片 MagCache",
+        "widgets": {
+            "magcache_thresh": "MagCache 閾值",
+            "magcache_K": "MagCache_K",
+            "start_step": "起始 step",
+            "end_step": "結束 step",
+            "cache_device": "快取裝置"
+        },
+        "outputs": {
+            "cache_args": "快取參數"
+        },
+        "description": "用於 WanVideoWrapper 的 MagCache，來源：https://github.com/Zehong-Ma/MagCache"
+    },
+    "WanVideoEasyCache": {
+        "title": "Wan 影片 EasyCache",
+        "widgets": {
+            "easycache_thresh": "EasyCache 閾值",
+            "start_step": "起始 step",
+            "end_step": "結束 step",
+            "cache_device": "快取裝置"
+        },
+        "outputs": {
+            "cache_args": "快取參數"
+        },
+        "description": "用於 WanVideoWrapper 的 EasyCache，來源：https://github.com/H-EmbodVis/EasyCache"
+    },
+    "WanVideoWanDrawWanMoveTracks": {
+        "title": "WanVideoWanDrawWanMoveTracks",
+        "inputs": {
+            "images": "影像",
+            "tracks": "軌跡"
+        },
+        "widgets": {
+            "line_resolution": "線條解析度",
+            "circle_size": "圓形大小",
+            "opacity": "不透明度",
+            "line_width": "線條寬度"
+        },
+        "outputs": {
+            "image": "影像"
+        },
+        "description": ""
+    },
+    "WanVideoAddWanMoveTracks": {
+        "title": "Wan 影片 AddWanMoveTracks",
+        "inputs": {
+            "image_embeds": "影像嵌入",
+            "track_mask": "軌跡遮罩",
+            "track_coords": "軌跡座標",
+            "tracks": "軌跡"
+        },
+        "widgets": {
+            "strength": "強度"
+        },
+        "outputs": {
+            "image_embeds": "影像嵌入",
+            "tracks": "軌跡"
+        },
+        "description": ""
+    },
+    "TE_image_pro_gpt_image_2": {
+        "title": "TE MAN GPT 影像 2",
+        "inputs": {
+            "image_1": "影像 1",
+            "image_2": "影像 2",
+            "image_3": "影像 3",
+            "image_4": "影像 4",
+            "image_5": "影像 5",
+            "image_6": "影像 6",
+            "image_7": "影像 7",
+            "image_8": "影像 8",
+            "image_9": "影像 9"
+        },
+        "widgets": {
+            "api_key": "API 金鑰",
+            "api_base_url": "API 基礎位址",
+            "batch_size": "批次大小"
+        },
+        "outputs": {
+            "images": "影像群組",
+            "text": "文字"
+        },
+        "description": ""
+    },
+    "TE_image_pro_banana": {
+        "title": "TE MAN Gemini 影像",
+        "inputs": {
+            "image_1": "影像 1",
+            "image_2": "影像 2",
+            "image_3": "影像 3",
+            "image_4": "影像 4",
+            "image_5": "影像 5",
+            "image_6": "影像 6",
+            "image_7": "影像 7",
+            "image_8": "影像 8",
+            "image_9": "影像 9"
+        },
+        "widgets": {
+            "api_key": "API 金鑰",
+            "api_base_url": "API 基礎位址",
+            "batch_size": "批次大小",
+            "aspect_ratio": "寬高比",
+            "seed": "隨機種子",
+            "image_size": "影像尺寸"
+        },
+        "outputs": {
+            "images": "影像群組",
+            "text": "文字"
+        },
+        "description": ""
+    },
+    "TE_image_pro_special_async2": {
+        "title": "TE MAN Gemini 專用通道",
+        "inputs": {
+            "image_1": "影像 1",
+            "image_2": "影像 2",
+            "image_3": "影像 3",
+            "image_4": "影像 4",
+            "image_5": "影像 5",
+            "image_6": "影像 6",
+            "image_7": "影像 7",
+            "image_8": "影像 8",
+            "image_9": "影像 9"
+        },
+        "widgets": {
+            "api_key": "API 金鑰",
+            "api_base_url": "API 基礎位址",
+            "batch_size": "批次大小",
+            "aspect_ratio": "寬高比",
+            "seed": "隨機種子",
+            "image_size": "影像尺寸",
+            "model_type": "模型類型"
+        },
+        "outputs": {
+            "images": "影像群組",
+            "text": "文字"
+        },
+        "description": ""
+    },
+    "TE_image_pro_grok_image": {
+        "title": "TE MAN Grok 影像",
+        "inputs": {
+            "image_1": "影像 1",
+            "image_2": "影像 2",
+            "image_3": "影像 3",
+            "image_4": "影像 4",
+            "image_5": "影像 5",
+            "image_6": "影像 6",
+            "image_7": "影像 7",
+            "image_8": "影像 8",
+            "image_9": "影像 9"
+        },
+        "widgets": {
+            "api_key": "API 金鑰",
+            "api_base_url": "API 基礎位址",
+            "size": "大小",
+            "aspect_ratio": "寬高比",
+            "seed": "隨機種子",
+            "timeout_s": "逾時_秒",
+            "image_count": "圖片數量"
+        },
+        "outputs": {
+            "images": "影像群組",
+            "text": "文字"
+        },
+        "description": ""
+    },
+    "TE_image_pro_grok_video": {
+        "title": "TE MAN Grok 影片",
+        "inputs": {
+            "image": "影像"
+        },
+        "widgets": {
+            "api_key": "API 金鑰",
+            "api_base_url": "API 基礎位址",
+            "model": "模型",
+            "seconds": "秒",
+            "size": "大小",
+            "resolution_name": "解析度名稱",
+            "seed": "隨機種子",
+            "timeout_s": "逾時_秒",
+            "preset": "預設"
+        },
+        "outputs": {
+            "video": "影片",
+            "video_url": "影片網址",
+            "response": "回應"
+        },
+        "description": ""
+    },
+    "TE_image_pro_jimeng_video_2": {
+        "title": "TE MAN 即夢 影片 2",
+        "inputs": {
+            "image": "影像",
+            "image_2": "影像 2",
+            "image_3": "影像 3",
+            "image_4": "影像 4",
+            "image_5": "影像 5",
+            "image_6": "影像 6",
+            "image_7": "影像 7",
+            "image_8": "影像 8",
+            "image_9": "影像 9",
+            "audio": "音訊",
+            "audio_2": "音訊 2",
+            "audio_3": "音訊 3"
+        },
+        "widgets": {
+            "duration": "持續時間",
+            "aspect_ratio": "寬高比",
+            "api_key": "API 金鑰",
+            "api_base_url": "API 基礎 URL",
+            "seed": "隨機種子",
+            "poll_interval_s": "輪詢間隔（秒）"
+        },
+        "outputs": {
+            "video": "影片",
+            "video_url": "影片 URL",
+            "task_id": "任務 ID",
+            "response": "回應"
+        },
+        "description": "影片產生節點"
+    },
+    "TE_image_pro_sora2_video": {
+        "title": "TE MAN sora2 影片",
+        "inputs": {
+            "image": "影像"
+        },
+        "widgets": {
+            "api_key": "API 金鑰",
+            "api_base_url": "API 基礎 URL",
+            "model": "模型",
+            "aspect_ratio": "寬高比",
+            "resolution": "解析度",
+            "seconds": "秒數",
+            "seed": "隨機種子",
+            "timeout_s": "逾時_秒"
+        },
+        "outputs": {
+            "video": "影片",
+            "video_url": "影片 URL",
+            "response": "回應"
+        },
+        "description": "使用 sora2 模型產生影片。"
+    },
+    "TE_image_pro_te_veo_video": {
+        "title": "TE MAN VEO 影片",
+        "inputs": {
+            "reference_image_1": "參考影像 1",
+            "reference_image_2": "參考影像 2",
+            "reference_image_3": "參考影像 3",
+            "last_frame_image": "最後影格影像"
+        },
+        "widgets": {
+            "api_key": "API 金鑰",
+            "api_base_url": "API 基礎 URL",
+            "aspect_ratio": "寬高比",
+            "seed": "隨機種子",
+            "poll_interval_s": "輪詢間隔（秒）"
+        },
+        "outputs": {
+            "video": "影片"
+        },
+        "description": ""
+    },
+    "TE_image_pro_happyh_video": {
+        "title": "TE MAN HappyH 影片",
+        "inputs": {
+            "image_1": "影像 1",
+            "image_2": "影像 2",
+            "image_3": "影像 3",
+            "image_4": "影像 4",
+            "image_5": "影像 5",
+            "image_6": "影像 6",
+            "image_7": "影像 7",
+            "image_8": "影像 8",
+            "image_9": "影像 9"
+        },
+        "widgets": {
+            "api_key": "API 金鑰",
+            "api_base_url": "API 基礎 URL",
+            "mode": "模式",
+            "ratio": "比例",
+            "duration": "持續時間",
+            "seed": "隨機種子",
+            "poll_interval_s": "輪詢間隔（秒）",
+            "timeout_s": "逾時時間（秒）"
+        },
+        "outputs": {
+            "video": "影片",
+            "video_url": "影片 URL",
+            "task_id": "任務 ID",
+            "response": "回應"
+        },
+        "description": "一座由硬紙板和瓶蓋搭建的微型城市，在夜晚甦醒。一列硬紙板火車緩緩駛過，小燈點亮其間，照亮前方道路。"
+    },
+    "WanMove_native": {
+        "title": "WanMove 原生",
+        "inputs": {
+            "positive": "正向條件",
+            "track_coords": "軌跡座標",
+            "track_mask": "軌跡遮罩"
+        },
+        "outputs": {
+            "positive": "正向條件",
+            "tracks": "軌跡"
+        },
+        "description": ""
+    }
+}

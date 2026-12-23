@@ -1,0 +1,73 @@
+{
+    "SelfLiftH3Sampler": {
+        "title": "דוגם SelfLift פרוגרסיבי (MiniMax H3)",
+        "description": "דוגם SelfLift להעלאת רזולוציה פרוגרסיבית: תחילה דגימה במחצית הראשונה של תהליך הדגימה ברזולוציה נמוכה, העלאת נקודת הסיום הנקייה לרזולוציה מלאה באמצעות Artifact-Aware Consistency Lift, ואז הוספת רעש מחדש והשלמת החצי השני. מתאים ל-AV Latent מקונן של MiniMax H3.",
+        "inputs": {
+            "model": "מודל",
+            "positive": "פרומפט חיובי",
+            "negative": "פרומפט שלילי",
+            "vae": "VAE",
+            "latent_image": "Latent יעד ריק",
+            "sampler": "מדגם",
+            "sigmas": "רמות רעש (Sigmas)",
+            "highres_tiling": "אריחי רזולוציה גבוהה"
+        },
+        "widgets": {
+            "seed": "זרע אקראי",
+            "cfg": "CFG",
+            "transition_step": "מספר צעדי מעבר רזולוציה",
+            "lowres_scale": "קנה מידה לרזולוציה נמוכה",
+            "rho": "יחס תיקון עוגן פיקסלים",
+            "w_min": "סף תחתון של עוצמת תיקון",
+            "w_max": "סף עליון של עוצמת תיקון",
+            "upscaler_model": "מודל הגדלה",
+            "highres_tiling": "אריחי רזולוציה גבוהה",
+            "Video VAE used for the pixel re-encode anchor at the resolution transition.": "Video VAE המשמש לעוגן קידוד מחדש של פיקסלים במעבר הרזולוציה.",
+            "All-zero target-resolution latent (e.g. Empty MiniMax H3 AV Latent), defines size and duration. Encoded/init latents and noise masks are not supported; supply keyframes through conditioning.": "Latent יעד ברזולוציה מלאה שכולל אפסים בלבד (למשל Empty MiniMax H3 AV Latent), המגדיר את גודל הפלט ואת משך הזמן. Latents מקודדים/מאותחלים ומסכות רעש אינם נתמכים; יש להעביר פריימי מפתח דרך conditioning.",
+            "Standard Euler only; SelfLift reuses its transition-step prediction to keep the original NFE count.": "רק הדוגם הסטנדרטי Euler; SelfLift משתמש מחדש בתחזית צעד המעבר כדי לשמור על מספר ה-NFE המקורי.",
+            "Number of low-resolution denoiser evaluations. The paper uses 6 of 8 NFEs for its 8-step image model; H3 requires independent validation.": "מספר הערכות של מסיר הרעש ברזולוציה נמוכה. המאמר משתמש ב-6 מתוך 8 NFEs עבור מודל התמונה בן 8 הצעדים; H3 דורש אימות עצמאי.",
+            "Spatial scale of the low-resolution prefix (paper: 0.5).": "קנה המידה המרחבי של הקידומת ברזולוציה נמוכה (המלצת המאמר: 0.5).",
+            "Fraction of highest-risk spatiotemporal locations corrected toward the pixel-VAE anchor. The H3 default 0 uses only the external latent upscaler and skips the VAE round trip. For SelfLift-zero with upscaler_model=none, start near 0.6.": "שבר המיקומים מרחב-זמן בעלי הסיכון הגבוה ביותר שמתוקנים לעבר עוגן ה-VAE של הפיקסלים. ברירת המחדל של H3 היא 0, המשתמשת רק במגדיל ה-Latent החיצוני ומדלגת על המסלול הלוך-חזור של ה-VAE; ב-SelfLift-zero כאשר upscaler_model=none, מומלץ להתחיל ליד 0.6.",
+            "Correction-strength floor. H3's widespread nearest-lift error can require 1.0; 0.5 is the paper's image-model setting.": "סף תחתון של עוצמת התיקון. השגיאה הנפוצה של nearest-lift ב-H3 עשויה לדרוש 1.0; 0.5 הוא ההגדרה של מודל התמונה במאמר.",
+            "Correction-strength ceiling. Keep at 1.0 for the H3 SelfLift-zero diagnostic.": "סף עליון של עוצמת התיקון. יש להשאיר את הערך 1.0 לצורך אבחון H3 SelfLift-zero.",
+            "External H3 latent upscaler (models/latent_upscale_models). The first detected H3 model is selected by default; 'none' uses nearest-neighbor lifting.": "מודל חיצוני להגדלת Latent של H3 (models/latent_upscale_models). כברירת מחדל נבחר המודל הראשון של H3 שנמצא; 'none' משתמש בהגדלה לפי שכן הקרוב ביותר.",
+            "Experimental: select 1–8 spatial tiles from available memory at high-resolution preparation. Audio input and references remain complete; only the first tile's audio prediction is retained. Quality and speed may change.": "ניסיוני: בחירה אוטומטית של 1–8 אריחים מרחביים לפי הזיכרון הזמין בזמן הכנה לרזולוציה גבוהה. קלט האודיו ופריימי הייחוס נשארים שלמים; נשמרת רק תחזית האודיו של האריץ הראשון. האיכות והמהירות עשויות להשתנות."
+        },
+        "outputs": {
+            "LATENT": "Latent"
+        }
+    },
+    "SelfLiftImageSampler": {
+        "title": "דוגם SelfLift פרוגרסיבי (תמונה)",
+        "description": "דוגם SelfLift-zero להעלאת רזולוציה פרוגרסיבית של תמונות: משתמש רק בהגדלת Latent לפי שכן הקרוב ביותר ובתיקון VAE של פיקסלים אופציונלי. תומך במודלי תמונה rectified-flow.",
+        "inputs": {
+            "model": "מודל",
+            "positive": "פרומפט חיובי",
+            "negative": "פרומפט שלילי",
+            "vae": "VAE",
+            "latent_image": "Latent יעד ריק",
+            "sampler": "מדגם",
+            "sigmas": "רמות רעש (Sigmas)"
+        },
+        "widgets": {
+            "seed": "זרע אקראי",
+            "cfg": "CFG",
+            "transition_step": "מספר צעדי מעבר רזולוציה",
+            "lowres_scale": "קנה מידה לרזולוציה נמוכה",
+            "rho": "יחס תיקון עוגן פיקסלים",
+            "w_min": "סף תחתון של עוצמת תיקון",
+            "w_max": "סף עליון של עוצמת תיקון",
+            "latent_upsample": "הגדלת Latent",
+            "VAE used for the pixel re-encode anchor at the resolution transition.": "VAE המשמש לעוגן קידוד מחדש של פיקסלים במעבר הרזולוציה.",
+            "All-zero target-resolution latent (e.g. Empty Latent Image), defines the output size. Encoded/init latents and noise masks are not supported.": "Latent יעד ברזולוציה מלאה שכולל אפסים בלבד (למשל Empty Latent Image), המגדיר את גודל הפלט. Latents מקודדים/מאותחלים ומסכות רעש אינם נתמכים.",
+            "Standard Euler only; SelfLift reuses its transition-step prediction to keep the original NFE count.": "רק הדוגם הסטנדרטי Euler; SelfLift משתמש מחדש בתחזית צעד המעבר כדי לשמור על מספר ה-NFE המקורי.",
+            "Number of low-resolution denoiser evaluations. Paper: 3 of 4 for FLUX.2-Klein, 6 of 8 for Z-Image-Turbo.": "מספר הערכות של מסיר הרעש ברזולוציה נמוכה. המלצת המאמר: 3 מתוך 4 עבור FLUX.2-Klein, 6 מתוך 8 עבור Z-Image-Turbo.",
+            "Spatial scale of the low-resolution prefix (paper: 0.5).": "קנה המידה המרחבי של הקידומת ברזולוציה נמוכה (המלצת המאמר: 0.5).",
+            "Fraction of locations corrected toward the pixel-VAE anchor. Paper: 0.4 for FLUX.2-Klein, 0.3 for Z-Image-Turbo.": "שבר המיקומים המתוקנים לעבר עוגן ה-VAE של הפיקסלים. המלצת המאמר: 0.4 עבור FLUX.2-Klein, 0.3 עבור Z-Image-Turbo.",
+            "Interpolation for the direct latent lift (paper: nearest).": "אינטרפולציה להגדלת ה-Latent הישירה (המלצת המאמר: nearest)."
+        },
+        "outputs": {
+            "LATENT": "Latent"
+        }
+    }
+}

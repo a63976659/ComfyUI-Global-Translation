@@ -1,0 +1,599 @@
+{
+    "QG_Translate": {
+        "title": "LLM 翻訳",
+        "description": "大規模モデルの API を呼び出して翻訳を行います。DeepSeek、Kimi、通義千問（Qwen）、智譜 GLM、SiliconFlow、OpenRouter、ローカルの Ollama など、OpenAI 互換のすべてのインターフェースに対応しています。プロバイダ（アドレス / モデル / Key）は 設定 → QG ツール で一括管理し、複数件を保存できます。ノード側では名前を選ぶだけです。Key は本機の ComfyUI/user ディレクトリに保存され、プラグインディレクトリにもワークフローにも秘密情報は含まれません。翻訳に失敗した場合は既定で原文をそのまま下流に渡し、画像生成を止めません（エラーで終了する設定に変更できます）。同じ文章はキャッシュされるため、繰り返し実行しても課金は重複しません。SAM 3 などの検出モデルは英語しか解釈できないため、既定の出力言語は英語になっています。",
+        "widgets": {
+            "text": "テキスト",
+            "provider": "プロバイダ",
+            "to_lang": "出力言語",
+            "from_lang": "ソース言語",
+            "api_url": "API アドレス",
+            "model": "モデル",
+            "api_key": "API キー",
+            "if_fail": "翻訳失敗時",
+            "The text to translate. Type it here or wire a text output in (right-click the field to convert it to an input).": "翻訳するテキスト。ここに入力するか、上流のテキストをこのポートに接続します（フィールドを右クリックすると入力ポートに変換できます）。",
+            "Which service to call. A plain name uses that provider's default model; an entry like 'DeepSeek/deepseek-reasoner' picks one specific model. The list is the built-in vendors plus every provider you saved in the settings panel; all of them speak the OpenAI chat format.": "どのプロバイダを呼び出すか。一覧 = 内蔵ベンダー + 設定 → QG ツール で追加した項目です。プロバイダ名だけならその既定モデルを使い、「プロバイダ/モデル」の形式で特定のモデルを指定できます。アドレス・モデル・Key はすべて設定パネルの該当する設定に従います。",
+            "The language to translate into. English is the default because detection models like SAM 3 read English.": "どの言語に翻訳するか。既定は英語です——SAM 3 などの検出モデルは英語しか解釈できません。",
+            "The language the text is in. auto lets the model tell for itself; pin it when the text is short and ambiguous.": "原文の言語。auto はモデル自身が判断します。原文が短く曖昧な場合は明示的に指定してください。",
+            "The chat/completions address. Empty uses the picked provider's own address; filled, it overrides - this is the custom door to any other vendor.": "システム設定に移されました。通常は入力不要です。古いワークフローに値が残っている場合はそちらが優先されます。",
+            "The model name on that service. Empty uses the picked provider's default.": "システム設定に移されました。通常は入力不要です。古いワークフローに値が残っている場合はそちらが優先されます。",
+            "Leave empty and put the key in config.json under ComfyUI/user/ComfyUI-QG-Multipack/ (set it in the settings panel). What you type here is NOT saved into the workflow JSON - it only lasts for this session, so a file you share never carries a secret. Local Ollama needs no key.": "システム設定に移されました。通常は入力不要です。Key は ComfyUI/user/ComfyUI-QG-Multipack/config.json に保存され、プラグインディレクトリにもワークフローにも秘密情報は含まれません。ここに入力した内容は今回のセッションでのみ有効で、ワークフローには書き込まれません。",
+            "When the API cannot be reached or refuses. Output original: the run goes on with the text as it is. Stop the run: the workflow stops here with the vendor's message.": "API に接続できない、または拒否された場合の動作。原文を出力：実行を継続し、テキストをそのまま渡します。実行を終了：ワークフローをここで停止し、プロバイダのエラーメッセージを表示します。"
+        },
+        "outputs": {
+            "text": "テキスト"
+        },
+        "inputs": {
+            "text": "テキスト",
+            "provider": "プロバイダ",
+            "to_lang": "出力言語",
+            "from_lang": "ソース言語",
+            "api_url": "API アドレス",
+            "model": "モデル",
+            "api_key": "API キー",
+            "if_fail": "翻訳失敗時"
+        }
+    },
+    "QG_PromptTranslate": {
+        "title": "プロンプト翻訳",
+        "description": "中国語のプロンプトを英語（または他の出力言語）へ翻訳し、そのままテキストエンコーダに渡します。原文は左側の入力ポートから受け取り、ノード上にテキストボックスは表示されません——プロンプトは通常 Upper ノードで生成されるためです。翻訳サービス = 百度の 2 系統 + 設定パネルで登録済みのすべての OpenAI 互換プロバイダ：百度は appid とシークレットキー 1 組だけでよく（文字数課金、無料枠あり）、「百度翻訳（大規模モデル）」はプロンプト翻訳により正確で、カンマ区切りの短句構造や丸括弧の重みを維持し、未契約なら通常の百度系統へ自動フォールバックします。ソース言語は自動判定（中国語を含めば中国語、純 ASCII なら英語）、出力言語がソース言語と同じ場合はリクエストを送らずスキップします。翻訳に失敗したときはコンソールに警告を 1 行出し、原文をそのまま下流へ渡してワークフローを中断しません。同じテキストはキャッシュされるため、繰り返し実行しても課金は重複しません。",
+        "inputs": {
+            "source_text": "原文",
+            "target_language": "出力言語",
+            "translate_service": "翻訳サービス",
+            "auto_unload": "VRAM を自動解放",
+            "seed": "シード"
+        },
+        "widgets": {
+            "source_text": "原文",
+            "target_language": "出力言語",
+            "translate_service": "翻訳サービス",
+            "auto_unload": "VRAM を自動解放",
+            "seed": "シード"
+        },
+        "outputs": {
+            "translated_text": "プロンプト出力"
+        }
+    },
+    "QG_ImageToPrompt": {
+        "title": "画像からプロンプト推定",
+        "description": "1 枚の画像を視覚モデルで解析し、それを再現できるプロンプトを逆算します。ルールは 設定 → QG ツール → プロンプトルール で管理します（追加・削除・変更が可能で、既定項目も変更できます）。出力形態を決定します：ピクセルレベルの記述は 200〜400 文字の長文段落、Tag タグ列は重み付きのカンマ区切りタグ 30〜60 個、自然言語の短い記述は 60〜90 語の英語段落（SDXL / Flux 用）、画像編集指示は user prompt と組み合わせて単一の編集指示、動画ダイナミックプロンプトは初フレームの説明＋動きを出力します。ビジョンサービスは「プロバイダ/モデル」で選び、アドレスと Key は 設定 → QG ツール → API プロバイダ から取得し、ワークフローファイルに秘密情報は残しません。1 つのプロバイダに複数のモデルを設定でき、ドロップダウンにすべて列挙されます。画像は長辺 1024 に圧縮してから送信し、batch はフレームごとに個別へ逆算、結合テキストは --- で区切り、もう 1 つの出力ポートがフレーム別リストを返します。実行中はノードの下に受信済みのテキストがリアルタイム表示され、無駄に待たなくて済みます。プロバイダが特定のパラメータを解釈できない場合は自動的にダウングレードして再試行し、思考チェーンはリクエスト側と出力側の両方で 1 回ずつオフにします。",
+        "inputs": {
+            "image": "画像",
+            "rule": "ルールプリセット",
+            "custom_rule": "カスタムルール",
+            "custom_rule_content": "カスタムルール内容",
+            "user_prompt": "追加要件",
+            "vlm_service": "ビジョンサービス",
+            "auto_unload": "VRAM を自動解放",
+            "seed": "シード"
+        },
+        "widgets": {
+            "rule": "ルールプリセット",
+            "custom_rule": "カスタムルール",
+            "custom_rule_content": "カスタムルール内容",
+            "user_prompt": "追加要件",
+            "vlm_service": "ビジョンサービス",
+            "auto_unload": "VRAM を自動解放",
+            "seed": "シード"
+        }
+    },
+    "QG_PromptOptimize": {
+        "title": "プロンプト最適化",
+        "description": "粗いプロンプトを入れると、そのまま画像化できるプロンプトが出てきます。ルールは 設定 → QG ツール → プロンプトルール の「プロンプト最適化ルール」ページで管理します：拡張-汎用は題材を変えずに主体・服装・構図・環境・光・画質を補強し、推敲-簡潔は重複除去と順序入れ替えのみで新要素を足しません、拡張-ディテールの質感は素材と光影の微細描写に特化、書き換え-英語出力はカンマ区切りの短句で SDXL / Flux 向け。原文はテキストボックスに記入するか、上流のテキスト出力を接続します（両系統は結合されます）。実行中はノードの下にモデルが出力済みのテキストがリアルタイム表示されます。丸括弧の重み (word:1.2)、[word]、LoRA タグ <lora:name:0.8> はそのまま保持します——ルール側に明記し、出力側でもう一段ガードを入れます。LLM サービスは「プロバイダ」または「プロバイダ/モデル」で選び、アドレスと Key は 設定 → QG ツール → API プロバイダ から取得し、ワークフローファイルに秘密情報は残しません。純テキストのタスクなので任意の会話モデルで実行できます。失敗した場合は原文を返さず即エラーにします——下流が最適化が効いたと誤解するのを防ぐためです。",
+        "inputs": {
+            "extra_text": "もう一方のテキスト",
+            "text": "原文入力",
+            "rule": "ルールプリセット",
+            "custom_rule": "カスタムルール",
+            "custom_rule_content": "カスタムルール内容",
+            "llm_service": "LLM サービス",
+            "auto_unload": "VRAM を自動解放",
+            "seed": "シード"
+        },
+        "widgets": {
+            "text": "原文入力",
+            "rule": "ルールプリセット",
+            "custom_rule": "カスタムルール",
+            "custom_rule_content": "カスタムルール内容",
+            "llm_service": "LLM サービス",
+            "auto_unload": "VRAM を自動解放",
+            "seed": "シード",
+            "extra_text": "もう一方のテキスト"
+        }
+    },
+    "QG_MaskByName": {
+        "title": "テキストでマスク取得",
+        "description": "一文のテキスト説明（例：「赤いジャケット」「あの犬」）を入力すると、SAM 3 が画像内の該当オブジェクトを探し、マスクと背景透過の切り抜き画像を出力します。ノード上に着色プレビューを直接表示します。何も見つからなかった場合は既定でエラーによりパイプラインを終了します（空のマスクを出力して継続する設定に変更できます）。検出は ComfyUI ネイティブの SAM3_Detect ノードを再利用します。SAM 3 のチェックポイントはノードのドロップダウンで直接選びます（sam3.1_multiplex_fp16.safetensors を models/checkpoints に配置）。ノード内部で読み込むため、チェックポイントローダーを追加する必要も、CLIP を個別にダウンロードする必要もありません。「検索」はこのノードのみ実行するので、まずマスクを確認してから全体を実行できます。複数一致時はすべて結合するか最大の 1 件だけを選ぶことができます。マスク内でターゲットに属さない微細なノイズは自動で除去します（面積比率は調整可）。内部の穴埋め、外側拡張、エッジの軟化にも対応し、見つからない小さなオブジェクトは「確信度」を下げて再試行してください。",
+        "inputs": {
+            "image": "画像",
+            "The picture to search.": "サーチする画像。",
+            "checkpoint": "チェックポイント",
+            "name": "名前",
+            "several": "複数の一致",
+            "grow": "外側拡張",
+            "soften": "軟化",
+            "if_nothing": "見つからないとき",
+            "preview": "プレビュー",
+            "drop_small": "小さな塊を除去",
+            "small_size": "小さな塊の面積",
+            "threshold": "確信度",
+            "fill_holes": "穴埋め",
+            "free_vram": "VRAMを解放"
+        },
+        "widgets": {
+            "checkpoint": "チェックポイント",
+            "name": "名前",
+            "several": "複数の一致",
+            "grow": "外側拡張",
+            "soften": "軟化",
+            "if_nothing": "見つからないとき",
+            "preview": "プレビュー",
+            "drop_small": "小さな塊を除去",
+            "small_size": "小さな塊の面積",
+            "threshold": "確信度",
+            "fill_holes": "穴埋め",
+            "free_vram": "VRAMを解放",
+            "The SAM 3 checkpoint: sam3.1_multiplex_fp16.safetensors, in models/checkpoints (or any checkpoints folder added through extra_model_paths.yaml). Loaded inside this node - no Checkpoint Loader needed. The file's text reader does the name reading; no separate CLIP.": "SAM 3 チェックポイント：sam3.1_multiplex_fp16.safetensors（models/checkpoints、または extra_model_paths.yaml で設定した checkpoints ディレクトリに配置）。ノード内部で読み込むためチェックポイントローダーは不要です。ファイル内のテキストリーダーが名称の読み取りを担うので、個別の CLIP も不要です。",
+            "What to find, in a few plain words: \"the dog\", \"the red jacket\". For several things, put a comma between the names.": "何を探すか、一般的な単語いくつかで構いません。例：「あの犬」「赤いジャケット」。複数の物体を探す場合はカンマで区切ってください。",
+            "When more than one thing matches: mask all of them joined, or only the biggest one.": "複数の物体に一致した場合：すべて結合して 1 つのマスクにするか、面積が最大の 1 件だけを選びます。",
+            "Pixels to grow the mask past the thing's edge. 0 keeps the exact outline.": "マスクを外側へ何ピクセル拡張するか。0 なら精密な輪郭を維持します。",
+            "Soften the mask's edge by this many pixels. 0 keeps a hard edge.": "マスクのエッジを何ピクセル軟化するか。0 ならハードエッジを維持します。",
+            "When nothing matches the name. Stop the run: the workflow stops here with a message, and nothing after this node runs. Empty mask: the run goes on with a mask of nothing.": "まったく一致しない場合の動作。実行を終了：ワークフローをここで停止してメッセージを表示し、本ノード以降は実行しません。空のマスク：実行を継続し、全面黒のマスクを出力します。",
+            "Show what was found, tinted and outlined, on this node. Off skips writing the preview file to the temp folder.": "ノード上に、着色と輪郭描画を施した検出領域を表示します。オフにすると一時プレビューファイルの書き込みを省略できます。",
+            "Remove stray white specks the search sometimes leaves next to the thing - small separate islands in the mask that are not part of it. The biggest piece always stays.": "サーチが時折ターゲットの脇に残す小さな白い斑点を除去します——マスク内で孤立し、ターゲットに属さない小さな塊です。面積が最大の 1 塊は常に保持します。",
+            "How small a separate piece must be to count as a stray speck: a percent of the biggest piece's area. Only used when drop_small is on.": "どれだけ小さければノイズとみなすか：最大の塊の面積に対するパーセンテージで指定します。「小さな塊を除去」がオンのときのみ有効です。",
+            "How sure SAM 3 must be that something matches the name. Lower it when a small thing is missed. Raise it when it picks up something that is not the thing.": "SAM 3 が「一致」と判定するために必要な最低の確信度。小さな物体を取りこぼすなら下げ、ターゲット以外を囲い込むなら上げてください。",
+            "Fill gaps that lie fully inside the mask, like the spots segmentation leaves in hair or cloth. On gives a solid shape.": "マスクの内部に完全に収まる隙間（分割が髪や布に残しやすい穴）を埋めます。オンにすると塗りつぶされた形状になります。",
+            "Take SAM 3 out of the graphics card's memory right after the search. Turn it on in a workflow that loads a big model after this node; off keeps the next search a little faster.": "サーチ完了直後に SAM 3 を VRAM から解除します。このあと大きなモデルをロードするワークフローではオンを推奨します。オフなら次のサーチがわずかに速くなります。"
+        },
+        "outputs": {
+            "mask": "マスク",
+            "cut_out": "切り抜き",
+            "found": "検出数"
+        }
+    },
+    "QG_FaceRectify": {
+        "title": "QG 顔の自動補正",
+        "description": "傾いたり横向き・上下逆になった顔写真を自動的に整正します。流れ：まず 0°/90°/180°/270° の 4 方向で顔を検出して正しい向きを特定し（横撮り・縦撮りの逆さまを解消）、次に 5 点の顔キーポイントのうち左右の目の中心を結ぶ線から傾斜角を計算して、画像中心で回転します（Lanczos4、エッジ複製パディングで黒隅なし）。回転後は中心クロップで元のサイズに戻し、傾斜角に応じて四辺から、回転で伸びたぼやけた縁を切り落とします（クロップ量 = 一辺の長さ × 角度^0.8 ÷ 100 ÷ エッジトリミング、エッジトリミングが大きいほど少なく裁ちます）。そのため僅かに傾いている場合、最終サイズは元画像よりわずかに小さくなります。顔を検出できない、モデルが見つからない、その他の異常時は元画像をそのまま透過させ、パイプラインを中断しません。dlib とパッケージ内蔵の shape_predictor_5_face_landmarks.dat モデルに依存します。",
+        "inputs": {
+            "image": "画像",
+            "enable_fix": "補正をオン",
+            "edge_trim": "エッジトリミング"
+        },
+        "widgets": {
+            "enable_fix": "補正をオン",
+            "edge_trim": "エッジトリミング"
+        },
+        "outputs": {
+            "image": "補正後の画像"
+        }
+    },
+    "QG_BiRefNet": {
+        "title": "QG BiRefNet 背景除去",
+        "description": "BiRefNet の二値画像分割モデルで高精度な切り抜きを行います。毛髪や半透明のエッジの処理に優れています。流れ：画像をモデルの推論解像度（正方形、32 アライメント）へ拡大縮小して前景確率を推論し、元のサイズへ戻します。続いて順に感度ゲイン、ガウシアンブラー、マスクオフセット（Max/MinFilter による収縮・膨張）、任意の反転、任意の前景の精密仕上げを行い、最後に背景タイプに応じて透明 RGBA または単色背景の合成画像を出力します。出力は 3 系統：IMAGE（切り抜き結果）、MASK（単チャンネルマスク）、MASK_IMAGE（マスクの 3 チャンネル可視化）。モデルの探索順序：models/RMBG/BiRefNet/ の共有キャッシュ（ComfyUI-RMBG プラグインと互換）→ extra_model_paths.yaml でマウントした BiRefNet・RMBG のカテゴリディレクトリ。マウント先の ZhengPeng7 公式命名の重み（例：General.safetensors、General-Lite.safetensors）は自動で対応するバリアントとして認識されます（2 つの命名は同一ファイルです）。いずれも見つからない場合のみ HuggingFace から共有キャッシュへダウンロードします。",
+        "inputs": {
+            "image": "画像",
+            "model": "モデル",
+            "sensitivity": "感度",
+            "mask_blur": "マスクぼかし",
+            "mask_offset": "マスクオフセット",
+            "invert_output": "出力を反転",
+            "refine_foreground": "前景の精密仕上げ",
+            "unload_model": "モデルの VRAM を解放",
+            "background": "背景タイプ",
+            "background_color": "背景色"
+        },
+        "widgets": {
+            "model": "モデル",
+            "sensitivity": "感度",
+            "mask_blur": "マスクぼかし",
+            "mask_offset": "マスクオフセット",
+            "invert_output": "出力を反転",
+            "refine_foreground": "前景の精密仕上げ",
+            "unload_model": "モデルの VRAM を解放",
+            "background": "背景タイプ",
+            "background_color": "背景色"
+        },
+        "outputs": {
+            "IMAGE": "画像",
+            "MASK": "マスク",
+            "MASK_IMAGE": "マスクプレビュー"
+        }
+    },
+    "QG_Note": {
+        "title": "QG 注釈",
+        "description": "キャンバス上の付箋 / 見出し注釈です。表示専用のノードで、出力は一切なく、実行キューにも加わりません。ダブルクリックでテキストを編集でき、編集時は上部のツールバーでフォントサイズ、左・中央・右の整列、行間、文字色、背景色と不透明度、角丸、輪郭線を調整できます。CJK テキストは自動的に折り返され、テキスト内の http(s) リンク、www リンク、および [[表示文字|URL]] の記法はクリックできる青いリンクになります。右ボタンを押したまま左右にドラッグするとテキストと板を等比で拡大縮小でき、右下隅をドラッグすると板のサイズだけを変更します。右クリックメニューではノードの固定（固定するとクリックが下のノードへ透過します）、テキストのコピー、配色プリセットの切り替え、スタイルのリセットができます。テキストもスタイルもワークフローと一緒に保存されます。"
+    },
+    "QG_QwenTextEncode": {
+        "title": "Qwen Image 2.1 テキストエンコード",
+        "inputs": {
+            "image_01": "画像 1",
+            "image_02": "画像 2",
+            "image_03": "画像 3",
+            "image_04": "画像 4",
+            "image_05": "画像 5",
+            "image_06": "画像 6",
+            "image_07": "画像 7",
+            "image_08": "画像 8",
+            "image_09": "画像 9",
+            "image_10": "画像 10",
+            "clip": "clip",
+            "vae": "vae",
+            "mask": "mask",
+            "prompt": "ポジティブプロンプト",
+            "negative_prompt": "ネガティブプロンプト",
+            "latent_width": "潜在空間の幅",
+            "latent_height": "潜在空間の高さ",
+            "mode": "参照画像サイズモード",
+            "ref_image_size": "参照画像サイズ"
+        },
+        "widgets": {
+            "prompt": "ポジティブプロンプト",
+            "negative_prompt": "ネガティブプロンプト",
+            "latent_width": "潜在空間の幅",
+            "latent_height": "潜在空間の高さ",
+            "mode": "参照画像サイズモード",
+            "ref_image_size": "参照画像サイズ"
+        }
+    },
+    "QG_QwenRestore": {
+        "title": "Qwen Image 2.1 キャンバスを復元",
+        "inputs": {
+            "image": "image",
+            "info": "info"
+        }
+    },
+    "QG_QwenPromptOptimizer": {
+        "title": "Qwen image 2.1 プロンプト最適化",
+        "inputs": {
+            "图像_01": "画像 1",
+            "图像_02": "画像 2",
+            "图像_03": "画像 3",
+            "图像_04": "画像 4",
+            "图像_05": "画像 5",
+            "图像_06": "画像 6",
+            "图像_07": "画像 7",
+            "图像_08": "画像 8",
+            "图像_09": "画像 9",
+            "图像_10": "画像 10",
+            "用户提示词": "ユーザープロンプト",
+            "文生图模型": "テキストから画像モデル",
+            "图生图模型": "画像から画像モデル",
+            "视觉模型": "ビジュアルモデル",
+            "输出语言": "出力言語",
+            "透明背景": "透明背景",
+            "种子值": "シード値",
+            "种子模式": "シードモード",
+            "卸载模型": "モデルをアンロード"
+        },
+        "widgets": {
+            "用户提示词": "ユーザープロンプト",
+            "文生图模型": "テキストから画像モデル",
+            "图生图模型": "画像から画像モデル",
+            "视觉模型": "ビジュアルモデル",
+            "输出语言": "出力言語",
+            "透明背景": "透明背景",
+            "种子值": "シード値",
+            "种子模式": "シードモード",
+            "卸载模型": "モデルをアンロード"
+        }
+    },
+    "QG_IDPhotoParams": {
+        "title": "QG 証明写真パラメータ",
+        "description": "「この写真をどう仕上げたいか」を 1 つのノードにまとめます：サイズ、背景色、レンダリング方式、印刷 dpi。パラメータ出力を 1 系統、切り抜き・背景入れ替えノードへ接続し、さらに計算済みのピクセル単位の幅高と dpi を個別に取り出します——レイアウトノードの写真 DPI にこの線そのまま接続するだけでよく、数値を手で書き写す必要はありません。背景色はドロップダウンで、UI には日本語で表示します。他の色が必要な場合は「カスタム」を選んで色値を入力してください。",
+        "inputs": {
+            "preset": "サイズ",
+            "bg_color": "背景色",
+            "bg_custom": "カスタム色値",
+            "bg_color_2": "グラデーション第 2 色",
+            "render": "レンダリング",
+            "dpi": "DPI",
+            "custom_width": "カスタム幅（custom のみ）",
+            "custom_height": "カスタム高さ（custom のみ）"
+        },
+        "widgets": {
+            "preset": "サイズ",
+            "bg_color": "背景色",
+            "bg_custom": "カスタム色値",
+            "bg_color_2": "グラデーション第 2 色",
+            "render": "レンダリング",
+            "dpi": "DPI",
+            "custom_width": "カスタム幅（custom のみ）",
+            "custom_height": "カスタム高さ（custom のみ）"
+        },
+        "outputs": {
+            "params": "パラメータ",
+            "width": "幅",
+            "height": "長身",
+            "dpi": "DPI"
+        }
+    },
+    "QG_PortraitMatte": {
+        "title": "QG 人物切り抜き・背景入れ替え",
+        "description": "人物を背景から切り抜き、単色またはグラデーションの背景に替えて、証明写真の構図にクロップします。サイズと背景色は「証明写真パラメータ」ノードから取得します——こちらのノードは切り抜き方と補整だけを担当します。切り抜きは onnx モデルを使用します：modnet 系は高速（512 入力）、rmbg / birefnet は遅いもののエッジがより精密です。モデルを ComfyUI/models/background_removal に置くとドロップダウンに現れます。完成画像、ターゲットサイズのマスク、長辺 600 ピクセル以上の高精細版を出力します。バッチ入力はフレームごとに処理し、顔が見つからないフレームは等比でターゲットサイズに収めて中央配置します。",
+        "inputs": {
+            "image": "入力画像",
+            "params": "パラメータ",
+            "matting_model": "切り抜きモデル",
+            "face_alignment": "顔の位置合わせ",
+            "change_bg_only": "背景のみを変更",
+            "crop_only": "切り抜きのみ",
+            "head_height": "頭部の高さ比率",
+            "top_distance": "上端からの距離",
+            "whitening_strength": "美白の強度",
+            "brightness_strength": "明るさの強度",
+            "contrast_strength": "コントラストの強度",
+            "saturation_strength": "彩度の強度",
+            "sharpen_strength": "シャープ強度"
+        },
+        "widgets": {
+            "params": "パラメータ",
+            "matting_model": "切り抜きモデル",
+            "face_alignment": "顔の位置合わせ",
+            "change_bg_only": "背景のみを変更",
+            "crop_only": "切り抜きのみ",
+            "head_height": "頭部の高さ比率",
+            "top_distance": "上端からの距離",
+            "whitening_strength": "美白の強度",
+            "brightness_strength": "明るさの強度",
+            "contrast_strength": "コントラストの強度",
+            "saturation_strength": "彩度の強度",
+            "sharpen_strength": "シャープ強度"
+        },
+        "outputs": {
+            "image": "完成画像",
+            "mask": "マスク",
+            "hd": "高精細画像"
+        }
+    },
+    "QG_IDPhotoCrop": {
+        "title": "QG 証明写真クロップ",
+        "description": "人物ポートレートを指定サイズの証明写真にクロップします：1 インチ、米国ビザ、358×441 の電子身分証などがプリセットに含まれています。目は自動で水平に整え、顔は指定比率で画面幅を占め、構図が合わない部分は背景色、または画面上部から取った色で補います。画像全体のリサンプリングは 1 回だけ——クロップ枠は元画像から直接計算し、1 回のアフィン変換で結果を出します。補った領域のマスク、縁を補正したかどうかのブール値、実際に使用した DPI、さらに顔枠・目のライン・クロップ枠を元画像に描いた位置決めのガイド画像も出力するので、目視でパラメータを確認しやすくなります。バッチ入力はフレームごとに処理し、顔が見つからないフレームは元画像をそのまま流すのではなく、等比でターゲットサイズに収めて中央配置します。",
+        "inputs": {
+            "image": "画像",
+            "preset": "プリセットサイズ",
+            "custom_width": "カスタム幅",
+            "custom_height": "カスタム高さ",
+            "unit": "単位",
+            "dpi": "DPI",
+            "face_ratio": "顔のサイズ",
+            "eye_line": "垂直オフセット",
+            "auto_rotate": "顔の補正",
+            "face_pick": "複数の顔のうちどれを使うか",
+            "max_side": "検出用ダウサンプリング",
+            "fill_mode": "パディングモード",
+            "fill_color": "塗り色"
+        },
+        "widgets": {
+            "preset": "プリセットサイズ",
+            "custom_width": "カスタム幅",
+            "custom_height": "カスタム高さ",
+            "unit": "単位",
+            "dpi": "DPI",
+            "face_ratio": "顔のサイズ",
+            "eye_line": "垂直オフセット",
+            "auto_rotate": "顔の補正",
+            "face_pick": "複数の顔のうちどれを使うか",
+            "max_side": "検出用ダウサンプリング",
+            "fill_mode": "パディングモード",
+            "fill_color": "塗り色"
+        },
+        "outputs": {
+            "image": "クロップ後画像",
+            "mask": "マスク拡大",
+            "filled": "拡張したかどうか",
+            "dpi": "DPI",
+            "guide": "位置決めガイド図"
+        }
+    },
+    "QG_PhotoSheet": {
+        "title": "QG 写真レイアウト",
+        "description": "1 枚の写真を印画紙サイズいっぱいに敷き詰めてレイアウトします：印画紙の幅・高さ（センチメートル）、解像度、安全マージン、写真の間隔を入力すると、収まる枚数を中央揃え・等間隔で並べます。印画紙・余白・間隔の単位はセンチメートル、輪郭線とフォントサイズはピクセルです——パラメータ名に明記してあります。写真が収まらない場合は実際の数値を示して即エラーにし、真っ白な紙を渡すことはありません。バッチ入力はフレームごとに印画紙を 1 枚ずつ出力します。裁ち取りマークを描く、下部にキャプション行を足すことも選択できます。",
+        "inputs": {
+            "image": "画像",
+            "paper_w": "印画紙の幅",
+            "paper_h": "印画紙の高さ",
+            "dpi": "解像度",
+            "margin": "安全マージン",
+            "spacing": "写真の間隔",
+            "border": "輪郭",
+            "cut_marks": "トリミングマーク",
+            "auto_orient": "自動で横 / 縦向き",
+            "caption": "キャプション",
+            "font": "フォント",
+            "font_size": "フォントサイズ",
+            "auto_fit": "自動縮小",
+            "photo_dpi": "写真 DPI"
+        },
+        "widgets": {
+            "paper_w": "印画紙の幅",
+            "paper_h": "印画紙の高さ",
+            "dpi": "解像度",
+            "margin": "安全マージン",
+            "spacing": "写真の間隔",
+            "border": "輪郭",
+            "cut_marks": "トリミングマーク",
+            "auto_orient": "自動で横 / 縦向き",
+            "caption": "キャプション",
+            "font": "フォント",
+            "font_size": "フォントサイズ",
+            "auto_fit": "自動縮小",
+            "photo_dpi": "写真 DPI"
+        },
+        "outputs": {
+            "sheet": "レイアウト画像",
+            "columns": "列",
+            "rows": "行数",
+            "total": "総枚数"
+        }
+    },
+    "QG_IDCardSheet": {
+        "title": "QG 身分証面付け",
+        "description": "斜めに撮ったカードを整正して紙に並べます。表面（と任意で裏面）の画像 + マスクを与えると、ノードはマスクから 4 つの角を見つけて正射投影画像に展開し、角丸と影を加えて、センチ単位で紙の中央に配置します。片面だけなら裏面の 2 本の線をどちらも外してください。",
+        "inputs": {
+            "front_image": "表面画像",
+            "front_mask": "表面マスク",
+            "paper_w": "紙の幅(cm)",
+            "paper_h": "紙の高さ(cm)",
+            "dpi": "印刷 dpi",
+            "gap": "間隔(cm)",
+            "card_w": "カード幅(cm)",
+            "card_h": "カード高さ(cm)",
+            "corner_pct": "角丸(%)",
+            "rotate_180": "180° 回転",
+            "shadow_offset": "シャドウオフセット(mm)",
+            "shadow_blur": "シャドウぼかし(mm)",
+            "shadow_opacity": "シャドウ不透明度",
+            "auto_contrast": "自動コントラスト",
+            "auto_tone": "自動色調",
+            "grayscale": "モノクロ",
+            "bg_color": "背景色",
+            "back_image": "裏面画像",
+            "back_mask": "裏面マスク"
+        },
+        "widgets": {
+            "paper_w": "紙の幅(cm)",
+            "paper_h": "紙の高さ(cm)",
+            "dpi": "印刷 dpi",
+            "gap": "間隔(cm)",
+            "card_w": "カード幅(cm)",
+            "card_h": "カード高さ(cm)",
+            "corner_pct": "角丸(%)",
+            "rotate_180": "180° 回転",
+            "shadow_offset": "シャドウオフセット(mm)",
+            "shadow_blur": "シャドウぼかし(mm)",
+            "shadow_opacity": "シャドウ不透明度",
+            "auto_contrast": "自動コントラスト",
+            "auto_tone": "自動色調",
+            "grayscale": "モノクロ",
+            "bg_color": "背景色"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_Watermark": {
+        "title": "QG 斜めウォーターマーク",
+        "description": "任意の画像に文字ウォーターマークを斜めに敷き詰めます。フォント検出は写真レイアウトノードと同じロジックを使い、ドロップダウンには本機で実際に読み込めるフォントのみを列挙します。",
+        "inputs": {
+            "image": "画像",
+            "text": "ウォーターマーク文字",
+            "font": "ウォーターマークフォント",
+            "size": "フォントサイズ(px)",
+            "color": "色",
+            "opacity": "不透明度",
+            "spacing": "間隔(px)",
+            "angle": "角度"
+        },
+        "widgets": {
+            "text": "ウォーターマーク文字",
+            "font": "ウォーターマークフォント",
+            "size": "フォントサイズ(px)",
+            "color": "色",
+            "opacity": "不透明度",
+            "spacing": "間隔(px)",
+            "angle": "角度"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_DualColorPicker": {
+        "title": "QG 2 色カラーピッカー",
+        "description": "カラームードと、メインカラー・サブカラーの 2 系統の色を選び、3 つの文字列を下流ノード用に出力します。モード値は英語で保存されます：solid（単色）/ vertical_gradient（上下グラデーション）/ radial_gradient（中心グラデーション）。色値は小文字の #rrggbb に統一し、#rgb、# 接頭辞なし、アルファ付き 8 桁、RGB タプルもすべて受け付けます。不正な値は既定色にフォールバックします。2 つのカラーコントロールはクリックするとカラーパレットが表示され、色値を直接入力することもできます。",
+        "inputs": {
+            "mode": "モード",
+            "primary_color": "メインカラー",
+            "secondary_color": "サブカラー"
+        },
+        "widgets": {
+            "mode": "モード",
+            "primary_color": "メインカラー",
+            "secondary_color": "サブカラー"
+        },
+        "outputs": {
+            "mode": "モード",
+            "primary_color": "メインカラー",
+            "secondary_color": "サブカラー"
+        }
+    },
+    "QG_ColorConvert": {
+        "title": "QG 色変換",
+        "description": "さまざまな書き方の色文字列をターゲット形式へ変換します。入力は # あり/なしの 16 進（3 桁は自動展開）、RGB 整数、HSL パーセンテージ、0-1 の浮動小数に対応し、全角のカンマや括弧も受け付けます。解析に失敗した場合は白にフォールバックします。出力は 2 系統：文字列は選択した形式での変換結果、カラーコントロールは常に正規化された小文字の #rrggbb です。ドロップダウンの値は #HEX / HEX / RGB / HSL の原文を維持し（保存と API は不変）、UI には注釈付きの形式名を表示します。",
+        "inputs": {
+            "color": "色値",
+            "format": "変換後の形式"
+        },
+        "widgets": {
+            "color": "色値",
+            "format": "変換後の形式"
+        },
+        "outputs": {
+            "string": "文字列",
+            "color_control": "カラーコントロール"
+        }
+    },
+    "QG_CustomColor": {
+        "title": "QG カスタムカラー",
+        "description": "幅と高さで単色またはグラデーションの背景画像を生成して出力します。モードのドロップダウンは 単色 / 上下グラデーション / 中心グラデーション（保存値は英語の solid / vertical_gradient / radial_gradient で、2 色カラーピッカーと共通）、色1 / 色2 はカラーバーをクリックするとパレットが表示されます。スケールはグラデーションの進行または半径を制御し（100 が標準、0 は特殊な意味を持ち、>100 は 2 色の間にクランプ）、粒子はグレースケールノイズを重ねます。不正な色値はそれぞれの既定色にフォールバックします。",
+        "inputs": {
+            "width": "幅",
+            "height": "高さ",
+            "mode": "モード",
+            "color1": "色1",
+            "color2": "色2",
+            "scale": "スケール",
+            "grain": "粒子"
+        },
+        "widgets": {
+            "width": "幅",
+            "height": "高さ",
+            "mode": "モード",
+            "color1": "色1",
+            "color2": "色2",
+            "scale": "スケール",
+            "grain": "粒子"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_DominantColor": {
+        "title": "QG メインカラー抽出",
+        "description": "画像全体で最も多く出現する色を集計し、大文字の #RRGGBB 文字列を出力します。流れ：ダウサンプリング係数で LANCZOS により縮小 → 黒枠/白枠のピクセルを除外（平均明るさ <15 または >240、すべて除外された場合は全ピクセルに戻す）→ 色の許容差で各チャンネルを量子化してバケット分け → ピクセル数が最大のバケットを採用（頻度が同数の場合は明るい方）。バッチ画像は 1 フレーム目のみ使用します。許容差 0 では原色ごとに集計します。出典は Goohaitools「孤海-メインカラー抽出」の仕様を参照した独立実装です（GPL-3.0、上流のソースコードは複製していません）。",
+        "inputs": {
+            "image": "画像",
+            "downsample": "ダウサンプリング係数",
+            "tolerance": "色の許容差"
+        },
+        "widgets": {
+            "downsample": "ダウサンプリング係数",
+            "tolerance": "色の許容差"
+        },
+        "outputs": {
+            "hex": "メインカラー HEX"
+        }
+    },
+    "QG_FaceAlign": {
+        "title": "QG 顔の位置合わせ",
+        "description": "ターゲット画像の顔を参照画像に合わせて位置合わせします。顔面積比で画像全体をスケールし、目のラインの角度差で回転（オフ可）、ターゲットの顔中心を参照の顔中心に合わせたあと参照画像サイズへクロップします。参照画像を接続しない場合は、ターゲット画像を図の中心で水平に整えるだけです。複数の顔があるときは画像中心に最も近い 1 件を採用します。パディングモードは、回転やキャンバス拡張で生じる空白地の色（カスタムカラー、または四辺のピクセルに適応する枠色）を決定します。顔を検出できない場合はターゲット画像をそのまま返します。顔検出は本パッケージの _face_helpers を再利用します：mediapipe を優先し、モデルが無い場合は必要に応じて face_landmarker.task を自動ダウンロード、mediapipe が無ければ OpenCV Haar にフォールバックします。出典は Goohaitools「孤海-顔の位置合わせ」の仕様を参照した独立実装です（GPL-3.0、上流のソースコードは複製していません）。",
+        "inputs": {
+            "target_image": "ターゲット画像",
+            "reference_image": "参照",
+            "confidence": "顔の信頼度",
+            "angle_align": "角度を揃える",
+            "fill_mode": "パディングモード",
+            "custom_fill_color": "カスタム塗り色"
+        },
+        "widgets": {
+            "confidence": "顔の信頼度",
+            "angle_align": "角度を揃える",
+            "fill_mode": "パディングモード",
+            "custom_fill_color": "カスタム塗り色"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    }
+}

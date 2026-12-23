@@ -1,0 +1,2714 @@
+{
+    "QG_LoraLoader": {
+        "title": "LoRA 載入器",
+        "inputs": {
+            "model": "模型名稱",
+            "loras": "LoRA 堆疊",
+            "trigger_separator": "觸發詞分隔符",
+            "on_missing": "檔案缺失時",
+            "clip": "CLIP",
+            "strength_1": "第 1 列強度",
+            "strength_2": "第 2 列強度",
+            "strength_3": "第 3 列強度",
+            "strength_4": "第 4 列強度",
+            "strength_5": "第 5 列強度",
+            "strength_6": "第 6 列強度",
+            "strength_7": "第 7 列強度",
+            "strength_8": "第 8 列強度",
+            "strength_9": "第 9 列強度",
+            "strength_10": "第 10 列強度",
+            "strength_11": "第 11 列強度",
+            "strength_12": "第 12 列強度",
+            "strength_13": "第 13 列強度",
+            "strength_14": "第 14 列強度",
+            "strength_15": "第 15 列強度",
+            "strength_16": "第 16 列強度",
+            "strength_17": "第 17 列強度",
+            "strength_18": "第 18 列強度",
+            "strength_19": "第 19 列強度",
+            "strength_20": "第 20 列強度",
+            "strength_21": "第 21 列強度",
+            "strength_22": "第 22 列強度",
+            "strength_23": "第 23 列強度",
+            "strength_24": "第 24 列強度"
+        },
+        "widgets": {
+            "loras": "LoRA 堆疊",
+            "trigger_separator": "觸發詞分隔符",
+            "on_missing": "檔案缺失時"
+        },
+        "outputs": {
+            "model": "模型名稱",
+            "triggers": "觸發詞",
+            "clip": "CLIP"
+        },
+        "description": "用一個精簡的節點，把一疊 LoRA 施加到模型與 CLIP 上。每一列都有啟用開關、可搜尋的 LoRA 選擇器、可拖曳調整的模型/CLIP 強度，名稱背後還有以零為中心刻度的強度條；所有已啟用列的觸發詞會合併成一個字串輸出。強度條上的 ▤ 按鈕可以儲存並套用整疊 LoRA 的命名範本；齒輪選單裡的一項操作能把接入模型鏈的上下游所有 LoRA 載入器一併吸收進這一疊，並把原本那些節點旁通掉。路徑變動的 LoRA 檔案會在執行時依檔案名稱重新定位；確實找不到的檔案會在取樣前就驗證失敗，並在錯誤訊息中指名該檔案——把齒輪選單裡的「LoRA 缺失時停止」關掉，即可改為警告並跳過。  列上的模型強度也能從圖上接線：把數值線拖到那一列，它就會覆寫該列自身的強度，而 CLIP 強度仍按列裡的設定來。前 24 列可接線，更多列沿用面板強度。",
+        "ui": {
+            "LoRA Loader settings": "LoRA 載入器設定",
+            "Default strength": "預設強度",
+            "Strength a newly added LoRA starts at.": "新加入的 LoRA 的初始強度。",
+            "Strength step": "強度步進",
+            "Scrub and arrow-key step. Shift always steps by 0.01.": "拖曳與方向鍵的步進值。按住 Shift 時一律以 0.01 步進。",
+            "Separate model / CLIP strength": "模型 / CLIP 強度分開",
+            "Two strength boxes per row on this node. New nodes always start unified.": "本節點每列顯示兩個強度框。新建的節點一律以合併模式開始。",
+            "Strength bars": "強度條",
+            "Center-zero bar behind each name: teal grows right for positive strength, red grows left for negative, scaled so the stack's largest magnitude spans the field (never less than 1.0).": "每個名稱背後的零中心刻度條：正強度用青色向右延伸，負強度用紅色向左延伸，並依整疊中絕對值最大的那個縮放（最小不低於 1.0）。",
+            "Trigger word separator": "觸發詞分隔符",
+            "Joins the triggers output. This node now, new nodes later.": "用於連接 triggers 輸出。立即對目前節點生效，新建的節點同樣如此。",
+            "Stop on missing LoRA": "LoRA 缺失時停止",
+            "On (the default): fail the run before sampling when an enabled row's file cannot be found, with an error naming it. Off: skip that row with a console warning and render without it. This node now, new nodes later.": "開（預設）：已啟用列對應的檔案找不到時，在取樣前終止執行，並在錯誤訊息中指名該檔案。關：在控制台警告一次並跳過該列，照常出圖。立即對目前節點生效，新建的節點同樣如此。",
+            "Hide file extension": "隱藏檔案副檔名",
+            "Show LoRA names without .safetensors.": "顯示 LoRA 名稱時省略 .safetensors 副檔名。",
+            "Hide folder names": "隱藏資料夾名稱",
+            "Rows show just the file name; the full path stays in the tooltip and the picker keeps its folders.": "每列只顯示檔案名稱；完整路徑保留在懸停提示中，選擇器仍依資料夾分組。",
+            "Civitai lookup button": "Civitai 查詢按鈕",
+            "Offer a Fetch Civitai info button in the info card. Clicking it asks civitai.com about that one file, from this browser, and saves the answer next to the LoRA. Nothing is sent until you click.": "在資訊卡片中提供「取得 Civitai 資訊」按鈕。點擊後由本瀏覽器向 civitai.com 查詢該檔案，並把結果儲存在 LoRA 旁邊。在您點擊之前不會傳送任何內容。",
+            "Long names": "過長名稱",
+            "How a row shortens a name that does not fit. middle keeps the end in view, where checkpoint numbers like _000004000 usually are.": "名稱放不下時每列的省略方式。middle（中間省略）讓結尾保持可見——_000004000 這類訓練步數編號通常就在結尾。",
+            "Scrub strength on the name": "在名稱上拖曳調整強度",
+            "Drag left/right on a row's name to change its model strength - the bar rides along. A plain click still opens the picker.": "在每列的名稱上左右拖曳即可調整其模型強度——強度條會同步變化。單擊仍會開啟選擇器。",
+            "Preview thumbnails": "預覽縮圖",
+            "Poster image beside the picker while hovering a LoRA.": "游標停在 LoRA 上時，在選擇器旁顯示預覽圖。",
+            "Absorb chain LoRAs": "吸收鏈上的 LoRA",
+            "Absorb": "吸收",
+            "Pull every LoRA loader wired into this node's model chain - upstream and downstream - into this stack and bypass those nodes; the graph keeps computing the same thing.": "把接入本節點模型鏈的上下游所有 LoRA 載入器都拉進這一疊堆疊，並旁通那些節點；整張圖的運算結果保持不變。",
+            "Changed from the suggested value": "已偏離建議值",
+            "Add": "新增",
+            "Save": "儲存",
+            "Reset": "重設",
+            "Done": "完成",
+            "Cancel — keep LoRAs": "取消 — 保留 LoRA",
+            "Loading...": "載入中…",
+            "No LoRAs yet": "還沒有 LoRA",
+            "No saved templates yet.": "還沒有儲存的範本。",
+            "No matches.": "沒有符合項目。",
+            "Could not list LoRAs.": "無法列出 LoRA。",
+            "Could not read LoRA info.": "無法讀取 LoRA 資訊。",
+            "Could not hash this LoRA file.": "無法對該 LoRA 檔案計算雜湊。",
+            "Could not refresh the LoRA list.": "無法重新整理 LoRA 清單。",
+            "Could not save the Civitai info.": "無法儲存 Civitai 資訊。",
+            "LoRA list refreshed": "LoRA 清單已重新整理",
+            "Civitai lookup failed": "Civitai 查詢失敗",
+            "Not found on Civitai": "在 Civitai 上找不到",
+            "From Civitai": "來自 Civitai",
+            "From the file": "來自檔案",
+            "Fetch Civitai info": "取得 Civitai 資訊",
+            "Refresh Civitai info": "重新整理 Civitai 資訊",
+            "Civitai's answer is too large.": "Civitai 回傳的內容過大。",
+            "Civitai's answer was not what we expected.": "Civitai 回傳的內容不符合預期。",
+            "View on Civitai ↗": "在 Civitai 上檢視 ↗",
+            "Move up": "上移",
+            "Move down": "下移",
+            "Remove this LoRA": "移除此 LoRA",
+            "Enable or disable this LoRA": "啟用或停用此 LoRA",
+            "Drag to reorder": "拖曳以重新排序",
+            "Suggested strength": "建議強度",
+            "Insert empty LoRA above": "在上方插入空列",
+            "Insert empty LoRA below": "在下方插入空列",
+            "Toggle this trigger word into the row's output": "把該觸發詞加入本列的輸出",
+            "Trigger words": "觸發詞",
+            "Pick a LoRA from models/loras": "從 models/loras 中選用 LoRA",
+            "Put LoRA files in models/loras.": "請把 LoRA 檔案放到 models/loras。",
+            "Several files match this name - pick one to settle it.": "有多個檔案與該名稱符合——請選擇其中一個來確定。",
+            "Duplicate: another row loads this same LoRA.": "重複：另一列載入了同一個 LoRA。",
+            "About this node": "關於此節點",
+            "Back to defaults for this node type": "還原此節點類型的預設設定",
+            "LoRA templates: save this stack, or apply a saved one": "LoRA 範本：儲存這一疊，或套用已儲存的",
+            "Name this stack; saving over an existing name replaces it": "為這一疊命名；使用已有名稱儲存會覆寫它",
+            "Re-check LoRA files: refresh the list and reconnect rows": "重新檢查 LoRA 檔案：重新整理清單並重新連接各列",
+            "Add your own trigger word...": "新增自訂觸發詞…",
+            "Save current as...": "將目前儲存為…",
+            "Search LoRAs...": "搜尋 LoRA…",
+            "choose a LoRA...": "選擇一個 LoRA…",
+            "any": "任意",
+            "+ LoRA": "+ LoRA",
+            "No LoRA loaders found in the model chain.": "模型鏈上沒有找到 LoRA 載入器。",
+            "Enable this LoRA Loader before absorbing a chain.": "請先啟用此 LoRA 載入器，再吸收模型鏈。",
+            "This stack is supplied by a connected input. Disconnect it before absorbing; nothing was changed.": "這一疊堆疊由已連接的輸入提供。請先斷開該連接再吸收；未做任何改動。",
+            "A source loader has linked LoRA settings. Disconnect those settings before absorbing; source loaders remain active.": "上游某個載入器的 LoRA 設定處於合併狀態。請先將其改為分開設定再吸收；那些載入器仍保持生效。",
+            "A source loader has another connected output, such as trigger words. Bypassing it would break that connection; nothing was absorbed.": "上游某個載入器還有其他已連接的輸出（例如觸發詞）。旁通它會破壞該連接，因此未做任何吸收。",
+            "The model chain branches or changes before reaching this stack. Keep shared loaders separate; nothing was absorbed.": "模型鏈在抵達這一疊之前出現了分支或變化。請把共用載入器單獨保留；未做任何吸收。",
+            "CLIP must follow the same serial loader chain as MODEL to preserve its patches. Nothing was absorbed.": "為維持 CLIP 的修補效果，CLIP 必須與 MODEL 走在同一條串列載入鏈上。未做任何吸收。",
+            "Toggle every LoRA: mixed saves your setup and turns all on; on turns all off; off brings your saved setup back": "全部 LoRA 開關：mixed 會記住現在的混合狀態並把全部開啟；on 全部關閉；off 恢復已儲存的狀態",
+            "Re-check LoRA files: refresh the list and reconnect rows whose files moved or came back": "重新檢查 LoRA 檔案：重新整理清單，並重新接上檔案被移動或找回的那些列",
+            "Asks civitai.com about this one file, from this browser.": "從本瀏覽器向 civitai.com 查詢這一個檔案的資訊。",
+            "Fetching...": "取得中...",
+            "Advisory range for this LoRA; out-of-range strengths tint orange on the row.": "該 LoRA 的建議強度範圍；超出範圍的強度會讓整列染成橙色。",
+            "to": "至",
+            "🗑 Yes, delete all rows": "🗑 是，刪除全部列",
+            "Preview, base model, and trigger words": "預覽、基礎模型與觸發詞",
+            "Strength up one step. Shift = fine.": "強度上調一格。按住 Shift 可微調。",
+            "Strength down one step. Shift = fine.": "強度下調一格。按住 Shift 可微調。",
+            "Add a LoRA": "新增 LoRA",
+            "Duplicate": "複製此列",
+            "🗑 Delete all LoRAs…": "🗑 刪除所有 LoRA…",
+            "no LoRAs": "無 LoRA",
+            "enabled": "已啟用",
+            "Remove every LoRA row from this node? Files on disk are kept.": "刪除本節點上的所有 LoRA 列？磁碟上的檔案不受影響。",
+            "No matches": "無符合",
+            "more · type to narrow": "更多 · 輸入可篩選",
+            "Upload a video and it shows up here": "上傳一個影片，它會顯示在這裡",
+            "Upload an image and it shows up here": "上傳一張圖片，它會顯示在這裡",
+            "Theme default": "主題預設",
+            "Graphite": "石墨",
+            "Slate": "石板灰",
+            "Teal": "青碧",
+            "Moss": "苔綠",
+            "Plum": "梅紫",
+            "Rust": "鐵鏽",
+            "Navy": "藏青",
+            "Amber": "琥珀",
+            "Wine": "酒紅",
+            "Indigo": "靛藍",
+            "Emerald": "翡翠",
+            "Sand": "沙褐",
+            "Custom": "自訂",
+            "Caption": "說明",
+            "More": "更多",
+            "Pick a color": "選取顏色",
+            "Go": "前往",
+            "Base model": "基礎模型",
+            "modified": "修改於",
+            "Suggested lowest strength; erase it for any. Drag to scrub, click to type, arrows to step; Shift = fine.": "建議的最低強度；清空則不限制。拖動可調，點擊可輸入，方向鍵步進；Shift = 微調。",
+            "Suggested highest strength; erase it for any. Drag to scrub, click to type, arrows to step; Shift = fine.": "建議的最高強度；清空則不限制。拖動可調，點擊可輸入，方向鍵步進；Shift = 微調。",
+            "Model strength. Drag left/right to scrub, click to type, arrows to step. Shift = fine.": "模型強度。左右拖動調整，點擊輸入，方向鍵步進；按住 Shift 微調。",
+            "CLIP strength. Drag left/right to scrub, click to type, arrows to step. Shift = fine.": "CLIP 強度。左右拖動調整，點擊輸入，方向鍵步進；按住 Shift 微調。",
+            "Imported {n} LoRA": "已匯入 {n} 個 LoRA",
+            "Imported {n} LoRAs": "已匯入 {n} 個 LoRA",
+            "bypassed {n} loader node": "已旁通 {n} 個載入器節點",
+            "bypassed {n} loader nodes": "已旁通 {n} 個載入器節點",
+            "skipped {n} already in the stack": "跳過 {n} 個已在清單中",
+            "{n} path remapped to this install": "{n} 個路徑已重新對應到本機",
+            "{n} paths remapped to this install": "{n} 個路徑已重新對應到本機",
+            "{n} name not resolved - check the red rows": "{n} 個名稱未解析——請檢查紅色列",
+            "{n} names not resolved - check the red rows": "{n} 個名稱未解析——請檢查紅色列",
+            "Reconnected {n} LoRA path": "重新接上了 {n} 個 LoRA 路徑",
+            "Reconnected {n} LoRA paths": "重新接上了 {n} 個 LoRA 路徑",
+            "{n} row still missing": "還有 {n} 列缺失",
+            "{n} rows still missing": "還有 {n} 列缺失",
+            "every row points at a real file": "每一列都指向真實檔案",
+            "LoRA Loader": "LoRA 載入器",
+            "loras": "LoRA 堆疊",
+            "Replace this node's rows with {a} ({b})": "以 {a} 取代這個節點的各列（{b}）",
+            "Delete {a}": "刪除 {a}",
+            "Pick one LoRA, or click a folder name to add all its LoRAs.": "選一個 LoRA，或點資料夾名稱把它裡面的 LoRA 全部加進來。",
+            "Model strength": "模型強度",
+            "CLIP strength": "CLIP 強度",
+            "Search LoRAs": "搜尋 LoRA",
+            "Empty LoRA row": "空 LoRA 列",
+            "Collapse": "折疊",
+            "Expand": "展開",
+            "Every LoRA in this folder is already in this stack. Nothing was added.": "此資料夾裡的每個 LoRA 都已在堆疊中，未新增任何內容。",
+            "Added {n} LoRA": "已新增 {n} 個 LoRA",
+            "Added {n} LoRAs": "已新增 {n} 個 LoRA",
+            "from {name}.": "來自 {name}。",
+            "Skipped {n} already in this stack.": "已跳過 {n} 個（已在堆疊中）。",
+            "Add all {n} LoRA": "新增全部 {n} 個 LoRA",
+            "Add all {n} LoRAs": "新增全部 {n} 個 LoRA",
+            "Add all LoRAs in this folder, including nested folders. Files already in this stack are skipped.": "新增此資料夾（含子資料夾）裡的全部 LoRA；已在堆疊中的檔案會被跳過。",
+            "Could not list LoRAs. Close this picker and try again.": "無法列出 LoRA。關閉此選擇器後重試。",
+            "Up/Down chooses a row, Space toggles it, and Left/Right changes strength. Hold Shift for smaller steps; Enter picks a file.": "↑/↓ 選擇列，空白鍵開關此列，←/→ 調整強度。按住 Shift 步進更小，按 Enter 選取檔案。",
+            "Rows on the box": "列顯示在子圖框上",
+            "Take back": "收回",
+            "Show": "顯示",
+            "These rows are set on the box \"": "這些列由子圖框「",
+            "\".": "」設定。",
+            "The rows show on the box this subgraph sits in. Take back puts them inside this loader again, as the box you came in through holds them; every copy of the box then runs those rows.": "這些列顯示在子圖所在的框上。「收回」會把它們放回此載入器內部，並保留您進入時那個框所持有的列；此後框的每個複本都執行這些列。",
+            "Show these rows on the face of the box this subgraph sits in, where they can be switched on and off and set by Workflow Switches. Each copy of the box keeps its own rows.": "把這些列顯示在此子圖所在框的面板上，在那裡可直接開關、也可由 Workflow Switches 設定。框的每個複本各自儲存自己的列。",
+            "This ComfyUI version cannot show the rows on the box.": "目前的 ComfyUI 版本無法把列顯示在框上。",
+            "The rows could not be shown on the box.": "無法把這些列顯示在框上。",
+            "The rows now show on the box. Each copy of the box keeps its own rows.": "這些列現在顯示在框上了。框的每個複本各自儲存自己的列。",
+            "The rows are back inside the loader.": "這些列已放回載入器內部。",
+            "Each box that holds this subgraph sets these rows on its face.": "持有此子圖的每個框都在自己的面板上設定這些列。",
+            "The diffusion model the LoRA stack patches.": "LoRA 堆疊要施加到的擴散模型。",
+            "Serialized LoRA stack managed by the node's row editor; edit the rows, not this value.": "由本節點的列編輯器管理的序列化 LoRA 堆疊；請編輯列，而不是這個數值。",
+            "Optional CLIP to patch; without it, CLIP strengths are ignored.": "可選，要施加 LoRA 的 CLIP；未連接時忽略 CLIP 強度。",
+            "Joins the enabled rows' trigger words into the triggers output. Set from the node's gear menu; hidden on the canvas.": "把已啟用各列裡的觸發詞連接成 triggers 輸出。在節點的齒輪選單中設定；畫布上隱藏。",
+            "What happens when an enabled row's file cannot be found. error (the default) fails validation before sampling and names the file, so an unattended or scripted run never renders without a LoRA it asked for; skip warns once in the console and applies the rest of the stack. Set from the node's gear menu (Stop on missing LoRA); hidden on the canvas.": "已啟用列對應的檔案找不到時怎麼辦。error（預設）會在取樣前驗證失敗並指名該檔案，讓無人值守或腳本化的執行絕不會在缺少所需 LoRA 的情況下出圖；skip 會在控制台警告一次，然後施加堆疊的其餘部分。在節點的齒輪選單（LoRA 缺失時停止）中設定；畫布上隱藏。",
+            "The model with every enabled LoRA applied in row order.": "已按列順序施加了所有已啟用 LoRA 的模型。",
+            "The CLIP with every enabled LoRA applied in row order.": "已按列順序施加了所有已啟用 LoRA 的 CLIP。",
+            "Enabled rows' trigger words, deduplicated and joined with trigger_separator (set in the gear menu). A row skipped for a missing file adds none.": "已啟用各列的觸發詞，去重後以 trigger_separator（在齒輪選單中設定）連接。因檔案缺失而被跳過的列不貢獻觸發詞。",
+            "model": "模型名稱",
+            "trigger_separator": "觸發詞分隔符",
+            "on_missing": "檔案缺失時",
+            "triggers": "觸發詞",
+            "Applies a stack of LoRAs to a model and CLIP from one compact node. Each row has an enable toggle, a searchable LoRA picker, drag-to-scrub model/CLIP strengths, and a center-zero strength bar behind its name; trigger words from all enabled rows are joined into one string output. The bar's ▤ button saves and applies named templates of the whole stack, and a gear-menu action absorbs every LoRA loader wired into the model chain - upstream and downstream - into this stack and bypasses the originals. Moved LoRA files resolve by name at run time; a genuinely missing one fails validation before anything is sampled and the error names the file - turn the gear menu's Stop on missing LoRA switch off to warn and skip it instead. A row's model strength can also come from the graph: drop a number wire on the row and it overrides the row's own strength, while the CLIP strength stays exactly as the row has it. The first 24 rows accept a wire; rows past that keep their panel strength.": "用一個精簡的節點，把一疊 LoRA 施加到模型與 CLIP 上。每一列都有啟用開關、可搜尋的 LoRA 選擇器、可拖曳調整的模型/CLIP 強度，名稱背後還有以零為中心刻度的強度條；所有已啟用列的觸發詞會合併成一個字串輸出。強度條上的 ▤ 按鈕可以儲存並套用整疊 LoRA 的命名範本；齒輪選單裡的一項操作能把接入模型鏈的上下游所有 LoRA 載入器一併吸收進這一疊，並把原本那些節點旁通掉。路徑變動的 LoRA 檔案會在執行時依檔案名稱重新定位；確實找不到的檔案會在取樣前就驗證失敗，並在錯誤訊息中指名該檔案——把齒輪選單裡的「LoRA 缺失時停止」關掉，即可改為警告並跳過。  列上的模型強度也能從圖上接線：把數值線拖到那一列，它就會覆寫該列自身的強度，而 CLIP 強度仍按列裡的設定來。前 24 列可接線，更多列沿用面板強度。",
+            "Civitai picture": "Civitai 圖片",
+            "Fetch Civitai info also saves the LoRA's first picture next to the file, so hovering the LoRA shows it. PG-13 skips pictures Civitai rates R or above. A picture you already have is never replaced.": "「取得 Civitai 資訊」時順帶把這張 LoRA 的第一張圖儲存到檔案旁邊，之後懸停就能看到。選 PG-13 會跳過 Civitai 標為 R 及以上的圖。您已有的圖永遠不會被覆寫。"
+        }
+    },
+    "QG_WorkflowNote": {
+        "title": "工作流程說明卡",
+        "inputs": {
+            "note": "卡片資料"
+        },
+        "widgets": {
+            "note": "卡片資料"
+        },
+        "description": "用於分享的工作流程卡片：大標題、Markdown 使用說明、工作流程需要的模型（附下載按鈕與各自的存放資料夾）、相依的節點套件，以及您的連結。每個模型和外掛列都會與本機安裝比對，標出已安裝或缺什麼，開啟工作流程的人一眼就知道還差什麼。點鉛筆編輯；切換為橫幅佈局可變成純標題標籤。不參與執行——沒有輸出。",
+        "ui": {
+            "(folder)": "（資料夾）",
+            "Untitled workflow": "未命名工作流程",
+            "Edit this note": "編輯這張卡片",
+            "Models": "模型名稱",
+            "Node packs": "節點套件",
+            "Links": "連結",
+            "↻ check files": "↻ 重新檢查檔案",
+            "Look for each file again (after moving files in, or pressing R)": "重新尋找每個檔案（放入檔案後、或按 R 之後）",
+            "checking": "檢查中",
+            "checking…": "檢查中…",
+            "Found": "已找到",
+            "Found in ComfyUI/input": "已在 ComfyUI/input 中找到",
+            "Not in ComfyUI/input yet": "尚未放入 ComfyUI/input",
+            "✓ installed": "✓ 已安裝",
+            "missing": "缺失",
+            "unknown": "未知",
+            "Download": "下載",
+            "Use it": "使用它",
+            "Get it": "去取得",
+            "Open": "打開",
+            "which pack": "哪個節點套件",
+            "No folder set, so this file is not checked": "未設定資料夾，因此不檢查這個檔案",
+            "No probe node set, so this row is not checked": "未設定探測節點，因此不檢查這一列",
+            "Remove this row": "刪除這列",
+            "Workflow Note": "工作流程說明卡",
+            "Card JSON": "卡片 JSON",
+            "Edit the raw card JSON instead of the form": "直接編輯原始卡片 JSON，而不是用表單",
+            "The exact text stored in the workflow. Save applies it.": "工作流程裡存的就是這段原文，儲存後生效。",
+            "Form": "表單",
+            "Save": "儲存",
+            "Cancel": "取消",
+            "That JSON does not parse - fix it or Cancel.": "這段 JSON 解析不了——請修正，或點取消。",
+            "Title": "標題",
+            "Subtitle": "副標題",
+            "Author": "作者",
+            "Layout": "佈局",
+            "Accent color": "強調色",
+            "banner": "橫幅",
+            "Krea 2 Outpaint": "Krea 2 擴圖",
+            "One line on what this workflow does": "一句話說明這個工作流程做什麼",
+            "your name": "您的名稱",
+            "Pack": "節點套件",
+            "URL": "網址",
+            "Probe node class": "探測用節點類別",
+            "Label": "標籤",
+            "Detect from this workflow": "從目前工作流程偵測",
+            "Detecting…": "偵測中…",
+            "List every custom node pack the open graph uses": "列出目前圖用到的所有自訂節點套件",
+            "The probe node class is checked against this install; a missing one marks the pack missing.": "探測用節點類別會與本機安裝比對；找不到就標為缺失。",
+            "copied": "已複製",
+            "copy blocked": "複製遭瀏覽器攔截",
+            "Click ✎ to give this workflow a title, a how-to, the models it needs with download links, and your own links.": "點 ✎ 為這個工作流程寫上標題、用法說明、需要的模型（附下載連結）和您自己的連結。",
+            "How-to (Markdown)": "用法說明（Markdown）",
+            "## How it works\n\n1. Load your image\n2. Drag the padding edges\n3. Queue\n\nMarkdown: # headings, **bold**, `code`, [links](https://...), - lists": "## 運作原理\n\n1. 載入你的圖片\n2. 拖動補圖的邊緣\n3. 排隊執行\n\nMarkdown 語法：# 標題、**粗體**、`程式碼`、[連結](https://...)、- 清單",
+            "Banner shows only the title, subtitle and author - a label for a column or stage.": "橫幅佈局只顯示標題、副標題和作者——適合做某一欄或某個環節的標籤。",
+            "Hex like #00b4aa; empty keeps the pack teal.": "十六進位色值，如 #00b4aa；留空則沿用本套件的青色。",
+            "Each row shows a Download button until the file is found in its folder (subfolders count). The note shows in grey under the file name.": "檔案找到之前，每列都顯示「下載」按鈕（子資料夾也算數）。找到後，備註會以灰色顯示在檔案名稱下方。",
+            "Download URL": "下載連結",
+            "+ model": "+ 模型",
+            "+ pack": "+ 節點套件",
+            "+ link": "+ 連結",
+            "Your pages: GitHub, Civitai, YouTube, Discord…": "您的首頁：GitHub、Civitai、YouTube、Discord…",
+            "✎ Edit Workflow Note": "✎ 編輯工作流程說明卡",
+            "Discard changes?": "放棄修改？",
+            "You have unsaved changes. Closing without saving puts everything back the way it was when the editor opened.": "有未儲存的修改。不儲存直接關閉，一切會回到開啟編輯器時的狀態。",
+            "Keep editing": "繼續編輯",
+            "Discard changes": "放棄修改",
+            "Card": "卡片",
+            "Banner": "橫幅",
+            "File": "檔案",
+            "Folder": "資料夾",
+            "Size": "大小",
+            "Note": "備註",
+            "Theme default": "主題預設",
+            "Graphite": "石墨",
+            "Slate": "石板灰",
+            "Teal": "青碧",
+            "Moss": "苔綠",
+            "Plum": "梅紫",
+            "Rust": "鐵鏽",
+            "Navy": "藏青",
+            "Amber": "琥珀",
+            "Wine": "酒紅",
+            "Indigo": "靛藍",
+            "Emerald": "翡翠",
+            "Sand": "沙褐",
+            "Custom": "自訂",
+            "Caption": "說明",
+            "More": "更多",
+            "Pick a color": "選取顏色",
+            "Go": "前往",
+            "note": "卡片資料",
+            "The card as JSON: title, subtitle, author, Markdown body, model rows, node-pack rows and links. The pencil on the card edits it; this field is the storage behind that editor.": "卡片本身，存成 JSON：標題、副標題、作者、Markdown 內文、模型列、節點套件列和連結。用卡片上的鉛筆編輯；這個欄位就是那個編輯器背後的儲存內容。",
+            "A workflow card for sharing: a big title, a Markdown how-to, the models the workflow needs with download buttons and the folder each goes in, the node packs it depends on, and your links. Each model and pack row is checked against this install and marked installed or missing, so whoever opens the workflow sees exactly what is left to set up. Click the pencil to edit; switch to the banner layout for a plain title label. Nothing runs — the node has no outputs.": "用於分享的工作流程卡片：大標題、Markdown 使用說明、工作流程需要的模型（附下載按鈕與各自的存放資料夾）、相依的節點套件，以及您的連結。每個模型和外掛列都會與本機安裝比對，標出已安裝或缺什麼，開啟工作流程的人一眼就知道還差什麼。點鉛筆編輯；切換為橫幅佈局可變成純標題標籤。不參與執行——沒有輸出。"
+        }
+    },
+    "QG_Note": {
+        "title": "註解",
+        "description": "畫布上的便條 / 標題註解。按兩下編輯文字，編輯時可在上方工具列調整字型大小、對齊、行距、文字色、底色與不透明度、圓角、描邊；中文自動折行，文字裡的 http(s) 連結、www 連結或 [[顯示文字|網址]] 會變成可點擊的藍色連結。按住右鍵左右拖動可等比縮放文字與底板，拖右下角只改底板尺寸；右鍵選單可編輯文字、固定節點（固定後點擊穿透）、複製文字、切換配色預設、重設樣式。純顯示節點，沒有任何輸出，不會被加入執行佇列。"
+    },
+    "QG_SetPoint": {
+        "title": "設定點",
+        "description": "為一條連線取個名字：左側端口接上游，在「名稱」框裡填名字，右側端口照常往下接。標題和端口類型會跟隨上游（接影像就變成影像、接模型就變成模型），顏色依類型自動上色。同名的獲取點在圖的任何位置都能取到這條線的值。純前端虛擬節點：不參與執行、不進 prompt。"
+    },
+    "QG_GetPoint": {
+        "title": "獲取點",
+        "description": "在「名稱」下拉選單裡選一個設定點的名稱，右側端口就等於那條連線的值，長線可以拆成兩段短線。端口類型跟隨對應的設定點；類型改變後，已經不相容的右側端口連線會被自動斷開，而不是留著一根看似能跑、實際錯配的線。找不到同名設定點時會跳出提示並把節點標紅。純前端虛擬節點：不參與執行、不進 prompt。"
+    },
+    "QG_WorkflowSwitches": {
+        "title": "工作流程開關",
+        "description": "一張小卡片集中開關工作流程的各個部分。選取構成一個部分的節點（比如一個框和它的儲存節點），按「+ Switch」：它們就得到一個由您命名的 關|開 開關。每個分組也可以有自己的開關。關閉時旁通這些節點，畫面照常傳到下一步（也可改成靜音——見設定）；開啟時恢復執行。開關還可以只改參數不關節點：分別為開和關儲存這些節點目前的設定，一鍵就能把 Steps 設成 8 並開啟某個 LoRA 列。按 Done 後卡片收合，只剩標籤和開關。它永不執行，也沒有接線。",
+        "ui": {
+            "Settings": "設定",
+            "When off": "關閉時",
+            "Bypass": "旁通",
+            "Mute": "靜音",
+            "Groups": "分組",
+            "No groups": "不分組",
+            "Every group": "每個分組",
+            "Numbered groups": "依編號分組",
+            "Match": "符合",
+            "Titles matching…": "標題比對…",
+            "Group order": "分組順序",
+            "One at a time": "一次一個",
+            "Switching a row on switches the other rows off - for alternatives such as two upscalers.": "開啟一列會關掉其他列——適合「兩個放大模型」這類二選一的場景。",
+            "Workflow Switches": "工作流程開關",
+            "Rename": "重新命名",
+            "Select its nodes": "選擇它管的節點",
+            "Select every node this switch turns off and on": "選取這個開關要控制的全部節點",
+            "Add the selected": "加入選取的",
+            "Select nodes or groups on the canvas first, then add them to this switch": "先在畫布上選取節點或分組，再加入這個開關",
+            "Take out the selected": "移出選取的",
+            "Select nodes this switch holds first, then take them out of it": "先選取這個開關已經管的節點，再把它們移出",
+            "Move up": "上移",
+            "Move down": "下移",
+            "Delete this switch": "刪除這個開關",
+            "Removes the switch. Its nodes stay as they are.": "只刪除開關，它管的節點保持原樣。",
+            "Bring this part into view": "把這一部分移到視野裡",
+            "Switch": "開關",
+            "Group": "分組",
+            "half set": "半套值",
+            "A setting this switch changes was set by hand to something else. Click off or on to set it again.": "這個開關要改的某項設定被手動改成了別的數值。點一下「關」或「開」重新設定。",
+            "nodes and settings are on": "節點與設定均為開",
+            "nodes run": "節點在執行",
+            "No nodes inside this group yet": "這個分組裡還沒有節點",
+            "Run": "執行時選取",
+            "No switches yet. Click here to make one.": "還沒有開關。點這裡新建一個。",
+            "Done": "完成",
+            "Show only the switches": "只顯示開關",
+            "Edit switches": "編輯開關",
+            "Switch everything on": "全部開啟",
+            "Switch everything off": "全部關閉",
+            "Name this switch, then press Enter": "給開關取個名字，然後按 Enter",
+            "upscale, face": "放大, 人臉",
+            "What off means, which groups get a switch of their own, and their order": "「關」的含義、哪些分組擁有自己的開關，以及它們的順序",
+            "+ Switch": "+ 開關",
+            "Select nodes, then add a switch": "先選取節點，再新增開關",
+            "Select the nodes of one part, such as a box and its Save, then press + Switch.": "選取一個部分的節點（比如一個框和它的儲存節點），然後按 + 開關。",
+            "Select the nodes of one part on the canvas, then press this: they get one switch": "在畫布上選取一個部分的節點，然後按這個按鈕：它們會得到一個開關",
+            "Hidden groups": "隱藏的分組",
+            "Group rows removed with their delete button. Restore puts every one back on the card.": "用列上的刪除按鈕移除的分組列。點恢復可讓它們全部回到卡片上。",
+            "Restore": "恢復",
+            "Restore every removed group row": "恢復所有被移除的分組列",
+            "Remove this row": "刪除這列",
+            "Select every node this group holds": "選取這個分組裡的全部節點",
+            "Select the group's nodes, or remove its row from this card": "選擇分組裡的節點，或把它的開關列從卡片上移除",
+            "Remove this group's row from this card. Nothing on the canvas changes, and Restore in Settings brings the row back.": "把這個分組的開關列從卡片上移除。畫布上不會有任何變化，在設定裡點恢復即可找回。",
+            "Comma-separated text; a group is listed when its title contains any of it": "逗號分隔的文字；分組標題包含其中任何文字就會列出來",
+            "Theme default": "主題預設",
+            "Graphite": "石墨",
+            "Slate": "石板灰",
+            "Teal": "青碧",
+            "Moss": "苔綠",
+            "Plum": "梅紫",
+            "Rust": "鐵鏽",
+            "Navy": "藏青",
+            "Amber": "琥珀",
+            "Wine": "酒紅",
+            "Indigo": "靛藍",
+            "Emerald": "翡翠",
+            "Sand": "沙褐",
+            "Custom": "自訂",
+            "Caption": "說明",
+            "More": "更多",
+            "Pick a color": "選取顏色",
+            "Go": "前往",
+            "Which groups get a switch of their own, listed under the switches you made: none, every group, the numbered ones (titles starting with a digit, like 1 · Load), or titles matching text.": "哪些分組會各自擁有一列開關，排在您手動新增的開關下面：不分組、每個分組、編號分組（標題以數字開頭，如 1 · Load），或依標題文字比對。",
+            "What a switched-off part does. Bypass: its nodes hand their inputs straight through, so the rest of the workflow still runs. Mute: its nodes do not run, and nor does anything that needs their output.": "被關閉的部分會怎樣。繞過：裡面的節點把輸入原樣傳下去，工作流程其餘部分照常執行。靜音：裡面的節點不執行，依賴其輸出的部分也不執行。",
+            "rows": "分列",
+            "Pick one": "請選擇一項",
+            " (on)": "（開）",
+            "Show only the labels and their switches. Double-click a label, or right-click the node, to edit again.": "只顯示名稱與開關。按兩下名稱，或右鍵點擊節點，即可再次編輯。",
+            "+ Switch from {n} selected": "+ 用選取的 {n} 個新建開關",
+            " and {n} more": " 等另外 {n} 個",
+            "turns off and on {a}": "控制 {a} 的開與關",
+            "changes {a}": "改動 {a}",
+            "{a}: {b}": "{a}：{b}",
+            "{a}: its nodes are gone": "{a}：它管的節點已經不在了",
+            "{a}: every node inside this group": "{a}：這個分組裡的每一個節點",
+            "{a} of its {b} nodes and settings are on": "它的 {b} 個節點與設定中有 {a} 個處於開",
+            "{a} of its {b} nodes run": "它的 {b} 個節點中有 {a} 個在執行",
+            "Its nodes are gone. Add some from its menu in the edit view, or delete the switch.": "它管的節點已經不在了。可在編輯檢視的選單裡重新新增，或直接刪除這個開關。",
+            "Switch \"{a}\" off": "把「{a}」切到關",
+            "Switch \"{a}\" on": "把「{a}」切到開",
+            "Mute \"{a}\"": "靜音「{a}」",
+            "Bypass \"{a}\"": "旁通「{a}」",
+            "Run \"{a}\"": "執行「{a}」",
+            "Click: {a}": "點擊：{a}",
+            "Add the {n} selected": "加入選取的 {n} 個",
+            "Take out the {n} selected": "移出選取的 {n} 個",
+            "One card holds up to {n} switches.": "一張卡片最多放 {n} 個開關。",
+            "on": "開",
+            "off": "關",
+            "changed": "已改動",
+            "empty": "空",
+            "Rename, change or delete this switch": "重新命名、修改或刪除這個開關",
+            "The order of the group rows. Canvas: the way the workflow reads, column by column from the left and top to bottom within a column. Title: by title, with numbers in numeric order.": "分組列的排序。畫布：依工作流程的閱讀順序，先由左到右分欄，欄內由上到下。標題：依標題排序，其中的數字依數值排。",
+            "Switch parts of a workflow off and on from one small card. Select the nodes that make up a part, such as a box and its Save, and press + Switch: they get one off | on switch with a name you choose. Every group can have a switch of its own too. Off bypasses the nodes, so the picture still passes through to the next step (or mutes them - a setting). On runs them again. A switch can also change settings instead of turning nodes off: save what the nodes hold for on and for off, and one click sets Steps to 8 and turns a LoRA row on. Press Done and the node shrinks to the labels and their switches. It never runs and has no wires.": "一張小卡片集中開關工作流程的各個部分。選取構成一個部分的節點（比如一個框和它的儲存節點），按「+ Switch」：它們就得到一個由您命名的 關|開 開關。每個分組也可以有自己的開關。關閉時旁通這些節點，畫面照常傳到下一步（也可改成靜音——見設定）；開啟時恢復執行。開關還可以只改參數不關節點：分別為開和關儲存這些節點目前的設定，一鍵就能把 Steps 設成 8 並開啟某個 LoRA 列。按 Done 後卡片收合，只剩標籤和開關。它永不執行，也沒有接線。",
+            "Its other side": "它的另一側",
+            "Select nodes or groups on the canvas first. They run only while this switch is off, and are bypassed (or muted, per Settings) while it is on.": "先在畫布上選取節點或分組。它們只在關閉時執行，開啟時會被旁通（設定裡可改成靜音）。",
+            "{n} of the selected run only while this is off": "選取的 {n} 個只在關閉時執行",
+            "The selected run only while this is off": "選取的這些只在關閉時執行",
+            "Take the {n} selected off that side": "把那 {n} 個選取的從該側拿走",
+            "Take the selected off that side": "把選取的從該側拿走",
+            "Select nodes that run only while this is off, then take them off that side. They stay as they are.": "先選取那些只在關閉時執行的節點，再把它們從該側拿走。節點本身保持原樣。",
+            "runs only while it is off: {a}": "只在關閉時執行：{a}",
+            "Runs only while this is off: {a} ({b} while it is on)": "只在關閉時執行：{a}（開啟時為 {b}）",
+            "Nothing is on its other side now: the nodes or groups put there are gone or empty.": "它的另一側現在是空的：放到那邊的節點或分組已經不在、或是空的。",
+            "{a} of its {b} nodes and settings are set for on": "它的 {b} 個節點與設定裡有 {a} 個已設為開啟",
+            "{a} of its {b} nodes are set for on": "它的 {b} 個節點裡有 {a} 個已設為開啟",
+            "its other side starts running": "它的另一側開始執行",
+            "its other side is muted": "它的另一側被靜音",
+            "its other side is bypassed": "它的另一側被旁通",
+            "the other rows are switched off": "其他列會關掉",
+            "muted": "靜音",
+            "bypassed": "旁通",
+            "No group matches the Groups setting. Select nodes and press + Switch.": "沒有分組符合「分組」設定。選取節點後按 + 開關。",
+            "No LoRA row picked, so this switch changes only its other settings.": "沒選任何 LoRA 列，這個開關只改它自己的其他設定。",
+            "No LoRA stack or LoRA loader with a row to switch: add rows to a LoRA stack or loader first.": "圖裡沒有可切換列的 LoRA 堆或 LoRA 載入器：先給 LoRA 堆或載入器加幾列。",
+            "LoRA rows": "LoRA 列",
+            "Filter rows": "篩選列",
+            "This row is driven by a wire, so this switch cannot change it.": "這一列由圖上的線在控制，這個開關改不了它。",
+            "On": "開",
+            "Off": "關",
+            "Another switch also sets this row. Whichever you press last wins.": "另一個開關也管這一列。後按的那個生效。",
+            "Turning this switch on restores the strength each picked row has now. Turning it off leaves strength alone. Done saves the strength the rows hold at that moment, so open this list and press Done again to refresh it.": "開啟這個開關會把每一列恢復成您現在看到的強度；關閉時不更動強度。按「完成」會記下各列那一刻的強度，想更新就重新開啟這個清單再按一次「完成」。",
+            "This switch only turns the picked rows on and off. A LoRA loader keeps each row's strength as set on the loader itself.": "這個開關只切換選取列的開和關。LoRA 載入器每列的強度仍由載入器自己設定，不受這個開關影響。",
+            "LoRA stack rows": "LoRA 堆的列",
+            "Choose LoRA rows": "選擇 LoRA 列",
+            "{a}: set for one side only": "{a}：只設了一側",
+            "Set for one side only: the other side is empty, so the switch acts one way.": "只設了一側：另一側是空的，所以這個開關只有一個方向。",
+            "Click the name to bring its nodes into view": "點名稱把那幾個節點帶到視野裡",
+            "Sets {n} LoRA rows, {m} of them in the shipping stack.": "管 {n} 列 LoRA，其中 {m} 列在正式堆裡。",
+            "Sets {n} LoRA rows.": "管 {n} 列 LoRA。",
+            "This switch no longer sets any LoRA row.": "這個開關不再控制任何 LoRA 列。"
+        }
+    },
+    "QG_ImageCropRotatePad": {
+        "title": "影像裁切 + 旋轉 + 補邊",
+        "inputs": {
+            "image": "影像",
+            "rotation_degrees": "旋轉角度",
+            "crop_aspect_ratio": "裁切比例",
+            "crop_x": "裁切 X",
+            "crop_y": "裁切 Y",
+            "crop_width": "裁切寬度",
+            "crop_height": "裁切高度",
+            "pad_left": "左側補邊",
+            "pad_top": "頂部補邊",
+            "pad_right": "右側補邊",
+            "pad_bottom": "底部補邊",
+            "feather": "遮罩羽化",
+            "canvas_multiple": "尺寸取整",
+            "fill_color": "填滿顏色",
+            "resize_to_megapixels": "依百萬像素縮放",
+            "megapixels": "百萬像素",
+            "resize_method": "縮放方法",
+            "resolution_steps": "解析度步長",
+            "stitch_blend": "縫合過渡",
+            "stitch_grow": "縫合外擴",
+            "painted_area": "暈開區域"
+        },
+        "widgets": {
+            "rotation_degrees": "旋轉角度",
+            "crop_aspect_ratio": "裁切比例",
+            "crop_x": "裁切 X",
+            "crop_y": "裁切 Y",
+            "crop_width": "裁切寬度",
+            "crop_height": "裁切高度",
+            "pad_left": "左側補邊",
+            "pad_top": "頂部補邊",
+            "pad_right": "右側補邊",
+            "pad_bottom": "底部補邊",
+            "feather": "遮罩羽化",
+            "canvas_multiple": "尺寸取整",
+            "fill_color": "填滿顏色",
+            "resize_to_megapixels": "依百萬像素縮放",
+            "megapixels": "百萬像素",
+            "resize_method": "縮放方法",
+            "resolution_steps": "解析度步長",
+            "stitch_blend": "縫合過渡",
+            "stitch_grow": "縫合外擴",
+            "painted_area": "暈開區域"
+        },
+        "outputs": {
+            "image": "影像",
+            "mask": "遮罩",
+            "stitcher": "縫合器",
+            "original": "原圖",
+            "width": "寬度",
+            "height": "高度",
+            "prompt_image": "提示圖"
+        },
+        "description": "載入一張圖片，在節點上套用一次看得見的旋轉、裁切和補邊變換。遮罩標出「該畫哪裡」：新補的邊、旋轉留下的空角，以及畫面裡透明（實心度不足 90%）的部分——除非 painted_area 選擇保留畫面，否則這些地方會像補邊一樣被填平。可選再把結果縮放到百萬像素預算（與核心 Scale Image to Total Pixels 同語意：維持長寬比，尺寸依 resolution_steps 取整）。",
+        "ui": {
+            "Image source": "影像來源",
+            "Upload": "上傳",
+            "Upload failed.": "上傳失敗。",
+            "Uploading…": "上傳中…",
+            "Server file": "伺服器檔案",
+            "Server file path": "伺服器檔案路徑",
+            "Choose an uploaded image or drop one onto this node.": "選擇已上傳的圖片，或把圖片拖到這個節點上。",
+            "Choose a video already in ComfyUI's input folder or upload another.": "選擇 ComfyUI input 資料夾裡已有的影片，或另行上傳一個。",
+            "Choose an uploaded video": "選擇已上傳的影片",
+            "Choose an uploaded video or add one to ComfyUI's input folder.": "選擇已上傳的影片，或把影片放進 ComfyUI 的 input 資料夾。",
+            "A video already on the ComfyUI server, inside its input, output or temp folder, read in place without copying it.": "已存在於 ComfyUI 伺服器上（input、output 或 temp 資料夾內）的影片，原位讀取，不做複製。",
+            "Reads directly from this server without copying the file.": "直接從本伺服器讀取，不複製檔案。",
+            "Choose a source to begin": "先選擇一個來源",
+            "Could not load image preview.": "圖片預覽載入失敗。",
+            "Open editor": "開啟編輯器",
+            "Save & close": "儲存並關閉",
+            "Close without saving: puts back everything as it was when the editor opened (Esc)": "不儲存關閉：把所有東西恢復成開啟編輯器時的樣子（Esc）",
+            "Image Crop + Rotate + Pad settings": "影像裁切 + 旋轉 + 補邊 設定",
+            "QG Image Crop + Rotate + Pad": "QG 影像裁切 + 旋轉 + 補邊",
+            "Reset crop": "重設裁剪",
+            "Reset view": "重置視圖",
+            "Reset transform": "重設變換",
+            "Reset rotation": "重設旋轉",
+            "Reset padding": "重設補邊",
+            "View & reset": "檢視與重設",
+            "Crop & shape": "裁切與形狀",
+            "Padding & mask": "補邊與遮罩",
+            "Resize output": "縮放輸出",
+            "Inpaint & Stitch": "局部重繪與縫合",
+            "Drag cyan squares to crop. Drag inside the crop to move it. Orange diamonds add padding on one side. Orange corners make the canvas bigger or smaller and keep its shape; hold Alt (Option on a Mac) to change all four sides at once. The green knob near the top-right corner rotates; hold Shift to snap to 15 degrees. Wheel zooms. Middle mouse or Alt-drag on an empty spot pans.": "拖動青色方塊裁切。在裁切框內拖動可移動它。橙色菱形往單側補邊。橙色角點把畫布放大或縮小並保持形狀；按住 Alt（Mac 上是 Option）可同時改四條邊。右上角附近的綠色旋鈕用來旋轉；按住 Shift 可依 15° 吸附。滾輪縮放。中鍵或在空白處按 Alt 拖動可平移。",
+            "Show the mask on the picture": "在畫面上顯示遮罩",
+            "Teal over the parts of your picture the model paints: a mask drawn in the MaskEditor, or see-through parts of a PNG.": "用青色標出模型會畫的部分：遮罩編輯器裡畫的遮罩，或 PNG 裡透明的部分。",
+            "Turn this shape on its side": "把這個比例橫過來",
+            "The picture's own shape": "畫面自身的形狀",
+            "No ratio button has this shape": "沒有比例按鈕是這個形狀",
+            "Tap a ratio to pad the picture to it (or crop it, with Fit on crop). Tap the lit one to go back to the whole picture.": "點一個比例，把畫面補邊（或在「適應」設為裁切時裁切）成該形狀；再點一次點亮的比例則回到整張畫面。",
+            "Tap a ratio to pad the picture to it (or crop it, with Fit on crop); tap the lit one to go back to the whole picture. The padlock holds the shape while you drag. Drag the picture itself to move it inside its padding.": "點一個比例，把畫面補邊（或在「適應」設為裁切時裁切）成該形狀；再點一次點亮的比例則回到整張畫面。拖動時形狀鎖會保持形狀。直接拖動畫面可以在補邊範圍內移動它。",
+            "Nothing to hold yet: pick a ratio, or change the shape, then lock it here.": "還沒有可鎖定的東西：先選一個比例或改出形狀，再在這裡鎖定。",
+            "The diamonds and crop squares drag freely; the orange corners always keep the shape. Tap to hold this shape whatever you drag.": "菱形和裁切方塊可以自由拖動；橙色角點則始終保持形狀。點一下即可鎖定目前形狀，之後怎麼拖都不會變。",
+            "Shape held": "形狀已鎖定",
+            "Hold the shape": "鎖定形狀",
+            "Ratio buttons crop the picture to their shape.": "比例按鈕會把畫面裁切成它們的形狀。",
+            "Ratio buttons pad the picture to their shape and keep every pixel.": "比例按鈕會把畫面補邊成它們的形狀，並保留每一個像素。",
+            "More ratios": "更多比例",
+            "More ratios…": "更多比例…",
+            "Your own ratios from qg_presets.json. Picking one works like a ratio button.": "來自 qg_presets.json 的自訂比例。選取一個的效果和比例按鈕一樣。",
+            "Pick a ratio first: Fit decides how a ratio button gets its shape (crop trims the picture, pad adds fill around it).": "先選一個比例：「適應」決定比例按鈕如何得到形狀（裁切會切掉畫面，補邊會在四周加填補）。",
+            "How the lit ratio gets its shape: crop trims the picture, pad adds fill around it and keeps every pixel.": "點亮的比例如何得到形狀：裁切會切掉畫面，補邊會在四周加填補並保留每一個像素。",
+            "Center side to side": "左右置中",
+            "Center top to bottom": "上下置中",
+            "Fill colour of the padding and rotation corners.": "補邊和旋轉空角的填補色。",
+            "Fill colour of the padding and rotation corners. Video outpaint models key on it: the LTX IC-LoRA paints pure black (#000000) and leaves other colours alone.": "補邊和旋轉空角的填補色。影片擴圖模型會認這個顏色：LTX IC-LoRA 只在純黑（#000000）處作畫，其他顏色原樣保留。",
+            "Mask feather in pixels.": "遮罩羽化（像素）。",
+            "Feather of the mask into the kept pixels; the image keeps a hard edge against the fill.": "遮罩羽化進入保留像素的寬度；影像與填補色之間保持硬邊。",
+            "Feather of the mask into the kept frames, in pixels. The frames keep a hard edge against the fill whatever the feather, so a black-band outpaint still sees its bars.": "遮罩羽化進入保留幀的寬度（像素）。無論羽化多少，畫面與填補色之間都是硬邊，所以黑邊擴圖仍然認得出黑條。",
+            "Divisible by": "尺寸取整",
+            "Makes the width and height divide evenly by this number: padding grows by a few pixels, and a side with no padding is trimmed by a few instead. Some models need sizes divisible by 8, 16 or 32; 1 = off.": "讓輸出寬高都能被這個數整除：有補邊的一側多補幾個像素，沒補邊的一側則裁掉幾個像素。有些模型要求尺寸能被 8、16 或 32 整除；1 = 關閉。",
+            "Even out": "補齊取整",
+            "Add a few pixels of padding so the rounding stretches nothing.": "補幾個像素的邊，讓取整不會拉伸畫面。",
+            "Or press Even out: it adds a few pixels of padding so the rounding stretches nothing.": "也可以按「補齊取整」：它會補幾個像素的邊，讓取整不會拉伸畫面。",
+            "With Resize on, Step already rounds the size: Divisible by 1 adds no fill and trims nothing.": "開著「縮放輸出」時「解析度步長」已經會把尺寸取整：尺寸取整設 1 就不再補邊也不裁切。",
+            "Keep the canvas size.": "保持畫布尺寸。",
+            "Resize the output to the megapixel budget, each side rounded to the step.": "把輸出縮放到百萬像素預算，每條邊再依步長取整。",
+            "Resize the output to a megapixel budget, each side rounded to the step (32 for LTX and Wan). The budget and step open in a row below.": "把輸出縮放到百萬像素預算，每條邊再依步長取整（LTX 和 Wan 用 32）。預算和步長會在下面一列展開。",
+            "Output budget in megapixels (x 1024x1024).": "輸出的像素預算（百萬像素，×1024×1024）。",
+            "Output budget in megapixels (x 1024x1024). The size readout under the picture shows where it lands.": "輸出的像素預算（百萬像素，×1024×1024）。畫面下方的尺寸讀數會顯示實際落點。",
+            "Rounds each resized side to a multiple of this (32 for LTX and Wan).": "把縮放後的每條邊取整到該數的倍數（LTX 和 Wan 用 32）。",
+            "Rounds each resized side to a multiple of this (32 for LTX and Wan, 8 or 64 for image models). Each side rounds on its own, so a large step can stretch the picture slightly; the readout warns above 1%.": "把縮放後的每條邊取整到該數的倍數（LTX 和 Wan 用 32，影像模型用 8 或 64）。兩條邊各自取整，所以步長太大可能把畫面輕微拉變形；變形超過 1% 時讀數會警告。",
+            "Outside the paste mask the stitcher puts the source back bit-for-bit. Inside it - the padded and rotated-in area plus the blend ramp - the generation takes over.": "貼回遮罩之外，縫合器會逐位還原原圖。遮罩之內——補邊和旋轉出來的區域加上過渡帶——由生成結果接管。",
+            "Ramp where generated pixels fade over the source, in pixels of the output. Separate from the padding feather.": "生成像素淡入原圖的過渡帶寬度（依輸出像素計）。與補邊的羽化是兩回事。",
+            "Tint the paste mask the stitcher will use - the same mask math as the backend, at preview resolution.": "給縫合器也將使用的貼回遮罩上色——與後端同一套遮罩演算法，只是依預覽解析度計算。",
+            "Show blend": "顯示過渡帶",
+            "Painted area": "暈開區域",
+            "The painted part is handed on as flat fill. The model never sees what was there.": "暈開的部分按整片填補交給下游。模型完全看不到原來的內容。",
+            "Your picture stays under the paint and only the mask marks it. For a step that needs what was there, like a denoise under 1.": "畫面原樣保留在暈開之下，只用遮罩做標記。適合後面還有需要原內容的步驟，例如降噪強度小於 1。",
+            "Grow paste": "貼回外擴",
+            "Moves the paste boundary before the ramp. Positive lets the generation replace a strip of the source next to the seam; negative keeps more source.": "在過渡帶之前移動貼回邊界。正值讓生成結果把貼縫旁的一條原圖也重畫掉；負值則多保留原圖。",
+            "Use a few pixels of grow when a seam still shows: the generation then repaints the source edge too.": "貼縫還看得見時加幾個像素的外擴：生成結果會把原圖的邊緣也重畫一遍。",
+            "Show the whole picture again; rotation, padding and the timeline stay. With the padlock on, the bands it added to keep the shape go too.": "重新顯示整張畫面；旋轉、補邊和時間軸保持不變。若形狀鎖已開，為保持形狀而補出的邊也會一併取消。",
+            "Reset rotation, crop and padding, and turn the padlock off. Fill, feather, Divisible by and the timeline stay.": "重設旋轉、裁切和補邊，並關閉形狀鎖。填補色、羽化、尺寸取整和時間軸保持不變。",
+            "Reset rotation, crop, padding, fill, feather and Divisible by. Keep the source, current frame, trim window, fixed length, resize and stitch settings.": "重設旋轉、裁切、補邊、填補色、羽化和尺寸取整。保留來源、目前幀、剪裁視窗、固定時長、縮放和縫合設定。",
+            "Playhead frame / last frame": "播放頭所在幀 / 最後一幀",
+            "Play / pause (Space)": "播放 / 暫停（空白鍵）",
+            "First frame (Home)": "第一幀（Home）",
+            "Last frame (End)": "最後一幀（End）",
+            "Set IN": "設為入點",
+            "Put IN at the playhead (I)": "把入點移到播放頭（I）",
+            "Set OUT": "設為出點",
+            "Put OUT at the playhead (O)": "把出點移到播放頭（O）",
+            "Could not read video metadata.": "影片中繼資料讀取失敗。",
+            "Could not decode video preview frame.": "影片預覽幀解碼失敗。",
+            "Could not display video frame.": "影片幀無法顯示。",
+            "Choose a source to set the clip window": "先選擇來源，才能設定剪裁視窗",
+            "The starting frame is supplied by a connected input. Disconnect it to edit IN here.": "起始幀由連入的輸入提供。斷開它才能在這裡編輯入點。",
+            "The ending frame is supplied by a connected input. Disconnect it to edit OUT here.": "結束幀由連入的輸入提供。斷開它才能在這裡編輯出點。",
+            "Drag to slide the kept part: IN and OUT move together.": "拖動可平移保留的部分：入點和出點一起動。",
+            "Drag to slide the clip: OUT follows at the Length.": "拖動可平移片段：出點依設定時長跟著動。",
+            "Drag IN to trim; Shift + arrow moves one frame.": "拖動入點修剪；Shift + 方向鍵移動一幀。",
+            "The Length is the whole clip, so IN has nowhere to go. Shorten the Length to move IN.": "設定時長等於整段片段，入點無處可移。縮短時長才能移動入點。",
+            "Drag IN to move the clip; OUT follows at the Length. Shift + arrow moves one frame.": "拖動入點平移片段；出點依設定時長跟著動。Shift + 方向鍵移動一幀。",
+            "Drag OUT to trim; it lands on the last frame the run keeps.": "拖動出點修剪；它會落在本次執行保留的最後一幀上。",
+            "Drag OUT to change the Length; IN stays.": "拖動出點改設定時長；入點不動。",
+            "Full clip": "完整片段",
+            "To start": "回到開頭",
+            "Reset IN/OUT to the full source. Keeps Every nth and Frames for.": "把入點/出點重設為完整來源。保留「隔 n 幀」和「幀數檔位」。",
+            "Move IN to the start of the source; the length stays.": "把入點移到來源開頭；時長不變。",
+            "Every nth is supplied by a connected input.": "「隔 n 幀」由連入的輸入提供。",
+            "An exact fixed_frames count is used as it is; this does not apply.": "已給出精確的 fixed_frames 幀數時會原樣使用；此項不生效。",
+            "Keep a frame count the video model takes: LTX wants 8n+1 (49, 97, 121), Wan 4n+1. OUT and Length step to those counts. Any keeps every frame.": "把幀數對齊到影片模型接受的檔位：LTX 要 8n+1（49、97、121），Wan 要 4n+1。出點和時長會自動跳到這些檔位。「任意」保留每一幀。",
+            "IN, OUT and the playhead refer to source frames. A connected input decides the exact frame count when the workflow runs. Connect the fps output to the next video node's fps input.": "入點、出點和播放頭都指來源幀。工作流程執行時，實際幀數由連入的輸入決定。請把 fps 輸出接到下一個影片節點的 fps 輸入。",
+            "An older Fixed frames value: an exact count from IN. Any change here turns it into a Length.": "舊版的「固定幀數」值：從入點起的精確幀數。在這裡做任何改動都會把它變成「設定時長」。",
+            "Length keeps OUT this many output frames after IN; drag IN to move the clip, OUT to change the Length.": "「時長」讓出點保持在入點之後這麼多輸出幀；拖入點平移片段，拖出點改時長。",
+            "Frames the run outputs, at the fps the node reports.": "本次執行輸出的幀數（依節點回報的 fps）。",
+            "Clip IN": "片段入點",
+            "Clip OUT": "片段出點",
+            "IN frame: the first frame the run keeps (stored as start_seconds).": "入點幀：本次執行保留的第一幀（儲存為 start_seconds）。",
+            "OUT frame: the last frame the run keeps. With Length on it follows IN; typing it changes the Length.": "出點幀：本次執行保留的最後一幀。開著「時長」時它跟著入點走；手動輸入會改「時長」。",
+            "The frame this node outputs (frame_index).": "本節點輸出的那一幀（frame_index）。",
+            "OUT ends the clip: drag both handles freely.": "出點即片段結尾：兩個手柄都可自由拖曳。",
+            "Set the clip by a frame count from IN: OUT follows IN, and the count stays when you swap the video.": "依從入點起的幀數設定片段：出點跟著入點走，換影片時幀數保持不變。",
+            "Output frames from IN. Under a snap rule it steps to the counts the model keeps (97, 105, ... for 8n+1).": "從入點起的輸出幀數。開啟對齊檔位時會自動跳到模型接受的檔位（8n+1 即 97、105、…）。",
+            "= the whole clip. Shorten it to move IN": "＝整段片段。縮短它才能移動入點",
+            "OUT ends the clip": "出點即片段結尾",
+            "Every nth": "隔 n 幀",
+            "Keep one frame in this many. Output fps is adjusted to keep real-time playback; a Length counts the frames kept.": "每這麼多幀保留一幀。輸出 fps 會相對應調整以保持即時播放速度；「時長」按保留後的幀數計。",
+            "Frames for": "幀數檔位",
+            "LTX (8n+1)": "LTX（8n+1）",
+            "Wan (4n+1)": "Wan（4n+1）",
+            "Advanced": "進階",
+            "Blend": "混合",
+            "Center": "置中",
+            "Degrees": "角度",
+            "Feather": "羽化",
+            "Fill": "填補",
+            "Fit": "適應",
+            "Held": "已鎖定",
+            "Image Crop + Rotate + Pad": "影像裁切 + 旋轉 + 補邊",
+            "Megapixels": "百萬像素",
+            "Method": "方法",
+            "Pause": "暫停",
+            "Play": "播放",
+            "Preview": "預覽",
+            "Ratio": "寬高比",
+            "Remove all padding.": "清除所有補邊。",
+            "Resize": "調整大小",
+            "Rotate": "旋轉",
+            "Rotation in degrees: 1° per step, Shift for 0.1°. The crop stays over the same part of the picture.": "以度數旋轉：每步 1°，按住 Shift 時為 0.1°。裁切框仍對著畫面的同一位置。",
+            "Source": "原圖",
+            "Step": "步長",
+            "Uploads": "上傳",
+            "Length": "長度",
+            "off": "關",
+            "on": "開",
+            "crop": "裁切",
+            "pad": "填補",
+            "pick a ratio first": "先選一個比例",
+            "Custom": "自訂",
+            "Reset": "重設",
+            "Turn {a} into {b}": "把 {a} 轉成 {b}",
+            "Show the landscape ratios": "顯示橫版比例",
+            "Show the portrait ratios": "顯示直版比例",
+            "The padlock holds this shape ({n}) while you drag a handle.": "拖曳控制柄時，鎖定會一直保持這個形狀（{n}）。",
+            "The picture's own shape: {n}. Tap a ratio to use one.": "畫面自身的形狀：{n}。點一個比例即可套用。",
+            "No ratio button has this shape: {n}. Tap a ratio to use one.": "沒有比例按鈕是這個形狀：{n}。點一個比例即可套用。",
+            "{a} is picked: the picture you choose is padded to it. Tap again to unpick it.": "已選 {a}：之後選的畫面會補邊成這個比例。再點一次取消。",
+            "{a} is picked: the picture you choose is cropped to it. Tap again to unpick it.": "已選 {a}：之後選的畫面會裁切成這個比例。再點一次取消。",
+            "Padded to {a}. Tap again to go back to the whole picture.": "已補邊到 {a}。再點一次回到整張畫面。",
+            "Cropped to {a}. Tap again to go back to the whole picture.": "已裁切到 {a}。再點一次回到整張畫面。",
+            "Pad to {a}: keep every pixel and add fill around it.": "補邊到 {a}：保留每一個像素，並在四周加上填補。",
+            "Crop to {a}: trim the picture to that shape.": "裁切到 {a}：把畫面裁成這個形狀。",
+            "Shape held at {a}: dragging a handle keeps this shape, and the padding on the other side follows, split evenly. Tap to drag freely.": "形狀已鎖定在 {a}：拖曳控制柄會保持這個形狀，另一側的補邊會跟著平分。點擊可自由拖曳。",
+            "Shape held: dragging a handle keeps this shape, and the padding on the other side follows, split evenly. Tap to drag freely.": "形狀已鎖定：拖曳控制柄會保持這個形狀，另一側的補邊會跟著平分。點擊可自由拖曳。",
+            "left and right": "左右",
+            "top and bottom": "上下",
+            "{a}: moves padding so the {b} bands are even. The canvas keeps its size.": "{a}：移動補邊，讓{b}兩側的留白均等。畫布大小不變。",
+            "No padding on the {a} to move. {b}": "{a}沒有可移動的補邊。{b}",
+            "The picture is already in the middle. {a}": "畫面已經在正中間。{a}",
+            "As close to the middle as this padding allows: Divisible by adds its fill on one side. {a}": "這已是目前補邊能達到的最接近中間的位置：尺寸取整會在某一側加上填補。{a}",
+            "{a} Now {b}.": "{a} 目前 {b}。",
+            "already {a}: pick another ratio or turn it": "已經是 {a}：換一個比例，或者把它轉個方向",
+            "Already {a}: nothing to add. Pick another ratio or turn it.": "已經是 {a}：沒有可補的。換一個比例，或者把它轉個方向。",
+            "Already {a}: nothing to trim. Pick another ratio or turn it.": "已經是 {a}：沒有可裁的。換一個比例，或者把它轉個方向。",
+            "The picture is already {a}, so there is nothing to add and a render would paint nothing new. Pick another ratio, or turn this one with the button at the start of the row.": "畫面已經是 {a}，沒有可補的，執行一次也畫不出新內容。換一個比例，或用列首按鈕把目前比例轉個方向。",
+            "The picture is already {a}, so there is nothing to trim and a render would paint nothing new. Pick another ratio, or turn this one with the button at the start of the row.": "畫面已經是 {a}，沒有可裁的，執行一次也畫不出新內容。換一個比例，或用列首按鈕把目前比例轉個方向。",
+            "The resize rounds the width and the height to a multiple of the Step ({a} px) separately, so the picture comes out {b}% wider than it is.": "縮放會把寬和高分別取整到步長（{a} px）的倍數，所以畫面會比原來寬 {b}%。",
+            "The resize rounds the width and the height to a multiple of the Step ({a} px) separately, so the picture comes out {b}% taller than it is.": "縮放會把寬和高分別取整到步長（{a} px）的倍數，所以畫面會比原來高 {b}%。",
+            "Step {a} keeps it under 1%.": "步長 {a} 可以把它控制在 1% 以內。",
+            "Source {a} x {b}": "原圖 {a} × {b}",
+            "Rotated {a} x {b}": "旋轉後 {a} × {b}",
+            "Crop {a}, {b}, {c} x {d}": "裁切 {a}, {b}, {c} × {d}",
+            "Padding {a} / {b} / {c} / {d} → {e} x {f}": "補邊 {a} / {b} / {c} / {d} → {e} × {f}",
+            "Divisible by {a} → {b} x {c} ({d})": "尺寸取整 {a} → {b} × {c}（{d}）",
+            "Canvas {a} x {b}": "畫布 {a} × {b}",
+            "Resize {a} MP, steps {b} → {c} x {d} ({e} MP)": "縮放 {a} MP，步長 {b} → {c} × {d}（{e} MP）",
+            "Stitch blend {a} px": "縫合混合 {a} px",
+            ", grow {a} px": "，貼回外擴 {a} px",
+            "resize": "縮放",
+            "round to {n}": "取整到 {n}",
+            "{a}% wider: each side rounds to {b} px": "寬了 {a}%：每條邊各自取整到 {b} px",
+            "{a}% taller: each side rounds to {b} px": "高了 {a}%：每條邊各自取整到 {b} px",
+            "rounding to {a} adds {b} of fill": "取整到 {a} 會加上 {b} 的填補",
+            "rounding to {a} trims {b}": "取整到 {a} 會裁掉 {b}",
+            "the resize undoes rounding to {a}": "縮放會抵消取整到 {a} 的效果",
+            "{n} px on the left": "左邊 {n} px",
+            "{n} px on the right": "右邊 {n} px",
+            "{n} px at the top": "頂部 {n} px",
+            "{n} px at the bottom": "底部 {n} px",
+            "{n} px off the width": "寬度裁掉 {n} px",
+            "{n} px off the height": "高度裁掉 {n} px",
+            "Choose an uploaded image…": "選擇已上傳的圖片…",
+            "Uploaded image": "已上傳的圖片",
+            "Upload image": "上傳圖片",
+            "Click to choose another image": "點擊可選擇另一張圖片",
+            "Filter {a} image…": "篩選 {a} 張圖片…",
+            "Filter {a} images…": "篩選 {a} 張圖片…",
+            "Filter images": "篩選圖片",
+            "No images in the input folder": "input 資料夾裡沒有圖片",
+            "Can't preview this image": "無法預覽這張圖片",
+            "Step up; Shift = fine.": "上調一格；按住 Shift 可微調。",
+            "Step down; Shift = fine.": "下調一格；按住 Shift 可微調。",
+            "Send {a} with the request; off leaves it to the server": "把「{a}」一起傳給請求；關閉則由伺服器決定",
+            "Reset {a} to {b}": "把「{a}」重設為 {b}",
+            "fill": "填補",
+            "keep": "保留",
+            "Choose or upload an image from ComfyUI's input folder.": "從 ComfyUI 的 input 資料夾裡選擇或上傳一張圖片。",
+            "Clockwise rotation applied before crop and padding.": "在裁切和補邊之前施加的順時針旋轉。",
+            "Locks crop handles to a ratio; free allows any rectangle.": "把裁切框鎖定到某個比例；free 為任意矩形。",
+            "Left edge of the crop in pixels, measured on the rotated image.": "裁切框左邊緣的像素座標，以旋轉後的影像為基準。",
+            "Top edge of the crop in pixels, measured on the rotated image.": "裁切框上邊緣的像素座標，以旋轉後的影像為基準。",
+            "0 keeps the full available width.": "0 表示保留全部可用寬度。",
+            "0 keeps the full available height.": "0 表示保留全部可用高度。",
+            "Fill-color pixels added on the left; padding lands in the output mask.": "在左側補出的填補色像素；補出的區域會進入輸出遮罩。",
+            "Fill-color pixels added on top; padding lands in the output mask.": "在頂部補出的填補色像素；補出的區域會進入輸出遮罩。",
+            "Fill-color pixels added on the right; padding lands in the output mask.": "在右側補出的填補色像素；補出的區域會進入輸出遮罩。",
+            "Fill-color pixels added on the bottom; padding lands in the output mask.": "在底部補出的填補色像素；補出的區域會進入輸出遮罩。",
+            "Feathers the mask into kept pixels; the image keeps a hard edge against the fill.": "把遮罩邊緣羽化進保留像素；影像與填補色之間仍保持硬邊。",
+            "Color for rotation voids and padding; accepts #RGB/#RRGGBB hex, R, G, B (0-255 or 0..1 floats), one grayscale number, or a CSS color name. Unparseable values fall back to mid-gray.": "旋轉空角和補邊的填補色；支援 #RGB/#RRGGBB 十六進位、R,G,B（0-255 或 0..1 浮點）、單一灰度數值或 CSS 顏色名稱。解析失敗時回退為中灰色。",
+            "Resize the output to the megapixel budget below, aspect preserved.": "把輸出縮放到下面的百萬像素預算，保持長寬比。",
+            "Output pixel budget in megapixels (x 1024x1024, matching the core Scale Image to Total Pixels node).": "輸出的像素預算，單位百萬像素（×1024×1024，與核心「按總像素縮放圖像」節點一致）。",
+            "Sampling filter for the resize; lanczos is the sharp default.": "縮放採用的採樣濾鏡；預設 lanczos 最銳利。",
+            "Rounds each resized dimension to a multiple of this - 8 or 64 keeps VAE-friendly sizes.": "把縮放後的每條邊取整到該數的倍數——8 或 64 能維持對 VAE 友善的尺寸。",
+            "Ramp of the stitcher's paste, in pixels, into the kept picture: where generated pixels fade over the source. Separate from feather, which shapes the mask itself.": "縫合器貼回時的過渡帶寬度（依輸出像素計）：生成像素在多寬的範圍內淡入原圖。與 feather（作用於遮罩本身）是兩回事。",
+            "Moves the paste boundary before the ramp: positive lets the generation replace a strip of the source next to the seam, negative keeps more of the source.": "在過渡帶之前移動貼回邊界：正值讓生成結果把貼縫旁的一條原圖也重畫掉；負值則多保留原圖。",
+            "What the parts you painted in the MaskEditor are handed on as (see-through parts of a PNG count too). Fill: flat fill, so the model never sees what was there. Keep picture: your picture stays under the paint and only the mask marks it. Pick keep picture when a later step needs what was there, like a denoise under 1.": "遮罩編輯器裡塗抹的部分（PNG 的透明處也算）如何交給下游。fill：整片填平，模型完全看不到原來的內容。keep picture：畫面原樣保留在塗抹下方，只用遮罩標記。如果後面的步驟需要原來的內容（例如降噪強度小於 1），選 keep picture。",
+            "The transformed image batch in BHWC format.": "變換後的影像批次（BHWC 格式）。",
+            "White where the model paints: padding, the corners a turn leaves empty, and see-through parts of your picture.": "模型可以畫的地方為白色：補邊、旋轉留下的空角、以及原圖裡透明的部分。",
+            "Full-canvas stitcher: restores kept source pixels over an outpaint result; wire to Stitch Inpaint.": "全畫布縫合器：把保留的原圖像素貼回擴圖結果；接到 Stitch Inpaint 使用。",
+            "Your picture before rotation, crop, padding or resize. See-through parts show as white, or as your picture when painted_area keeps it.": "旋轉、裁切、補邊、縮放之前的原圖。透明部分顯示為白色；painted_area 選保留畫面時顯示原圖。",
+            "Output width after the transform and any resize.": "變換與縮放之後的輸出寬度。",
+            "Output height after the transform and any resize.": "變換與縮放之後的輸出高度。",
+            "The image with see-through parts shown on white instead of the fill. Wire it to the node that writes your prompt, so a cutout gets a real backdrop. The same as image when your picture has no see-through parts, or painted_area keeps the picture.": "把透明部分畫成白色（而不是填補色）的影像。接到寫提示詞的節點上，讓去背圖有一個真實背景。原圖沒有透明部分、或 painted_area 保留畫面時，與 image 相同。",
+            "rotation_degrees": "旋轉角度",
+            "crop_aspect_ratio": "裁切比例",
+            "crop_x": "裁切 X",
+            "crop_y": "裁切 Y",
+            "crop_width": "裁切寬度",
+            "crop_height": "裁切高度",
+            "pad_left": "左側補邊",
+            "pad_top": "頂部補邊",
+            "pad_right": "右側補邊",
+            "pad_bottom": "底部補邊",
+            "canvas_multiple": "尺寸取整",
+            "fill_color": "填滿顏色",
+            "resize_to_megapixels": "依百萬像素縮放",
+            "resize_method": "縮放方法",
+            "resolution_steps": "解析度步長",
+            "stitch_blend": "縫合過渡",
+            "stitch_grow": "縫合外擴",
+            "painted_area": "暈開區域",
+            "stitcher": "縫合器",
+            "prompt_image": "提示圖",
+            "Loads an image and applies one visual rotate, crop, and pad transform. The mask marks what to paint: new padding, the corners a turn leaves empty, and see-through parts of the picture (less than 90% solid), which are filled like the padding unless painted_area keeps the picture there. Optionally resizes the result to a megapixel budget (core Scale Image to Total Pixels semantics: aspect preserved, dimensions rounded to resolution_steps).": "載入一張圖片，在節點上套用一次看得見的旋轉、裁切和補邊變換。遮罩標出「該畫哪裡」：新補的邊、旋轉留下的空角，以及畫面裡透明（實心度不足 90%）的部分——除非 painted_area 選擇保留畫面，否則這些地方會像補邊一樣被填平。可選再把結果縮放到百萬像素預算（與核心 Scale Image to Total Pixels 同語意：維持長寬比，尺寸依 resolution_steps 取整）。"
+        }
+    },
+    "QG_RunTimer": {
+        "title": "執行計時器",
+        "description": "整輪執行的秒錶，畫布上一塊深色圓角面板：中間用隨附的 Capture it 字體即時顯示耗時，左邊小圓點表示狀態（灰＝閒置、綠＝執行中、藍＝已完成、紅＝出錯）。佇列開始執行時起錶，跑完停住總時長；執行事件之外還有狀態廣播與 /queue 輪詢兩級備援，斷線重連也不會漏計時。右鍵可以重設計時、檢視歷史紀錄、切換主題與字體顏色。字體由外掛自己的 /qg/timer/font 路由提供，不必在系統安裝字體。沒有輸入也沒有輸出，不接任何線。",
+        "ui": {
+            "A canvas stopwatch for the whole run: a dark panel with elapsed time and a status dot. Right-click to switch themes and font colour. Font served from /qg/timer/font.": "整輪執行的秒錶，畫布上一塊深色圓角面板：中間用隨附的 Capture it 字體即時顯示耗時，左邊小圓點表示狀態（灰＝閒置、綠＝執行中、藍＝已完成、紅＝出錯）。佇列開始執行時起錶，跑完停住總時長；執行事件之外還有狀態廣播與 /queue 輪詢兩級備援，斷線重連也不會漏計時。右鍵可以重設計時、檢視歷史紀錄、切換主題與字體顏色。字體由外掛自己的 /qg/timer/font 路由提供，不必在系統安裝字體。沒有輸入也沒有輸出，不接任何線。"
+        }
+    },
+    "QG_TextEditOutput": {
+        "title": "文字",
+        "inputs": {
+            "text": "編輯文字"
+        },
+        "widgets": {
+            "text": "編輯文字"
+        },
+        "outputs": {
+            "text": "文字"
+        },
+        "description": "一個手動文字方塊，把輸入的內容作為單一元素字串清單輸出。在畫布上隨手寫一段提示詞或備註，再接到下游任意文字輸入。不載入模型、無額外相依。",
+        "ui": {
+            "text": "編輯文字",
+            "Manually entered text": "手動輸入文字",
+            "A manual text box that outputs its content as a one-element STRING list. Type a prompt or a note on the canvas, then pipe it into any downstream text input. No model, no dependencies.": "一個手動文字方塊，把輸入的內容作為單一元素字串清單輸出。在畫布上隨手寫一段提示詞或備註，再接到下游任意文字輸入。不載入模型、無額外相依。"
+        }
+    },
+    "QG_MDReader": {
+        "title": "載入文檔",
+        "inputs": {
+            "md_file": "文檔",
+            "mode": "軌道模式",
+            "custom_path": "自訂路徑"
+        },
+        "widgets": {
+            "md_file": "文檔",
+            "mode": "軌道模式",
+            "custom_path": "自訂路徑"
+        },
+        "outputs": {
+            "text": "文字"
+        },
+        "description": "讀取一個 Markdown 檔案並輸出它的文字。輸出是 STRING，可以接任意文字輸入——提示詞框、CLIP Text Encode、說明卡。純文字模式會剝除 Markdown 標記（#、*、-、[]()），原樣模式依檔案原樣輸出。節點上會直接預覽文檔內容。",
+        "ui": {
+            "Refresh the file list": "重新整理檔案清單",
+            "Open it larger": "放大檢視",
+            "Copy what is on screen now": "複製目前檢視的文字",
+            "Switch between the document and the plain text it outputs": "切換：Markdown 渲染 / 輸出的純文字",
+            "Copy the plain text": "複製純文字",
+            "Close (Esc)": "關閉（Esc）",
+            "Copied": "已複製",
+            "Copy failed": "複製失敗",
+            "Nothing to show yet": "還沒有內容",
+            "Found {a} documents": "已重新整理，共 {a} 個文檔",
+            "Refresh failed: {a}": "重新整理失敗：{a}",
+            "{a} characters · {b} · {c}": "{a} 字元 · {b} · {c}",
+            "rendered": "渲染檢視",
+            "plain text": "純文字檢視",
+            "Loading…": "載入中…",
+            "Read failed": "讀取失敗",
+            "Nothing here yet": "暫無內容",
+            "(the file is empty)": "（空檔案）",
+            "No document chosen — put a .md in the input folder, then press refresh": "還沒選文檔：把 .md 放進 input 目錄，然後點重新整理",
+            "image": "影像",
+            "<no document>": "<無文檔>",
+            "plain": "純文字",
+            "raw": "原樣",
+            "md_file": "文檔",
+            "custom_path": "自訂路徑"
+        }
+    },
+    "QG_AnySwitch": {
+        "title": "任意切換",
+        "description": "把多個同類型的輸入併成一路，輸出第一個非空、已連接的那個——常用於接「備援」：有高畫質模型就走它，沒有就走普通版。所有輸入必須是同一類型；類型混用或全空會報錯。",
+        "ui": {
+            "original": "原圖",
+            "height": "高度",
+            "text": "編輯文字"
+        },
+        "outputs": {
+            "any": "任意"
+        },
+        "inputs": {
+            "any_01": "值 1",
+            "any_02": "值 2",
+            "any_03": "值 3",
+            "any_04": "值 4",
+            "any_05": "值 5",
+            "any_06": "值 6",
+            "any_07": "值 7",
+            "any_08": "值 8",
+            "any_09": "值 9",
+            "any_10": "值 10",
+            "any_11": "值 11",
+            "any_12": "值 12",
+            "any_13": "值 13",
+            "any_14": "值 14",
+            "any_15": "值 15",
+            "any_16": "值 16"
+        }
+    },
+    "QG_DisplayAny": {
+        "title": "展示任意",
+        "description": "展示並原樣透傳任意輸入：文字、影像、遮罩、音訊、影片都能預覽。有下游連接時按需執行，沒有下游連接時也會主動執行以重新整理預覽。支援批次預覽、相簿模式、文字字型大小與顏色設定，以及右鍵複製／儲存。",
+        "ui": {
+            "clip": "CLIP",
+            "image": "影像",
+            "mask": "遮罩"
+        },
+        "outputs": {
+            "Any": "任意"
+        },
+        "inputs": {
+            "Any": "任意"
+        }
+    },
+    "QG_IfElse": {
+        "title": "是否判斷",
+        "description": "布林分支：條件為真透傳「為真時」輸入，為假透傳「為假時」輸入。沒走的那一支是延遲執行、不會被求值，適合接昂貴或有風險的子圖（例如迴圈體裡會報錯的分支）。",
+        "inputs": {
+            "boolean": "是否為真",
+            "on_true": "為真時",
+            "on_false": "為假時"
+        },
+        "outputs": {
+            "any": "輸出"
+        },
+        "ui": {
+            "Condition. True passes on_true through, false passes on_false.": "條件。為真透傳「為真時」，為假透傳「為假時」。",
+            "Value passed through when the condition is true. Not evaluated otherwise.": "條件為真時透傳的值；否則不求值。",
+            "Value passed through when the condition is false. Not evaluated otherwise.": "條件為假時透傳的值；否則不求值。",
+            "on_true": "為真時",
+            "on_false": "為假時"
+        }
+    },
+    "QG_Exists": {
+        "title": "存在判斷",
+        "description": "問一句「上游到底有沒有東西過來」，順手把值原樣傳下去。輸入是可選的 —— 不接線，或上游給的是空值（空文字、空清單、全黑遮罩、全零潛空間）時「布林」輸出假；其餘輸出真，0 和 False 算有值，全黑影像也算有（那是一張有效的黑圖）。把「布林」接進分支或開關、「任意」接給下游，缺失的可選值就變成一次判斷，而不是一個報錯。",
+        "inputs": {
+            "any_input": "任意"
+        },
+        "outputs": {
+            "any": "任意",
+            "boolean": "布林"
+        }
+    },
+    "QG_RouteBlocker": {
+        "title": "路由阻斷",
+        "description": "一條線路的總開關：關著原樣放行，跟沒接這個節點一樣；打開時依「阻斷模式」處理 —— 「僅輸出空值」把值換成空、下游照常執行，由下游自己處理空值；「中斷後續分支」讓下游被靜默跳過（等於給這條線按 Ctrl+M），圖裡其他分支照跑。可以串在任意位置，不必把線路拆成兩股；也能接上游的布林輸出，讓流程自己決定走不走。",
+        "inputs": {
+            "block": "是否阻斷",
+            "mode": "阻斷模式",
+            "any": "任意"
+        },
+        "outputs": {
+            "any": "任意"
+        }
+    },
+    "QG_StringSwitch": {
+        "title": "字串切換",
+        "description": "布林二選一輸出字串：為真輸出「為真時文字」，為假輸出「為假時文字」。兩段文字直接寫在節點上，不用額外拉文字節點；也可以連上游覆寫。沒走的那一支是延遲執行、不會被求值，適合在同一處放兩版提示詞做 A/B。",
+        "inputs": {
+            "boolean": "是否為真",
+            "on_true": "為真時文字",
+            "on_false": "為假時文字"
+        },
+        "outputs": {
+            "string": "字串"
+        }
+    },
+    "QG_BoolToggle": {
+        "title": "布林開關",
+        "description": "整個節點就是一枚開關：左邊一個大號的「開 / 關」，右邊一枚膠囊，點膠囊切換。輸出一個布林值，一條線可以同時接到多個下游的布林條件上（是否判斷、字串切換等），切一次全部跟著變。卡片跟著節點寬度等比放大；值仍是普通布林，存檔、撤銷、API 匯出都跟原生一樣。",
+        "inputs": {
+            "boolean": "開關",
+            "label": "標籤"
+        },
+        "outputs": {
+            "boolean": "布林值"
+        },
+        "ui": {
+            "Turn on": "打開",
+            "Turn off": "關掉",
+            "Currently on, click to turn off": "現在是開，點一下關掉",
+            "Currently off, click to turn on": "現在是關，點一下打開",
+            "Rename label...": "重新命名標籤…",
+            "Leave empty to show on / off": "留空則顯示「開 / 關」",
+            "Double-click to rename the label": "按兩下這裡改標籤",
+            "Inputs": "輸入",
+            "boolean": "是否為真"
+        }
+    },
+    "QG_Number": {
+        "title": "數值",
+        "description": "一個數字，整數和小數合一。卡片上一列「數值」加一個數字框：左右拖曳調整，單擊直接輸入，右邊箭頭按步進調整（按住 Shift 是細步進）。整數還是小數走標題列 `?` 左邊那枚齒輪；選整數就輸出 INT（小數四捨五入），選小數就輸出 FLOAT，輸出槽固定是「任意」，兩種模式都接得進小數端口。存檔、撤銷、API 匯出都跟原生數字節點一樣。",
+        "inputs": {
+            "kind": "類型",
+            "value": "數值"
+        },
+        "outputs": {
+            "value": "數值"
+        }
+    },
+    "QG_Slider": {
+        "title": "數值滑桿",
+        "description": "一根滑桿挑一個數，範圍自己定。出廠是 0–1、一格 0.1、輸出小數，正好接 LoRA 強度；範圍和類型都在卡片右端的齒輪裡改。卡片上就一列：中間是滑桿，右端顯示目前值（點一下可以直接輸入，按 Enter 確認、Esc 取消），緊挨著是齒輪。選整數就輸出 INT（步長固定 1、小數四捨五入），選小數就輸出 FLOAT（步長在齒輪裡調），輸出槽固定是「任意」，所以兩種模式都接得進 LoRA 強度這種小數端口。數值超出範圍時以兩端計算。",
+        "inputs": {
+            "kind": "類型",
+            "value": "數值",
+            "min_value": "最小",
+            "max_value": "最大",
+            "step": "步長"
+        },
+        "outputs": {
+            "value": "數值"
+        }
+    },
+    "QG_Math": {
+        "title": "數學運算",
+        "description": "一列表達式算出一個數：卡片上寫算式（如 round(a / b * 2, 2)）。變數是左側的 a、b、c…，只從上游連線取：預設露出 3 個空槽，接滿一個就自己長出下一個（最多到 z），整數、小數、布林都能接，沒連線時以 0 計算，所以常數直接寫進表達式。同一個結果給三個輸出：數值（小數）、整數（四捨五入）、布林（非零為真）。算式只解析不執行，別人分享的工作流帶不進程式碼；寫錯時節點會直接告訴你哪一段不對。每個函數的用法見 docs/math.md。寫法：a + b * 2。運算子 + - * / // % **；比較 == != > < >= <=；邏輯 and or not；三元 a if a > b else b；常數 pi、e、tau。函數：abs round min max sum pow int float bool；sqrt exp log log2 log10；sin cos tan asin acos atan atan2 sinh cosh tanh；floor ceil trunc；hypot degrees radians；factorial gcd lcm sign fmod fabs copysign dist prod fsum isnan isinf isfinite。注意 ^ 是按位互斥或，次方要用 **。",
+        "inputs": {
+            "expr": "表達式"
+        },
+        "outputs": {
+            "value": "數值",
+            "integer": "整數",
+            "boolean": "布林",
+            "text": "文字"
+        }
+    },
+    "QG_TripleLoader": {
+        "title": "模型載入器",
+        "description": "一個節點同時載入擴散模型、文字編碼器和 VAE。把官方的 UNET載入器 / 載入CLIP / 載入VAE 三個節點合併成一塊面板，輸出標準的 MODEL / CLIP / VAE，可以直接取代那三個節點接到取樣器上。不綁定任何模型家族——Qwen-Image、Flux、SD 都能用。所有下拉選單（模型檔案 / 權重精度 / 文字編碼器類型 / 載入裝置）在匯入時從本機已安裝的 ComfyUI 內建節點動態讀取，換版本不用改。檔案下拉裡顯示完整路徑，節點上收起時只顯示短檔名。",
+        "inputs": {
+            "unet_name": "UNET / 擴散模型",
+            "weight_dtype": "權重精度",
+            "clip_name": "CLIP / 文字編碼器",
+            "clip_type": "文字編碼器類型",
+            "device": "載入裝置",
+            "vae_name": "VAE"
+        }
+    },
+    "QG_ColorCorrect": {
+        "title": "顏色校正",
+        "description": "六根滑桿走完整個調色流程：色溫（冷暖）、色調（色相旋轉）、明度、對比、飽和度、伽瑪，依攝影調色的順序依次作用，整批一次算完，全程 float 不做 8bit 往返，漸變不會出色階。色溫依亮度權重做過歸一化，調它只變色不變亮；飽和度是按亮度的混合，拉到 -100 就是純黑白、亮度不變；色調走 HSV 旋轉，純紅轉 120 度是純綠而不是發灰。參數回到預設值就直接通過那一步：伽瑪 1.0、其餘為 0 時輸出與輸入完全一致。",
+        "inputs": {
+            "image": "影像",
+            "temperature": "溫度",
+            "hue": "色調",
+            "brightness": "明度",
+            "contrast": "對比",
+            "saturation": "飽和度",
+            "gamma": "伽瑪",
+            "vibrance": "自然飽和度",
+            "highlights": "亮部",
+            "shadows": "陰影",
+            "whites": "白色",
+            "blacks": "黑色",
+            "light_feel": "光感"
+        },
+        "outputs": {
+            "IMAGE": "影像"
+        }
+    },
+    "QG_ColorMatch": {
+        "title": "色彩匹配",
+        "description": "把參考圖的配色搬到目標圖上：目標圖保持自己的構圖與明暗層次，只換成參考圖的色調、對比與整體色偏。九種方法 —— 小波變換（只改低頻，紋理不動）、自適應實例歸一化（AdaIN，在 sRGB 上）、最大均值差異（核心均值符合）、直方圖匹配（分布完全對齊）、萊因哈德色彩遷移（最通用）、多元高斯分布（連帶頻道相關性一起糾正）、兩種三步串聯的混合法，以及 Reinhard 的整批 GPU 實作；另有僅均值（只搬平均色，最保守）。強度是結果與原圖的混合，匹配範圍可以只換色度或只換明暗；遮罩既能限制作用區域、也能讓統計量只從遮罩內取，參考圖還能單獨接一張遮罩限定統計區域；細節回填把高頻還原到原圖的水準（磨掉的補回來、被放大的壓回去）。參考圖是批次時可選合併統計 / 只用第一幀 / 逐幀對應，多幀批次還能整批統一統計量以免閃爍。全程 float，不做 8bit 往返，出界顏色沿 LCh 縮飽和度（保色相）、不硬裁，漸變不出色階、飽和處不偏色。",
+        "inputs": {
+            "image": "影像",
+            "reference": "參考影像",
+            "method": "方法",
+            "strength": "強度",
+            "ref_mode": "參考取幀",
+            "mask": "遮罩",
+            "src_mode": "目標統計",
+            "scope": "匹配範圍",
+            "feather": "遮罩羽化",
+            "mask_use": "遮罩用途",
+            "detail": "細節回填",
+            "ref_mask": "參考遮罩"
+        },
+        "outputs": {
+            "IMAGE": "影像"
+        }
+    },
+    "QG_ImageScale": {
+        "title": "圖像縮放",
+        "description": "把影像與遮罩一起縮放到目標尺寸：可選依長邊 / 短邊等比例或自訂寬高，支援拉伸、裁切、三種填補（自訂顏色 / 邊框顏色 / 邊緣像素）與總像素等比例，可設插值、貼放方向、執行條件、填補色與整除數。影像和遮罩都可選，至少接一個；只接遮罩時影像輸出黑色佔位圖。輸出寬 / 高可直接接尺寸類參數，參數與 Goohaitools「圖像縮放V2 孤海」逐項對齊，可直接取代原有連線。",
+        "inputs": {
+            "width": "寬度",
+            "height": "高度",
+            "scale_method": "縮放方法",
+            "edge_size": "將邊縮放到",
+            "interpolation": "縮放插值",
+            "scale_mode": "縮放模式",
+            "anchor": "固定方向",
+            "condition": "執行條件",
+            "fill_color": "填滿顏色",
+            "multiple_of": "整除數",
+            "image": "影像",
+            "mask": "遮罩"
+        },
+        "outputs": {
+            "image": "影像",
+            "width": "寬度",
+            "height": "高度",
+            "mask": "遮罩"
+        }
+    },
+    "QG_ImageNormalize": {
+        "title": "圖片標準化",
+        "description": "把圖片縮放到模型認可的標準解析度檔位（Qwen-Image 1K / 2K、SDXL 1K、SD 1.5 512 / 768、Flux 1MP / 2MP），再置中裁到該檔的比例。先依輸入圖的寬高比找出對數距離最近的檔位，再等比縮放到蓋住它並置中裁切：輸出永遠是那個檔位的標準尺寸、不會變形，代價是邊緣會被裁掉一些。同時輸出實際寬高、符合到的比例名稱與該檔位的基準邊長，下游據此判斷裁掉了多少。",
+        "inputs": {
+            "image": "影像",
+            "model": "模型檔位",
+            "resize_method": "縮放方法"
+        },
+        "outputs": {
+            "image": "影像",
+            "width": "寬度",
+            "height": "高度",
+            "matched_ratio": "符合比例",
+            "resolution_value": "基準邊長"
+        }
+    },
+    "QG_ImageOrLatentSize": {
+        "title": "圖像或Latent尺寸",
+        "description": "讀取一張影像 / 遮罩 / Latent 的寬、高與幀數並作為整數輸出（Latent 自動依 8 倍還原），適合驅動與尺寸有關的節點，第三路可直接接批次 / 幀數類參數。遮罩的幾種常見形狀都認：三維 (B,H,W)、四維 (B,1,H,W)、二維 (H,W)，幀數取 batch 維（單張以 1 計）。沒接線時三路都給 0；接了但讀不出寬高（例如一維張量、字串）會直接報錯並說明取得了什麼，不再靜默給 0。",
+        "inputs": {
+            "input": "輸入"
+        },
+        "outputs": {
+            "WIDTH": "寬",
+            "HEIGHT": "高大",
+            "COUNT": "幀數"
+        }
+    },
+    "QG_RatioResolution": {
+        "title": "比例與解析度",
+        "description": "依「比例」與「模式」算出一組寬高：固定長邊 / 短邊 / 寬度 / 高度、總像素（百萬像素 × 1024²）或長邊範圍（跟隨已接影像），最後依「倍數取整」就近取整，輸出比例字串與寬度、高度。可選接一張影像：原始比例 / 長邊範圍會讀取它的尺寸。前端依模式顯示或隱藏控件，並在寬度 / 高度輸出口旁即時預覽青色數值，執行後回顯真實結果。演算法與 Goohaitools「比例與解析度」逐項一致，同一組參數兩邊結果相同。",
+        "inputs": {
+            "ratio": "寬高比",
+            "mode": "軌道模式",
+            "fixed_edge": "固定邊像素",
+            "megapixels": "百萬像素",
+            "long_edge_min": "長邊最小",
+            "long_edge_max": "長邊最大",
+            "custom_width": "自訂寬度",
+            "custom_height": "自訂高度",
+            "multiple": "倍數取整",
+            "image": "影像"
+        },
+        "outputs": {
+            "ratio": "寬高比",
+            "width": "寬度",
+            "height": "高度"
+        }
+    },
+    "QG_Seed": {
+        "title": "種子",
+        "description": "種子控制。給下游一根 INT 線，多個取樣器共用同一個數。卡片上：空格子直接輸入種子，「隨機值 / 固定 / Step」決定每次排隊之後種子怎麼變；「新種子」抽一枚並固定，「用上次」把上次真正執行過的種子填回來，▾ 裡是這個節點最近執行過的幾枚。",
+        "inputs": {
+            "seed": "種子"
+        },
+        "outputs": {
+            "SEED": "種子"
+        }
+    },
+    "QG_AddWatermark": {
+        "title": "添加浮水印",
+        "description": "給影像疊一層文字或影像浮水印：文字字型大小依底板高度的百分比，支援不透明度、九宮格位置加百分比偏移、文字顏色、平鋪、旋轉角度與平鋪間距；接入影像浮水印時依浮水印自身尺寸的百分比縮放。字體取自本機系統字體（外掛目錄下自己放 fonts/ 時優先），找不到會回退預設字體。與 Goohaitools「孤海-圖像添加浮水印」逐項對齊，參數可直接互換；batch 只處理第一幀，輸出單幀（與參考一致）。",
+        "inputs": {
+            "image": "影像",
+            "watermark_text": "浮水印文字",
+            "font": "字體",
+            "size_percent": "浮水印大小百分比",
+            "opacity": "浮水印不透明度",
+            "h_position": "水平位置",
+            "v_position": "垂直位置",
+            "x_offset": "X位移百分比",
+            "y_offset": "Y位移百分比",
+            "text_color": "文字顏色",
+            "tile": "浮水印平鋪",
+            "angle": "浮水印角度",
+            "spacing": "浮水印間距",
+            "alpha_output": "輸出透明頻道",
+            "watermark_image": "水印影像"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_ImageGrid": {
+        "title": "九宮格影像併接",
+        "description": "把多張圖併成宮格（最多 16 張）：預設把所有格子統一成第一張的尺寸並在格內等比置中、不裁切；可設格間像素間隙與背景顏色，還能丟掉上游批次節點給未接輸入補的全黑佔位幀。併好的結果直接在節點上預覽。",
+        "inputs": {
+            "images": "影像列表",
+            "match_size": "統一尺寸",
+            "drop_black": "剔除全黑幀",
+            "gap": "格子間隙",
+            "background": "背景顏色"
+        },
+        "outputs": {
+            "IMAGE": "影像"
+        }
+    },
+    "QG_MaskColorize": {
+        "title": "遮罩著色",
+        "description": "把遮罩區域塗成純色：內建六種顏色，或把顏色直接填進 R/G/B 三格（留 -1 表示這一路沿用內建顏色），或從上游接一個 [R, G, B] 三元組（三個數都 ≤1 依 0-1 讀取，否則依 0-255；接了連線就蓋過前兩者）；遮罩依 0.5 閾值硬切，接單張遮罩時會套用到批次的每一幀。適合肉眼檢查遮罩，或在局部重繪前先把一塊區域燒成純色。",
+        "inputs": {
+            "image": "底板",
+            "mask": "遮罩",
+            "color_name": "內建顏色",
+            "color_rgb": "自訂 RGB",
+            "r": "紅 R",
+            "g": "綠 G",
+            "b": "藍 B"
+        },
+        "outputs": {
+            "IMAGE": "影像"
+        }
+    },
+    "QG_MaskConcat": {
+        "title": "遮罩併接",
+        "description": "把兩張遮罩沿橫向或縱向併成一張，輸出標準的 (1, H, W)。開啟「統一尺寸」會把較小的遮罩拉伸到較大遮罩的尺寸；關閉時兩張保持各自尺寸，左對齊放在一張夠大的畫布上，剩餘區域為黑。",
+        "inputs": {
+            "mask1": "遮罩1",
+            "mask2": "遮罩2",
+            "match_size": "統一尺寸",
+            "direction": "併接方向"
+        },
+        "outputs": {
+            "MASK": "遮罩"
+        }
+    },
+    "QG_TextReplace": {
+        "title": "文字替換",
+        "description": "按最多三組「尋找 → 取代」規則逐條改文字，規則 1 → 2 → 3 依序生效。模式選「字面」時按一般字元比對，括號、點號、豎線都不會被當成正規表示式；選「正規」時按正規表示式處理（取代內容可用 \\1 反向參考），寫錯直接報錯。某組尋找留空就整組跳過。",
+        "inputs": {
+            "text": "文字",
+            "mode": "軌道模式",
+            "find1": "尋找 1",
+            "replace1": "取代 1",
+            "find2": "尋找 2",
+            "replace2": "取代 2",
+            "find3": "尋找 3",
+            "replace3": "取代 3"
+        },
+        "outputs": {
+            "text": "字串"
+        }
+    },
+    "QG_TextSplit": {
+        "title": "文字依分隔符號分割",
+        "description": "依分隔符號（可為正規表示式）把文字切成若干段，三個輸出分別給出：全部文字的段落合集、選定那條輸入的完整切分、以及指定的某一段。預設分隔符 <think> 正好用來切掉模型的思考區塊。空的段落會被丟掉；三個索引都從 1 開始，合集索引為 0 表示全部，另兩個為 0 表示不取。",
+        "inputs": {
+            "input_source": "輸入來源",
+            "text": "文字",
+            "delimiter": "分隔符號",
+            "use_regex": "使用正規表示式",
+            "segment_index": "段落序號",
+            "list_index": "清單序號",
+            "total_index": "彙總序號",
+            "texts": "外部文字清單"
+        },
+        "outputs": {
+            "ALL": "全部段落",
+            "LIST": "單條切分",
+            "SEGMENT": "指定段落"
+        }
+    },
+    "QG_TextConcat": {
+        "title": "文字合併",
+        "description": "把兩段文字用分隔符號併起來：text1 + 分隔符號 + text2，不做去空白處理。兩段文字是輸入槽，需從上游連線。",
+        "inputs": {
+            "text1": "文字1",
+            "text2": "文字2",
+            "separator": "分隔符號",
+            "text3": "文字3",
+            "text4": "文字4",
+            "text5": "文字5",
+            "text6": "文字6",
+            "text7": "文字7",
+            "text8": "文字8"
+        },
+        "outputs": {
+            "text": "字串"
+        }
+    },
+    "QG_PromptLine": {
+        "title": "提示詞行",
+        "description": "把多行文字按行拆成清單輸出：每行一條提示詞，STRING（字串清單）與 COMBO（組合清單）兩個輸出口內容相同。「去除空行」過濾空行與純空白行，「起始索引」＋「最大行數」控制從第幾行開始、共取多少行。畫布上的「從 COMBO 連結中獲取值」按鈕可把下游下拉節點的全部選項一鍵填進文字方塊。規格對齊 Easy-Use「提示詞行」，同一組輸入兩邊結果相同。",
+        "inputs": {
+            "prompt": "提示詞",
+            "start_index": "起始時間(秒)",
+            "max_rows": "最大行數",
+            "remove_empty_lines": "去除空行"
+        },
+        "outputs": {
+            "STRING": "字串清單",
+            "COMBO": "組合清單"
+        }
+    },
+    "QG_SizeSelector": {
+        "title": "尺寸選擇器",
+        "description": "依預設或自訂比例算出一組寬高，並直接生成對應的空 Latent：可選長邊縮放、比例覆寫（如 16:9）、百萬像素面積、幀數（大於 0 即影片模型）、寬高對齊倍數，以及 4 / 16 兩種潛在上數。比例與對齊倍數同時生效時依 w=rx·k、h=ry·k 求解，比例保持精確不漂移；輸出的 Latent 會宣告 8 倍下取樣，讓 16 倍下取樣的模型由取樣器自動換算，避免出圖尺寸翻倍。",
+        "inputs": {
+            "preset": "預設尺寸",
+            "batch_size": "批次處理大小",
+            "long_edge": "長邊",
+            "ratio": "寬高比",
+            "frames": "幀數",
+            "factor": "對齊倍數",
+            "latent_channels": "潛在上數",
+            "width": "寬（覆寫）",
+            "height": "高（覆寫）",
+            "mp": "百萬像素",
+            "ratio_custom": "自訂比例"
+        },
+        "outputs": {
+            "LATENT": "Latent",
+            "WIDTH": "寬",
+            "HEIGHT": "高大",
+            "FRAMES": "幀數"
+        }
+    },
+    "QG_EmptyLatentResolution": {
+        "title": "空 Latent 解析度",
+        "inputs": {
+            "aspect_ratio": "寬高比",
+            "megapixels": "百萬像素",
+            "batch_size": "批次大小",
+            "multiple": "對齊倍數",
+            "preview": "解析度預覽"
+        },
+        "outputs": {
+            "latent": "Latent",
+            "width": "寬",
+            "height": "高大"
+        },
+        "description": "依寬高比和百萬像素算出寬高，直接生成可以取樣的空 Latent，並同時給出最終像素寬高。尺寸演算法與官方的解析度選擇器一致，latent 結構與官方的空 Latent 一致，所以把原來那兩個節點換成這一個，出圖結果不會變。拖曳寬高比或百萬像素時，節點上的預覽框會即時畫出結果形狀。"
+    },
+    "QG_ImageCompare": {
+        "title": "影像對比",
+        "description": "一塊面板同時看 A 和 B：在畫面上滑動，「滑動」模式下豎線跟著指標走，左邊 A、右邊 B；下面切到 A 或 B 就只看那一張。指標離開後停在結果那張圖上，哪一路是「結果」依連線判斷（B 預設是改完的圖，若 B 反過來餵給做 A 的節點則取 A）。「擦除」用畫筆把上面那張擦掉一塊、露出底下那張，還能把混合圖存成 PNG（可選附圖層 PSD 和遮罩）。兩路輸入都原樣送出，分別叫影像 A 和影像 B，所以這個節點可以夾在流程中間，不影響下游。",
+        "inputs": {
+            "image_a": "影像 A",
+            "image_b": "影像 B",
+            "filename": "檔案名稱"
+        },
+        "outputs": {
+            "image_a": "影像 A",
+            "image_b": "影像 B"
+        },
+        "ui": {
+            "Outputs": "輸出"
+        }
+    },
+    "QG_ExportImage": {
+        "title": "匯出影像",
+        "description": "把影像批次存成 JPEG / PNG / WEBP，品質參數就放在真正決定檔案大小的地方——編碼器。JPEG 可調品質與色度取樣，PNG 保持無損，WEBP 既能調品質又支援透明；帶透明頻道的圖可合成到白底或黑底，不會留下黑邊。檔案名稱與 ComfyUI 原生儲存節點完全一致（ComfyUI_00001_.png，5 位遞增計數，自動跳過已有編號），前綴還支援 %date:yyyyMMdd% / %time:HHmmss% 日期時間與 %INDEX% / %BATCH% 序號範本，預設寫入 ComfyUI 的 output 目錄，也可指定子目錄或絕對路徑。",
+        "ui": {
+            "Export settings": "匯出設定"
+        },
+        "outputs": {
+            "images": "影像"
+        },
+        "inputs": {
+            "images": "影像",
+            "format": "格式",
+            "quality": "品質",
+            "subsampling": "色度取樣",
+            "alpha_mode": "透明度處理",
+            "filename_prefix": "檔案名稱前綴",
+            "save_path": "儲存路徑"
+        }
+    },
+    "QG_LoadImage": {
+        "title": "載入圖片",
+        "description": "從 ComfyUI 的 input 資料夾裡讀一張圖，輸出影像和遮罩。遮罩編輯器畫的結果存在圖片旁邊，讀回來時靠配對的原圖副本把透明頻道還原，所以影像輸出永遠是畫之前那張圖。開「輸出著色圖」就在遮罩區依選定的顏色和不透明度混一層，看一眼就知道畫在哪兒；那個顏色和不透明度由遮罩編輯器存檔時帶回來。",
+        "inputs": {
+            "image": "影像",
+            "keep_alpha": "保留透明頻道",
+            "tint_output": "輸出著色圖",
+            "tint_color": "疊加顏色",
+            "tint_alpha": "疊加透明度",
+            "crop": "裁切區域"
+        },
+        "outputs": {
+            "IMAGE": "影像",
+            "MASK": "遮罩"
+        },
+        "ui": {
+            "Upload": "上傳",
+            "Choose an uploaded image…": "選擇已上傳的圖片…",
+            "Uploaded image": "已上傳的圖片",
+            "Upload an image into ComfyUI's input folder.": "把圖片上傳到 ComfyUI 的 input 資料夾。",
+            "Choose an image to begin": "選一張圖開始",
+            "Loading…": "載入中…",
+            "Could not load this image.": "這張圖沒能讀出來。",
+            "Edit mask": "編輯遮罩",
+            "Paint the mask straight onto this picture.": "直接在這張圖上畫遮罩。",
+            "Mask editor": "遮罩編輯器",
+            "Close": "關閉",
+            "Paint": "暈開",
+            "Erase": "擦除",
+            "Undo": "撤銷",
+            "Redo": "重做",
+            "Clear": "清空",
+            "Invert": "反轉",
+            "Show: colour": "顯示：彩色疊加",
+            "Show: mask": "顯示：僅遮罩",
+            "Show: picture": "顯示：原圖",
+            "Brush size": "筆刷粗細",
+            "Brush soft": "軟硬",
+            "Filled {count} pixels of holes.": "填上了 {count} 個像素的孔洞。",
+            "Saving…": "正在儲存…",
+            "The browser could not make this image.": "瀏覽器沒能做出這張圖。",
+            "Saved as {name}.": "已存為 {name}。",
+            "How wide the brush is, in picture pixels.": "筆刷有多粗，單位是圖上像素。",
+            "How soft the brush edge is: 0 is hard, 100 fades from the middle.": "筆刷邊緣有多軟：0 是硬邊，100 從最中間就開始淡出。",
+            "Paint the mask on. B": "塗上遮罩。快捷鍵 B",
+            "Rub the mask out. E": "擦掉遮罩。快捷鍵 E",
+            "Undo the last stroke. Ctrl+Z": "撤銷最後一筆。Ctrl+Z",
+            "Put the last stroke back. Ctrl+Shift+Z": "重做最後一筆。Ctrl+Shift+Z",
+            "Throw the whole mask away.": "把整張遮罩丟掉。",
+            "Swap what is masked and what is not.": "把遮住的和沒遮住的對調。",
+            "How the mask is drawn over the picture.": "遮罩怎麼畫在圖上，三態迴圈切換。",
+            "Right button or Ctrl does the opposite tool. Alt + right drag resizes. Wheel zooms, Space or middle drag pans.": "按右鍵或 Ctrl 會使用相反的工具。按住 Alt 加右鍵拖曳可調整筆刷。滾輪縮放，空白鍵或中間鍵拖曳移動畫布。",
+            "Drag to paint. [ and ] resize, Shift + [ ] soften. Alt + right drag adjusts. Ctrl+Z undoes. Wheel zooms, Space or middle drag pans.": "拖曳塗繪。[ 和 ] 改粗細，Shift 加 [ ] 改軟硬。按住 Alt 加右鍵拖曳也能調整。Ctrl+Z 撤銷。滾輪縮放，空白鍵或中間鍵拖曳移動畫布。",
+            "Keep alpha channel": "保留透明頻道",
+            "Off: see-through pixels turn white": "關：透明處變白",
+            "Keep four channels instead of compositing over white.": "保留四個頻道，不合成白底",
+            "Auto fill holes": "自動填補孔洞",
+            "Fill the gaps the mask closes all the way round, after every stroke. On by default.": "每一筆抬起來就把遮罩圍住的洞補上。預設開啟。",
+            "Opacity": "不透明度",
+            "How strong the colour overlay is. Also the strength the tinted output uses.": "疊加色有多實在。著色圖用的也是這個強度。",
+            "Off: the picture comes out clean": "關：影像輸出是乾淨原圖",
+            "Overlay colour: white": "疊加顏色：白",
+            "Overlay colour: red": "疊加顏色：紅",
+            "Overlay colour: orange": "疊加顏色：橙",
+            "Overlay colour: yellow": "疊加顏色：黃",
+            "Overlay colour: green": "疊加顏色：綠",
+            "Overlay colour: cyan": "疊加顏色：青",
+            "Overlay colour: blue": "疊加顏色：藍",
+            "Overlay colour: purple": "疊加顏色：紫",
+            "Overlay colour: gray": "疊加顏色：灰",
+            "Write the mask into a new file and use it.": "把遮罩寫進一個新檔案並使用它。",
+            "Frame": "矩形",
+            "Drag out a rectangle, then let go to fill it. M. Shift keeps it square; right button or Ctrl erases a rectangle instead.": "拖出一個矩形，鬆開就填進去。M 切換。按住 Shift 拉正方形；右鍵或 Ctrl 則挖掉一塊矩形。",
+            "Drag out a rectangle and let go to fill it. Shift keeps it square. Right button or Ctrl erases a rectangle. Ctrl+Z undoes.": "拖出矩形，鬆開即填補。按住 Shift 拉正方形。右鍵或 Ctrl 挖掉矩形。Ctrl+Z 撤銷。",
+            "Refresh": "重新整理"
+        }
+    },
+    "QG_FreeMemory": {
+        "title": "釋放顯示記憶體",
+        "description": "任意一根線原樣穿過去，順手把 ComfyUI 快取的模型卸除、把顯示記憶體快取清空。兩段重活之間放一個，讓後一段從空閒顯示記憶體開始執行，而不是一頭撞上爆顯示記憶體。每一步都是盡力而為：核心介面改名或不存在就跳過這一步，線照樣通。跟其他節點一樣，只在輸入變化時才重跑，所以不會把下游的快取打掉。",
+        "inputs": {
+            "value": "數值"
+        },
+        "outputs": {
+            "value": "數值"
+        }
+    },
+    "QG_RemoveBGByMask": {
+        "title": "按遮罩摳圖",
+        "description": "按遮罩摳圖：遮罩內保留原圖，遮罩外挖成透明，適合把 BiRefNet 等節點給出的遮罩變成成品 PNG。可選填掉遮罩內部被前景包圍的洞（不動外部背景）、依內容外接框自動裁切（係數越大留白越多）、給前景加一圈描邊。輸出三路：RGBA 影像（保留透明頻道）、RGB 影像（透明處填成描邊色，方便直接檢視或貼到不透明背景上）、遮罩（裁切後的單頻道遮罩）。一批多張圖統一依所有幀外接框的聯集裁切，保證輸出尺寸一致。",
+        "inputs": {
+            "image": "影像",
+            "mask": "遮罩",
+            "fill_holes": "填洞",
+            "crop_to_mask": "自動裁切",
+            "crop_factor": "裁剪係數",
+            "stroke_width": "描邊寬度",
+            "stroke_color": "描邊顏色"
+        },
+        "outputs": {
+            "rgba": "RGBA 影像",
+            "rgb": "RGB 影像",
+            "mask": "遮罩"
+        }
+    },
+    "QG_MaskBlend": {
+        "title": "遮罩混合運算",
+        "description": "兩張遮罩做混合運算：相加 / 相減 / 相交 / 排除是逐像素的；左右上下取半邊是按兩張遮罩的實際範圍切一刀，只留遮罩 1 的那一半。再按 BBOX 規則把結果的非零外接矩形取代成純白矩形（不是裁切），同時給出矩形的寬和高，可直接接到輸出尺寸上。兩張遮罩尺寸不一致會自動縮放，一批多幀依所有幀的整體範圍計算。",
+        "inputs": {
+            "blend_mode": "混合模式",
+            "bbox": "外接框",
+            "align": "對齊",
+            "mask1": "遮罩1",
+            "mask2": "遮罩2"
+        },
+        "outputs": {
+            "mask": "遮罩",
+            "width": "寬度",
+            "height": "高度"
+        }
+    },
+    "QG_MaskAnalysis": {
+        "title": "遮罩分析",
+        "description": "量出遮罩非零區域的外接矩形，按上 / 下 / 左 / 右四個方向的百分比向外擴展或向內縮小，輸出填滿該矩形的純白遮罩，以及畫布寬高、矩形寬高和矩形中心座標。正數為擴展、負數為縮小（縮小保護與參考節點一致，參數可直接互換）；有效像素依 >=0.5 判定，batch 按所有幀的整體範圍計算。",
+        "inputs": {
+            "mask": "遮罩",
+            "expand_top": "上擴百分比",
+            "expand_bottom": "下擴百分比",
+            "expand_left": "左擴百分比",
+            "expand_right": "右擴百分比"
+        },
+        "outputs": {
+            "mask": "遮罩",
+            "canvas_width": "畫布寬",
+            "canvas_height": "畫布高",
+            "mask_width": "遮罩寬",
+            "mask_height": "遮罩高",
+            "center_x": "遮罩中心 X",
+            "center_y": "遮罩中心 Y"
+        }
+    },
+    "QG_MaskDetect": {
+        "title": "遮罩偵測",
+        "description": "判斷遮罩裡是否存在足夠面積的有效區域：有效像素依嚴格大於 0.5 判定，統計有效像素佔整個遮罩（含所有幀）的百分比，達到「過濾最小值」就輸出 True。過濾最小值填 0 時跳過面積判斷，只要有一個有效像素即為 True；全黑遮罩恆為 False。判斷與「孤海遮罩偵測」逐項一致，參數可直接互換，可用來給分支 / 開關類節點當條件。與「存在判斷」不重複：那個問的是「有沒有值抵達」（任何類型都收，遮罩最大值低於 0.02 也算空），這個問的是「遮罩夠不夠大」（只收遮罩，閾值固定 0.5 加可調百分比）。",
+        "inputs": {
+            "mask": "遮罩",
+            "min_ratio": "過濾最小值"
+        },
+        "outputs": {
+            "has_mask": "是否存在遮罩"
+        }
+    },
+    "QG_MaskRefine": {
+        "title": "遮罩精修",
+        "description": "按固定順序把遮罩修一遍：先擴縮（依整像素放大或縮小），再補洞（全補，或只補到 max_hole_size 那麼大的），然後平滑（把鋸齒化掉但不加羽化），接著高斯羽化，再用導向圖做邊緣精修（導向濾波或 alpha matting），最後用黑白場做色階、把灰霧抹掉。輸出修好的遮罩和它的反相。",
+        "inputs": {
+            "mask": "遮罩",
+            "expand": "擴縮",
+            "blur": "羽化",
+            "fill_holes": "補洞",
+            "smooth": "平滑度",
+            "black_point": "黑場",
+            "white_point": "白場",
+            "edge_refine": "邊緣精修",
+            "preview": "預覽",
+            "guide_image": "導向圖",
+            "max_hole_size": "最大補洞",
+            "feather_mode": "羽化方式",
+            "inner_feather": "向內羽化",
+            "outer_feather": "向外羽化"
+        },
+        "outputs": {
+            "mask": "遮罩",
+            "mask_inverted": "反相遮罩"
+        }
+    },
+    "QG_MaskCrop": {
+        "title": "遮罩裁切",
+        "description": "按畫好的遮罩把主體裁出來，四周留出可調的餘量，並整齊為取樣器能接受的尺寸。pad_* 是遮罩最短邊的倍數：1.4 表示那一側多留 40%，1.0 緊貼邊緣。size_mode 選 native 保持合成後的尺寸，square 補成正方形，custom 依 custom_width × custom_height 取景（有一邊填 0 就由另一邊和合成比例推出來）。multiple 把結果無條件進位到它的整數倍，8 能讓 latent 尺寸合法。裁到畫面外的部分用它自己的邊緣顏色填上。把 seam 接到「裁切回復」就能把處理過的裁切圖貼回原位。",
+        "inputs": {
+            "image": "影像",
+            "mask": "遮罩",
+            "size_mode": "尺寸模式",
+            "custom_width": "自訂寬",
+            "custom_height": "自訂高",
+            "multiple": "倍數取整",
+            "pad_top": "上擴展",
+            "pad_right": "右擴展",
+            "pad_bottom": "下擴展",
+            "pad_left": "左擴展",
+            "fill_holes": "遮罩補洞",
+            "fill": "填滿方式"
+        },
+        "outputs": {
+            "seam": "接縫",
+            "image": "裁切影像",
+            "mask": "裁切遮罩"
+        }
+    },
+    "QG_CropRestore": {
+        "title": "裁切回復",
+        "description": "把處理過的裁切圖貼回「遮罩裁切」取景的位置。裁切圖先縮回裁切矩形的尺寸，再透過遮罩混合到原圖上，所以遮罩以外的像素與原件逐像素相同。expand 在貼之前把遮罩放大幾像素（重繪的接縫通常這麼蓋），feather 讓這條邊過渡，colour_match 把裁切圖的整體顏色對齊到原圖，去掉放大再縮回來留下的明度漂移。只有落在畫面內的那部分會被寫回，超出畫面的裁切餘量留在外面。",
+        "inputs": {
+            "seam": "接縫",
+            "image": "影像",
+            "expand": "遮罩擴張",
+            "feather": "羽化",
+            "colour_match": "色彩對齊",
+            "mask": "裁切遮罩",
+            "background": "背景影像"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_MaskAlign": {
+        "title": "遮罩對齊",
+        "description": "把畫好的區域平移，與參考遮罩對齊；沒接參考就對齊到畫布。兩個軸各自選錨點：center 把主體置中放進參考裡，left/top 讓兩條近邊貼齊，right/bottom 讓兩條遠邊對齊，none 不動這個軸。output 選 aligned 搬動遮罩本身（軟邊一起搬），選 bbox 畫一個蓋住落點的實心矩形，union_bbox 再把參考的框也框進去。整批只用一個位移，影片的幀才不會各自漂移。",
+        "inputs": {
+            "mask": "遮罩",
+            "align_x": "水平對齊",
+            "align_y": "垂直對齊",
+            "output": "輸出",
+            "union_bbox": "合併外接框",
+            "reference": "參考遮罩"
+        },
+        "outputs": {
+            "mask": "遮罩"
+        }
+    },
+    "QG_CropForInpaint": {
+        "title": "局部重繪裁剪",
+        "description": "重繪專用的裁切：按畫好的遮罩裁出區域，四周留出上下文，縮放到取樣器接受的尺寸，並產出一份縫合資料交給「重繪縫合」無縫貼回。context_factor 依倍數把遮罩的包圍盒向四周放大，讓模型看得到周邊；context_pixels 在它之後再加一圈固定像素。blend_pixels 只羽化貼回的那條邊，真要改變重繪範圍用 mask_grow 和 mask_blur。target_megapixels 或顯式的 target_width / target_height 把裁切圖縮放到目標面積；extend_left / right / up / down 直接擴大畫幅，這一對節點就是靠它做擴圖。遮罩是空的就選整張畫面，貼回來原樣不動。跟「遮罩裁切」的分工：那一套是純幾何、由「裁切回復」硬貼回，不看顏色；這個保留接縫要用的資料——色調匹配、邊緣光暈修復，以及沿畫面自身邊緣的漸變銜接。",
+        "inputs": {
+            "image": "影像",
+            "mask": "遮罩",
+            "context_factor": "上下文倍數",
+            "blend_pixels": "貼邊羽化",
+            "output_multiple": "尺寸對齊",
+            "target_width": "目標寬",
+            "target_height": "目標高",
+            "mask_grow": "遮罩擴縮",
+            "mask_blur": "遮罩羽化",
+            "invert_mask": "反相遮罩",
+            "context_pixels": "額外上下文",
+            "target_megapixels": "目標面積",
+            "rescale_algorithm": "縮放方法",
+            "extend_left": "向左擴",
+            "extend_right": "向右擴",
+            "extend_up": "向上擴",
+            "extend_down": "向下擴",
+            "keep_inside": "不越界"
+        },
+        "outputs": {
+            "image": "裁切影像",
+            "mask": "取樣遮罩",
+            "stitcher": "縫合資料"
+        }
+    },
+    "QG_StitchInpaint": {
+        "title": "重繪縫合",
+        "description": "把重繪過的裁切圖貼回它原來那塊畫面。縫合資料來自「重繪裁切」，擴圖時也可接「裁切 + 旋轉 + 補邊」。接縫方式選「經典貼回」就依縫合資料裡記錄的羽化遮罩混合，舊工作流程一直是這麼做的；選「融入畫面」會把模型的畫面從你的畫面內側一點處開始漸變過渡，擴圖、正轉或斜轉都更自然。新區域看起來偏亮、偏暗或偏暖就調「色調匹配」。羽化接縫留下一圈暗邊或亮邊時開啟「邊緣光暈修復」，它需要 pymatting 這個可選套件。縫合沒碰到的像素與原始畫面逐位相同——它們從不經過縮放。「混合遮罩」標出的正是縫合改動的範圍，可直接接到色調匹配或合成節點上。",
+        "inputs": {
+            "stitcher": "縫合資料",
+            "inpainted": "修復影像",
+            "fix_edge_halo": "邊緣光暈修復",
+            "color_match": "色調匹配",
+            "seam": "接縫方式",
+            "paste_onto": "貼回位置",
+            "follow_changes": "跟隨變化",
+            "seamless_edges": "無縫邊緣"
+        },
+        "outputs": {
+            "image": "影像",
+            "blend_mask": "混合遮罩"
+        }
+    },
+    "QG_StepPreview": {
+        "title": "取樣預覽",
+        "description": "讓這個工作流程的取樣過程顯示中間步驟預覽，不必改動啟動參數，也不影響伺服器上其他工作流程。放在畫布任意位置即可，不需要連線。預覽方式有三檔：快速（Latent2RGB 直接對應，不載入任何模型）、清晰（TAESD 解碼，接近真實畫面，需要 vae_approx 裡有 taesd 模型）、關閉（連全域已開啟的預覽也一起關閉）。真正的預覽由 ComfyUI 的取樣器發出，工作流程跑完自動復位。勾選「隱藏取樣器縮圖」後，畫面只在節點面板裡出現，取樣器節點上不再顯示 —— 那只是顯示層的事，伺服器開銷照舊。",
+        "inputs": {
+            "method": "預覽方式",
+            "max_size": "最大邊長",
+            "hide_sampler": "隱藏取樣器縮圖"
+        }
+    },
+    "_QG_Shared": {
+        "ui": {
+            "QG color": "QG 配色",
+            "Recolor every QG node": "把所有 QG 節點重新上色為目前配色",
+            "feather": "遮罩羽化",
+            "megapixels": "百萬像素",
+            "width": "寬度",
+            "mode": "軌道模式"
+        }
+    },
+    "QG_OutpaintBoard": {
+        "title": "擴圖畫板（視覺化）",
+        "description": "把畫板向外擴，同時給出「該補畫哪裡」的遮罩。在面板上拖四個邊、或點邊框外的位置，那一側就吸附到滑鼠處 —— 擴出來的尺寸和遮罩同步更新。來源圖像素是複製進去的，絕不重新取樣，圖仍釘在原位。遮罩裡補邊為 1.0，原圖區沿用輸入遮罩（沒接就是 0）。三條尺寸規則依序生效：單位換算 → 長邊上限（只削補邊、不動影像）→ 整除數（寬高無條件進位，差額補在右邊和下邊）。",
+        "inputs": {
+            "image": "影像",
+            "unit": "單位",
+            "left": "左側補邊",
+            "right": "右側補邊",
+            "top": "頂部補邊",
+            "bottom": "底部補邊",
+            "max_output_side": "最大輸出長邊",
+            "divisible_by": "整除數",
+            "pad_color": "外補顏色",
+            "mask": "遮罩"
+        },
+        "widgets": {
+            "image": "影像",
+            "unit": "單位",
+            "left": "左側補邊",
+            "right": "右側補邊",
+            "top": "頂部補邊",
+            "bottom": "底部補邊",
+            "max_output_side": "最大輸出長邊",
+            "divisible_by": "整除數",
+            "pad_color": "外補顏色"
+        },
+        "outputs": {
+            "image": "影像",
+            "mask": "遮罩",
+            "has_padding": "外補是否存在"
+        }
+    },
+    "QG_DualMath": {
+        "title": "雙式數學運算",
+        "description": "兩列表達式共用 a、b、c、d、f 五個變數，各自輸出一路小數和一路整數。表達式留空得 0。求值走白名單，屬性存取與任意程式碼都會被拒絕。",
+        "inputs": {
+            "expr1": "表達式 1",
+            "expr2": "表達式 2",
+            "a": "變數 a",
+            "b": "變數 b",
+            "c": "變數 c",
+            "d": "變數 d",
+            "f": "變數 f",
+            "g": "變數 g",
+            "h": "變數 h",
+            "i": "變數 i",
+            "j": "變數 j",
+            "k": "變數 k",
+            "l": "變數 l",
+            "m": "變數 m",
+            "n": "變數 n",
+            "o": "變數 o",
+            "p": "變數 p",
+            "q": "變數 q",
+            "r": "變數 r",
+            "s": "變數 s",
+            "t": "變數 t",
+            "u": "變數 u",
+            "v": "變數 v",
+            "w": "變數 w",
+            "x": "變數 x",
+            "y": "變數 y",
+            "z": "變數 z"
+        },
+        "outputs": {
+            "float_1": "小數 1",
+            "int_1": "整數 1",
+            "float_2": "小數 2",
+            "int_2": "整數 2"
+        }
+    },
+    "QG_LongShortSide": {
+        "title": "長短邊",
+        "description": "量一張圖的長邊、短邊和寬高比。接了影像就依影像尺寸計算；沒接影像就用兩個整數輸入。只給一邊時兩邊同值、比值給 0。",
+        "inputs": {
+            "image": "影像",
+            "width": "寬度",
+            "height": "高度"
+        },
+        "outputs": {
+            "long_side": "長邊",
+            "short_side": "短邊",
+            "ratio": "比值"
+        }
+    },
+    "QG_LoraSwitchStack": {
+        "title": "QG LoRA 堆",
+        "description": "一疊 LoRA，每一列的開關都能從圖上接線控制。",
+        "inputs": {
+            "model": "模型名稱",
+            "rows_data": "列資料",
+            "clip": "CLIP",
+            "on_1": "列 1 開關",
+            "on_2": "列 2 開關",
+            "on_3": "列 3 開關",
+            "on_4": "列 4 開關",
+            "on_5": "列 5 開關",
+            "on_6": "列 6 開關",
+            "on_7": "列 7 開關",
+            "on_8": "列 8 開關",
+            "trigger_separator": "觸發詞分隔符",
+            "on_missing": "檔案缺失時",
+            "on_9": "第 9 列開關",
+            "on_10": "第 10 列開關",
+            "on_11": "第 11 列開關",
+            "on_12": "第 12 列開關",
+            "on_13": "第 13 列開關",
+            "on_14": "第 14 列開關",
+            "on_15": "第 15 列開關",
+            "on_16": "第 16 列開關",
+            "on_17": "第 17 列開關",
+            "on_18": "第 18 列開關",
+            "on_19": "第 19 列開關",
+            "on_20": "第 20 列開關",
+            "on_21": "第 21 列開關",
+            "on_22": "第 22 列開關",
+            "on_23": "第 23 列開關",
+            "on_24": "第 24 列開關",
+            "strength_1": "第 1 列強度",
+            "strength_2": "第 2 列強度",
+            "strength_3": "第 3 列強度",
+            "strength_4": "第 4 列強度",
+            "strength_5": "第 5 列強度",
+            "strength_6": "第 6 列強度",
+            "strength_7": "第 7 列強度",
+            "strength_8": "第 8 列強度",
+            "strength_9": "第 9 列強度",
+            "strength_10": "第 10 列強度",
+            "strength_11": "第 11 列強度",
+            "strength_12": "第 12 列強度",
+            "strength_13": "第 13 列強度",
+            "strength_14": "第 14 列強度",
+            "strength_15": "第 15 列強度",
+            "strength_16": "第 16 列強度",
+            "strength_17": "第 17 列強度",
+            "strength_18": "第 18 列強度",
+            "strength_19": "第 19 列強度",
+            "strength_20": "第 20 列強度",
+            "strength_21": "第 21 列強度",
+            "strength_22": "第 22 列強度",
+            "strength_23": "第 23 列強度",
+            "strength_24": "第 24 列強度"
+        },
+        "outputs": {
+            "model": "模型名稱",
+            "clip": "CLIP",
+            "triggers": "觸發詞"
+        }
+    },
+    "QG_ImageFitResize": {
+        "title": "影像適應縮放",
+        "description": "把影像（和可選遮罩）縮放到像素預算 / 指定邊長 / 寬高 / 倍數，依拉伸、適應畫布、裁切或填補處理比例不一致（裁切與填補可選錨點方向），輸出縮放圖、遮罩與最終寬高。",
+        "inputs": {
+            "image": "影像",
+            "target_mode": "目標",
+            "megapixels": "像素預算",
+            "edge_length": "邊長",
+            "width": "寬度",
+            "height": "高度",
+            "scale_factor": "倍數",
+            "keep_proportion": "適應",
+            "anchor": "錨點",
+            "divisible_by": "整除數",
+            "interpolation": "濾鏡",
+            "fill_color": "填補色",
+            "mask": "遮罩"
+        },
+        "outputs": {
+            "image": "影像",
+            "mask": "遮罩",
+            "width": "寬度",
+            "height": "高度"
+        }
+    },
+    "QG_BatchSplit": {
+        "title": "批次拆分",
+        "description": "依 1 起算的幀號把影像批次切成兩段：1..index 出 a，其餘出 b。兩段都必須留至少一幀。",
+        "inputs": {
+            "images": "影像批次",
+            "index": "切分點"
+        },
+        "outputs": {
+            "a": "前段 a",
+            "b": "後段 b"
+        }
+    },
+    "QG_BatchMerge": {
+        "title": "批次合併",
+        "description": "把兩個影像批次合併成一個，a 的幀在前。解析度不一致時依 on_mismatch 決定縮哪邊（雙線性）或報錯；頻道數必須一致。",
+        "inputs": {
+            "a": "批次 A",
+            "b": "批次 B",
+            "on_mismatch": "尺寸不一致"
+        },
+        "outputs": {
+            "images": "合併批次"
+        }
+    },
+    "QG_BatchEveryNth": {
+        "title": "批次抽幀",
+        "description": "從影像批次裡每 n 幀抽一張，先跳過 offset 幀，順序不變。接了 fps 就輸出 fps/nth，讓抽稀後的片段時長不變。",
+        "inputs": {
+            "images": "影像批次",
+            "nth": "間隔",
+            "offset": "跳過",
+            "fps": "幀率"
+        },
+        "outputs": {
+            "images": "保留幀",
+            "fps": "幀率"
+        }
+    },
+    "QG_RealignToSource": {
+        "title": "編輯對位回源",
+        "description": "測出編輯模型加的放大/位移漂移，把編輯影像變回來源影像的框架。可接擴圖縫合器，只返回影像本體區域。",
+        "inputs": {
+            "edited": "編輯影像",
+            "source": "來源影像",
+            "fit": "對齊方式",
+            "empty_fill": "空白條填補",
+            "max_zoom": "縮放上限",
+            "stitcher": "縫合器"
+        },
+        "outputs": {
+            "image": "對齊圖",
+            "empty_mask": "空白條遮罩",
+            "report": "報告"
+        }
+    },
+    "QG_TiledUpscale": {
+        "title": "切塊超解析",
+        "description": "依目標百萬像素把大圖切成模型能逐塊重繪的 tiles，下游取樣器每塊執行一次。附贈原圖一般放大的對照圖與併回所需的縫合器。",
+        "inputs": {
+            "image": "影像",
+            "megapixels": "目標百萬像素",
+            "upscale_model": "超解析模型",
+            "tile_megapixels": "單塊百萬像素",
+            "overlap": "重疊像素",
+            "multiple": "整除數",
+            "max_growth": "重繪上限",
+            "enforce_qwen_tile_limit": "Qwen 單一區塊上限"
+        },
+        "outputs": {
+            "tiles": "切塊",
+            "stitcher": "縫合器",
+            "before": "對照圖",
+            "width": "寬度",
+            "height": "高度",
+            "report": "報告"
+        }
+    },
+    "QG_TiledUpscaleStitch": {
+        "title": "切塊超解析併回",
+        "description": "把取樣器重繪的切塊併回成品圖：重疊區漸變融合，依 LAB 把每塊顏色拉回原圖對應區域。",
+        "inputs": {
+            "tiles": "重繪塊",
+            "stitcher": "縫合器",
+            "keep_colors": "保留原圖顏色",
+            "align": "配準對齊",
+            "color_match": "顏色匹配方式"
+        },
+        "outputs": {
+            "image": "成品圖"
+        }
+    },
+    "QG_ColorImage": {
+        "title": "純色影像",
+        "description": "依指定顏色生成一張純色影像。尺寸有三個來源，優先級由高到低：接了「參考大小」就取那個輸入的寬高；否則選預設檔（如 1024x1024）就用該檔；否則大小選「自訂」時用自訂寬高。顏色寫 #RRGGBB（也收 #RGB），結果是一整張同色的圖，可直接餵任何吃影像的節點。",
+        "inputs": {
+            "size": "大小",
+            "custom_width": "自訂寬度",
+            "custom_height": "自訂高度",
+            "color": "顏色",
+            "size_as": "參考大小"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_ColorMatchPro": {
+        "title": "色彩匹配 Pro",
+        "description": "把參考圖的配色搬到目標圖上，是「色彩匹配」的多合一整合版：九個方法（MKL 線性映射、直方圖匹配、萊因哈德、多元高斯及其串聯、Reinhard Lab 快速版、小波、AdaIN）沿用 Pro 節點的劃分，演算法全部是本外掛已有的純 torch 自寫實作，不依賴 color-matcher/kornia。強度對所有方法生效，0 時原圖直接透傳；可選遮罩只改白色區域並帶高斯羽化；保留明暗只換色相彩度、明暗沿用目標圖；參考圖恆取第一幀；某一幀失敗會回退成原圖而不是丟掉整批；預覽開關把結果顯示在預覽面板。alpha 頻道原樣帶出。",
+        "inputs": {
+            "image_target": "目標影像",
+            "image_ref": "參考影像",
+            "method": "方法",
+            "strength": "強度",
+            "mask": "遮罩",
+            "mask_feather": "遮罩羽化",
+            "keep_luma": "保留明暗",
+            "multithread": "多執行緒",
+            "preview": "預覽"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_ImageMergeMask": {
+        "title": "影像合併（遮罩）",
+        "description": "把覆蓋圖依遮罩疊加到背景圖上：遮罩白的地方取覆蓋圖、黑的地方保留背景圖，中間值做過渡。不透明度控制覆蓋圖在遮罩區裡的顯示強度，0 就完全保留背景圖。遮罩擴展依像素放大（正）或縮小（負）塗抹範圍，模糊半徑羽化遮罩邊緣。開啟「匹配影像大小」時先把覆蓋圖縮放到背景尺寸再合成；關閉時覆蓋圖保持自己的尺寸置中貼入背景，超出右下角的部分裁掉、不壓縮主體。不接遮罩表示整幅都選。整批逐幀處理：單幀的覆蓋圖或遮罩會廣播到背景的每一幀。",
+        "inputs": {
+            "bg_image": "背景影像",
+            "overlay_image": "覆蓋圖",
+            "opacity": "不透明度",
+            "mask_grow": "遮罩擴展",
+            "blur_radius": "模糊半徑",
+            "match_size": "匹配影像大小",
+            "mask": "遮罩",
+            "blend_mode": "混合模式"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_ImageScaleRange": {
+        "title": "影像縮放（範圍）",
+        "description": "把影像和遮罩依範圍限制縮放：選一個「限制模式」決定這個範圍管哪條邊（長邊/短邊/寬度/高度/寬度與高度），圖片超出範圍就等比縮回，比例不變。整除數大於 0 時依它的倍數取整，走 cover 等比放大再置中裁切，主體不會被壓窄，多出來的邊裁掉。影像和遮罩用同一套幾何逐幀處理，同時接時批次要一致；遮罩全黑或沒接時，輸出與結果圖同尺寸的全黑遮罩。只接遮罩時影像輸出為空。",
+        "inputs": {
+            "image": "影像",
+            "mask": "遮罩",
+            "limit_mode": "限制模式",
+            "min_size": "最小尺寸",
+            "max_size": "最長邊",
+            "divisible": "整除數"
+        },
+        "outputs": {
+            "image": "影像",
+            "mask": "遮罩"
+        }
+    },
+    "QG_StringConstant": {
+        "title": "字串常數",
+        "description": "單行字串常數：在節點上寫一段固定文字，輸出為字串。輸入什麼就輸出什麼，不去空白、不改寫。常用來提供固定提示詞、檔案名稱片段或標籤，不必再接一個上游文字節點。",
+        "inputs": {
+            "string": "字串"
+        },
+        "outputs": {
+            "string": "字串"
+        }
+    },
+    "QG_StringConstantMultiline": {
+        "title": "字串常數（多行）",
+        "description": "多行字串常數：多行文字方塊加「去除換行」開關。開關開（預設）時把文字裡所有換行去掉並清除首尾空白，跨行寫的提示詞變成乾淨一行；關掉則把文字原樣輸出。",
+        "inputs": {
+            "string": "字串",
+            "strip_newlines": "去除換行"
+        },
+        "outputs": {
+            "string": "字串"
+        }
+    },
+    "QG_BoolToInt": {
+        "title": "布林轉整數",
+        "description": "把一個布林值變成整數：True 輸出 1，False 輸出 0。",
+        "inputs": {
+            "A": "布林值"
+        },
+        "outputs": {
+            "INT": "整數"
+        }
+    },
+    "QG_StringSelect": {
+        "title": "字串選擇",
+        "description": "從多行文字裡挑出第 N 行；打開「多行」後按 # 分段選。",
+        "inputs": {
+            "strings": "字串",
+            "multiline": "多行",
+            "select": "選擇"
+        },
+        "outputs": {
+            "STRING": "字串"
+        }
+    },
+    "QG_BatchCount": {
+        "title": "批次計數",
+        "description": "數出接進來的批次有多少個，輸出整數。",
+        "inputs": {
+            "batch": "批次"
+        },
+        "outputs": {
+            "INT": "整數"
+        }
+    },
+    "QG_ForLoopStart": {
+        "title": "迴圈開始",
+        "description": "For 迴圈起點：設定總輪數和四個攜帶值，輸出流、索引、值 1～值 4。索引從 0 起。⚠️終點必須接到某個輸出節點，否則整個迴圈不會觸發。總量可填固定數字，也可接另一個節點的輸出（執行時求值）。與「迴圈結束」成對使用，零相依的真正迴圈。",
+        "inputs": {
+            "total": "總量",
+            "value1": "初始值 1",
+            "value2": "初始值 2",
+            "idx": "內部索引",
+            "value3": "初始值 3",
+            "value4": "初始值 4",
+            "mode": "模式",
+            "list": "清單",
+            "cache_iterations": "迭代快取"
+        },
+        "outputs": {
+            "flow": "流",
+            "index": "索引",
+            "value1": "值 1",
+            "value2": "值 2",
+            "value3": "值 3",
+            "value4": "值 4",
+            "is_first": "是否第一輪",
+            "is_last": "是否最後一輪",
+            "list_item": "清單項目"
+        }
+    },
+    "QG_ForLoopEnd": {
+        "title": "循環結束",
+        "description": "For 迴圈終點：接回起點引出的流和四個攜帶值，索引遞增；到達總量後退出並輸出值。⚠️本節點的輸出必須接到一個最終輸出節點（如展示任意／儲存影像）——ComfyUI 從輸出反向排程，不接的話迴圈不會執行、迴圈體只跑一次。與「迴圈開始」成對使用。",
+        "inputs": {
+            "flow": "流",
+            "value1": "值 1",
+            "value2": "值 2",
+            "idx": "內部索引",
+            "value3": "值 3",
+            "value4": "值 4",
+            "terminations": "副作用插槽",
+            "show_progress": "顯示進度"
+        },
+        "outputs": {
+            "value1": "值 1",
+            "value2": "值 2",
+            "value3": "值 3",
+            "value4": "值 4"
+        }
+    },
+    "QG_ColorPicker": {
+        "title": "取色器",
+        "description": "點色塊選一個顏色，輸出正規化的色值和依格式排好的字串。非法色值回退 #213d50，不把髒字串傳給下游。",
+        "inputs": {
+            "color": "顏色",
+            "mode": "輸出格式"
+        },
+        "outputs": {
+            "color_control": "顏色控件",
+            "string": "字串"
+        }
+    },
+    "QG_DualColorPicker": {
+        "title": "雙色取色器",
+        "description": "一個模式下拉加兩個色塊，輸出模式與主色、輔色，兩個顏色都正規化成小寫 #rrggbb。",
+        "inputs": {
+            "mode": "顏色模式",
+            "primary_color": "主色",
+            "secondary_color": "輔色"
+        },
+        "outputs": {
+            "mode": "軌道模式",
+            "primary_color": "主色",
+            "secondary_color": "輔色"
+        }
+    },
+    "QG_ColorConvert": {
+        "title": "顏色轉換",
+        "description": "把 hex / RGB 整數 / HSL 百分比 / 0-1 浮點四種寫法互轉，依目標格式輸出，另出一路正規化 hex。解析失敗回退白色。",
+        "inputs": {
+            "color": "顏色",
+            "format": "輸出格式"
+        },
+        "outputs": {
+            "string": "字串",
+            "color_control": "顏色控件"
+        }
+    },
+    "QG_CustomColor": {
+        "title": "自訂顏色",
+        "description": "依寬高生成純色或漸層畫布。縮放控制漸變推進速度或半徑，顆粒疊加灰階雜訊。",
+        "inputs": {
+            "width": "寬",
+            "height": "高大",
+            "mode": "軌道模式",
+            "color1": "顏色 1",
+            "color2": "顏色 2",
+            "scale": "縮放",
+            "grain": "顆粒"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_DominantColor": {
+        "title": "主色擷取",
+        "description": "統計佔比最大的顏色，輸出大寫 #RRGGBB。先降取樣、剔除黑白邊，再依容差分桶計數，並列時取更亮的。",
+        "inputs": {
+            "image": "影像",
+            "downsample": "降取樣",
+            "tolerance": "容差"
+        },
+        "outputs": {
+            "hex": "主色"
+        }
+    },
+    "QG_ImageBatchBuilder": {
+        "title": "影像批次組合",
+        "description": "最多接 24 張圖合成一個批次，依槽位順序併入，空槽跳過。尺寸不一致時依「尺寸不一致」決定縮放還是報錯。",
+        "inputs": {
+            "image_01": "第 1～24 張",
+            "image_02": "第 1～24 張",
+            "image_03": "第 1～24 張",
+            "image_04": "第 1～24 張",
+            "image_05": "第 1～24 張",
+            "image_06": "第 1～24 張",
+            "image_07": "第 1～24 張",
+            "image_08": "第 1～24 張",
+            "image_09": "第 1～24 張",
+            "image_10": "第 1～24 張",
+            "image_11": "第 1～24 張",
+            "image_12": "第 1～24 張",
+            "image_13": "第 1～24 張",
+            "image_14": "第 1～24 張",
+            "image_15": "第 1～24 張",
+            "image_16": "第 1～24 張",
+            "image_17": "第 1～24 張",
+            "image_18": "第 1～24 張",
+            "image_19": "第 1～24 張",
+            "image_20": "第 1～24 張",
+            "image_21": "第 1～24 張",
+            "image_22": "第 1～24 張",
+            "image_23": "第 1～24 張",
+            "image_24": "第 1～24 張",
+            "resize_mode": "尺寸不一致"
+        },
+        "outputs": {
+            "image": "影像",
+            "count": "張數"
+        }
+    },
+    "QG_ImageComposite": {
+        "title": "影像合成",
+        "description": "把來源影像貼到底板的 (x + offset_x, y + offset_y)，可選遮罩混合。負座標就是裁切，四邊越界統一裁掉，幀數取兩邊較大值。",
+        "inputs": {
+            "destination": "底板",
+            "source": "來源影像",
+            "x": "X",
+            "y": "Y",
+            "offset_x": "X 位移",
+            "offset_y": "Y 位移",
+            "mask": "遮罩"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_MaskOrderFilter": {
+        "title": "遮罩次序篩選",
+        "description": "把遮罩批次依面積、寬高或位置排序分組，依索引篩選、依 IoU 去重，再合併出一張或逐幀輸出。也接受 QG_SEGS 分段輸入。",
+        "inputs": {
+            "priority": "優先規則",
+            "direction": "正逆順序",
+            "start_index": "開始索引",
+            "count": "過濾數量",
+            "group_threshold": "分組閾值",
+            "overlap": "重疊因子",
+            "merge_mask": "合併遮罩",
+            "segs": "分段",
+            "masks": "遮罩"
+        },
+        "outputs": {
+            "segs": "分段",
+            "MASK": "遮罩"
+        }
+    },
+    "QG_ImageMaskPreview": {
+        "title": "影像與遮罩預覽",
+        "description": "給遮罩區域上色，可選在每段中心畫序號。遮罩批次每幀當一個獨立物件，各自上色、各自編號。",
+        "inputs": {
+            "image": "影像",
+            "mask": "遮罩",
+            "mask_opacity": "遮罩不透明度",
+            "mask_color": "遮罩顏色",
+            "show_index": "顯示序號",
+            "index_opacity": "序號不透明度",
+            "index_scale": "序號縮放",
+            "index_ratio": "序號比例",
+            "index_font": "序號字體",
+            "index_color": "序號顏色"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_BatchFrame": {
+        "title": "批次取幀",
+        "description": "依整數索引從影像批次取一幀，並把索引作為字串輸出。負數從尾數；越界可報錯或取模繞回。",
+        "inputs": {
+            "images": "影像批次",
+            "index": "索引",
+            "wrap_index": "索引繞回"
+        },
+        "outputs": {
+            "image": "影像",
+            "index_string": "索引字串"
+        }
+    },
+    "QG_LoadImageFolder": {
+        "title": "載入影像資料夾",
+        "description": "把資料夾裡的圖片讀成批次：手動填路徑、三種縮放、載入上限與起始編號；輸出影像／遮罩／數量／路徑。",
+        "inputs": {
+            "folder": "資料夾",
+            "width": "寬度",
+            "height": "高度",
+            "keep_aspect_ratio": "維持縱橫比",
+            "image_load_cap": "載入上限",
+            "start_index": "起始編號",
+            "include_subfolders": "包括子資料夾"
+        },
+        "outputs": {
+            "image": "影像",
+            "mask": "遮罩",
+            "count": "數量",
+            "image_path": "影像路徑"
+        }
+    },
+    "QG_ImageSmartSharpen": {
+        "title": "影像智慧銳化",
+        "description": "雙邊濾波護邊去雜訊 + 3×3 核銳化，依比率混合；四個參數與常見的智慧銳化工具一致。",
+        "inputs": {
+            "image": "影像",
+            "noise_radius": "雜訊半徑",
+            "preserve_edges": "避開邊緣",
+            "sharpen": "銳化",
+            "ratio": "比率"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_Levels": {
+        "title": "色階",
+        "description": "依頻道調整色階：輸入黑白點 + 灰點 gamma + 輸出黑白點，8 位元量化口徑，與參考實作逐像素一致。",
+        "inputs": {
+            "image": "影像",
+            "channel": "頻道",
+            "black_point": "黑點",
+            "white_point": "白點",
+            "gray_point": "灰點",
+            "output_black_point": "輸出黑點",
+            "output_white_point": "輸出白點"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_ClearCache": {
+        "title": "清理快取",
+        "description": "將任意連線的內容原樣傳遞，並在本輪結束後依開關設定清理執行快取 / 卸載模型，等同於 ComfyUI-Manager 頂部的兩個按鈕。",
+        "inputs": {
+            "value": "任意內容",
+            "clear_cache": "清除快取",
+            "clear_models": "清除模型"
+        },
+        "outputs": {
+            "value": "任意內容"
+        }
+    },
+    "QG_SetAlpha": {
+        "title": "設定 Alpha",
+        "description": "將 Alpha 寫入影像：未連接遮罩時寫入整張影像；連接遮罩時，在遮罩內寫入 Alpha、遮罩外寫入 Outside Alpha，半透明遮罩會產生半透明結果。輸出 RGBA 影像、Alpha 遮罩與 Alpha 值。",
+        "inputs": {
+            "image": "影像",
+            "mask": "遮罩",
+            "outside_alpha": "遮罩外透明度"
+        },
+        "outputs": {
+            "image": "影像",
+            "mask": "遮罩",
+            "alpha": "透明度值"
+        }
+    },
+    "QG_SkinBeauty": {
+        "title": "皮膚美肌",
+        "description": "一次調整八項肌膚處理：磨皮、美白、均勻膚色、豐盈、去斑去痘、去法令紋、去黑眼圈、清晰度提升。自動偵測膚色區域，只修改皮膚；連接遮罩可進一步限定區域，邊緣羽化可調整。無需模型，完全以演算法處理。",
+        "inputs": {
+            "image": "影像",
+            "mask": "遮罩",
+            "smooth": "磨皮",
+            "whiten": "美白",
+            "unify": "均勻膚色",
+            "plump": "豐盈",
+            "blemish": "去斑去痘",
+            "wrinkle": "去法令紋",
+            "dark_circle": "去黑眼圈",
+            "clarity": "清晰度",
+            "feather": "羽化",
+            "auto_refresh": "自動重新整理"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_ColorCalibrator": {
+        "title": "顏色校準器",
+        "description": "比較原圖與 AI 編輯後的影像，自動找出修改區域；修改區域內保留編輯內容，區域外則依原圖進行仿射色彩校正，並壓回對比度。也可直接連接遮罩以略過偵測。輸出校準後的影像、遮罩與修改區域占比。",
+        "inputs": {
+            "image_original": "原圖",
+            "image_edited": "編輯後影像",
+            "mask": "遮罩",
+            "threshold": "差異閾值",
+            "expand": "向外擴張",
+            "open_k": "開運算核心",
+            "close_k": "閉運算核心",
+            "strength": "強度",
+            "outside_mode": "區域外模式",
+            "feather": "羽化"
+        },
+        "outputs": {
+            "image": "影像",
+            "mask": "遮罩",
+            "changed_ratio": "修改占比"
+        }
+    },
+    "QG_ImageToMask": {
+        "title": "影像轉遮罩",
+        "description": "從影像產生遮罩：可使用亮度、R/G/B 單一通道、三個通道的最大值、影像本身的 Alpha，或與目標顏色的距離。以閾值搭配柔邊控制分割，可反相與模糊。",
+        "inputs": {
+            "image": "影像",
+            "source": "來源",
+            "threshold": "閾值",
+            "softness": "柔邊",
+            "tolerance": "容差",
+            "color": "目標顏色",
+            "invert": "反相",
+            "blur": "模糊"
+        },
+        "outputs": {
+            "mask": "遮罩"
+        }
+    },
+    "QG_MaskInvert": {
+        "title": "遮罩反相",
+        "description": "將遮罩的黑白互換，中間值也會對稱翻轉（0.25 變為 0.75）。強度為 0 時原樣傳回，為 1 時完全反相，中間值則在原遮罩與完全反相的遮罩之間插值。",
+        "inputs": {
+            "mask": "遮罩",
+            "strength": "強度"
+        },
+        "outputs": {
+            "mask": "遮罩"
+        }
+    },
+    "QG_ImageBlend": {
+        "title": "影像混合",
+        "description": "將兩張影像逐像素混合：normal、色彩增值、濾色、覆蓋、柔光、強光、變暗、變亮、差值、相加、相減。以不透明度調整效果強弱，可選擇連接遮罩以限定區域。",
+        "inputs": {
+            "background": "背景",
+            "foreground": "前景",
+            "blend_mode": "混合模式",
+            "opacity": "不透明度",
+            "mask": "遮罩",
+            "size_mode": "尺寸對齊"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_ChannelMerge": {
+        "title": "通道合併",
+        "description": "將紅、綠、藍三路影像合成一張影像，可選擇將 Alpha 遮罩寫入第四個通道。未連接的通道以填充值補齊，三通道輸入則取平均值。",
+        "inputs": {
+            "red": "紅",
+            "green": "綠",
+            "blue": "藍",
+            "fill": "填充值",
+            "keep_alpha": "保留透明通道"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_ChannelSplit": {
+        "title": "通道分離",
+        "description": "將影像分離成 R、G、B 三張單通道影像與一路 Alpha 遮罩。1 通道影像的三路輸出值相同，2 通道影像以灰階 + Alpha 解讀，沒有 Alpha 時輸出全白遮罩。",
+        "inputs": {
+            "image": "影像"
+        },
+        "outputs": {
+            "red": "紅",
+            "green": "綠",
+            "blue": "藍"
+        }
+    },
+    "QG_LatentScale": {
+        "title": "Latent 縮放",
+        "description": "不解碼成影像，直接縮放 Latent：可依倍率、指定的像素寬高或長邊縮放。雜訊佈局與種子仍保有意義，其餘 latent 資訊原樣保留。",
+        "inputs": {
+            "mode": "模式",
+            "scale_by": "倍率",
+            "width": "寬",
+            "height": "高",
+            "long_side": "長邊",
+            "upscale_method": "插值",
+            "align_latent": "對齊格數"
+        },
+        "outputs": {
+            "width": "寬",
+            "height": "高"
+        }
+    },
+    "QG_LatentCrop": {
+        "title": "Latent 裁切",
+        "description": "在 Latent 上裁出一塊區域，座標可使用像素或 0~1 比例。超出邊界時可縮回影像範圍內或補上黑邊，不解碼影像。",
+        "inputs": {
+            "width": "寬",
+            "height": "高",
+            "coordinate_mode": "座標單位",
+            "out_of_bounds": "越界處理",
+            "align_latent": "對齊格數"
+        },
+        "outputs": {
+            "width": "寬",
+            "height": "高"
+        }
+    },
+    "QG_TextCondition": {
+        "title": "文字條件判斷",
+        "description": "將文字與關鍵詞比較，輸出布林值給「是否判斷」等節點。支援包含、不包含、完全相同、開頭是、結尾是，以及正規表示式。",
+        "inputs": {
+            "text": "文字",
+            "pattern": "匹配內容",
+            "mode": "判斷方式",
+            "case_sensitive": "區分大小寫",
+            "invert": "反轉結果"
+        },
+        "outputs": {
+            "boolean": "布林"
+        }
+    },
+    "QG_SaveVideo": {
+        "title": "儲存影片",
+        "description": "將影像批次編碼成影片，儲存至 ComfyUI 輸出目錄。支援 MP4/MKV（H.264、MPEG-4）與 WebM（VP9），可調整影格率與畫質。",
+        "inputs": {
+            "images": "影像",
+            "filename_prefix": "檔案名稱前綴",
+            "fps": "影格率",
+            "format": "容器",
+            "codec": "編碼",
+            "crf": "畫質"
+        },
+        "outputs": {
+            "path": "路徑"
+        }
+    },
+    "QG_AspectRatioScale": {
+        "title": "依寬高比縮放",
+        "description": "將影像或遮罩依比例縮放至指定畫布：先選擇寬高比，再選擇要縮放的邊與目標長度，最後選擇等比留邊、等比裁切或直接拉伸。輸出縮放後的影像與遮罩、原始尺寸及最終寬高。",
+        "inputs": {
+            "aspect_ratio": "寬高比",
+            "proportional_width": "比例寬",
+            "proportional_height": "比例高",
+            "fit": "縮放模式",
+            "method": "取樣方法",
+            "round_to_multiple": "倍數取整",
+            "scale_to_side": "縮放至指定邊",
+            "scale_to_length": "縮放至指定長度",
+            "background_color": "背景顏色",
+            "image": "影像",
+            "mask": "遮罩"
+        },
+        "outputs": {
+            "image": "影像",
+            "mask": "遮罩",
+            "original_size": "原始大小",
+            "width": "寬",
+            "height": "高"
+        }
+    },
+    "QG_KandinskyUpscale": {
+        "title": "Kandinsky SR2 超解析度",
+        "description": "Kandinsky ImageSR 2.0 單步生成式超解析度：1 倍原生增強、2/4 倍單次放大、8/16 倍兩階段串接。模型與 VAE 直接從下拉選單選擇，無需獨立載入器。",
+        "inputs": {
+            "image": "影像",
+            "model": "模型",
+            "precision": "精度",
+            "scale_factor": "倍率",
+            "creativity": "創造力",
+            "overlap": "重疊",
+            "tile_batch": "分塊批次量",
+            "decode_mode": "解碼模式",
+            "refine_creativity": "細化創造力",
+            "sharpen_strength": "銳利度保留強度",
+            "sharpen_sigma": "銳利度保留半徑",
+            "color_align": "色彩對齊",
+            "multi_gpu": "雙 GPU 平行處理",
+            "timestep_override": "時間步覆寫"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_KandinskyMaskedDual": {
+        "title": "Kandinsky SR2 遮罩雙創造力",
+        "description": "Kandinsky ImageSR 2.0 遮罩雙創造力超解析度：遮罩內以低創造力忠實重建，遮罩外以高創造力補充細節，邊界以羽化融合。模型與 VAE 直接從下拉選單選擇。",
+        "inputs": {
+            "image": "影像",
+            "mask": "遮罩",
+            "model": "模型",
+            "precision": "精度",
+            "scale_factor": "倍率",
+            "base_creativity": "基礎創造力",
+            "protect_creativity": "保護區創造力",
+            "feather": "羽化",
+            "overlap": "重疊",
+            "tile_batch": "分塊批次量",
+            "timestep_override": "時間步覆寫"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_BackgroundRemove": {
+        "title": "一鍵去背",
+        "description": "以單一節點移除背景：從下拉選單選擇模型，直接輸出前景遮罩與帶透明通道的影像。沿用 ComfyUI 核心介面，僅列出目前核心可辨識的權重。",
+        "inputs": {
+            "image": "影像",
+            "model": "模型",
+            "resolution": "解析度"
+        },
+        "outputs": {
+            "rgba": "透明影像",
+            "mask": "遮罩"
+        }
+    },
+    "QG_IdeogramMagicPrompt": {
+        "title": "Ideogram 魔法提示詞",
+        "description": "以一個節點完成 Ideogram 4.6 的 magic prompt：內部將所選 LoRA 以固定強度疊加至文字編碼器（只修改 CLIP，不改動模型），再將短提示詞擴寫成 Ideogram 4.6 可直接讀取的精簡 JSON caption。未連接影像時採用文生圖的兩段式擴寫；連接影像時則依參考圖比例產生編輯指令。",
+        "inputs": {
+            "clip": "文字編碼器",
+            "lora_name": "LoRA 權重",
+            "prompt": "提示詞",
+            "width": "寬度",
+            "height": "高度",
+            "seed": "種子",
+            "max_length": "最大長度",
+            "temperature": "溫度",
+            "images": "參考圖"
+        }
+    },
+    "QG_ColorMatchExact": {
+        "title": "顏色匹配（精確）",
+        "description": "精確顏色匹配：當參考圖與目標圖是同一主體，只是更換了顏色或光線時，將參考圖的顏色幾乎逐像素還原至目標圖，同時保留目標圖的紋理、邊緣與明暗層次。不同於全域統計式的顏色匹配，此方法先以多尺度光流將參考圖微幅對齊至目標圖（局部修改會由穩健仿射估計視為離群點並剔除，對齊失敗時會自動略過），再在每個像素的鄰域內求出目標通道至參考通道的 3×3 線性顏色映射，得到隨位置平滑變化的顏色變換場，逐像素套用至原圖。遮罩僅讓白色區域生效，邊緣以高斯羽化處理，且統計時排除遮罩外的像素。強度控制結果的混入比例，已對齊的影像可關閉對齊以節省時間。全程以 float 累加，無需第三方顏色函式庫，也不依賴 ComfyUI 私有模組。",
+        "inputs": {
+            "image": "影像",
+            "reference": "參考影像",
+            "mask": "遮罩",
+            "reference_mask": "參考遮罩",
+            "strength": "強度",
+            "align": "對齊參考圖",
+            "feather": "遮罩羽化",
+            "enabled": "執行"
+        },
+        "outputs": {
+            "IMAGE": "影像"
+        }
+    },
+    "QG_ResizeImageMask": {
+        "title": "調整影像/遮罩大小",
+        "description": "以十種方式調整影像或遮罩的大小，行為等同於 ComfyUI 內建的「調整影像/遮罩大小」節點：指定寬高、依倍數、依長邊/短邊、僅寬/僅高、總像素、匹配另一張輸入影像的尺寸、整除（裁切或拉伸）。影像（NHWC）與遮罩（NHW）雙類型隨輸入而定——接入什麼就輸出什麼；置中裁切可保持寬高比，插值可選 area/lanczos 等。重新取樣呼叫與內建節點相同的底層函式，達到像素級一致。下拉選單的值沿用內建的英文文字字串，可直接替換原節點的連線。",
+        "inputs": {
+            "input": "輸入",
+            "resize_type": "縮放方式",
+            "scale_method": "插值方式"
+        },
+        "outputs": {
+            "resized": "結果"
+        }
+    },
+    "QG_LayoutBox": {
+        "title": "佈局框（畫板）",
+        "inputs": {
+            "background": "背景圖",
+            "bboxes": "參考框",
+            "width": "畫布寬",
+            "height": "畫布高",
+            "layout": "佈局資料",
+            "model": "目標模型",
+            "prompt": "整體提示詞",
+            "character_boxes": "角色框",
+            "background_desc": "背景描述",
+            "aesthetics": "美學",
+            "lighting": "光照",
+            "medium": "媒介"
+        },
+        "widgets": {
+            "width": "畫布寬",
+            "height": "畫布高",
+            "layout": "佈局資料",
+            "model": "目標模型",
+            "prompt": "整體提示詞",
+            "character_boxes": "角色框",
+            "background_desc": "背景描述",
+            "aesthetics": "美學",
+            "lighting": "光照",
+            "medium": "媒介"
+        },
+        "outputs": {
+            "preview": "預覽圖",
+            "bboxes": "像素框",
+            "mask": "遮罩",
+            "h3_prompt": "主提示詞"
+        },
+        "description": "在畫板或背景圖上拖曳繪製框，並為每個框撰寫說明或影像上的文字。一次輸出四項：預覽圖、像素框、遮罩、主提示詞。內建四種目標模型格式（MiniMax H3 / FLUX3 / MOSS / Ideogram 4.6），整體描述會自動由各框的描述合成；經典前端與 Nodes 2.0 均可使用。"
+    }
+}

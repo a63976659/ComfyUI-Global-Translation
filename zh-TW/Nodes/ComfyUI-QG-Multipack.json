@@ -1,0 +1,599 @@
+{
+    "QG_Translate": {
+        "title": "LLM 翻譯",
+        "description": "呼叫大型模型 API 進行翻譯，支援 DeepSeek、Kimi、通義千問（Qwen）、智譜 GLM、SiliconFlow、OpenRouter、本機 Ollama 等所有 OpenAI 相容介面。服務商（位址 / 模型 / Key）統位在「設定 → QG 工具」中配置，可以儲存多筆，節點上只選名稱；Key 存放在本機 ComfyUI/user 目錄，外掛目錄與工作流程都不含金鑰。翻譯失敗時預設把原文傳下去、不阻擋生成影像（可改為錯誤終止）。同一句話有快取，重複執行不會重複扣費。英文為預設輸出語言，因為 SAM 3 等偵測模型只辨識英文。",
+        "widgets": {
+            "text": "文字",
+            "provider": "服務商",
+            "to_lang": "輸出語言",
+            "from_lang": "來源語言",
+            "api_url": "介面位址",
+            "model": "模型名稱",
+            "api_key": "API 金鑰",
+            "if_fail": "翻譯失敗時",
+            "The text to translate. Type it here or wire a text output in (right-click the field to convert it to an input).": "要翻譯的文字。直接在這裡輸入，或把上游文字接到這個端口上（右鍵欄位可轉換為輸入端口）。",
+            "Which service to call. A plain name uses that provider's default model; an entry like 'DeepSeek/deepseek-reasoner' picks one specific model. The list is the built-in vendors plus every provider you saved in the settings panel; all of them speak the OpenAI chat format.": "要呼叫哪一個服務商。清單 = 內建廠商 + 你在「設定 → QG 工具」裡新增的項目；只填服務商名稱就用它的預設模型，寫成「服務商/模型」可指定某個模型。位址、模型、Key 都跟著設定面板那筆配置走。",
+            "The language to translate into. English is the default because detection models like SAM 3 read English.": "翻譯成哪種語言。預設為英文——SAM 3 這類偵測模型只辨識英文。",
+            "The language the text is in. auto lets the model tell for itself; pin it when the text is short and ambiguous.": "原文是哪種語言。auto 讓模型自行判斷；原文很短且有歧義時建議指定。",
+            "The chat/completions address. Empty uses the picked provider's own address; filled, it overrides - this is the custom door to any other vendor.": "已移到系統設定，一般不必填寫。舊工作流程裡若仍留有數值，會優先生效。",
+            "The model name on that service. Empty uses the picked provider's default.": "已移到系統設定，一般不必填寫。舊工作流程裡若仍留有數值，會優先生效。",
+            "Leave empty and put the key in config.json under ComfyUI/user/ComfyUI-QG-Multipack/ (set it in the settings panel). What you type here is NOT saved into the workflow JSON - it only lasts for this session, so a file you share never carries a secret. Local Ollama needs no key.": "已移到系統設定，一般不必填寫。Key 存放在 ComfyUI/user/ComfyUI-QG-Multipack/config.json，外掛目錄與工作流程都不含金鑰。這裡填寫的內容只在本次工作階段有效，不會寫進工作流程。",
+            "When the API cannot be reached or refuses. Output original: the run goes on with the text as it is. Stop the run: the workflow stops here with the vendor's message.": "API 連不上或遭拒絕時怎麼辦。輸出原文：繼續執行，文字原樣傳下去。終止執行：工作流程在此停止並給出服務商的錯誤訊息。"
+        },
+        "outputs": {
+            "text": "文字"
+        },
+        "inputs": {
+            "text": "文字",
+            "provider": "服務商",
+            "to_lang": "輸出語言",
+            "from_lang": "來源語言",
+            "api_url": "介面位址",
+            "model": "模型名稱",
+            "api_key": "API 金鑰",
+            "if_fail": "翻譯失敗時"
+        }
+    },
+    "QG_PromptTranslate": {
+        "title": "提示詞翻譯",
+        "description": "把中文提示詞翻成英文（或其他輸出語言）後直接送入文字編碼器。原文從左側輸入端口進來，節點上不顯示文字方塊——提示詞通常由上游節點產生。翻譯服務 = 兩條百度通道 + 設定面板中配妥的全部 OpenAI 相容服務商：百度只要一對 appid 與金鑰（按字元計費，有免費額度）；「百度翻譯（大型模型）」翻提示詞更準，會保持逗號片語結構與括號權重，未開通時自動回退到一般百度通道。來源語言自動判斷（含中文算中文、純 ASCII 算英文），輸出語言與來源語言相同時直接跳過、不發出請求。翻譯失敗時在控制台印出一行警告並把原文傳下去，不中斷工作流程。同一段文字有快取，重複執行不會重複扣費。",
+        "inputs": {
+            "source_text": "原文",
+            "target_language": "輸出語言",
+            "translate_service": "翻譯服務",
+            "auto_unload": "自動釋放顯示記憶體",
+            "seed": "隨機種子"
+        },
+        "widgets": {
+            "source_text": "原文",
+            "target_language": "輸出語言",
+            "translate_service": "翻譯服務",
+            "auto_unload": "自動釋放顯示記憶體",
+            "seed": "隨機種子"
+        },
+        "outputs": {
+            "translated_text": "提示詞輸出"
+        }
+    },
+    "QG_ImageToPrompt": {
+        "title": "影像反推提示詞",
+        "description": "給一張圖片，用視覺模型反推成能重現它的提示詞。規則在「設定 → QG 工具 → 提示詞規則」中管理（可增刪改、也能修改預設項），決定輸出形態：像素級描述輸出 200~400 字長段落，Tag 標籤流輸出 30~60 個帶權重的逗號標籤，自然語言短描述輸出 60~90 詞英文段落（送入 SDXL / Flux），影像編輯指令配合 user prompt 輸出單條編輯指令，影片動態提示詞輸出首幀描述加動作。視覺服務依「服務商/模型」選擇，位址與 Key 取自「設定 → QG 工具 → API 服務商」，工作流程檔內不留金鑰；一個服務商可配置多個模型，下拉選單會逐個列出。圖片先壓到長邊 1024 再送出，batch 逐幀獨立反推、合併文字用 --- 分隔、另一個輸出端口提供逐幀清單。執行時節點下方會即時顯示已收到的文字，不必乾等。服務商不認某個參數時自動降階重試，思考鏈在請求與輸出兩端各關閉一次。",
+        "inputs": {
+            "image": "影像",
+            "rule": "規則預設",
+            "custom_rule": "自訂規則",
+            "custom_rule_content": "自訂規則內容",
+            "user_prompt": "附加要求",
+            "vlm_service": "視覺服務",
+            "auto_unload": "自動釋放顯示記憶體",
+            "seed": "隨機種子"
+        },
+        "widgets": {
+            "rule": "規則預設",
+            "custom_rule": "自訂規則",
+            "custom_rule_content": "自訂規則內容",
+            "user_prompt": "附加要求",
+            "vlm_service": "視覺服務",
+            "auto_unload": "自動釋放顯示記憶體",
+            "seed": "隨機種子"
+        }
+    },
+    "QG_PromptOptimize": {
+        "title": "提示詞優化",
+        "description": "一段粗糙的提示詞進去，一段能直接出圖的出來。規則在「設定 → QG 工具 → 提示詞規則」的「提示詞優化規則」頁管理：擴寫-通用在不換題材的前提下補上主體、服裝、構圖、環境、光線、畫質；潤色-精煉只做去重與調序、不加新元素；擴寫-細節質感專攻材質與光影的微觀描寫；改寫-英文輸出逗號片語，送入 SDXL / Flux。原文寫進文字方塊，或接上游的文字輸出（兩路會合在一起）；執行時節點下方即時顯示模型已經吐出來的字。括號權重 (word:1.2)、[word]、LoRA 標籤 <lora:name:0.8> 會原樣保留——規則裡寫明，輸出端再兜一層。LLM 服務依「服務商」或「服務商/模型」選擇，位址與 Key 取自「設定 → QG 工具 → API 服務商」，工作流程檔內不留金鑰。純文字任務，任何對話模型都能跑；失敗直接報錯、不原樣輸出，免得下游以為優化已生效。",
+        "inputs": {
+            "extra_text": "另一路文字",
+            "text": "原文輸入",
+            "rule": "規則預設",
+            "custom_rule": "自訂規則",
+            "custom_rule_content": "自訂規則內容",
+            "llm_service": "LLM 服務",
+            "auto_unload": "自動釋放顯示記憶體",
+            "seed": "隨機種子"
+        },
+        "widgets": {
+            "text": "原文輸入",
+            "rule": "規則預設",
+            "custom_rule": "自訂規則",
+            "custom_rule_content": "自訂規則內容",
+            "llm_service": "LLM 服務",
+            "auto_unload": "自動釋放顯示記憶體",
+            "seed": "隨機種子",
+            "extra_text": "另一路文字"
+        }
+    },
+    "QG_MaskByName": {
+        "title": "文字取遮罩",
+        "description": "輸入一句文字描述（如「紅色外套」「那隻狗」），SAM 3 在圖裡找到對應物體，輸出遮罩與透明背景去背圖，節點上直接顯示染色預覽。什麼都沒找到時預設報錯終止流程（可改為輸出空遮罩繼續執行）。偵測沿用 ComfyUI 原生 SAM3_Detect 節點；SAM 3 檢查點直接在節點下拉選單裡選（sam3.1_multiplex_fp16.safetensors，放在 models/checkpoints），節點內部載入，不必再放一個檢查點載入器，也不必單獨下載 CLIP。「尋找」只執行本節點，可先看遮罩再跑全圖。多個符合結果可選全部合併或只取最大；自動剔除遮罩裡不屬於目標的零碎雜點（面積占比可調），支援填補內部孔洞、向外擴展、邊緣柔化，找不到的小物體可以調低「確信度」再試。",
+        "inputs": {
+            "image": "影像",
+            "The picture to search.": "要搜尋的圖片。",
+            "checkpoint": "檢查點",
+            "name": "名稱",
+            "several": "多個符合",
+            "grow": "外擴",
+            "soften": "柔化",
+            "if_nothing": "找不到時",
+            "preview": "預覽",
+            "drop_small": "剔除碎塊",
+            "small_size": "碎塊面積",
+            "threshold": "確信度",
+            "fill_holes": "填補孔洞",
+            "free_vram": "釋放顯示記憶體"
+        },
+        "widgets": {
+            "checkpoint": "檢查點",
+            "name": "名稱",
+            "several": "多個符合",
+            "grow": "外擴",
+            "soften": "柔化",
+            "if_nothing": "找不到時",
+            "preview": "預覽",
+            "drop_small": "剔除碎塊",
+            "small_size": "碎塊面積",
+            "threshold": "確信度",
+            "fill_holes": "填補孔洞",
+            "free_vram": "釋放顯示記憶體",
+            "The SAM 3 checkpoint: sam3.1_multiplex_fp16.safetensors, in models/checkpoints (or any checkpoints folder added through extra_model_paths.yaml). Loaded inside this node - no Checkpoint Loader needed. The file's text reader does the name reading; no separate CLIP.": "SAM 3 檢查點：sam3.1_multiplex_fp16.safetensors（放在 models/checkpoints，或 extra_model_paths.yaml 中設定的 checkpoints 目錄）。節點內部載入，不需要檢查點載入器；檔案裡的文字讀取器負責讀取名稱，不需要單獨的 CLIP。",
+            "What to find, in a few plain words: \"the dog\", \"the red jacket\". For several things, put a comma between the names.": "要找什麼，幾個普通詞即可，如「那隻狗」「紅色外套」。要找多個物體就用逗號隔開。",
+            "When more than one thing matches: mask all of them joined, or only the biggest one.": "符合到多個物體時：全部合併成一個遮罩，或只取面積最大的那個。",
+            "Pixels to grow the mask past the thing's edge. 0 keeps the exact outline.": "遮罩向外擴多少像素。0 保持精確輪廓。",
+            "Soften the mask's edge by this many pixels. 0 keeps a hard edge.": "遮罩邊緣柔化多少像素。0 保持硬邊。",
+            "When nothing matches the name. Stop the run: the workflow stops here with a message, and nothing after this node runs. Empty mask: the run goes on with a mask of nothing.": "沒有任何符合結果時怎麼辦。終止執行：工作流程在此停止並給出提示，本節點之後一律不執行。空遮罩：繼續執行，輸出一張全黑遮罩。",
+            "Show what was found, tinted and outlined, on this node. Off skips writing the preview file to the temp folder.": "在節點上顯示染色＋描邊的找到區域。關閉可省去寫入暫存預覽檔。",
+            "Remove stray white specks the search sometimes leaves next to the thing - small separate islands in the mask that are not part of it. The biggest piece always stays.": "剔除搜尋偶爾在目標旁邊留下的零碎小白斑——遮罩裡獨立、不屬於目標的小島。面積最大的一塊永遠保留。",
+            "How small a separate piece must be to count as a stray speck: a percent of the biggest piece's area. Only used when drop_small is on.": "多小的一塊算零碎雜點：以最大塊面積的百分比計。僅在「剔除碎塊」開啟時生效。",
+            "How sure SAM 3 must be that something matches the name. Lower it when a small thing is missed. Raise it when it picks up something that is not the thing.": "SAM 3 判定「符合」所需的最低確信度。小物體被漏掉就調低；把不是目標的東西框進來了就調高。",
+            "Fill gaps that lie fully inside the mask, like the spots segmentation leaves in hair or cloth. On gives a solid shape.": "填補完全位於遮罩內部的空隙（分割在頭髮、布料上常留下的洞）。開啟後得到實心形狀。",
+            "Take SAM 3 out of the graphics card's memory right after the search. Turn it on in a workflow that loads a big model after this node; off keeps the next search a little faster.": "搜尋結束後立刻把 SAM 3 移出顯示記憶體。後面還要載入大型模型的工作流程建議開啟；關閉則下一次搜尋稍快。"
+        },
+        "outputs": {
+            "mask": "遮罩",
+            "cut_out": "去背",
+            "found": "找到數量"
+        }
+    },
+    "QG_FaceRectify": {
+        "title": "QG 人臉自動矯正",
+        "description": "自動把歪斜、橫豎顛倒的人臉照片轉正。流程：先依 0°/90°/180°/270° 四個方向偵測人臉，找到正向（解決橫拍豎拍顛倒）；再用 5 點人臉關鍵點的左右眼中心連線計算傾斜角，以影像中心旋轉（Lanczos4，邊緣複製填充無黑角）；旋轉後中心裁切回原尺寸，並依傾斜角從四邊裁掉旋轉拉出的模糊邊緣（裁切量 = 邊長 × 角度^0.8 ÷ 100 ÷ 邊緣裁剪，邊緣裁剪越大裁得越少），因此輕微傾斜時最終尺寸會略小於原圖。偵測不到人臉、模型缺失或任何異常時原圖直通，不會中斷流程。相依 dlib 與套件內建的 shape_predictor_5_face_landmarks.dat 模型。",
+        "inputs": {
+            "image": "影像",
+            "enable_fix": "開啟矯正",
+            "edge_trim": "邊緣裁剪"
+        },
+        "widgets": {
+            "enable_fix": "開啟矯正",
+            "edge_trim": "邊緣裁剪"
+        },
+        "outputs": {
+            "image": "矯正後的影像"
+        }
+    },
+    "QG_BiRefNet": {
+        "title": "QG BiRefNet 去除背景",
+        "description": "用 BiRefNet 二元影像分割模型做高精度去背，髮絲、半透明邊緣處理效果好。流程：圖片縮放到模型推理解析度（方形、32 對齊）推論出前景機率，再縮回原尺寸；接著依序做靈敏度增益、高斯模糊、遮罩偏移（Max/MinFilter 侵蝕膨脹）、可選反轉、可選前景精修，最後依背景類型輸出透明 RGBA 或純色底合成圖。輸出三路：IMAGE（去背結果）、MASK（單通道遮罩）、MASK_IMAGE（遮罩的三通道視覺化）。模型尋找順序：models/RMBG/BiRefNet/ 共用快取（與 ComfyUI-RMBG 外掛互通）→ extra_model_paths.yaml 掛載的 BiRefNet、RMBG 類別目錄。掛載庫裡的 ZhengPeng7 官方命名權重（如 General.safetensors、General-Lite.safetensors）會自動辨識為對應變體（兩套命名是同一個檔案）。都找不到時才從 HuggingFace 下載到共用快取。",
+        "inputs": {
+            "image": "影像",
+            "model": "模型名稱",
+            "sensitivity": "靈敏度",
+            "mask_blur": "遮罩模糊",
+            "mask_offset": "遮罩偏移",
+            "invert_output": "反轉輸出",
+            "refine_foreground": "精修前景優化",
+            "unload_model": "釋放模型顯示記憶體",
+            "background": "背景類型",
+            "background_color": "背景顏色"
+        },
+        "widgets": {
+            "model": "模型名稱",
+            "sensitivity": "靈敏度",
+            "mask_blur": "遮罩模糊",
+            "mask_offset": "遮罩偏移",
+            "invert_output": "反轉輸出",
+            "refine_foreground": "精修前景優化",
+            "unload_model": "釋放模型顯示記憶體",
+            "background": "背景類型",
+            "background_color": "背景顏色"
+        },
+        "outputs": {
+            "IMAGE": "影像",
+            "MASK": "遮罩",
+            "MASK_IMAGE": "遮罩預覽圖"
+        }
+    },
+    "QG_Note": {
+        "title": "QG 註解",
+        "description": "畫布上的便條 / 標題註解，純顯示節點，沒有任何輸出，不會被加入執行佇列。按兩下編輯文字，編輯時上方的工具列可以調字型大小、靠左/置中/靠右對齊、行距、文字顏色、底色與不透明度、圓角、描邊；中文會自動折行，文字裡的 http(s) 連結、www 連結，以及 [[顯示文字|網址]] 寫法會變成可點擊的藍色連結。按住右鍵左右拖動可等比縮放文字與底板，拖右下角只改底板尺寸。右鍵選單裡可以固定節點（固定後點擊會穿透到下面的節點）、複製文字、切換配色預設或重設樣式。文字與樣式都隨工作流程一起儲存。"
+    },
+    "QG_QwenTextEncode": {
+        "title": "Qwen Image 2.1 文字編碼",
+        "inputs": {
+            "image_01": "影像 1",
+            "image_02": "影像 2",
+            "image_03": "影像 3",
+            "image_04": "影像 4",
+            "image_05": "影像 5",
+            "image_06": "影像 6",
+            "image_07": "影像 7",
+            "image_08": "影像 8",
+            "image_09": "影像 9",
+            "image_10": "影像 10",
+            "clip": "clip",
+            "vae": "vae",
+            "mask": "mask",
+            "prompt": "正向提示詞",
+            "negative_prompt": "負向提示詞",
+            "latent_width": "潛空間寬度",
+            "latent_height": "潛空間高度",
+            "mode": "參考圖尺寸模式",
+            "ref_image_size": "參考圖尺寸"
+        },
+        "widgets": {
+            "prompt": "正向提示詞",
+            "negative_prompt": "負向提示詞",
+            "latent_width": "潛空間寬度",
+            "latent_height": "潛空間高度",
+            "mode": "參考圖尺寸模式",
+            "ref_image_size": "參考圖尺寸"
+        }
+    },
+    "QG_QwenRestore": {
+        "title": "還原 Qwen Image 2.1 畫布",
+        "inputs": {
+            "image": "image",
+            "info": "info"
+        }
+    },
+    "QG_QwenPromptOptimizer": {
+        "title": "Qwen image 2.1 提示詞優化",
+        "inputs": {
+            "图像_01": "影像 1",
+            "图像_02": "影像 2",
+            "图像_03": "影像 3",
+            "图像_04": "影像 4",
+            "图像_05": "影像 5",
+            "图像_06": "影像 6",
+            "图像_07": "影像 7",
+            "图像_08": "影像 8",
+            "图像_09": "影像 9",
+            "图像_10": "影像 10",
+            "用户提示词": "用戶提示詞",
+            "文生图模型": "文生圖模型",
+            "图生图模型": "圖生圖模型",
+            "视觉模型": "視覺模型",
+            "输出语言": "輸出語言",
+            "透明背景": "透明背景",
+            "种子值": "種子值",
+            "种子模式": "種子模式",
+            "卸载模型": "解除安裝模型"
+        },
+        "widgets": {
+            "用户提示词": "用戶提示詞",
+            "文生图模型": "文生圖模型",
+            "图生图模型": "圖生圖模型",
+            "视觉模型": "視覺模型",
+            "输出语言": "輸出語言",
+            "透明背景": "透明背景",
+            "种子值": "種子值",
+            "种子模式": "種子模式",
+            "卸载模型": "解除安裝模型"
+        }
+    },
+    "QG_IDPhotoParams": {
+        "title": "QG 證件照參數",
+        "description": "把「這張照片要什麼樣」集中在一個節點裡：尺寸、底色、算圖方式、列印 dpi。輸出一路參數連給去背換背景節點，另外把算好的像素寬高與 dpi 單獨引出來 ——排版節點的照片 DPI 直接接這根線就行，不用手抄數字。底色是下拉選單，介面顯示中文；要別的顏色選「自訂」再填色值。",
+        "inputs": {
+            "preset": "大小",
+            "bg_color": "背景顏色",
+            "bg_custom": "自訂色值",
+            "bg_color_2": "漸層第二色",
+            "render": "算圖",
+            "dpi": "DPI",
+            "custom_width": "自訂寬（僅 custom）",
+            "custom_height": "自訂高（僅 custom）"
+        },
+        "widgets": {
+            "preset": "大小",
+            "bg_color": "背景顏色",
+            "bg_custom": "自訂色值",
+            "bg_color_2": "漸層第二色",
+            "render": "算圖",
+            "dpi": "DPI",
+            "custom_width": "自訂寬（僅 custom）",
+            "custom_height": "自訂高（僅 custom）"
+        },
+        "outputs": {
+            "params": "參數",
+            "width": "寬",
+            "height": "高大",
+            "dpi": "DPI"
+        }
+    },
+    "QG_PortraitMatte": {
+        "title": "QG 人像去背換背景",
+        "description": "把人像從背景裡摳出來，換純色或漸層底，依證件照的構圖裁好。尺寸與底色來自「證件照參數」節點 —— 這一頭只管怎麼摳、怎麼修。去背用 onnx 模型：modnet 系快（512 輸入），rmbg / birefnet 慢但邊緣更準，模型放 ComfyUI/models/background_removal 就會出現在下拉選單裡。輸出成品圖、目標尺寸的遮罩，以及一張長邊不小於 600 像素的高清版。批次輸入逐幀處理；某幀找不到臉時會等比裝入目標尺寸並置中。",
+        "inputs": {
+            "image": "輸入影像",
+            "params": "參數",
+            "matting_model": "去背模型",
+            "face_alignment": "人臉對齊",
+            "change_bg_only": "僅更換背景",
+            "crop_only": "僅裁切",
+            "head_height": "頭高占比",
+            "top_distance": "頂部距離",
+            "whitening_strength": "美白強度",
+            "brightness_strength": "亮度強度",
+            "contrast_strength": "對比度強度",
+            "saturation_strength": "飽和度強度",
+            "sharpen_strength": "銳化強度"
+        },
+        "widgets": {
+            "params": "參數",
+            "matting_model": "去背模型",
+            "face_alignment": "人臉對齊",
+            "change_bg_only": "僅更換背景",
+            "crop_only": "僅裁切",
+            "head_height": "頭高占比",
+            "top_distance": "頂部距離",
+            "whitening_strength": "美白強度",
+            "brightness_strength": "亮度強度",
+            "contrast_strength": "對比度強度",
+            "saturation_strength": "飽和度強度",
+            "sharpen_strength": "銳化強度"
+        },
+        "outputs": {
+            "image": "成品圖",
+            "mask": "遮罩",
+            "hd": "高清圖"
+        }
+    },
+    "QG_IDPhotoCrop": {
+        "title": "QG 證件照裁切",
+        "description": "把一張人像裁成指定尺寸的證件照：一寸、美簽、358×441 的電子身分證這些都在預設裡。眼睛自動擺平，人臉依指定比例占畫面寬，構圖不對的地方用背景色或從畫面頂部取的顏色補上。整張圖只重取樣一次 —— 裁切框直接在原圖上算好，一次仿射就出結果。輸出補出來區域的遮罩、是否補過邊的布林值、實際用到的 DPI，以及一張把臉框、眼線和裁切框畫在原圖上的定位示意圖，方便用眼睛核對參數。批次輸入逐幀處理；某幀找不到臉時會等比裝入目標尺寸並置中，而不是把原圖原樣丟出去。",
+        "inputs": {
+            "image": "影像",
+            "preset": "預設尺寸",
+            "custom_width": "自訂寬",
+            "custom_height": "自訂高",
+            "unit": "單位",
+            "dpi": "DPI",
+            "face_ratio": "臉部大小",
+            "eye_line": "垂直位移",
+            "auto_rotate": "人臉矯正",
+            "face_pick": "多臉時取哪一張",
+            "max_side": "偵測降取樣",
+            "fill_mode": "填補模式",
+            "fill_color": "填滿顏色"
+        },
+        "widgets": {
+            "preset": "預設尺寸",
+            "custom_width": "自訂寬",
+            "custom_height": "自訂高",
+            "unit": "單位",
+            "dpi": "DPI",
+            "face_ratio": "臉部大小",
+            "eye_line": "垂直位移",
+            "auto_rotate": "人臉矯正",
+            "face_pick": "多臉時取哪一張",
+            "max_side": "偵測降取樣",
+            "fill_mode": "填補模式",
+            "fill_color": "填滿顏色"
+        },
+        "outputs": {
+            "image": "裁切後影像",
+            "mask": "擴展遮罩",
+            "filled": "是否擴圖",
+            "dpi": "DPI",
+            "guide": "定位示意圖"
+        }
+    },
+    "QG_PhotoSheet": {
+        "title": "QG 照片排版",
+        "description": "把一張照片依相紙尺寸鋪滿排版：填相紙寬高（公分）、解析度、安全邊距和照片間距，能放幾張就置中等距排幾張。相紙、邊距、間距的單位是公分，描邊和字型大小是像素 —— 參數名稱裡寫清楚了。照片放不下時直接報錯並給出實際數字，不會給您一張白紙。批次輸入每幀各出一張相紙。可選畫裁切角標、在下方加一行標註文字。",
+        "inputs": {
+            "image": "影像",
+            "paper_w": "相紙寬",
+            "paper_h": "相紙高",
+            "dpi": "解析度",
+            "margin": "安全邊距",
+            "spacing": "照片間距",
+            "border": "描邊",
+            "cut_marks": "裁切角標",
+            "auto_orient": "自動橫直式",
+            "caption": "標註文字",
+            "font": "字體",
+            "font_size": "字型大小",
+            "auto_fit": "自動縮小",
+            "photo_dpi": "照片 DPI"
+        },
+        "widgets": {
+            "paper_w": "相紙寬",
+            "paper_h": "相紙高",
+            "dpi": "解析度",
+            "margin": "安全邊距",
+            "spacing": "照片間距",
+            "border": "描邊",
+            "cut_marks": "裁切角標",
+            "auto_orient": "自動橫直式",
+            "caption": "標註文字",
+            "font": "字體",
+            "font_size": "字型大小",
+            "auto_fit": "自動縮小",
+            "photo_dpi": "照片 DPI"
+        },
+        "outputs": {
+            "sheet": "排版影像",
+            "columns": "列數",
+            "rows": "行數",
+            "total": "總張數"
+        }
+    },
+    "QG_IDCardSheet": {
+        "title": "QG 身分證拼版",
+        "description": "把拍歪的卡片擺正，鋪到紙上。給正面（與可選的背面）影像 + 遮罩，節點依遮罩找四角拉成正射圖，加圓角與陰影，依公分置中排在紙上。只放一面就把背面兩根線都拔掉。",
+        "inputs": {
+            "front_image": "正面圖",
+            "front_mask": "正面遮罩",
+            "paper_w": "紙寬(cm)",
+            "paper_h": "紙高(cm)",
+            "dpi": "列印 dpi",
+            "gap": "間距(cm)",
+            "card_w": "卡片寬(cm)",
+            "card_h": "卡片高(cm)",
+            "corner_pct": "圓角(%)",
+            "rotate_180": "旋轉180°",
+            "shadow_offset": "陰影偏移(mm)",
+            "shadow_blur": "陰影模糊(mm)",
+            "shadow_opacity": "陰影不透明度",
+            "auto_contrast": "自動對比度",
+            "auto_tone": "自動色調",
+            "grayscale": "黑白",
+            "bg_color": "背景顏色",
+            "back_image": "背面圖",
+            "back_mask": "背面遮罩"
+        },
+        "widgets": {
+            "paper_w": "紙寬(cm)",
+            "paper_h": "紙高(cm)",
+            "dpi": "列印 dpi",
+            "gap": "間距(cm)",
+            "card_w": "卡片寬(cm)",
+            "card_h": "卡片高(cm)",
+            "corner_pct": "圓角(%)",
+            "rotate_180": "旋轉180°",
+            "shadow_offset": "陰影偏移(mm)",
+            "shadow_blur": "陰影模糊(mm)",
+            "shadow_opacity": "陰影不透明度",
+            "auto_contrast": "自動對比度",
+            "auto_tone": "自動色調",
+            "grayscale": "黑白",
+            "bg_color": "背景顏色"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_Watermark": {
+        "title": "QG 斜向浮水印",
+        "description": "在任何影像上斜向平鋪文字浮水印。字體沿用與照片排版節點同一套探索邏輯，下拉選單裡只列這台機器上真能讀到的字體。",
+        "inputs": {
+            "image": "影像",
+            "text": "浮水印文字",
+            "font": "浮水印字體",
+            "size": "字型大小(px)",
+            "color": "顏色",
+            "opacity": "透明度",
+            "spacing": "間距(px)",
+            "angle": "角度"
+        },
+        "widgets": {
+            "text": "浮水印文字",
+            "font": "浮水印字體",
+            "size": "字型大小(px)",
+            "color": "顏色",
+            "opacity": "透明度",
+            "spacing": "間距(px)",
+            "angle": "角度"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_DualColorPicker": {
+        "title": "QG 雙色取色器",
+        "description": "選一個顏色模式和主色、輔色兩路顏色，輸出三個字串給下游節點使用。模式值以英文儲存：solid（純色）/ vertical_gradient（上下漸層）/ radial_gradient（中心漸層）；色值統一成小寫 #rrggbb，#rgb、無 # 前綴、8 位元帶透明度、RGB 元組都能吃，非法值回退預設色。兩個顏色控件點一下彈出調色盤，也可以直接手填色值。",
+        "inputs": {
+            "mode": "軌道模式",
+            "primary_color": "主色",
+            "secondary_color": "輔色"
+        },
+        "widgets": {
+            "mode": "軌道模式",
+            "primary_color": "主色",
+            "secondary_color": "輔色"
+        },
+        "outputs": {
+            "mode": "軌道模式",
+            "primary_color": "主色",
+            "secondary_color": "輔色"
+        }
+    },
+    "QG_ColorConvert": {
+        "title": "QG 顏色轉換",
+        "description": "把各種寫法的顏色字串轉成目標格式：輸入支援有/沒有 # 的十六進位（3 位元自動展開）、RGB 整數、HSL 百分比、0-1 浮點，全形逗號括號也能吃，解析失敗回退白色。輸出兩路：字串依所選格式轉換，顏色控件永遠是正規化後的小寫 #rrggbb。下拉值保持 #HEX / HEX / RGB / HSL 原文（儲存與 API 不變），中文介面顯示帶註解的格式名稱。",
+        "inputs": {
+            "color": "色值",
+            "format": "轉換後"
+        },
+        "widgets": {
+            "color": "色值",
+            "format": "轉換後"
+        },
+        "outputs": {
+            "string": "字串",
+            "color_control": "顏色控件"
+        }
+    },
+    "QG_CustomColor": {
+        "title": "QG 自訂顏色",
+        "description": "依寬度高度產生一張純色或漸層底圖輸出：模式下拉為 純色 / 上下漸層 / 中心漸層（儲存值為英文 solid / vertical_gradient / radial_gradient，與雙色取色器同一套），顏色1 / 顏色2 點色條彈出調色盤。縮放控制漸層推進或半徑（100 為標準，0 有特殊語意，>100 鉗制在兩色之間），顆粒疊加灰階雜訊。非法色值回退各自的預設色。",
+        "inputs": {
+            "width": "寬度",
+            "height": "高度",
+            "mode": "軌道模式",
+            "color1": "顏色1",
+            "color2": "顏色2",
+            "scale": "縮放",
+            "grain": "顆粒"
+        },
+        "widgets": {
+            "width": "寬度",
+            "height": "高度",
+            "mode": "軌道模式",
+            "color1": "顏色1",
+            "color2": "顏色2",
+            "scale": "縮放",
+            "grain": "顆粒"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_DominantColor": {
+        "title": "QG 主色擷取",
+        "description": "統計整張圖裡出現最多的顏色，輸出大寫 #RRGGBB 字串。流程：依降取樣係數 LANCZOS 縮小 → 剔除黑邊/白邊像素（平均亮度 <15 或 >240，全被剔除則回退全部） → 依色彩容差把每個頻道量化分桶 → 取像素最多的桶（出現次數並列時取亮度較高的）。批次影像只取第一幀；容差 0 時逐原色統計。來源為參照 Goohaitools「孤海-主色提取」規格的獨立實作（GPL-3.0，未複製上游原始碼）。",
+        "inputs": {
+            "image": "影像",
+            "downsample": "降取樣係數",
+            "tolerance": "色彩容差"
+        },
+        "widgets": {
+            "downsample": "降取樣係數",
+            "tolerance": "色彩容差"
+        },
+        "outputs": {
+            "hex": "主色 HEX"
+        }
+    },
+    "QG_FaceAlign": {
+        "title": "QG 臉部對齊",
+        "description": "把目標圖的人臉對齊到參考圖：依人臉面積比縮放整張圖、依眼線角差旋轉（可關），目標臉中心對齊參考臉中心後裁回參考圖尺寸；不接參考圖時只把目標圖繞圖中心擺平。多張臉取離圖中心最近的一張；填補模式決定旋轉/擴畫布的空白底色（自訂顏色或依四邊像素自適應的邊框顏色）。沒偵測到人臉時原樣回傳目標圖。人臉偵測沿用本套件 _face_helpers：mediapipe 優先，模型缺失自動依需求下載 face_landmarker.task，缺少 mediapipe 時回退 OpenCV Haar。來源為參照 Goohaitools「孤海-面部對齊」規格的獨立實作（GPL-3.0，未複製上游原始碼）。",
+        "inputs": {
+            "target_image": "目標圖",
+            "reference_image": "參考圖",
+            "confidence": "臉部信心度",
+            "angle_align": "角度對齊",
+            "fill_mode": "填補模式",
+            "custom_fill_color": "自訂填補色"
+        },
+        "widgets": {
+            "confidence": "臉部信心度",
+            "angle_align": "角度對齊",
+            "fill_mode": "填補模式",
+            "custom_fill_color": "自訂填補色"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    }
+}

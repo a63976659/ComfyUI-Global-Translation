@@ -1,0 +1,599 @@
+{
+    "QG_Translate": {
+        "title": "Traducción con LLM",
+        "description": "Traduce mediante la API de un modelo de lenguaje y admite todas las interfaces compatibles con OpenAI: DeepSeek, Kimi, Qwen, Zhipu GLM, SiliconFlow, OpenRouter, Ollama local, etc. Los proveedores (dirección / modelo / clave) se configuran en Configuración → Herramientas QG; puedes guardar varios y el nodo solo elige el nombre. La clave reside en el directorio ComfyUI/user de este equipo: ni la carpeta del plugin ni los flujos de trabajo contienen secretos. Si la traducción falla, por defecto se pasa el texto original sin bloquear la generación de imágenes (puede cambiarse a error y detener). Las frases se guardan en caché, así que repetir la ejecución no vuelve a consumir crédito. El inglés es el idioma de salida predeterminado porque los modelos de detección como SAM 3 solo entienden inglés.",
+        "widgets": {
+            "text": "Texto",
+            "provider": "Proveedor",
+            "to_lang": "Idioma de salida",
+            "from_lang": "Idioma de origen",
+            "api_url": "Dirección de la API",
+            "model": "Modelo",
+            "api_key": "Clave de API",
+            "if_fail": "Si falla la traducción",
+            "The text to translate. Type it here or wire a text output in (right-click the field to convert it to an input).": "Texto que hay que traducir. Escríbelo aquí o conecta una salida de texto aguas arriba a este puerto (clic derecho en el campo para convertirlo en entrada).",
+            "Which service to call. A plain name uses that provider's default model; an entry like 'DeepSeek/deepseek-reasoner' picks one specific model. The list is the built-in vendors plus every provider you saved in the settings panel; all of them speak the OpenAI chat format.": "A qué proveedor se llama. La lista = fabricantes integrados + las entradas que hayas añadido en Configuración → Herramientas QG; si solo escribes el nombre del proveedor se usa su modelo predeterminado, y con «proveedor/modelo» eliges un modelo concreto. La dirección, el modelo y la clave siguen siempre la configuración de esa entrada del panel.",
+            "The language to translate into. English is the default because detection models like SAM 3 read English.": "Idioma en el que se devuelve el texto. El inglés es el valor por defecto: los modelos de detección como SAM 3 solo entienden inglés.",
+            "The language the text is in. auto lets the model tell for itself; pin it when the text is short and ambiguous.": "Idioma del texto original. auto deja que el modelo lo averigüe solo; conviene fijarlo cuando el original es muy corto y ambiguo.",
+            "The chat/completions address. Empty uses the picked provider's own address; filled, it overrides - this is the custom door to any other vendor.": "Se trasladó a la configuración del sistema y normalmente no hay que rellenarlo. Si un flujo antiguo conserva un valor, ese tiene prioridad.",
+            "The model name on that service. Empty uses the picked provider's default.": "Se trasladó a la configuración del sistema y normalmente no hay que rellenarlo. Si un flujo antiguo conserva un valor, ese tiene prioridad.",
+            "Leave empty and put the key in config.json under ComfyUI/user/ComfyUI-QG-Multipack/ (set it in the settings panel). What you type here is NOT saved into the workflow JSON - it only lasts for this session, so a file you share never carries a secret. Local Ollama needs no key.": "Se trasladó a la configuración del sistema y normalmente no hay que rellenarlo. La clave se guarda en ComfyUI/user/ComfyUI-QG-Multipack/config.json, y ni la carpeta del plugin ni los flujos contienen secretos. Lo que escribas aquí solo vale para esta sesión y no se escribe en el flujo de trabajo.",
+            "When the API cannot be reached or refuses. Output original: the run goes on with the text as it is. Stop the run: the workflow stops here with the vendor's message.": "Qué hacer si la API no es accesible o rechaza la petición. Devolver el original: la ejecución sigue y el texto se pasa tal cual. Detener la ejecución: el flujo se para aquí y muestra el error del proveedor."
+        },
+        "outputs": {
+            "text": "Texto"
+        },
+        "inputs": {
+            "text": "Texto",
+            "provider": "Proveedor",
+            "to_lang": "Idioma de salida",
+            "from_lang": "Idioma de origen",
+            "api_url": "Dirección de la API",
+            "model": "Modelo",
+            "api_key": "Clave de API",
+            "if_fail": "Si falla la traducción"
+        }
+    },
+    "QG_PromptTranslate": {
+        "title": "Traducción de prompts",
+        "description": "Traduce los prompts del chino al inglés (o al idioma de destino elegido) y los entrega directamente al codificador de texto. El original entra por el puerto de la izquierda; el nodo no muestra campo de escritura, porque los prompts suelen venir de nodos anteriores. Servicio de traducción = dos canales de Baidu + todos los proveedores compatibles con OpenAI configurados en el panel: Baidu solo pide un par appid/clave (se cobra por caracteres e incluye cuota gratuita); «Baidu Traducción (modelo grande)» acierta más con los prompts porque conserva la estructura de frases separadas por comas y los pesos entre paréntesis, y si no está contratado cae solo al canal Baidu normal. El idioma de origen se detecta automáticamente (si hay caracteres chinos cuenta como chino, ASCII puro cuenta como inglés); si el destino coincide con el origen se omite la petición. Si la traducción falla, la consola imprime una advertencia y se pasa el original, sin interrumpir el flujo. Los textos se guardan en caché, así que repetir la ejecución no vuelve a consumir crédito.",
+        "inputs": {
+            "source_text": "Texto original",
+            "target_language": "Idioma de salida",
+            "translate_service": "Servicio de traducción",
+            "auto_unload": "Liberar memoria de vídeo automáticamente",
+            "seed": "Semilla aleatoria"
+        },
+        "widgets": {
+            "source_text": "Texto original",
+            "target_language": "Idioma de salida",
+            "translate_service": "Servicio de traducción",
+            "auto_unload": "Liberar memoria de vídeo automáticamente",
+            "seed": "Semilla aleatoria"
+        },
+        "outputs": {
+            "translated_text": "Prompt de salida"
+        }
+    },
+    "QG_ImageToPrompt": {
+        "title": "Obtener prompt a partir de imagen",
+        "description": "Toma una imagen y reconstruye con un modelo visual el prompt que permitiría reproducirla. Las reglas se gestionan en Configuración → Herramientas QG → Reglas de prompt (puedes añadir, editar, borrar y cambiar la predeterminada) y definen la forma de la salida: descripción a nivel de píxel devuelve un párrafo largo de 200~400 caracteres; flujo de etiquetas devuelve 30~60 etiquetas con pesos separadas por comas; descripción breve en lenguaje natural devuelve un párrafo en inglés de 60~90 palabras (para SDXL / Flux); instrucción de edición de imagen, junto con el user prompt, devuelve una única instrucción de edición; prompt de movimiento para vídeo devuelve la descripción del primer fotograma más el movimiento. El servicio visual se elige como «proveedor/modelo»; la dirección y la clave salen de Configuración → Herramientas QG → Proveedores de API, y los archivos de flujo no guardan secretos. Un proveedor puede tener varios modelos y el desplegable los enumera uno por uno. La imagen se reduce primero a un lado largo de 1024 antes de enviarla; en lote cada fotograma se analiza por separado, el texto combinado separa con --- y otro puerto de salida entrega la lista por fotogramas. Durante la ejecución el nodo muestra en vivo el texto ya recibido, sin esperar a que termine. Si el proveedor no acepta algún parámetro, reintenta degradándolo, y la cadena de razonamiento se desactiva tanto en la petición como en la salida.",
+        "inputs": {
+            "image": "Imagen",
+            "rule": "Regla preestablecida",
+            "custom_rule": "Regla personalizada",
+            "custom_rule_content": "Contenido de la regla personalizada",
+            "user_prompt": "Requisitos adicionales",
+            "vlm_service": "Servicio visual",
+            "auto_unload": "Liberar memoria de vídeo automáticamente",
+            "seed": "Semilla aleatoria"
+        },
+        "widgets": {
+            "rule": "Regla preestablecida",
+            "custom_rule": "Regla personalizada",
+            "custom_rule_content": "Contenido de la regla personalizada",
+            "user_prompt": "Requisitos adicionales",
+            "vlm_service": "Servicio visual",
+            "auto_unload": "Liberar memoria de vídeo automáticamente",
+            "seed": "Semilla aleatoria"
+        }
+    },
+    "QG_PromptOptimize": {
+        "title": "Optimizador de prompt",
+        "description": "Entra un prompt tosco y sale uno listo para generar imagen. Las reglas se gestionan en Configuración → Herramientas QG → Reglas de prompt, en la pestaña «Reglas de optimización de prompt»: ampliar-general añade sujeto, ropa, composición, entorno, luz y calidad sin cambiar el tema; pulir-conciso solo quita duplicados y reordena, sin añadir elementos nuevos; ampliar-detalle y textura se centra en la descripción microscópica de materiales y luz; reescribir-inglés devuelve frases separadas por comas para SDXL / Flux. El original se escribe en el campo de texto o se conecta a una salida de texto aguas arriba (ambas rutas se unen); durante la ejecución el nodo muestra en vivo lo que el modelo ya ha emitido. Los pesos entre paréntesis (word:1.2), [word] y las etiquetas LoRA <lora:name:0.8> se conservan tal cual: las reglas lo indican y la salida añade una segunda red de seguridad. El servicio LLM se elige por «proveedor» o «proveedor/modelo»; la dirección y la clave salen de Configuración → Herramientas QG → Proveedores de API, y los archivos de flujo no guardan secretos. Es una tarea de texto puro: cualquier modelo de chat la resuelve; si falla se lanza un error en lugar de devolver el original, para que aguas abajo no crea que la optimización surtió efecto.",
+        "inputs": {
+            "extra_text": "Otra ruta de texto",
+            "text": "Entrada de texto original",
+            "rule": "Regla preestablecida",
+            "custom_rule": "Regla personalizada",
+            "custom_rule_content": "Contenido de la regla personalizada",
+            "llm_service": "Servicio LLM",
+            "auto_unload": "Liberar memoria de vídeo automáticamente",
+            "seed": "Semilla aleatoria"
+        },
+        "widgets": {
+            "text": "Entrada de texto original",
+            "rule": "Regla preestablecida",
+            "custom_rule": "Regla personalizada",
+            "custom_rule_content": "Contenido de la regla personalizada",
+            "llm_service": "Servicio LLM",
+            "auto_unload": "Liberar memoria de vídeo automáticamente",
+            "seed": "Semilla aleatoria",
+            "extra_text": "Otra ruta de texto"
+        }
+    },
+    "QG_MaskByName": {
+        "title": "Máscara por texto",
+        "description": "Escribe una descripción en texto (por ejemplo «chaqueta roja» o «ese perro») y SAM 3 localiza el objeto correspondiente en la imagen: devuelve la máscara y el recorte con fondo transparente, y muestra una vista previa tintada en el propio nodo. Si no encuentra nada, por defecto lanza un error y detiene el flujo (puede cambiarse a una máscara vacía para continuar). La detección reutiliza el nodo nativo SAM3_Detect de ComfyUI; el checkpoint de SAM 3 se elige directamente en el desplegable del nodo (sam3.1_multiplex_fp16.safetensors, en models/checkpoints) y el nodo lo carga internamente: no hace falta colocar un cargador de checkpoints ni descargar un CLIP aparte. «Buscar» ejecuta solo este nodo, así que puedes revisar la máscara antes de correr toda la imagen. Con varias coincidencias puedes unirlas todas o quedarte solo con la mayor; se eliminan automáticamente los fragmentos sueltos de ruido que no pertenecen al objetivo (el porcentaje de área es ajustable) y puedes rellenar agujeros internos, expandir y suavizar el borde; si se le escapa un objeto pequeño, baja la «seguridad» y vuelve a intentarlo.",
+        "inputs": {
+            "image": "Imagen",
+            "The picture to search.": "La imagen en la que hay que buscar.",
+            "checkpoint": "Checkpoint (punto de control)",
+            "name": "Nombre",
+            "several": "Varias coincidencias",
+            "grow": "Expandir",
+            "soften": "Suavizar",
+            "if_nothing": "Si no encuentra nada",
+            "preview": "Vista previa",
+            "drop_small": "Eliminar fragmentos",
+            "small_size": "Área de fragmentos",
+            "threshold": "Seguridad",
+            "fill_holes": "Rellenar agujeros",
+            "free_vram": "Liberar memoria de vídeo"
+        },
+        "widgets": {
+            "checkpoint": "Checkpoint (punto de control)",
+            "name": "Nombre",
+            "several": "Varias coincidencias",
+            "grow": "Expandir",
+            "soften": "Suavizar",
+            "if_nothing": "Si no encuentra nada",
+            "preview": "Vista previa",
+            "drop_small": "Eliminar fragmentos",
+            "small_size": "Área de fragmentos",
+            "threshold": "Seguridad",
+            "fill_holes": "Rellenar agujeros",
+            "free_vram": "Liberar memoria de vídeo",
+            "The SAM 3 checkpoint: sam3.1_multiplex_fp16.safetensors, in models/checkpoints (or any checkpoints folder added through extra_model_paths.yaml). Loaded inside this node - no Checkpoint Loader needed. The file's text reader does the name reading; no separate CLIP.": "Checkpoint de SAM 3: sam3.1_multiplex_fp16.safetensors (en models/checkpoints, o en la carpeta checkpoints configurada en extra_model_paths.yaml). El nodo lo carga internamente, sin cargador de checkpoints; el lector de texto incluido en el archivo se encarga de leer los nombres, sin CLIP aparte.",
+            "What to find, in a few plain words: \"the dog\", \"the red jacket\". For several things, put a comma between the names.": "Qué hay que buscar, con pocas palabras normales: «ese perro», «la chaqueta roja». Para varios objetos, sepáralos con comas.",
+            "When more than one thing matches: mask all of them joined, or only the biggest one.": "Cuando hay más de un objeto coincidente: unir todos en una sola máscara, o quedarte solo con el de mayor área.",
+            "Pixels to grow the mask past the thing's edge. 0 keeps the exact outline.": "Cuántos píxeles se expande la máscara más allá del borde del objeto. 0 mantiene el contorno exacto.",
+            "Soften the mask's edge by this many pixels. 0 keeps a hard edge.": "Cuántos píxeles se suaviza el borde de la máscara. 0 mantiene un borde duro.",
+            "When nothing matches the name. Stop the run: the workflow stops here with a message, and nothing after this node runs. Empty mask: the run goes on with a mask of nothing.": "Qué hacer si no coincide nada. Detener la ejecución: el flujo se para aquí con un aviso y nada de lo que va después de este nodo se ejecuta. Máscara vacía: la ejecución continúa con una máscara sin nada.",
+            "Show what was found, tinted and outlined, on this node. Off skips writing the preview file to the temp folder.": "Muestra en el nodo las zonas encontradas tintadas y con contorno. Desactivarlo evita escribir el archivo de vista previa temporal.",
+            "Remove stray white specks the search sometimes leaves next to the thing - small separate islands in the mask that are not part of it. The biggest piece always stays.": "Elimina los puntitos blancos sueltos que la búsqueda deja a veces junto al objetivo: islas independientes de la máscara que no forman parte de él. El fragmento más grande siempre se conserva.",
+            "How small a separate piece must be to count as a stray speck: a percent of the biggest piece's area. Only used when drop_small is on.": "Cuándo un fragmento cuenta como ruido suelto: porcentaje respecto al área del fragmento mayor. Solo actúa con «Eliminar fragmentos» activado.",
+            "How sure SAM 3 must be that something matches the name. Lower it when a small thing is missed. Raise it when it picks up something that is not the thing.": "Seguridad mínima con la que SAM 3 considera algo «coincidente». Bájala si se le escapa un objeto pequeño; súbela si está encuadrando cosas que no son el objetivo.",
+            "Fill gaps that lie fully inside the mask, like the spots segmentation leaves in hair or cloth. On gives a solid shape.": "Rellena los huecos que quedan totalmente dentro de la máscara, como los que la segmentación deja en el pelo o la tela. Al activarlo obtienes una forma sólida.",
+            "Take SAM 3 out of the graphics card's memory right after the search. Turn it on in a workflow that loads a big model after this node; off keeps the next search a little faster.": "Retira SAM 3 de la memoria de vídeo justo terminar la búsqueda. Actívalo en flujos que carguen un modelo grande después de este nodo; al desactivarlo, la búsqueda siguiente va algo más rápida."
+        },
+        "outputs": {
+            "mask": "Máscara",
+            "cut_out": "Recorte",
+            "found": "Nº de coincidencias"
+        }
+    },
+    "QG_FaceRectify": {
+        "title": "Corrección automática de rostro QG",
+        "description": "Endereza sola las fotos de caras torcidas o giradas. Proceso: primero detecta el rostro en las cuatro orientaciones 0°/90°/180°/270° para hallar la correcta (resuelve fotos apaisadas, verticales o del revés); después calcula el ángulo de inclinación con la recta que une los centros de los ojos a partir de los 5 puntos faciales y rota alrededor del centro de la imagen (Lanczos4, relleno por réplica de borde sin esquinas negras); tras la rotación recorta desde el centro hasta el tamaño original y, según el ángulo, corta en los cuatro lados el borde borroso que produce la rotación (cantidad de recorte = lado × ángulo^0.8 ÷ 100 ÷ recorte de bordes; cuanto mayor sea el recorte de bordes, menos se recorta), por lo que con inclinaciones leves el tamaño final es algo menor que el original. Si no detecta cara, falta el modelo o ocurre cualquier anomalía, la imagen pasa tal cual y no interrumpe el flujo. Depende de dlib y del modelo shape_predictor_5_face_landmarks.dat incluido en el paquete.",
+        "inputs": {
+            "image": "Imagen",
+            "enable_fix": "Activar corrección",
+            "edge_trim": "Recorte de bordes"
+        },
+        "widgets": {
+            "enable_fix": "Activar corrección",
+            "edge_trim": "Recorte de bordes"
+        },
+        "outputs": {
+            "image": "Imagen corregida"
+        }
+    },
+    "QG_BiRefNet": {
+        "title": "Eliminación de fondo QG con BiRefNet",
+        "description": "Recorte de alta precisión con el modelo de segmentación binaria BiRefNet, con muy buen resultado en el pelo y en bordes semitransparentes. Proceso: la imagen se escala a la resolución de inferencia del modelo (cuadrada, alineada a 32) para obtener la probabilidad de primer plano y luego se devuelve al tamaño original; después se aplican, en orden, ganancia de sensibilidad, desenfoque gaussiano, desplazamiento de máscara (erosión/dilatación con Max/MinFilter), inversión opcional y refinado opcional del primer plano, y por último se emite RGBA transparente o composición sobre color sólido según el tipo de fondo. Tres salidas: IMAGE (resultado del recorte), MASK (máscara de un canal) y MASK_IMAGE (visualización de la máscara en tres canales). Orden de búsqueda del modelo: caché compartida models/RMBG/BiRefNet/ (intercambiable con el plugin ComfyUI-RMBG) → carpetas de las categorías BiRefNet y RMBG montadas vía extra_model_paths.yaml. Los pesos de ZhengPeng7 con nomenclatura oficial en esas carpetas (por ejemplo General.safetensors, General-Lite.safetensors) se reconocen solos como la variante correspondiente (ambas nomenclaturas son el mismo archivo). Solo si no aparece ninguno se descarga a la caché compartida desde HuggingFace.",
+        "inputs": {
+            "image": "Imagen",
+            "model": "Modelo",
+            "sensitivity": "Sensibilidad",
+            "mask_blur": "Desenfoque de la máscara",
+            "mask_offset": "Desplazamiento de máscara",
+            "invert_output": "Invertir salida",
+            "refine_foreground": "Optimización de refinado del primer plano",
+            "unload_model": "Liberar memoria de vídeo del modelo",
+            "background": "Tipo de fondo",
+            "background_color": "Color de fondo"
+        },
+        "widgets": {
+            "model": "Modelo",
+            "sensitivity": "Sensibilidad",
+            "mask_blur": "Desenfoque de la máscara",
+            "mask_offset": "Desplazamiento de máscara",
+            "invert_output": "Invertir salida",
+            "refine_foreground": "Optimización de refinado del primer plano",
+            "unload_model": "Liberar memoria de vídeo del modelo",
+            "background": "Tipo de fondo",
+            "background_color": "Color de fondo"
+        },
+        "outputs": {
+            "IMAGE": "Imagen",
+            "MASK": "Máscara",
+            "MASK_IMAGE": "Vista previa de máscara"
+        }
+    },
+    "QG_Note": {
+        "title": "Anotación QG",
+        "description": "Nota o título de encabezado en el lienzo; es un nodo solo de presentación, sin ninguna salida, que no entra en la cola de ejecución. Doble clic para editar el texto: mientras editas, la barra de herramientas superior permite ajustar tamaño de fuente, alineación izquierda/centro/derecha, interlineado, color del texto, color de fondo y opacidad, redondeado de esquinas y trazo; el texto se ajuste de línea automáticamente, y las direcciones http(s), los enlaces www y la forma [[texto visible|URL]] se vuelven enlaces azules pulsables. Manteniendo el botón derecho y arrastrando a los lados escalas a partes iguales texto y placa; arrastrar la esquina inferior derecha solo cambia el tamaño de la placa. El menú contextual permite fijar el nodo (una vez fijado, los clics atraviesan hacia los nodos de debajo), copiar el texto, cambiar el preajuste de color o restablecer el estilo. Tanto el texto como el estilo se guardan con el flujo de trabajo."
+    },
+    "QG_QwenTextEncode": {
+        "title": "Codificación de texto Qwen Image 2.1",
+        "inputs": {
+            "image_01": "Imagen 1",
+            "image_02": "Imagen 2",
+            "image_03": "Imagen 3",
+            "image_04": "Imagen 4",
+            "image_05": "Imagen 5",
+            "image_06": "Imagen 6",
+            "image_07": "Imagen 7",
+            "image_08": "Imagen 8",
+            "image_09": "Imagen 9",
+            "image_10": "Imagen 10",
+            "clip": "clip",
+            "vae": "vae",
+            "mask": "mask",
+            "prompt": "Prompt positivo",
+            "negative_prompt": "Prompt negativo",
+            "latent_width": "Anchura del espacio latente",
+            "latent_height": "Altura del espacio latente",
+            "mode": "Modo de tamaño de referencia",
+            "ref_image_size": "Tamaño de referencia"
+        },
+        "widgets": {
+            "prompt": "Prompt positivo",
+            "negative_prompt": "Prompt negativo",
+            "latent_width": "Anchura del espacio latente",
+            "latent_height": "Altura del espacio latente",
+            "mode": "Modo de tamaño de referencia",
+            "ref_image_size": "Tamaño de referencia"
+        }
+    },
+    "QG_QwenRestore": {
+        "title": "Restaurar lienzo Qwen Image 2.1",
+        "inputs": {
+            "image": "image",
+            "info": "info"
+        }
+    },
+    "QG_QwenPromptOptimizer": {
+        "title": "Optimización de prompt Qwen image 2.1",
+        "inputs": {
+            "图像_01": "Imagen 1",
+            "图像_02": "Imagen 2",
+            "图像_03": "Imagen 3",
+            "图像_04": "Imagen 4",
+            "图像_05": "Imagen 5",
+            "图像_06": "Imagen 6",
+            "图像_07": "Imagen 7",
+            "图像_08": "Imagen 8",
+            "图像_09": "Imagen 9",
+            "图像_10": "Imagen 10",
+            "用户提示词": "Texto de prompt de usuario",
+            "文生图模型": "Modelo de texto a imagen",
+            "图生图模型": "Modelo de imagen a imagen",
+            "视觉模型": "Modelo visual",
+            "输出语言": "Idioma de salida",
+            "透明背景": "Fondo transparente",
+            "种子值": "Valor de semilla",
+            "种子模式": "Modo de semilla",
+            "卸载模型": "Descargar modelos"
+        },
+        "widgets": {
+            "用户提示词": "Texto de prompt de usuario",
+            "文生图模型": "Modelo de texto a imagen",
+            "图生图模型": "Modelo de imagen a imagen",
+            "视觉模型": "Modelo visual",
+            "输出语言": "Idioma de salida",
+            "透明背景": "Fondo transparente",
+            "种子值": "Valor de semilla",
+            "种子模式": "Modo de semilla",
+            "卸载模型": "Descargar modelos"
+        }
+    },
+    "QG_IDPhotoParams": {
+        "title": "Parámetros de foto de carné QG",
+        "description": "Reúne en un solo nodo «cómo debe ser esta foto»: tamaño, color de fondo, método de renderizado y dpi de impresión. Saca una línea de parámetros hacia el nodo de recorte y cambio de fondo y, además, expone por separado el ancho y el alto en píxeles y el dpi ya calculados: basta con conectar ese hilo al DPI de foto del nodo de maquetación, sin copiar números a mano. El color de fondo es un desplegable con nombres legibles en la interfaz; para otro color elige «Personalizado» y rellena el valor.",
+        "inputs": {
+            "preset": "Tamaño",
+            "bg_color": "Color de fondo",
+            "bg_custom": "Valor de color personalizado",
+            "bg_color_2": "Segundo color del degradado",
+            "render": "Renderizar",
+            "dpi": "DPI",
+            "custom_width": "Anchura personalizada (solo custom)",
+            "custom_height": "Altura personalizada (solo custom)"
+        },
+        "widgets": {
+            "preset": "Tamaño",
+            "bg_color": "Color de fondo",
+            "bg_custom": "Valor de color personalizado",
+            "bg_color_2": "Segundo color del degradado",
+            "render": "Renderizar",
+            "dpi": "DPI",
+            "custom_width": "Anchura personalizada (solo custom)",
+            "custom_height": "Altura personalizada (solo custom)"
+        },
+        "outputs": {
+            "params": "Parámetros",
+            "width": "Ancho",
+            "height": "Alto",
+            "dpi": "DPI"
+        }
+    },
+    "QG_PortraitMatte": {
+        "title": "Recorte de retrato y cambio de fondo QG",
+        "description": "Recorta a la persona del fondo, la coloca sobre un color liso o degradado y la enmarca con la composición de una foto de carné. El tamaño y el color de fondo vienen del nodo «Parámetros de foto de carné»; aquí solo se gestiona cómo recortar y cómo retocar. El recorte usa modelos onnx: la familia modnet es rápida (entrada de 512) y rmbg / birefnet es más lenta pero con bordes más precisos; si pones los modelos en ComfyUI/models/background_removal aparecerán en el desplegable. Devuelve la imagen terminada, la máscara del tamaño de destino y una versión en alta resolución cuyo lado largo no baja de 600 píxeles. Con entrada en lote se procesa fotograma a fotograma; si en alguno no encuentra la cara, la ajusta proporcionalmente al tamaño de destino y la centra.",
+        "inputs": {
+            "image": "Imagen de entrada",
+            "params": "Parámetros",
+            "matting_model": "Modelo de recorte de objetos",
+            "face_alignment": "Alineación facial",
+            "change_bg_only": "Solo cambiar el fondo",
+            "crop_only": "Solo recortar",
+            "head_height": "Proporción de la altura de la cabeza",
+            "top_distance": "Distancia desde la parte superior",
+            "whitening_strength": "Intensidad de blanqueamiento",
+            "brightness_strength": "Intensidad de brillo",
+            "contrast_strength": "Intensidad de contraste",
+            "saturation_strength": "Intensidad de saturación",
+            "sharpen_strength": "Intensidad de enfoque"
+        },
+        "widgets": {
+            "params": "Parámetros",
+            "matting_model": "Modelo de recorte de objetos",
+            "face_alignment": "Alineación facial",
+            "change_bg_only": "Solo cambiar el fondo",
+            "crop_only": "Solo recortar",
+            "head_height": "Proporción de la altura de la cabeza",
+            "top_distance": "Distancia desde la parte superior",
+            "whitening_strength": "Intensidad de blanqueamiento",
+            "brightness_strength": "Intensidad de brillo",
+            "contrast_strength": "Intensidad de contraste",
+            "saturation_strength": "Intensidad de saturación",
+            "sharpen_strength": "Intensidad de enfoque"
+        },
+        "outputs": {
+            "image": "Imagen terminada",
+            "mask": "Máscara",
+            "hd": "Imagen en alta resolución"
+        }
+    },
+    "QG_IDPhotoCrop": {
+        "title": "Recorte de foto de carné QG",
+        "description": "Recorta un retrato al tamaño de foto de carné indicado: pulgada china, visado estadounidense o el 358×441 del carné electrónico están todos en los preajustes. Los ojos se nivelan solos, la cara ocupa la proporción indicada del ancho del encuadre y lo que sobre en la composición se rellena con el color de fondo o con un color tomado de la parte superior de la imagen. Toda la imagen se remuestrea una sola vez: el cuadro de recorte se calcula directamente sobre el original y una única transformación afín produce el resultado. Devuelve la máscara de la zona ampliada, un booleano que indica si hubo relleno, el DPI realmente empleado y un diagrama de referencia que dibuja sobre el original el cuadro de la cara, la línea de los ojos y el marco de recorte, para verificar los parámetros de un vistazo. Con entrada en lote se procesa fotograma a fotograma; si en alguno no encuentra la cara, la ajusta proporcionalmente al tamaño de destino y la centra, en vez de devolver el original tal cual.",
+        "inputs": {
+            "image": "Imagen",
+            "preset": "Tamaño preestablecido",
+            "custom_width": "Anchura personalizada",
+            "custom_height": "Altura personalizada",
+            "unit": "Unidad",
+            "dpi": "DPI",
+            "face_ratio": "Tamaño de la cara",
+            "eye_line": "Desplazamiento vertical",
+            "auto_rotate": "Corregir rostro",
+            "face_pick": "Qué cara usar si hay varias",
+            "max_side": "Submuestreo de detección",
+            "fill_mode": "Modo de relleno",
+            "fill_color": "Color de relleno"
+        },
+        "widgets": {
+            "preset": "Tamaño preestablecido",
+            "custom_width": "Anchura personalizada",
+            "custom_height": "Altura personalizada",
+            "unit": "Unidad",
+            "dpi": "DPI",
+            "face_ratio": "Tamaño de la cara",
+            "eye_line": "Desplazamiento vertical",
+            "auto_rotate": "Corregir rostro",
+            "face_pick": "Qué cara usar si hay varias",
+            "max_side": "Submuestreo de detección",
+            "fill_mode": "Modo de relleno",
+            "fill_color": "Color de relleno"
+        },
+        "outputs": {
+            "image": "Imagen recortada",
+            "mask": "Extender máscara",
+            "filled": "Se amplió la imagen",
+            "dpi": "DPI",
+            "guide": "Diagrama de referencia"
+        }
+    },
+    "QG_PhotoSheet": {
+        "title": "Maquetación de fotos QG",
+        "description": "Distribuye una foto ocupando el tamaño del papel fotográfico: rellena ancho y alto del papel (cm), resolución, margen de seguridad y separación entre fotos, y coloca centradas y a igual distancia todas las copias que quepan. Papel, márgenes y separación van en centímetros; el trazo y el tamaño de fuente, en píxeles: los nombres de los parámetros lo indican. Si las fotos no caben lanza un error con las cifras reales en vez de entregarte una hoja en blanco. Con entrada en lote, cada fotograma produce su propia hoja. Opcionalmente dibuja marcas de corte y añade una línea de leyenda debajo.",
+        "inputs": {
+            "image": "Imagen",
+            "paper_w": "Ancho del papel fotográfico",
+            "paper_h": "Alto del papel fotográfico",
+            "dpi": "Resolución",
+            "margin": "Margen de seguridad",
+            "spacing": "Separación entre fotos",
+            "border": "Trazo",
+            "cut_marks": "Marcas de corte",
+            "auto_orient": "Orientación automática",
+            "caption": "Texto de leyenda",
+            "font": "Fuente",
+            "font_size": "Tamaño de fuente",
+            "auto_fit": "Reducción automática",
+            "photo_dpi": "DPI de la foto"
+        },
+        "widgets": {
+            "paper_w": "Ancho del papel fotográfico",
+            "paper_h": "Alto del papel fotográfico",
+            "dpi": "Resolución",
+            "margin": "Margen de seguridad",
+            "spacing": "Separación entre fotos",
+            "border": "Trazo",
+            "cut_marks": "Marcas de corte",
+            "auto_orient": "Orientación automática",
+            "caption": "Texto de leyenda",
+            "font": "Fuente",
+            "font_size": "Tamaño de fuente",
+            "auto_fit": "Reducción automática",
+            "photo_dpi": "DPI de la foto"
+        },
+        "outputs": {
+            "sheet": "Imagen maquetada",
+            "columns": "Nº de columnas",
+            "rows": "Nº de filas",
+            "total": "Nº total de copias"
+        }
+    },
+    "QG_IDCardSheet": {
+        "title": "Montaje de carné de identidad QG",
+        "description": "Endereza la tarjeta mal encuadrada y colócala en la hoja. Dale la imagen frontal (y la trasera, opcional) con su máscara: el nodo localiza las cuatro esquinas por la máscara, obtiene una vista ortogonal, añade esquinas redondeadas y sombra, y las centra en el papel según las medidas en centímetros. Si solo imprimas una cara, deja sin conectar los dos hilos del reverso.",
+        "inputs": {
+            "front_image": "Imagen frontal",
+            "front_mask": "Máscara frontal",
+            "paper_w": "Ancho del papel (cm)",
+            "paper_h": "Alto del papel (cm)",
+            "dpi": "dpi de impresión",
+            "gap": "Separación (cm)",
+            "card_w": "Ancho de la tarjeta (cm)",
+            "card_h": "Alto de la tarjeta (cm)",
+            "corner_pct": "Redondeado de esquinas (%)",
+            "rotate_180": "Girar 180°",
+            "shadow_offset": "Desplazamiento de sombra (mm)",
+            "shadow_blur": "Desenfoque de sombra (mm)",
+            "shadow_opacity": "Opacidad de la sombra",
+            "auto_contrast": "Contraste automático",
+            "auto_tone": "Tono automático",
+            "grayscale": "Blanco y negro",
+            "bg_color": "Color de fondo",
+            "back_image": "Imagen trasera",
+            "back_mask": "Máscara trasera"
+        },
+        "widgets": {
+            "paper_w": "Ancho del papel (cm)",
+            "paper_h": "Alto del papel (cm)",
+            "dpi": "dpi de impresión",
+            "gap": "Separación (cm)",
+            "card_w": "Ancho de la tarjeta (cm)",
+            "card_h": "Alto de la tarjeta (cm)",
+            "corner_pct": "Redondeado de esquinas (%)",
+            "rotate_180": "Girar 180°",
+            "shadow_offset": "Desplazamiento de sombra (mm)",
+            "shadow_blur": "Desenfoque de sombra (mm)",
+            "shadow_opacity": "Opacidad de la sombra",
+            "auto_contrast": "Contraste automático",
+            "auto_tone": "Tono automático",
+            "grayscale": "Blanco y negro",
+            "bg_color": "Color de fondo"
+        },
+        "outputs": {
+            "image": "Imagen"
+        }
+    },
+    "QG_Watermark": {
+        "title": "Marca de agua diagonal QG",
+        "description": "Repite texto como marca de agua en diagonal sobre cualquier imagen. La detección de fuentes sigue la misma lógica que el nodo de maquetación de fotos, así que el desplegable solo enumera las fuentes que este equipo puede leer de verdad.",
+        "inputs": {
+            "image": "Imagen",
+            "text": "Texto de la marca de agua",
+            "font": "Fuente de la marca de agua",
+            "size": "Tamaño de fuente (px)",
+            "color": "颜色",
+            "opacity": "Opacidad",
+            "spacing": "Separación (px)",
+            "angle": "Ángulo"
+        },
+        "widgets": {
+            "text": "Texto de la marca de agua",
+            "font": "Fuente de la marca de agua",
+            "size": "Tamaño de fuente (px)",
+            "color": "颜色",
+            "opacity": "Opacidad",
+            "spacing": "Separación (px)",
+            "angle": "Ángulo"
+        },
+        "outputs": {
+            "image": "Imagen"
+        }
+    },
+    "QG_DualColorPicker": {
+        "title": "Selector de dos colores QG",
+        "description": "Elige un modo de color y dos colores, principal y secundario, y devuelve tres cadenas para los nodos siguientes. Los modos se guardan en inglés: solid (color liso) / vertical_gradient (degradado vertical) / radial_gradient (degradado radial); los valores se normalizan a #rrggbb en minúsculas y se aceptan #rgb, valores sin prefijo #, 8 dígitos con alfa y tuplas RGB, con caída al color predeterminado si son inválidos. Cada control de color abre la paleta con un clic y también admite escribir el valor a mano.",
+        "inputs": {
+            "mode": "Modo",
+            "primary_color": "Color principal",
+            "secondary_color": "Color secundario"
+        },
+        "widgets": {
+            "mode": "Modo",
+            "primary_color": "Color principal",
+            "secondary_color": "Color secundario"
+        },
+        "outputs": {
+            "mode": "Modo",
+            "primary_color": "Color principal",
+            "secondary_color": "Color secundario"
+        }
+    },
+    "QG_ColorConvert": {
+        "title": "Conversión de color QG",
+        "description": "Convierte cadenas de color escritas de cualquier forma al formato deseado: la entrada acepta hexadecimal con o sin # (3 dígitos se expanden solos), enteros RGB, porcentajes HSL y flotantes 0-1, y también comas y parénteses de ancho completo; si el análisis falla, cae a blanco. Dos salidas: la cadena es el resultado en el formato elegido y el control de color siempre entrega un #rrggbb normalizado en minúsculas. Los valores del desplegable conservan el texto original #HEX / HEX / RGB / HSL (el guardado y la API no cambian) y la interfaz muestra los nombres de formato con su anotación.",
+        "inputs": {
+            "color": "Valor de color",
+            "format": "Resultado convertido"
+        },
+        "widgets": {
+            "color": "Valor de color",
+            "format": "Resultado convertido"
+        },
+        "outputs": {
+            "string": "Cadena",
+            "color_control": "Control de color"
+        }
+    },
+    "QG_CustomColor": {
+        "title": "Color personalizado QG",
+        "description": "Genera una imagen base lisa o en degradado con el ancho y el alto indicados: el desplegable de modo ofrece liso / degradado vertical / degradado radial (valores guardados en inglés solid / vertical_gradient / radial_gradient, el mismo juego que el selector de dos colores), y en Color 1 / Color 2 un clic en la barra abre la paleta. Escala controla el avance del degradado o su radio (100 es el estándar, 0 tiene un significado especial y >100 queda limitado entre los dos colores), y Grano superpone ruido de luminancia. Los valores de color inválidos caen a su predeterminado respectivo.",
+        "inputs": {
+            "width": "Anchura",
+            "height": "Altura",
+            "mode": "Modo",
+            "color1": "Color 1",
+            "color2": "Color 2",
+            "scale": "Escala",
+            "grain": "Grano"
+        },
+        "widgets": {
+            "width": "Anchura",
+            "height": "Altura",
+            "mode": "Modo",
+            "color1": "Color 1",
+            "color2": "Color 2",
+            "scale": "Escala",
+            "grain": "Grano"
+        },
+        "outputs": {
+            "image": "Imagen"
+        }
+    },
+    "QG_DominantColor": {
+        "title": "Extracción del color principal QG",
+        "description": "Cuenta el color más frecuente de toda la imagen y devuelve una cadena #RRGGBB en mayúsculas. Proceso: reducción LANCZOS según el factor de submuestreo → descarte de píxeles de borde negro/blanco (luminancia media <15 o >240; si se descartan todos, se vuelve a usar la imagen completa) → cuantificación de cada canal en cubos según la tolerancia de color → elección del cubo con más píxeles (en empate de frecuencia, gana el más luminoso). Con imágenes en lote solo se usa el primer fotograma; con tolerancia 0 se cuenta por color puro. Es una implementación propia basada en la especificación «Goohaitools - extracción de color principal» (GPL-3.0, sin copiar el código fuente original).",
+        "inputs": {
+            "image": "Imagen",
+            "downsample": "Factor de submuestreo",
+            "tolerance": "Tolerancia de color"
+        },
+        "widgets": {
+            "downsample": "Factor de submuestreo",
+            "tolerance": "Tolerancia de color"
+        },
+        "outputs": {
+            "hex": "HEX del color principal"
+        }
+    },
+    "QG_FaceAlign": {
+        "title": "Alineación facial QG",
+        "description": "Alinea la cara de la imagen de destino con la de referencia: escala toda la imagen según la razón de áreas faciales, rota por la diferencia del ángulo de la línea de los ojos (se puede desactivar), centra la cara de destino sobre la de referencia y recorta de nuevo al tamaño de la referencia; sin referencia, solo nivela la imagen de destino alrededor de su centro. Si hay varias caras se toma la más cercana al centro; el modo de relleno fija el color del hueco que dejan la rotación o la ampliación del lienzo (color personalizado o un color de borde adaptado a los píxeles de los cuatro lados). Si no detecta cara devuelve la imagen de destino tal cual. La detección facial reutiliza _face_helpers de este paquete: mediapipe primero, descarga face_landmarker.task bajo demanda si falta el modelo y cae a OpenCV Haar si no hay mediapipe. Es una implementación propia basada en la especificación «Goohaitools - alineación facial» (GPL-3.0, sin copiar el código fuente original).",
+        "inputs": {
+            "target_image": "Imagen de destino",
+            "reference_image": "Referencia",
+            "confidence": "Confianza facial",
+            "angle_align": "Alinear ángulo",
+            "fill_mode": "Modo de relleno",
+            "custom_fill_color": "Color de relleno personalizado"
+        },
+        "widgets": {
+            "confidence": "Confianza facial",
+            "angle_align": "Alinear ángulo",
+            "fill_mode": "Modo de relleno",
+            "custom_fill_color": "Color de relleno personalizado"
+        },
+        "outputs": {
+            "image": "Imagen"
+        }
+    }
+}

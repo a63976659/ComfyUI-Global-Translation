@@ -1,0 +1,599 @@
+{
+    "QG_Translate": {
+        "title": "LLM ile çeviri",
+        "description": "Büyük dil modeli API'sini çağırarak çeviri yapar; DeepSeek, Kimi, Qwen, Zhipu GLM, SiliconFlow, OpenRouter, yerel Ollama gibi tüm OpenAI uyumlu arayüzleri destekler. Sağlayıcı ayarları (adres / model / Key) tek yerden Ayarlar → QG Araçları içinden yapılır, birden çok kayıt saklayabilirsin, düğümde yalnızca adını seçersin; Key bu makinedeki ComfyUI/user dizininde durur, eklenti dizininde ve workflow dosyasında hiçbir anahtar bulunmaz. Çeviri başarısız olursa varsayılan olarak kaynak metin aynen iletilir ve görüntü üretimi engellenmez (hata verip durdur olarak değiştirebilirsin). Aynı cümle önbelleğe alınır, tekrar eden çalıştırmalarda yeniden ücret kesilmez. Hedef dil varsayılan olarak İngilizcedir, çünkü SAM 3 gibi algılama modelleri yalnızca İngilizceyi tanır.",
+        "widgets": {
+            "text": "Metin",
+            "provider": "Sağlayıcı",
+            "to_lang": "Çıkış dili",
+            "from_lang": "Kaynak dil",
+            "api_url": "Arayüz adresi",
+            "model": "Model (Ağırlık)",
+            "api_key": "API Anahtarı",
+            "if_fail": "Çeviri başarısız olduğunda",
+            "The text to translate. Type it here or wire a text output in (right-click the field to convert it to an input).": "Çevrilecek metin. Buraya doğrudan yaz ya da üst akış metnini bu uca bağla (alana sağ tıklayıp giriş ucuna dönüştürebilirsin).",
+            "Which service to call. A plain name uses that provider's default model; an entry like 'DeepSeek/deepseek-reasoner' picks one specific model. The list is the built-in vendors plus every provider you saved in the settings panel; all of them speak the OpenAI chat format.": "Hangi sağlayıcının çağrılacağı. Yerleşik satıcılar + Ayarlar → QG Araçları içinde kaydettiğin tüm girdiler; salt sağlayıcı adı yazarsan onun varsayılan modeli kullanılır, \"sağlayıcı/model\" biçiminde yazarsan belirli bir modeli seçersin. Adres, model ve Key ayar panelindeki o kaydın değerlerine göre belirlenir.",
+            "The language to translate into. English is the default because detection models like SAM 3 read English.": "Hangi dile çevrilecek. Varsayılan İngilizce — SAM 3 gibi algılama modelleri yalnızca İngilizceyi tanıyor.",
+            "The language the text is in. auto lets the model tell for itself; pin it when the text is short and ambiguous.": "Kaynak metnin dili. auto seçiliyken modeli kendisi karar verir; metin çok kısa ve belirsizse dili elle belirtmen iyi olur.",
+            "The chat/completions address. Empty uses the picked provider's own address; filled, it overrides - this is the custom door to any other vendor.": "Sistem ayarlarına taşındı, normalde boş bırakılır. Eski workflow dosyalarında değer duruyorsa o değer öncelikli olarak kullanılır.",
+            "The model name on that service. Empty uses the picked provider's default.": "Sistem ayarlarına taşındı, normalde boş bırakılır. Eski workflow dosyalarında değer duruyorsa o değer öncelikli olarak kullanılır.",
+            "Leave empty and put the key in config.json under ComfyUI/user/ComfyUI-QG-Multipack/ (set it in the settings panel). What you type here is NOT saved into the workflow JSON - it only lasts for this session, so a file you share never carries a secret. Local Ollama needs no key.": "Sistem ayarlarına taşındı, normalde boş bırakılır. Key, ComfyUI/user/ComfyUI-QG-Multipack/config.json içinde saklanır; eklenti dizini de workflow dosyası da anahtar içermez. Buraya yazdığın yalnızca bu oturum için geçerlidir, workflow dosyasına yazılmaz.",
+            "When the API cannot be reached or refuses. Output original: the run goes on with the text as it is. Stop the run: the workflow stops here with the vendor's message.": "API erişilemez ya da isteği reddederse ne yapılsın. Kaynağı ilet: çalışma devam eder, metin olduğu gibi aktarılır. Çalışmayı durdur: workflow burada durur ve sağlayıcının hata mesajını gösterir."
+        },
+        "outputs": {
+            "text": "Metin"
+        },
+        "inputs": {
+            "text": "Metin",
+            "provider": "Sağlayıcı",
+            "to_lang": "Çıkış dili",
+            "from_lang": "Kaynak dil",
+            "api_url": "Arayüz adresi",
+            "model": "Model (Ağırlık)",
+            "api_key": "API Anahtarı",
+            "if_fail": "Çeviri başarısız olduğunda"
+        }
+    },
+    "QG_PromptTranslate": {
+        "title": "İstem çevirisi",
+        "description": "Çince istemleri İngilizceye (ya da başka hedef dile) çevirip doğrudan metin kodlayıcıya verir. Kaynak metin sol giriş ucundan gelir, düğümde metin kutusu gösterilmez — istemler genellikle üst düğümlerden üretilir. Çeviri hizmeti = iki Baidu kanalı + ayar panelinde tanımladığın tüm OpenAI uyumlu sağlayıcılar: Baidu için yalnızca bir appid ve anahtar gerekir (karakter başına ücretlendirilir, ücretsiz kota vardır); \"Baidu çeviri (büyük model)\" istem çevirisinde daha isabetlidir, virgüllü kısa öbek yapısını ve parantez ağırlıklarını korur, hizmet açılmamışsa otomatik olarak normal Baidu kanalına düşer. Kaynak dil otomatik belirlenir (Çince içeriyorsa Çince, salt ASCII ise İngilizce); hedef dil kaynak dille aynıysa işlem atlanır, istek gönderilmez. Çeviri başarısız olursa konsola tek satır uyarı yazılır ve kaynak metin aynen iletilir, workflow kesintiye uğramaz. Aynı metin önbelleğe alınır, tekrar eden çalıştırmalarda yeniden ücret kesilmez.",
+        "inputs": {
+            "source_text": "Kaynak metin",
+            "target_language": "Çıkış dili",
+            "translate_service": "Çeviri hizmeti",
+            "auto_unload": "Otomatik Görüntü Belleğini Boşaltma",
+            "seed": "Tohum"
+        },
+        "widgets": {
+            "source_text": "Kaynak metin",
+            "target_language": "Çıkış dili",
+            "translate_service": "Çeviri hizmeti",
+            "auto_unload": "Otomatik Görüntü Belleğini Boşaltma",
+            "seed": "Tohum"
+        },
+        "outputs": {
+            "translated_text": "İstem çıkışı"
+        }
+    },
+    "QG_ImageToPrompt": {
+        "title": "Görüntüden istem çıkarma",
+        "description": "Bir görseli alıp onu yeniden üretebilen bir isteme dönüştürür. Kurallar Ayarlar → QG Araçları → İstem kuralları altında yönetilir (eklenir, silinir, düzenlenir; varsayılanlar da değiştirilebilir) ve çıktı biçimini belirler: piksel düzeyinde açıklama 200~400 sözcüklük uzun paragraf üretir, Etiket akışı ağırlıklı ve virgülle ayrılmış 30~60 etiket verir, doğal dil kısa açıklama 60~90 kelimelik İngilizce paragraf üretir (SDXL / Flux için), görüntü düzenleme talimatı user prompt ile birlikte tek bir düzenleme talimatı verir, video hareket istemi ilk kare açıklaması ve hareket tarifini üretir. Görsel servis \"sağlayıcı/model\" biçiminde seçilir; adres ve Key Ayarlar → QG Araçları → API sağlayıcıları içinden alınır, workflow dosyasına anahtar yazılmaz; bir sağlayıcıya birden çok model tanımlanabilir ve açılır listede tek tek gösterilir. Görsel önce uzun kenarı 1024 olacak şekilde küçültülüp gönderilir; yığında her kare bağımsız ters çevrilir, birleştirilen metin --- ile ayrılır, ikinci çıkış ucu kare kare listeyi verir. Çalışma sırasında düğümün altında gelen metin canlı gösterilir, boşuna beklemezsin. Sağlayıcı bir parametreyi desteklemezse otomatik olarak daha sade bir istekle yeniden denenir; düşünce zinciri hem istekte hem çıktı tarafında birer kez kapatılır.",
+        "inputs": {
+            "image": "Görsel",
+            "rule": "Kural ön ayarı",
+            "custom_rule": "Özel kural",
+            "custom_rule_content": "Özel kural içeriği",
+            "user_prompt": "Ek istek",
+            "vlm_service": "Görsel servis",
+            "auto_unload": "Otomatik Görüntü Belleğini Boşaltma",
+            "seed": "Tohum"
+        },
+        "widgets": {
+            "rule": "Kural ön ayarı",
+            "custom_rule": "Özel kural",
+            "custom_rule_content": "Özel kural içeriği",
+            "user_prompt": "Ek istek",
+            "vlm_service": "Görsel servis",
+            "auto_unload": "Otomatik Görüntü Belleğini Boşaltma",
+            "seed": "Tohum"
+        }
+    },
+    "QG_PromptOptimize": {
+        "title": "İstem iyileştirme",
+        "description": "Ham bir istem girer, doğrudan görüntü üretebilen bir istem çıkar. Kurallar Ayarlar → QG Araçları → İstem kuralları altındaki \"İstem iyileştirme kuralları\" sayfasında yönetilir: Genişlet-Genel konu değiştirmeden özne, kıyafet, kompozisyon, ortam, ışık ve görüntü kalitesini tamamlar; Rötuş-Özet yalnızca tekrarı kaldırıp sırayı düzeltir, yeni öge eklemez; Genişlet-Doku ve Işık malzeme ile ışık-gölgenin mikro betimlemesine odaklanır; Yeniden Yazma-İngilizce virgülle ayrılmış kısa öbekler üretir, SDXL / Flux için uygundur. Kaynak metin kutuya yazılır ya da üstteki metin çıkışı bağlanır (iki yol birleştirilir); çalışma sırasında modelin ürettiği metin düğümün altında canlı gösterilir. Parantez ağırlıkları (word:1.2), [word], LoRA etiketleri <lora:name:0.8> aynen korunur — kurallarda bu açıkça yazar, çıktı tarafında ayrıca bir güvence daha vardır. LLM servisi \"sağlayıcı\" ya da \"sağlayıcı/model\" biçiminde seçilir; adres ve Key Ayarlar → QG Araçları → API sağlayıcıları içinden alınır, workflow dosyasına anahtar yazılmaz. Salt metin bir görev olduğu için her sohbet modeli çalıştırabilir; başarısızlıkta doğrudan hata verilir ve kaynak metin aynen geçirilmez, böylece aşağıdaki adımlar iyileştirme uygulanmış sanmaz.",
+        "inputs": {
+            "extra_text": "İkinci metin yolu",
+            "text": "Kaynak metin girişi",
+            "rule": "Kural ön ayarı",
+            "custom_rule": "Özel kural",
+            "custom_rule_content": "Özel kural içeriği",
+            "llm_service": "LLM servisi",
+            "auto_unload": "Otomatik Görüntü Belleğini Boşaltma",
+            "seed": "Tohum"
+        },
+        "widgets": {
+            "text": "Kaynak metin girişi",
+            "rule": "Kural ön ayarı",
+            "custom_rule": "Özel kural",
+            "custom_rule_content": "Özel kural içeriği",
+            "llm_service": "LLM servisi",
+            "auto_unload": "Otomatik Görüntü Belleğini Boşaltma",
+            "seed": "Tohum",
+            "extra_text": "İkinci metin yolu"
+        }
+    },
+    "QG_MaskByName": {
+        "title": "Metinden maske",
+        "description": "Kısa bir metin açıklaması yaz (örneğin \"kırmızı ceket\", \"o köpek\"), SAM 3 görselde karşılığı olan nesneyi bulur; maske ile şeffaf arka planlı kesilmiş görseli dışa verir ve renklendirilmiş önizlemeyi doğrudan düğümde gösterir. Hiçbir şey bulunamazsa varsayılan davranış hattı hatayla durdurmaktır (boş maske üretip devam et olarak değiştirebilirsin). Algılama, ComfyUI'nin yerel SAM3_Detect düğümünü yeniden kullanır; SAM 3 model kontrol noktası doğrudan düğümün açılır listesinden seçilir (sam3.1_multiplex_fp16.safetensors, models/checkpoints içine konur) ve düğüm içinden yüklenir — ayrı bir kontrol noktası yükleyiciye gerek yoktur, ayrıca CLIP indirmene de gerek yoktur. \"Bul\" yalnızca bu düğümü çalıştırır; önce maskeyi görüp sonra tam çalıştırmayı yapabilirsin. Birden çok eşleşmede hepsi birleştirilebilir ya da yalnızca en büyük olan alınır; maskede hedefe ait olmayan küçük gürültü parçaları otomatik elenir (alan oranı ayarlanabilir), iç delikleri doldurma, dışa genişletme ve kenar yumuşatma desteklenir; bulunamayan küçük nesneler için \"Eminlik\" değerini düşürüp yeniden dene.",
+        "inputs": {
+            "image": "Görsel",
+            "The picture to search.": "Aranacak görsel.",
+            "checkpoint": "Model kontrol noktası",
+            "name": "Ad",
+            "several": "Birden çok eşleşme",
+            "grow": "Dışa genişlet",
+            "soften": "Yumuşat",
+            "if_nothing": "Bulunamadığında",
+            "preview": "Önizleme",
+            "drop_small": "Küçük parçaları at",
+            "small_size": "Küçük parça alanı",
+            "threshold": "Eminlik",
+            "fill_holes": "Delikleri doldur",
+            "free_vram": "Görüntü Belleğini Boşalt"
+        },
+        "widgets": {
+            "checkpoint": "Model kontrol noktası",
+            "name": "Ad",
+            "several": "Birden çok eşleşme",
+            "grow": "Dışa genişlet",
+            "soften": "Yumuşat",
+            "if_nothing": "Bulunamadığında",
+            "preview": "Önizleme",
+            "drop_small": "Küçük parçaları at",
+            "small_size": "Küçük parça alanı",
+            "threshold": "Eminlik",
+            "fill_holes": "Delikleri doldur",
+            "free_vram": "Görüntü Belleğini Boşalt",
+            "The SAM 3 checkpoint: sam3.1_multiplex_fp16.safetensors, in models/checkpoints (or any checkpoints folder added through extra_model_paths.yaml). Loaded inside this node - no Checkpoint Loader needed. The file's text reader does the name reading; no separate CLIP.": "SAM 3 model kontrol noktası: sam3.1_multiplex_fp16.safetensors (models/checkpoints ya da extra_model_paths.yaml içinde tanımlı checkpoints klasörlerinden biri). Düğüm içinden yüklenir, kontrol noktası yükleyici gerekmez; dosyanın metin okuyucusu adları okur, ayrı CLIP gerekmez.",
+            "What to find, in a few plain words: \"the dog\", \"the red jacket\". For several things, put a comma between the names.": "Ne aranacağı, birkaç sade kelime yeter: \"o köpek\", \"kırmızı ceket\". Birden çok nesne için adların arasına virgül koy.",
+            "When more than one thing matches: mask all of them joined, or only the biggest one.": "Birden çok nesne eşleştiğinde: hepsi tek maskede birleştirilir ya da yalnızca en büyük alanlı olan alınır.",
+            "Pixels to grow the mask past the thing's edge. 0 keeps the exact outline.": "Maske, nesnenin kenarından kaç piksel dışa taşsın. 0 kesin konturu korur.",
+            "Soften the mask's edge by this many pixels. 0 keeps a hard edge.": "Maske kenarı kaç piksel yumuşatılsın. 0 sert kenarı korur.",
+            "When nothing matches the name. Stop the run: the workflow stops here with a message, and nothing after this node runs. Empty mask: the run goes on with a mask of nothing.": "Hiçbir eşleşme olmadığında ne yapılsın. Çalışmayı durdur: workflow burada bir uyarıyla durur ve bu düğümden sonrasının hiçbiri çalışmaz. Boş maske: çalışma devam eder, tümüyle siyah bir maske üretilir.",
+            "Show what was found, tinted and outlined, on this node. Off skips writing the preview file to the temp folder.": "Bulunan bölgeyi renklendirilmiş ve kenar çizgili olarak düğümde göster. Kapatırsan geçici önizleme dosyası yazma adımı atlanır.",
+            "Remove stray white specks the search sometimes leaves next to the thing - small separate islands in the mask that are not part of it. The biggest piece always stays.": "Aramanın bazen hedefin yanında bıraktığı küçük beyaz lekeleri temizle — maskede tek başına duran, hedefe ait olmayan küçük adacıklar. En büyük parça her zaman korunur.",
+            "How small a separate piece must be to count as a stray speck: a percent of the biggest piece's area. Only used when drop_small is on.": "Bir parçanın gürültü sayılması için ne kadar küçük olması gerekir: en büyük parçanın alanının yüzdesi olarak. Yalnızca \"Küçük parçaları at\" açıksa geçerlidir.",
+            "How sure SAM 3 must be that something matches the name. Lower it when a small thing is missed. Raise it when it picks up something that is not the thing.": "SAM 3'ün bir şeyi eşleşme sayması için gereken en düşük eminlik. Küçük nesneler kaçırılıyorsa düşür; hedef olmayan şeyler de seçiliyorsa yükselt.",
+            "Fill gaps that lie fully inside the mask, like the spots segmentation leaves in hair or cloth. On gives a solid shape.": "Tamamen maskenin içinde kalan boşlukları doldur — segmentasyonun saç ve kumaş üzerinde bıraktığı delikler gibi. Açıkken dolu bir şekil elde edersin.",
+            "Take SAM 3 out of the graphics card's memory right after the search. Turn it on in a workflow that loads a big model after this node; off keeps the next search a little faster.": "Arama biter bitmez SAM 3'ü ekran kartı belleğinden çıkar. Bu düğümden sonra büyük bir model yükleyen workflow'larda aç; kapalıysa bir sonraki arama biraz daha hızlı olur."
+        },
+        "outputs": {
+            "mask": "Maske (çıktı)",
+            "cut_out": "Saydam kesim",
+            "found": "Bulunan sayı"
+        }
+    },
+    "QG_FaceRectify": {
+        "title": "QG otomatik yüz düzeltme",
+        "description": "Eğik ya da yönü ters dönmüş yüz fotoğraflarını otomatik olarak doğrultur. Akış: önce yüz 0°/90°/180°/270° yönlerinde aranarak doğru yön bulunur (yatay/dikey terslikler çözülür); sonra 5 noktalı yüz anahtar noktalarındaki göz merkezlerini birleştiren çizgiden eğim açısı hesaplanır ve döndürme görüntü merkezi etrafında yapılır (Lanczos4, kenar kopyalama dolgusuyla siyah köşe olmaz); döndürme sonrası merkezden kırpılarak orijinal boyuta dönülür ve eğim açısına göre dört kenardan, döndürmenin oluşturduğu bulanık kenarlar kesilir (kırpma miktarı = kenar uzunluğu × açı^0.8 ÷ 100 ÷ kenar kırpması; kenar kırpması büyüdükçe daha az kırpılır), bu yüzden hafif eğimde sonuç boyutu orijinalden biraz küçük olur. Yüz bulunamazsa, model eksikse ya da herhangi bir aksaklık olursa orijinal görsel aynen geçer ve hat kesintiye uğramaz. dlib ve paket içinde gelen shape_predictor_5_face_landmarks.dat modeline bağlıdır.",
+        "inputs": {
+            "image": "Görsel",
+            "enable_fix": "Düzeltmeyi aç",
+            "edge_trim": "Kenar kırpması"
+        },
+        "widgets": {
+            "enable_fix": "Düzeltmeyi aç",
+            "edge_trim": "Kenar kırpması"
+        },
+        "outputs": {
+            "image": "Düzeltilmiş görsel"
+        }
+    },
+    "QG_BiRefNet": {
+        "title": "QG BiRefNet arka plan silme",
+        "description": "BiRefNet ikili görüntü segmentasyon modeliyle yüksek hassasiyetli arka plan temizleme yapar; saç telleri ve yarı saydam kenarlarda sonucu iyidir. Akış: görsel, modelin çıkarım çözünürlüğüne (kare, 32 katı) ölçeklenip ön plan olasılığı üretilir, sonra orijinal boyuta geri ölçeklenir; ardından sırasıyla hassasiyet kazancı, Gauss bulanıklığı, maske kaydırma (Max/MinFilter ile aşındırma/genişletme), isteğe bağlı ters çevirme ve isteğe bağlı ön plan iyileştirme uygulanır; son olarak arka plan türüne göre şeffaf RGBA ya da düz renk zeminli bileşim dışa verilir. Üç çıkış: IMAGE (kesim sonucu), MASK (tek kanallı maske), MASK_IMAGE (maskenin üç kanallı görselleştirmesi). Model arama sırası: models/RMBG/BiRefNet/ ortak önbelleği (ComfyUI-RMBG eklentisiyle uyumludur) → extra_model_paths.yaml ile bağlanan BiRefNet ve RMBG kategori dizinleri. Bağlanan dizindeki ZhengPeng7 resmi adlandırmalı ağırlıklar (General.safetensors, General-Lite.safetensors gibi) otomatik olarak karşılık gelen varyant olarak tanınır (iki adlandırma aynı dosyadır). Hiçbiri bulunamazsa ortak önbelleğe HuggingFace üzerinden indirilir.",
+        "inputs": {
+            "image": "Görsel",
+            "model": "Model (Ağırlık)",
+            "sensitivity": "Hassasiyet",
+            "mask_blur": "Maske bulanıklığı",
+            "mask_offset": "Maske kaydırması",
+            "invert_output": "Çıktıyı ters çevir",
+            "refine_foreground": "Ön plan iyileştirme",
+            "unload_model": "Model belleğini boşalt",
+            "background": "Arka plan türü",
+            "background_color": "Arka plan rengi"
+        },
+        "widgets": {
+            "model": "Model (Ağırlık)",
+            "sensitivity": "Hassasiyet",
+            "mask_blur": "Maske bulanıklığı",
+            "mask_offset": "Maske kaydırması",
+            "invert_output": "Çıktıyı ters çevir",
+            "refine_foreground": "Ön plan iyileştirme",
+            "unload_model": "Model belleğini boşalt",
+            "background": "Arka plan türü",
+            "background_color": "Arka plan rengi"
+        },
+        "outputs": {
+            "IMAGE": "Görsel",
+            "MASK": "Maske",
+            "MASK_IMAGE": "Maske Önizleme Görseli"
+        }
+    },
+    "QG_Note": {
+        "title": "QG açıklama notu",
+        "description": "Tuval üzerine yapışkan not / başlık açıklaması; salt görsel bir düğümdür, hiç çıkışı yoktur ve çalışma kuyruğuna alınmaz. Metni düzenlemek için çift tıkla; düzenlerken üstteki araç çubuğundan yazı tipi boyutu, sola/ortaya/sağa hizalama, satır aralığı, metin rengi, arka plan rengi ve saydamlık, köşe yuvarlaklığı, kenar çizgisi ayarlanır; Çince metin otomatik satıra bölünür, metindeki http(s) bağlantıları, www bağlantıları ve [[görünen metin|web adresi]] yazımı tıklanabilir mavi bağlantıya dönüşür. Sağ tuşla basılı tutup yana sürükleyerek metin ve zemin levhası orantılı ölçeklenir; sağ alt köşeyi sürüklemek yalnızca levhanın boyutunu değiştirir. Sağ tık menüsünden düğüm sabitlenebilir (sabitken tıklama alttaki düğümler geçer), metin kopyalanabilir, renk ön ayarları arasında geçiş yapılabilir ya da stil sıfırlanabilir. Metin ve stil, workflow ile birlikte kaydedilir."
+    },
+    "QG_QwenTextEncode": {
+        "title": "Qwen Image 2.1 metin kodlama",
+        "inputs": {
+            "image_01": "Görsel 1",
+            "image_02": "Görsel 2",
+            "image_03": "Görsel 3",
+            "image_04": "Görsel 4",
+            "image_05": "Görsel 5",
+            "image_06": "Görsel 6",
+            "image_07": "Görsel 7",
+            "image_08": "Görsel 8",
+            "image_09": "Görsel 9",
+            "image_10": "Görsel 10",
+            "clip": "clip",
+            "vae": "vae",
+            "mask": "mask",
+            "prompt": "Olumlu istem",
+            "negative_prompt": "Olumsuz istem",
+            "latent_width": "Latent genişlik",
+            "latent_height": "Latent yükseklik",
+            "mode": "Referans görsel boyut modu",
+            "ref_image_size": "Referans görsel boyutu"
+        },
+        "widgets": {
+            "prompt": "Olumlu istem",
+            "negative_prompt": "Olumsuz istem",
+            "latent_width": "Latent genişlik",
+            "latent_height": "Latent yükseklik",
+            "mode": "Referans görsel boyut modu",
+            "ref_image_size": "Referans görsel boyutu"
+        }
+    },
+    "QG_QwenRestore": {
+        "title": "Qwen Image 2.1 tuvalini geri yükle",
+        "inputs": {
+            "image": "image",
+            "info": "info"
+        }
+    },
+    "QG_QwenPromptOptimizer": {
+        "title": "Qwen image 2.1 istem iyileştirme",
+        "inputs": {
+            "图像_01": "Görsel 1",
+            "图像_02": "Görsel 2",
+            "图像_03": "Görsel 3",
+            "图像_04": "Görsel 4",
+            "图像_05": "Görsel 5",
+            "图像_06": "Görsel 6",
+            "图像_07": "Görsel 7",
+            "图像_08": "Görsel 8",
+            "图像_09": "Görsel 9",
+            "图像_10": "Görsel 10",
+            "用户提示词": "Kullanıcı istemi",
+            "文生图模型": "Metinden görüntü modeli",
+            "图生图模型": "Görüntüden görüntü modeli",
+            "视觉模型": "Görsel model",
+            "输出语言": "Çıkış dili",
+            "透明背景": "Şeffaf arka plan",
+            "种子值": "Tohum değeri",
+            "种子模式": "Tohum modu",
+            "卸载模型": "Modelleri Kapat"
+        },
+        "widgets": {
+            "用户提示词": "Kullanıcı istemi",
+            "文生图模型": "Metinden görüntü modeli",
+            "图生图模型": "Görüntüden görüntü modeli",
+            "视觉模型": "Görsel model",
+            "输出语言": "Çıkış dili",
+            "透明背景": "Şeffaf arka plan",
+            "种子值": "Tohum değeri",
+            "种子模式": "Tohum modu",
+            "卸载模型": "Modelleri Kapat"
+        }
+    },
+    "QG_IDPhotoParams": {
+        "title": "QG kimlik fotoğrafı parametreleri",
+        "description": "\"Bu fotoğraf nasıl görünsün\" sorusunun tüm cevabını tek düğümde toplar: boyut, zemin rengi, render yöntemi, baskı dpi. Bir çıkış parametreleri arka plan değiştirme/kesim düğümüne bağlanır; ayrıca hesaplanan piksel genişlik-yükseklik ve dpi ayrı bir uç olarak dışa verilir — yerleşim düğümündeki Fotoğraf DPI bu ucu doğrudan alır, sayıları elle yazmana gerek kalmaz. Zemin rengi açılır listedir ve arayüzde Türkçe adıyla görünür; başka bir renk istiyorsan \"Özel\" seçip renk değerini gir.",
+        "inputs": {
+            "preset": "Boyut",
+            "bg_color": "Arka plan rengi",
+            "bg_custom": "Özel renk değeri",
+            "bg_color_2": "Gradyan ikinci renk",
+            "render": "Render al",
+            "dpi": "DPI",
+            "custom_width": "Özel genişlik (yalnızca custom)",
+            "custom_height": "Özel yükseklik (yalnızca custom)"
+        },
+        "widgets": {
+            "preset": "Boyut",
+            "bg_color": "Arka plan rengi",
+            "bg_custom": "Özel renk değeri",
+            "bg_color_2": "Gradyan ikinci renk",
+            "render": "Render al",
+            "dpi": "DPI",
+            "custom_width": "Özel genişlik (yalnızca custom)",
+            "custom_height": "Özel yükseklik (yalnızca custom)"
+        },
+        "outputs": {
+            "params": "Parametreler",
+            "width": "Genişlik",
+            "height": "Yüksek",
+            "dpi": "DPI"
+        }
+    },
+    "QG_PortraitMatte": {
+        "title": "QG portre kesim ve arka plan değiştirme",
+        "description": "Portreyi arka plandan ayırır, düz ya da gradyan zemin üzerine yerleştirir ve kimlik fotoğrafı kompozisyonuna göre kırparsın. Boyut ve zemin rengi \"Kimlik fotoğrafı parametreleri\" düğümünden gelir — bu düğüm yalnızca nasıl kesileceği ve rötuşlanacağıyla ilgilenir. Kesimde onnx modelleri kullanılır: modnet ailesi hızlıdır (512 giriş), rmbg / birefnet yavaş ama kenarlar daha isabetlidir; modelleri ComfyUI/models/background_removal içine koyduğun anda açılır listede görünür. Çıktılar: bitmiş görsel, hedef boyuttaki maske ve uzun kenarı en az 600 piksel olan yüksek çözünürlüklü sürüm. Yığın girişlerde her kare tek tek işlenir; yüz bulunamayan kare hedef boyuta orantılı sığdırılıp ortalanır.",
+        "inputs": {
+            "image": "Girdi görseli",
+            "params": "Parametreler",
+            "matting_model": "Matting modeli",
+            "face_alignment": "Yüz hizalaması",
+            "change_bg_only": "Yalnızca arka planı değiştir",
+            "crop_only": "Yalnızca kırp",
+            "head_height": "Baş yüksekliği oranı",
+            "top_distance": "Üst mesafe",
+            "whitening_strength": "Beyazlatma gücü",
+            "brightness_strength": "Parlaklık gücü",
+            "contrast_strength": "Kontrast gücü",
+            "saturation_strength": "Doygunluk gücü",
+            "sharpen_strength": "Keskinleştirme gücü"
+        },
+        "widgets": {
+            "params": "Parametreler",
+            "matting_model": "Matting modeli",
+            "face_alignment": "Yüz hizalaması",
+            "change_bg_only": "Yalnızca arka planı değiştir",
+            "crop_only": "Yalnızca kırp",
+            "head_height": "Baş yüksekliği oranı",
+            "top_distance": "Üst mesafe",
+            "whitening_strength": "Beyazlatma gücü",
+            "brightness_strength": "Parlaklık gücü",
+            "contrast_strength": "Kontrast gücü",
+            "saturation_strength": "Doygunluk gücü",
+            "sharpen_strength": "Keskinleştirme gücü"
+        },
+        "outputs": {
+            "image": "Bitmiş görsel",
+            "mask": "Maske (çıktı)",
+            "hd": "Yüksek çözünürlüklü görsel"
+        }
+    },
+    "QG_IDPhotoCrop": {
+        "title": "QG kimlik fotoğrafı kırpma",
+        "description": "Bir portreyi istenen boyutta kimlik fotoğrafına dönüştürür: bir inç, ABD vizesi, 358×441 elektronik kimlik gibi ölçüler ön ayarlarda hazır. Gözler otomatik hizalanır, yüz belirtilen oranda ekran genişliğini kaplar; kompozisyonun boş kaldığı yerler arka plan rengiyle ya da görüntünün üst kenarından alınan renkle doldurulur. Tüm görsel yalnızca bir kez yeniden örneklenir — kırpma çerçevesi doğrudan orijinal üzerinde hesaplanır ve tek bir afin dönüşümle sonuç çıkar. Çıktılar: doldurulan bölgenin maskesi, kenar doldurulup doldurulmadığını gösteren mantıksal değer, gerçekten kullanılan DPI ve yüz kutusu, göz çizgisi ile kırpma çerçevesinin orijinal üzerine çizildiği bir yerleştirme şeması — parametreleri gözle denetlemek için uygun. Yığın girişlerde her kare tek tek işlenir; yüz bulunamayan kare hedef boyuta orantılı sığdırılıp ortalanır, orijinal olduğu gibi dışarı verilmez.",
+        "inputs": {
+            "image": "Görsel",
+            "preset": "Ön ayar boyutu",
+            "custom_width": "Özel genişlik",
+            "custom_height": "Özel yükseklik",
+            "unit": "Birim",
+            "dpi": "DPI",
+            "face_ratio": "Yüz boyutu",
+            "eye_line": "Dikey kayma",
+            "auto_rotate": "Yüz düzeltme",
+            "face_pick": "Birden çok yüzde hangisi alınsın",
+            "max_side": "Algılama için küçültme",
+            "fill_mode": "Dolgu modu",
+            "fill_color": "Dolgu rengi"
+        },
+        "widgets": {
+            "preset": "Ön ayar boyutu",
+            "custom_width": "Özel genişlik",
+            "custom_height": "Özel yükseklik",
+            "unit": "Birim",
+            "dpi": "DPI",
+            "face_ratio": "Yüz boyutu",
+            "eye_line": "Dikey kayma",
+            "auto_rotate": "Yüz düzeltme",
+            "face_pick": "Birden çok yüzde hangisi alınsın",
+            "max_side": "Algılama için küçültme",
+            "fill_mode": "Dolgu modu",
+            "fill_color": "Dolgu rengi"
+        },
+        "outputs": {
+            "image": "Kırpılmış görsel",
+            "mask": "Maskeyi genişlet",
+            "filled": "Kenar genişletildi mi",
+            "dpi": "DPI",
+            "guide": "Yerleştirme şeması"
+        }
+    },
+    "QG_PhotoSheet": {
+        "title": "QG fotoğraf yerleşimi",
+        "description": "Bir fotoğrafı baskı kağıdı boyutuna göre yerleştirir: kağıt genişliği ve yüksekliği (santimetre), çözünürlük, güvenli kenar boşluğu ve fotoğraf aralığını girersin; kaç fotoğraf sığıyorsa ortalanmış ve eşit aralıklı olarak o kadar dizilir. Kağıt, boşluk ve aralık birimi santimetredir, kenar çizgisi ve yazı boyutu pikseldir — bu parametre adlarında belirtilmiştir. Fotoğraflar sığmazsa somut sayılarla doğrudan hata verilir, sana boş bir kağıt verilmez. Yığın girişlerde her kare ayrı bir baskı kağıdı üretir. İsteğe bağlı olarak köşe kesik işaretleri çizilir ve alta bir satır açıklama metni eklenebilir.",
+        "inputs": {
+            "image": "Görsel",
+            "paper_w": "Kağıt genişliği",
+            "paper_h": "Kağıt yüksekliği",
+            "dpi": "Çözünürlük",
+            "margin": "Güvenli kenar boşluğu",
+            "spacing": "Fotoğraf aralığı",
+            "border": "Kenar",
+            "cut_marks": "Kesim köşe işareti",
+            "auto_orient": "Otomatik yatay/dikey",
+            "caption": "Açıklama metni",
+            "font": "Yazı tipi",
+            "font_size": "Yazı tipi boyutu",
+            "auto_fit": "Otomatik küçültme",
+            "photo_dpi": "Fotoğraf DPI"
+        },
+        "widgets": {
+            "paper_w": "Kağıt genişliği",
+            "paper_h": "Kağıt yüksekliği",
+            "dpi": "Çözünürlük",
+            "margin": "Güvenli kenar boşluğu",
+            "spacing": "Fotoğraf aralığı",
+            "border": "Kenar",
+            "cut_marks": "Kesim köşe işareti",
+            "auto_orient": "Otomatik yatay/dikey",
+            "caption": "Açıklama metni",
+            "font": "Yazı tipi",
+            "font_size": "Yazı tipi boyutu",
+            "auto_fit": "Otomatik küçültme",
+            "photo_dpi": "Fotoğraf DPI"
+        },
+        "outputs": {
+            "sheet": "Yerleşim görseli",
+            "columns": "Sütun sayısı",
+            "rows": "Satır sayısı",
+            "total": "Toplam görsel sayısı"
+        }
+    },
+    "QG_IDCardSheet": {
+        "title": "QG kimlik kartı yerleşimi",
+        "description": "Eğik çekilmiş kartı doğrultur ve kağıda yerleştirir. Ön yüz (ve isteğe bağlı arka yüz) görseli + maske ver; düğüm maskeye göre dört köşeyi bulup dik görünüm çıkarır, köşe yuvarlaklığı ve gölge ekler, santimetre cinsinden ölçülerle kağıtta ortalar. Yalnızca ön yüzü kullanacaksan arka yüze ait iki ucu tamamen sök.",
+        "inputs": {
+            "front_image": "Ön yüz görseli",
+            "front_mask": "Ön yüz maskesi",
+            "paper_w": "Kağıt genişliği (cm)",
+            "paper_h": "Kağıt yüksekliği (cm)",
+            "dpi": "Baskı dpi",
+            "gap": "Aralık (cm)",
+            "card_w": "Kart genişliği (cm)",
+            "card_h": "Kart yüksekliği (cm)",
+            "corner_pct": "Köşe yuvarlaklığı (%)",
+            "rotate_180": "180° döndür",
+            "shadow_offset": "Gölge kayması (mm)",
+            "shadow_blur": "Gölge bulanıklığı (mm)",
+            "shadow_opacity": "Gölge opaklığı",
+            "auto_contrast": "Otomatik Kontrast",
+            "auto_tone": "Otomatik Ton",
+            "grayscale": "Siyah beyaz",
+            "bg_color": "Arka plan rengi",
+            "back_image": "Arka yüz görseli",
+            "back_mask": "Arka yüz maskesi"
+        },
+        "widgets": {
+            "paper_w": "Kağıt genişliği (cm)",
+            "paper_h": "Kağıt yüksekliği (cm)",
+            "dpi": "Baskı dpi",
+            "gap": "Aralık (cm)",
+            "card_w": "Kart genişliği (cm)",
+            "card_h": "Kart yüksekliği (cm)",
+            "corner_pct": "Köşe yuvarlaklığı (%)",
+            "rotate_180": "180° döndür",
+            "shadow_offset": "Gölge kayması (mm)",
+            "shadow_blur": "Gölge bulanıklığı (mm)",
+            "shadow_opacity": "Gölge opaklığı",
+            "auto_contrast": "Otomatik Kontrast",
+            "auto_tone": "Otomatik Ton",
+            "grayscale": "Siyah beyaz",
+            "bg_color": "Arka plan rengi"
+        },
+        "outputs": {
+            "image": "Görsel"
+        }
+    },
+    "QG_Watermark": {
+        "title": "QG çapraz filigran",
+        "description": "Her türlü görselin üzerine çapraz olarak yinelenen yazı filigranı basar. Yazı tipi, fotoğraf yerleşim düğümündeki aynı bulma mantığını kullanır; açılır listede yalnızca bu makinede gerçekten okunabilen yazı tipleri gösterilir.",
+        "inputs": {
+            "image": "Görsel",
+            "text": "Filigran yazısı",
+            "font": "Filigran yazı tipi",
+            "size": "Yazı boyutu (px)",
+            "color": "Renk",
+            "opacity": "Opaklık",
+            "spacing": "Aralık (px)",
+            "angle": "Açı"
+        },
+        "widgets": {
+            "text": "Filigran yazısı",
+            "font": "Filigran yazı tipi",
+            "size": "Yazı boyutu (px)",
+            "color": "Renk",
+            "opacity": "Opaklık",
+            "spacing": "Aralık (px)",
+            "angle": "Açı"
+        },
+        "outputs": {
+            "image": "Görsel"
+        }
+    },
+    "QG_DualColorPicker": {
+        "title": "QG iki renkli renk seçici",
+        "description": "Bir renk modu ile ana renk ve yardımcı renk olmak üzere iki renk seçer; üç dizeyi aşağıdaki düğümlere verir. Mod değerleri İngilizce saklanır: solid (düz renk) / vertical_gradient (yukarı-aşağı gradyan) / radial_gradient (merkez gradyanı); renk değerleri küçük harfli #rrggbb biçimine normalize edilir — #rgb, önsüz değer, saydamlıklı 8 hane ve RGB demeti kabul edilir; geçersiz değer varsayılan renge düşer. İki renk denetiminin üstüne tıklayınca palet açılır, değeri elle de yazabilirsin.",
+        "inputs": {
+            "mode": "Mod",
+            "primary_color": "Ana renk",
+            "secondary_color": "Yardımcı renk"
+        },
+        "widgets": {
+            "mode": "Mod",
+            "primary_color": "Ana renk",
+            "secondary_color": "Yardımcı renk"
+        },
+        "outputs": {
+            "mode": "Mod",
+            "primary_color": "Ana renk",
+            "secondary_color": "Yardımcı renk"
+        }
+    },
+    "QG_ColorConvert": {
+        "title": "QG renk dönüştürme",
+        "description": "Çeşitli biçimlerde yazılmış renk dizelerini hedef biçime çevirir: giriş olarak öneki olan/olmayan onaltılık değer (3 hane otomatik genişler), RGB tamsayıları, HSL yüzdeleri, 0-1 ondalık değerler kabul edilir; tam genişlikli virgül ve parantez de işlenir, ayrıştırma başarısız olursa beyaza düşer. İki çıkış: dize, seçilen biçime dönüştürülmüş sonuçtur; renk denetimi her zaman normalize edilmiş küçük harfli #rrggbb gösterir. Açılır liste değerleri #HEX / HEX / RGB / HSL olarak kalır (kayıt ve API değişmez), arayüzde açıklamalı biçim adları gösterilir.",
+        "inputs": {
+            "color": "Renk değeri",
+            "format": "Dönüştürülmüş biçim"
+        },
+        "widgets": {
+            "color": "Renk değeri",
+            "format": "Dönüştürülmüş biçim"
+        },
+        "outputs": {
+            "string": "Dize",
+            "color_control": "Renk denetimi"
+        }
+    },
+    "QG_CustomColor": {
+        "title": "QG özel renk",
+        "description": "Genişlik ve yüksekliğe göre düz renkli ya da gradyan bir zemin üretip dışa verir: mod listesi Düz renk / Yukarı-aşağı gradyan / Merkez gradyanıdır (kayıt değerleri İngilizce solid / vertical_gradient / radial_gradient ve iki renkli renk seçiciyle aynı takımdır), Renk 1 / Renk 2 şeridine tıklayınca palet açılır. Ölçek, gradyanın ilerleyişini ya da yarıçapı yönetir (100 standart, 0'un özel anlamı vardır, >100 iki renk arasında kıskaçlanır); gren, gri tonlu gürültü ekler. Geçersiz renk değerleri her birinin kendi varsayılanına düşer.",
+        "inputs": {
+            "width": "Genişlik",
+            "height": "Yükseklik",
+            "mode": "Mod",
+            "color1": "Renk 1",
+            "color2": "Renk 2",
+            "scale": "Ölçek",
+            "grain": "Gren"
+        },
+        "widgets": {
+            "width": "Genişlik",
+            "height": "Yükseklik",
+            "mode": "Mod",
+            "color1": "Renk 1",
+            "color2": "Renk 2",
+            "scale": "Ölçek",
+            "grain": "Gren"
+        },
+        "outputs": {
+            "image": "Görsel"
+        }
+    },
+    "QG_DominantColor": {
+        "title": "QG ana renk çıkarma",
+        "description": "Tüm görselde en çok bulunan rengi sayar ve büyük harfli #RRGGBB dizesi olarak verir. Akış: küçültme katsayısına göre LANCZOS ile küçült → siyah/beyaz kenar piksellerini at (ortalama parlaklık <15 ya da >240; tüm pikseller atılırsa tümü kullanılır) → renk toleransına göre her kanalı kovalara ayır → en çok pikseli olan kovayı al (eşit sıklıkta daha parlak olan kazanır). Yığın görsellerde yalnızca ilk kare alınır; tolerans 0 iken orijinal renkler tek tek sayılır. Uygulama, Goohaitools'un Guhai - Ana Renk Çıkarma tasarımına atıfla bağımsız yazılmıştır (GPL-3.0, üst kod kopyalanmadı).",
+        "inputs": {
+            "image": "Görsel",
+            "downsample": "Küçültme katsayısı",
+            "tolerance": "Renk toleransı"
+        },
+        "widgets": {
+            "downsample": "Küçültme katsayısı",
+            "tolerance": "Renk toleransı"
+        },
+        "outputs": {
+            "hex": "Ana renk HEX"
+        }
+    },
+    "QG_FaceAlign": {
+        "title": "QG yüz hizalama",
+        "description": "Hedef görseldeki yüzü referans görseldeki yüze hizalar: tüm görseli yüz alanı oranına göre ölçekler, göz çizgisi açı farkına göre döndürür (kapatılabilir), hedef yüz merkezini referans yüz merkezine getirip referans görsel boyutuna kırpar; referans verilmezse yalnızca hedef görseli kendi merkezi etrafında düzeltir. Birden çok yüzde görüntü merkezine en yakın olan alınır; dolgu modu, döndürme ya da tuval genişlediğinde boşlukların zemin rengini belirler (özel renk ya da kenar piksellerine göre uyarlanan çerçeve rengi). Yüz bulunamazsa hedef görsel aynen döner. Yüz algılama bu paketin _face_helpers modülünü kullanır: önce mediapipe; model yoksa face_landmarker.task gerektiğinde otomatik indirilir, mediapipe kurulu değilse OpenCV Haar'a düşülür. Uygulama, Goohaitools'un Guhai - Yüz Hizalama tasarımına atıfla bağımsız yazılmıştır (GPL-3.0, üst kod kopyalanmadı).",
+        "inputs": {
+            "target_image": "Hedef görsel",
+            "reference_image": "Referans görsel",
+            "confidence": "Yüz tanı güveni",
+            "angle_align": "Açı hizalaması",
+            "fill_mode": "Dolgu modu",
+            "custom_fill_color": "Özel dolgu rengi"
+        },
+        "widgets": {
+            "confidence": "Yüz tanı güveni",
+            "angle_align": "Açı hizalaması",
+            "fill_mode": "Dolgu modu",
+            "custom_fill_color": "Özel dolgu rengi"
+        },
+        "outputs": {
+            "image": "Görsel"
+        }
+    }
+}

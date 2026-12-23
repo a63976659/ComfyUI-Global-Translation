@@ -1,0 +1,73 @@
+{
+    "SelfLiftH3Sampler": {
+        "title": "🎬 SelfLift プログレッシブサンプラー (MiniMax H3)",
+        "description": "SelfLift プログレッシブ解像度向上サンプラー：最初に低解像度で前半のサンプリングを行い、Artifact-Aware Consistency Liftでアーティファクトのない終点を全解像度へ引き上げます。その後、再度ノイズを加えて後半のサンプリングを完了します。MiniMax H3のネストされたAV Latentに対応します。",
+        "inputs": {
+            "model": "モデル",
+            "positive": "ポジティブプロンプト",
+            "negative": "ネガティブプロンプト",
+            "vae": "VAE",
+            "latent_image": "目標の空Latent",
+            "sampler": "サンプラー",
+            "sigmas": "ノイズレベル（Sigmas）",
+            "highres_tiling": "高解像度タイル"
+        },
+        "widgets": {
+            "seed": "シード",
+            "cfg": "CFG",
+            "transition_step": "解像度移行ステップ数",
+            "lowres_scale": "低解像度スケール",
+            "rho": "ピクセルアンカー補正率",
+            "w_min": "補正強度の下限",
+            "w_max": "補正強度の上限",
+            "upscaler_model": "アップスケールモデル",
+            "highres_tiling": "高解像度タイル",
+            "Video VAE used for the pixel re-encode anchor at the resolution transition.": "解像度の移行時に、ピクセル再エンコードのアンカーとして使用する動画VAEです。",
+            "All-zero target-resolution latent (e.g. Empty MiniMax H3 AV Latent), defines size and duration. Encoded/init latents and noise masks are not supported; supply keyframes through conditioning.": "目標解像度の全ゼロLatent（例: Empty MiniMax H3 AV Latent）です。出力サイズと長さを決定します。エンコード済みLatent、初期化Latent、ノイズマスクには対応していません。キーフレームはconditioning経由で渡してください。",
+            "Standard Euler only; SelfLift reuses its transition-step prediction to keep the original NFE count.": "標準のEulerサンプラーのみ対応しています。SelfLiftは移行ステップの予測を再利用し、元のNFE数を変えずに維持します。",
+            "Number of low-resolution denoiser evaluations. The paper uses 6 of 8 NFEs for its 8-step image model; H3 requires independent validation.": "低解像度でのdenoiser評価回数です。原論文の8ステップ画像モデルではNFE 8回中6回を使用しています。H3では適切な値を別途検証する必要があります。",
+            "Spatial scale of the low-resolution prefix (paper: 0.5).": "低解像度の接頭部分に適用する空間スケールです（論文推奨値: 0.5）。",
+            "Fraction of highest-risk spatiotemporal locations corrected toward the pixel-VAE anchor. The H3 default 0 uses only the external latent upscaler and skips the VAE round trip. For SelfLift-zero with upscaler_model=none, start near 0.6.": "ピクセルVAEアンカーへ補正する、リスクの高い時空間位置の割合です。H3の既定値0は外部Latentアップスケーラーのみを使用し、VAEの往復処理を省略します。SelfLift-zero（upscaler_model=none）を使用する場合は、0.6前後から試すことを推奨します。",
+            "Correction-strength floor. H3's widespread nearest-lift error can require 1.0; 0.5 is the paper's image-model setting.": "補正強度の下限です。H3で広く見られるnearest-liftの誤差には1.0が必要になる場合があります。論文の画像モデルで使用された既定値は0.5です。",
+            "Correction-strength ceiling. Keep at 1.0 for the H3 SelfLift-zero diagnostic.": "補正強度の上限です。H3のSelfLift-zero診断では1.0に維持してください。",
+            "External H3 latent upscaler (models/latent_upscale_models). The first detected H3 model is selected by default; 'none' uses nearest-neighbor lifting.": "外部H3 Latentアップスケールモデル（models/latent_upscale_models）です。既定では検出された最初のH3モデルを選択します。'none'の場合は最近傍補間で解像度を引き上げます。",
+            "Experimental: select 1–8 spatial tiles from available memory at high-resolution preparation. Audio input and references remain complete; only the first tile's audio prediction is retained. Quality and speed may change.": "実験的機能：利用可能なVRAMに応じて、高解像度の前処理に使用する空間タイルを1〜8個自動選択します。音声入力と参照フレームは完全な状態を維持し、最初のタイルの音声予測のみを保持します。画質と速度が変わる場合があります。"
+        },
+        "outputs": {
+            "LATENT": "Latent"
+        }
+    },
+    "SelfLiftImageSampler": {
+        "title": "🖼️ SelfLift プログレッシブサンプラー (画像)",
+        "description": "SelfLift-zero画像プログレッシブ解像度向上サンプラー：最近傍Latent引き上げと、オプションのピクセルVAE補正のみを使用します。rectified-flow画像モデルに対応します。",
+        "inputs": {
+            "model": "モデル",
+            "positive": "ポジティブプロンプト",
+            "negative": "ネガティブプロンプト",
+            "vae": "VAE",
+            "latent_image": "目標の空Latent",
+            "sampler": "サンプラー",
+            "sigmas": "ノイズレベル（Sigmas）"
+        },
+        "widgets": {
+            "seed": "シード",
+            "cfg": "CFG",
+            "transition_step": "解像度移行ステップ数",
+            "lowres_scale": "低解像度スケール",
+            "rho": "ピクセルアンカー補正率",
+            "w_min": "補正強度の下限",
+            "w_max": "補正強度の上限",
+            "latent_upsample": "Latent拡大",
+            "VAE used for the pixel re-encode anchor at the resolution transition.": "解像度の移行時に、ピクセル再エンコードのアンカーとして使用するVAEです。",
+            "All-zero target-resolution latent (e.g. Empty Latent Image), defines the output size. Encoded/init latents and noise masks are not supported.": "目標解像度の全ゼロLatent（例: Empty Latent Image）です。出力サイズを決定します。エンコード済みLatent、初期化Latent、ノイズマスクには対応していません。",
+            "Standard Euler only; SelfLift reuses its transition-step prediction to keep the original NFE count.": "標準のEulerサンプラーのみ対応しています。SelfLiftは移行ステップの予測を再利用し、元のNFE数を変えずに維持します。",
+            "Number of low-resolution denoiser evaluations. Paper: 3 of 4 for FLUX.2-Klein, 6 of 8 for Z-Image-Turbo.": "低解像度でのdenoiser評価回数です。論文の推奨は、FLUX.2-Kleinで4ステップ中3ステップ、Z-Image-Turboで8ステップ中6ステップです。",
+            "Spatial scale of the low-resolution prefix (paper: 0.5).": "低解像度の接頭部分に適用する空間スケールです（論文推奨値: 0.5）。",
+            "Fraction of locations corrected toward the pixel-VAE anchor. Paper: 0.4 for FLUX.2-Klein, 0.3 for Z-Image-Turbo.": "ピクセルVAEアンカーへ補正する位置の割合です。論文の推奨は、FLUX.2-Kleinで0.4、Z-Image-Turboで0.3です。",
+            "Interpolation for the direct latent lift (paper: nearest).": "Latentを直接引き上げる際の補間方式です（論文推奨: 最近傍）。"
+        },
+        "outputs": {
+            "LATENT": "Latent"
+        }
+    }
+}

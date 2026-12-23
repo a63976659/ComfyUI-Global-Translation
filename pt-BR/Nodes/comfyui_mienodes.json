@@ -1,0 +1,1653 @@
+{
+    "AspectRatioFromSize|Mie": {
+        "title": "🐑 Obter proporção a partir do tamanho ",
+        "widgets": {
+            "width": "Largura",
+            "height": "Altura"
+        },
+        "outputs": {
+            "aspect_ratio": "Proporção de aspecto"
+        },
+        "description": "Calcula uma string de proporção W:H simplificada a partir da largura e da altura em pixels."
+    },
+    "ShowAnything|Mie": {
+        "title": "🐑 Mostrar conteúdo arbitrário",
+        "inputs": {
+            "anything": "Conteúdo arbitrário"
+        },
+        "description": ""
+    },
+    "ShowAndSaveAnything|Mie": {
+        "title": "🐑 Mostrar e salvar conteúdo arbitrário",
+        "inputs": {
+            "anything": "Conteúdo arbitrário"
+        },
+        "widgets": {
+            "save_to_log": "Salvar no registro",
+            "log_file_name": "Nome do arquivo de registro"
+        },
+        "description": "Semelhante a «ShowAnythingMie», mas também acrescenta linhas estruturadas ao registro.\n\nAs entradas usam o formato JSON-Lines e contêm o carimbo de data/hora, o ID/título/tipo do nó atual, os nós upstream conectados a «qualquer sinal thing» (ID/título/tipo) e o resultado. Os arquivos são rotacionados por tamanho e armazenados em «<plugin>/logs/»; o usuário pode escolher o nome do arquivo."
+    },
+    "SaveAnythingAsFile|Mie": {
+        "title": "🐑 Salvar conteúdo arbitrário como arquivo",
+        "inputs": {
+            "data": "Dados"
+        },
+        "widgets": {
+            "directory": "Diretório",
+            "file_name": "Nome do arquivo",
+            "save_format": "Formato de salvamento"
+        },
+        "description": ""
+    },
+    "CompareFiles|Mie": {
+        "title": "🐑 Comparar arquivos",
+        "widgets": {
+            "file1_path": "Caminho do arquivo 1",
+            "file2_path": "Caminho do arquivo 2",
+            "file_format": "Formato do arquivo"
+        },
+        "description": ""
+    },
+    "GetAbsolutePath|Mie": {
+        "title": "🐑 Obter caminho absoluto",
+        "widgets": {
+            "relative_path": "Caminho relativo"
+        },
+        "outputs": {
+            "absolute_path": "Caminho absoluto"
+        },
+        "description": ""
+    },
+    "GetFileInfo|Mie": {
+        "title": "🐑 Obter informações do arquivo",
+        "widgets": {
+            "file_path": "Caminho do arquivo",
+            "hash_algorithm": "Algoritmo de hash"
+        },
+        "outputs": {
+            "file_info": "Informações do arquivo"
+        },
+        "description": ""
+    },
+    "GetFileBasename|Mie": {
+        "title": "🐑 Obter nome base do arquivo",
+        "widgets": {
+            "file_path": "Caminho do arquivo"
+        },
+        "outputs": {
+            "basename": "Nome base"
+        },
+        "description": "Retorna o nome base do caminho do arquivo, sem a extensão.\n\nUse para derivar uma chave de cache ou um nome de arquivo de saída a partir de um arquivo de entrada, como um vídeo de condução ou uma imagem de referência. A saída é uma string pura que pode ser concatenada à cadeia StringConcat|Mie.\n\nEntrada:\n- Caminho do arquivo: caminho em string (caminho absoluto ou relativo ao caminho base do ComfyUI). Entradas que não são strings retornam uma string vazia.\n\nSaída:\n- Nome base: o componente final do caminho; por exemplo, «entrada/video.mp4» ou «/abs/path/video.mp4» resulta em «video».\n\nEsta é apenas uma ferramenta do plano de controle: sem E/S de disco, sem cálculo de hash e sem efeitos colaterais além do cálculo da string. A existência do arquivo não é obrigatória; o chamador pode executar FileExists|Mie posteriormente."
+    },
+    "GetDirectoryFilesInfo|Mie": {
+        "title": "🐑 Obter informações dos arquivos do diretório",
+        "widgets": {
+            "directory_path": "Caminho do diretório",
+            "hash_algorithm": "Algoritmo de hash",
+            "pattern": "Padrão de correspondência"
+        },
+        "outputs": {
+            "directory_files_info": "Informações dos arquivos do diretório"
+        },
+        "description": ""
+    },
+    "CopyFiles|Mie": {
+        "title": "🐑 Copiar arquivos",
+        "widgets": {
+            "source_directory": "Diretório de origem",
+            "destination_directory": "Diretório de destino",
+            "pattern": "Padrão de correspondência",
+            "delete_origin": "Excluir arquivos de origem",
+            "mock": "Execução simulada"
+        },
+        "outputs": {
+            "copied_file_count": "Quantidade de arquivos copiados",
+            "log": "Registro"
+        },
+        "description": ""
+    },
+    "DeleteFiles|Mie": {
+        "title": "🐑 Excluir arquivos",
+        "widgets": {
+            "path": "Caminho",
+            "mock": "Execução simulada"
+        },
+        "outputs": {
+            "log": "Registro"
+        },
+        "description": ""
+    },
+    "ClassicAspectRatio|Mie": {
+        "title": "🐑 Proporção de aspecto clássica",
+        "inputs": {
+            "resolution": "Resolução"
+        },
+        "widgets": {
+            "ratio": "Proporção"
+        },
+        "outputs": {
+            "width": "Largura",
+            "height": "Altura"
+        },
+        "description": ""
+    },
+    "FileExists|Mie": {
+        "title": "🐑 O arquivo existe?",
+        "widgets": {
+            "file_path": "Caminho do arquivo"
+        },
+        "outputs": {
+            "exists": "Existe"
+        },
+        "description": "Verificação leve da existência de um único caminho de arquivo.\n\nO design é minimalista: chama ``os.path.isfile()`` apenas uma vez, sem consultar tamanho, hash ou data de modificação (use ``GetFileInfo|Mie`` para isso). O caminho é usado como fornecido, absoluto ou relativo ao diretório de trabalho atual do ComfyUI; pode ser combinado com ``GetAbsolutePath|Mie`` para resolver primeiro caminhos relativos ao fluxo de trabalho.\n\nEntradas vazias ou que contenham apenas espaços são tratadas como inexistentes e não geram exceções, permitindo conexão segura a uma porta de cache antes que o caminho seja gerado."
+    },
+    "IfElse|Mie": {
+        "title": "🐑 Ramificação condicional",
+        "inputs": {
+            "condition": "Condição",
+            "then_value": "Valor quando a condição é verdadeira",
+            "else_value": "Valor quando a condição é falsa"
+        },
+        "outputs": {
+            "value": "Valor"
+        },
+        "description": "Roteamento if/else genérico controlado por um valor booleano externo.\n\nDiferente de ``MieLoopIfIsLast`` (reconhece apenas o sinalizador ``is_last`` do ciclo) e ``MieLoopIfCurrentIdx`` (compara apenas o índice do ciclo), este nó aceita qualquer valor booleano calculado em qualquer ponto upstream para selecionar a ramificação. O valor booleano costuma ser a saída de ``FileExists|Mie`` (acerto/falha de cache), mas pode ser qualquer outra condição no grafo.\n\n``then_value`` e ``else_value`` são do tipo «qualquer sinal», portanto qualquer tipo de dados (imagem, vídeo, string, dicionário, contexto de contagem de ciclos etc.) pode passar. Ramificações desconectadas usam ``None`` como fallback."
+    },
+    "SaveImageBatch|Mie": {
+        "title": "🐑 Salvar lote de imagens",
+        "inputs": {
+            "images": "Imagens"
+        },
+        "widgets": {
+            "file_path": "Caminho do arquivo"
+        },
+        "description": "Persiste um lote de imagens do ComfyUI (N,H,W,3 float32, intervalo [0,1]) em um arquivo .pt sem perdas.\n\nO caminho é usado como fornecido, absoluto ou relativo ao diretório de trabalho atual do ComfyUI. Os diretórios pais são criados conforme necessário. Esta é a extremidade de gravação de cache usada pelo ciclo de cache de materiais SCAIL-2: o lote de materiais SCAIL-2 de 81 quadros é a parte demorada do fluxo de trabalho, por isso o persistimos de uma vez e o carregamos diretamente em execuções posteriores do mesmo vídeo de origem.\n\nEscolhemos .pt em vez de .mp4 porque os dados são totalmente tensores de imagem do ComfyUI (sem ida e volta de codificação/decodificação), o caminho do arquivo é determinístico (o VHS numera automaticamente por taxa de quadros/contador) e o tamanho em disco aproxima-se de N*H*W*3*4 bytes."
+    },
+    "LoadImageBatch|Mie": {
+        "title": "🐑 Carregar lote de imagens",
+        "inputs": {
+            "fallback": "Valor alternativo"
+        },
+        "widgets": {
+            "file_path": "Caminho do arquivo"
+        },
+        "outputs": {
+            "images": "Imagens"
+        },
+        "description": "Operação inversa de SaveImageBatch|Mie: carrega um lote de imagens no formato .pt.\n\nProjetada para uma porta de cache: quando o caminho do arquivo está ausente ou vazio, o nó usa a entrada opcional de imagem alternativa (normalmente o lote de materiais recém-gerado). Se a alternativa também não estiver conectada, retorna um lote vazio, garantindo que o grafo downstream ainda receba imagens válidas e decida as próximas ações.\n\nConecte este nó após FileExists|Mie somente quando o consumidor precisar de um sinal de existência separado; a verificação já é feita internamente, portanto a maioria dos pontos de chamada não precisa de um invólucro IfElse."
+    },
+    "SaveAny|Mie": {
+        "title": "🐑 Salvar conteúdo arbitrário",
+        "inputs": {
+            "value": "Valor"
+        },
+        "widgets": {
+            "file_path": "Caminho do arquivo"
+        },
+        "description": "Persiste qualquer objeto Python em um caminho de arquivo determinístico usando pickle.\n\nÉ o equivalente genérico de SaveImageBatch|Mie: não executa torch.save no tensor IMAGE do ComfyUI, mas usa pickle nativo, permitindo que o chamador transporte qualquer dado (dicionários, saídas personalizadas de plugins como SAM3_TRACK_DATA, listas etc.) pelo mesmo mecanismo de controle de arquivo. Use este nó quando o tipo de valor não seguir a convenção IMAGE de SaveImageBatch, por exemplo, para fornecer a SCAIL2ColoredMask um dicionário de trajetórias de condução/referência do SAM3.\n\nPode ser combinado com LoadAny|Mie, FileExists|Mie e IfElse|Mie para construir uma porta de cache com a mesma estrutura de cache IMAGE 351[0]/351[1] (consulte o fluxo de trabalho v5)."
+    },
+    "LoadAny|Mie": {
+        "title": "🐑 Carregar conteúdo arbitrário",
+        "inputs": {
+            "fallback": "Valor de fallback"
+        },
+        "widgets": {
+            "file_path": "Caminho do arquivo"
+        },
+        "outputs": {
+            "value": "Valor"
+        },
+        "description": "Operação inversa de SaveAny|Mie: desserializa (unpickle) qualquer objeto Python a partir do caminho do arquivo.\n\nSegue a convenção de LoadImageBatch|Mie: quando o arquivo está ausente ou vazio, usa a entrada opcional de fallback curinga; se o fallback também não estiver conectado, retorna None, permitindo que o grafo downstream ainda receba um valor válido (None) e decida como processá-lo. Combine com FileExists|Mie somente quando o usuário precisar de um sinal de existência separado; este nó já faz a verificação internamente."
+    },
+    "LoadOrCompute|Mie": {
+        "title": "🐑 Carregar ou calcular",
+        "inputs": {
+            "value": "Valor"
+        },
+        "widgets": {
+            "cache_path": "Caminho do cache"
+        },
+        "outputs": {
+            "value": "Valor"
+        },
+        "description": "Porta de cache em disco que pode ignorar seus próprios nós upstream quando o cache é atingido.\n\nEste nó único do ComfyUI é baseado no mecanismo oficial de avaliação preguiçosa (Lazy Evaluation) e implementa o padrão «carregar ou calcular-salvar». Ele substitui a combinação ``LoadAny + SaveAny + IfElse`` (e o método antigo de reescrita do grafo MieLoopCacheMarker): o cálculo upstream de ``value`` é totalmente controlado em tempo de execução por ``check_lazy_status``, sem modificar a estrutura do grafo.\n\nConvenções:\n  - ``cache_path`` é uma string resolvida antecipadamente e deve ser conhecida antes da chamada a ``check_lazy_status``. Segundo o design da chave de cache T22, ela deriva das entradas do alvo upstream de alta carga (nome/tamanho/modo/intervalo de quadros do vídeo) e nunca depende do próprio ``value`` preguiçoso.\n  - ``value`` é do tipo «qualquer sinal» e declarado com ``lazy=True``. O mecanismo não o calcula previamente; primeiro chama ``check_lazy_status``.\n  - Acerto (arquivo existe): ``check_lazy_status`` retorna ``[]`` → o mecanismo ignora totalmente os nós upstream → ``execute`` carrega e retorna o conteúdo válido do cache. Esta é a vantagem central: nós upstream custosos, como SAM3_VideoTrack, não são executados quando o cache é atingido.\n  - Falha (arquivo ausente): ``check_lazy_status`` retorna ``[\"value\"]`` → o mecanismo executa os nós upstream → ``execute`` recebe o valor recém-calculado, persiste-o em ``cache_path`` e o retorna.\n\nDecisões de design (conforme os requisitos do usuário):\n  - Um ``cache_path`` vazio ou com apenas espaços gera uma exceção (opção B): não há motivo razoável para conectar este nó sem definir uma chave de cache. A passagem silenciosa ocultaria erros de conexão.\n  - A serialização segue SaveAny/LoadAny: pickle para objetos Python arbitrários, como dicionários SAM3TrackData. Lotes IMAGE devem usar o cache SaveImageBatch/LoadImageBatch em .pt sem perdas; este nó é a variante genérica com pickle.\n  - Responsabilidade única: o nó não sabe o que o nó upstream calcula e é uma porta genérica para qualquer entrada preguiçosa.\n\nReferência: documentação de avaliação preguiçosa do ComfyUI e ``SwitchNode`` em ``comfy_extras/nodes_logic.py`` para a convenção oficial de ``check_lazy_status``."
+    },
+    "ImageHash|Mie": {
+        "title": "🐑 Hash da imagem",
+        "inputs": {
+            "images": "Imagens"
+        },
+        "widgets": {
+            "frame_limit": "Limite de quadros"
+        },
+        "outputs": {
+            "hash": "Valor de hash"
+        },
+        "description": "Hash de conteúdo determinístico para lotes de imagens do ComfyUI, retornado como string.\n\nResolve o problema de chaves de cache para entradas cujo nome de arquivo não é emitido como string. Os exemplos mais típicos são ``LoadImage`` (cujo controle de imagem armazena o nome do arquivo, mas emite apenas IMAGE/MASK) e ``VHS_LoadVideo`` (cujo controle de vídeo fica oculto após a saída VHS_VIDEOINFO). Ao aplicar hash ao tensor IMAGE, obtemos uma chave estável que rastreia o conteúdo real escolhido pelo usuário, sem sincronizar nomes de arquivo manualmente nem percorrer o grafo para ler controles upstream.\n\nUso: conecte-o diretamente após uma fonte IMAGE (LoadImage para imagens de referência, VHS_LoadVideo para vídeos de condução) e concatene o hash curto gerado à cadeia de chaves de cache StringConcat|Mie. Um único nó, totalmente automático: o usuário só precisa operar os controles LoadImage/VHS.\n\n``frame_limit`` controla o intervalo do lote incluído no hash:\n  - 0: aplica hash ao lote inteiro (para imagens de referência — 1 quadro, menos de 10 ms).\n  - >0: aplica hash apenas aos primeiros N quadros (para identificação do vídeo de condução). O vídeo de condução é identificado aplicando hash apenas ao primeiro quadro (frame_limit=1): dois vídeos diferentes quase certamente diferem no quadro 0, tornando essa uma chave de identificação confiável e de custo insignificante (cerca de 10 ms, independentemente da duração). O hash dos 81 quadros completos leva mais de 100 ms e não acrescenta valor à identificação.\n\nDeterminismo:\n  - As entradas são separadas, movidas para a CPU e convertidas em memória contígua antes do hash; tensores GPU e CPU com valores idênticos produzem o mesmo hash.\n  - O sha256 é aplicado aos bytes float32 originais e truncado para 12 caracteres hexadecimais (48 bits), com risco de colisão muito baixo para o diretório de cache de cada usuário."
+    },
+    "AnyToString|Mie": {
+        "title": "🐑 Converter conteúdo arbitrário em string",
+        "inputs": {
+            "value": "Valor"
+        },
+        "outputs": {
+            "string": "Cadeia de caracteres"
+        },
+        "description": "Converte qualquer valor Python em STRING usando ``str()``.\n\nÉ o equivalente genérico de IntToString: aceita qualquer tipo (BOOLEAN, INT, FLOAT, STRING ou curinga) e retorna sua representação em string. Use para concatenar componentes escalares à cadeia de chaves de cache StringConcat|Mie quando a origem não for STRING, por exemplo, um BOOLEAN de substituição (True/False → \"True\"/\"False\") ou um INT de largura (512 → \"512\").\n\nPara novos fluxos de trabalho, prefira este nó a IntToString; IntToString permanece apenas para compatibilidade com grafos antigos já enviados."
+    },
+    "RoundToMultiple|Mie": {
+        "title": "🐑 Arredondar para múltiplo",
+        "inputs": {
+            "rounding": "Modo de arredondamento"
+        },
+        "widgets": {
+            "value": "Valor",
+            "multiple": "Múltiplo"
+        },
+        "outputs": {
+            "float": "Número de ponto flutuante",
+            "int": "Número inteiro"
+        },
+        "description": "Ajusta um número para um múltiplo de outro número (para cima, para baixo ou arredondamento)."
+    },
+    "StringConcat|Mie": {
+        "title": "🐑 Concatenar strings",
+        "widgets": {
+            "str1": "String 1",
+            "str2": "String 2",
+            "delimiter": "Delimitador"
+        },
+        "outputs": {
+            "result": "Resultado"
+        },
+        "description": ""
+    },
+    "IntToString|Mie": {
+        "title": "🐑 Converter inteiro em string",
+        "widgets": {
+            "value": "Valor"
+        },
+        "outputs": {
+            "string": "Cadeia de caracteres"
+        },
+        "description": "Converte INT (ou uma string numérica) em sua representação decimal em string.\n\nUse para concatenar componentes/links int, como MieLoopGetIndex e PrimitiveInt, a caminhos STRING ou construtores de nomes de arquivo, como StringConcat|Mie. A saída é STRING pura, permitindo que StringConcat downstream a analise estaticamente.\n\nSubstitui o nó ``CR Integer To String`` nas configurações de terceiros do ComfyUI-CR-Node. Use para concatenar índices de ciclo ao caminho de cache StringConcat de LoadOrCompute|Mie ou construtores semelhantes.\n\nEntrada:\n- Valor: INT (conectado ou literal). Números de ponto flutuante são truncados em direção a zero; strings numéricas são analisadas; entradas não numéricas usam \"0\" como fallback."
+    },
+    "StringFormat|Mie": {
+        "title": "🐑 Formatar string",
+        "widgets": {
+            "template": "Modelo"
+        },
+        "outputs": {
+            "result": "Resultado"
+        },
+        "description": "Formata um modelo no estilo Python str.format usando até N valores posicionais.\n\nO modelo usa os marcadores {0}, {1}, {2}… (PEP 3101). Valores desconectados são tratados como strings vazias, permitindo que nós parcialmente conectados ainda produzam resultados úteis; por exemplo, um modelo que referencia {2}, mas conecta apenas value_0/value_1, é renderizado como ``\"foo + bar + \"`` em vez de falhar com IndexError. À medida que o usuário conecta mais componentes, a quantidade de slots de valor cresce automaticamente; consulte a experiência do front-end em js/StringFormatAutogrow.js (estilo Bernini Conditioning).\n\nEntradas:\n- template: string de formato, componente STRING multilinha.\n- value_0..value_{N-1}: argumentos posicionais do tipo STRING. Ao colocar o nó, os primeiros slots DEFAULT_FORMAT_VALUES são exibidos; sempre que o último slot visível é conectado, a extensão JS acrescenta outro slot, até MAX_FORMAT_VALUES.\n\nSaída:\n- result: string formatada. Se str.format lançar uma exceção (parênteses incompatíveis, especificação impossível de analisar etc.), o erro é registrado e o modelo original é retornado, permitindo que o usuário ainda o inspecione na conexão."
+    },
+    "StringHash|Mie": {
+        "title": "🐑 Hash da string",
+        "widgets": {
+            "text": "Texto",
+            "length": "Comprimento"
+        },
+        "outputs": {
+            "hash": "Valor de hash"
+        },
+        "description": "Aplica hash a STRING para produzir um resumo hexadecimal curto usado em nomes de arquivo de chave de cache.\n\nComplementa ImageHash|Mie para entradas que já são STRING, como prompts SAM3. Mantém o componente de prompt da chave de cache curto, determinístico e sem caracteres proibidos em nomes de arquivo (espaços, barras), de modo que o modelo da chave de cache não precise se preocupar com a formulação do prompt: basta concatenar o hash.\n\nO padrão corresponde a ImageHash|Mie: sha256 de 12 caracteres hexadecimais (48 bits), seguro contra colisões para o diretório de cache de cada usuário.\n\nEntradas:\n- text: STRING à qual aplicar hash. None/vazio gera um marcador constante (\"0\" * comprimento), permitindo que entradas desconectadas ainda produzam um componente válido para o nome do arquivo sem falhar.\n- length: componente INT com a quantidade de caracteres hexadecimais preservados. Padrão 12, intervalo [4, 64].\n\nSaída:\n- hash: representação hexadecimal minúscula de sha256(text.encode(\"utf-8\"))[:length]."
+    },
+    "_MieTextAnnotationBase|Mie": {
+        "title": "🐑 _Mie classe base de anotação de texto",
+        "description": "Configuração sem operação compartilhada pelos nós de anotação SimpleText/RichText."
+    },
+    "BatchRenameFiles|Mie": {
+        "title": "🐑 Renomear arquivos em lote",
+        "inputs": {
+            "trigger_signal": "Sinal de disparo"
+        },
+        "widgets": {
+            "directory": "Diretório",
+            "file_extension": "Extensão do arquivo",
+            "numbering_format": "Formato de numeração",
+            "update_caption_as_well": "Atualizar também o título",
+            "prefix": "Prefixo"
+        },
+        "outputs": {
+            "updated_file_count": "Quantidade de arquivos atualizados",
+            "log": "Registro"
+        },
+        "description": ""
+    },
+    "BatchDeleteFiles|Mie": {
+        "title": "🐑 Excluir arquivos em lote",
+        "inputs": {
+            "trigger_signal": "Sinal de disparo"
+        },
+        "widgets": {
+            "directory": "Diretório",
+            "file_extension": "Extensão do arquivo",
+            "prefix": "Prefixo"
+        },
+        "outputs": {
+            "deleted_file_count": "Quantidade de arquivos excluídos",
+            "log": "Registro"
+        },
+        "description": ""
+    },
+    "BatchEditTextFiles|Mie": {
+        "title": "🐑 Editar arquivos de texto em lote",
+        "inputs": {
+            "trigger_signal": "Sinal de disparo"
+        },
+        "widgets": {
+            "directory": "Diretório",
+            "operation": "Operação",
+            "file_extension": "Extensão do arquivo",
+            "target_text": "Texto de destino",
+            "new_text": "Novo texto"
+        },
+        "outputs": {
+            "updated_file_count": "Quantidade de arquivos atualizados",
+            "log": "Registro"
+        },
+        "description": ""
+    },
+    "BatchSyncImageCaptionFiles|Mie": {
+        "title": "🐑 Sincronizar arquivos de títulos de imagens em lote",
+        "inputs": {
+            "trigger_signal": "Sinal de disparo"
+        },
+        "widgets": {
+            "directory": "Diretório",
+            "caption_content": "Conteúdo do título"
+        },
+        "outputs": {
+            "log": "Registro"
+        },
+        "description": ""
+    },
+    "SummaryTextFiles|Mie": {
+        "title": "🐑 Resumir arquivos de texto",
+        "inputs": {
+            "trigger_signal": "Sinal de disparo"
+        },
+        "widgets": {
+            "directory": "Diretório",
+            "add_separator": "Adicionar separador",
+            "save_to_file": "Salvar em arquivo",
+            "file_extension": "Extensão do arquivo",
+            "summary_file_name": "Nome do arquivo de resumo"
+        },
+        "outputs": {
+            "log": "Registro"
+        },
+        "description": ""
+    },
+    "BatchConvertImageFiles|Mie": {
+        "title": "🐑 Converter arquivos de imagem em lote",
+        "inputs": {
+            "trigger_signal": "Sinal de disparo"
+        },
+        "widgets": {
+            "directory": "Diretório",
+            "target_format": "Formato de destino",
+            "save_original": "Salvar arquivos originais"
+        },
+        "outputs": {
+            "converted_file_count": "Quantidade de arquivos convertidos",
+            "log": "Registro"
+        },
+        "description": ""
+    },
+    "DedupImageFiles|Mie": {
+        "title": "🐑 Remover duplicatas de arquivos de imagem",
+        "inputs": {
+            "trigger_signal": "Sinal de disparo"
+        },
+        "widgets": {
+            "directory": "Diretório",
+            "max_distance_threshold": "Limiar máximo de distância"
+        },
+        "outputs": {
+            "deleted_file_count": "Quantidade de arquivos excluídos",
+            "log": "Registro"
+        },
+        "description": ""
+    },
+    "ModelDownloader|Mie": {
+        "title": "🐑 Downloader de modelos",
+        "inputs": {
+            "trigger_signal": "Sinal de disparo"
+        },
+        "widgets": {
+            "url": "Endereço URL",
+            "save_path": "Caminho de salvamento",
+            "override": "Substituir",
+            "use_hf_mirror": "Usar espelho do Hugging Face",
+            "rename_to": "Renomear para",
+            "hf_token": "Token do Hugging Face",
+            "skip_ssl_verify": "Ignorar verificação SSL",
+            "timeout": "Tempo limite"
+        },
+        "outputs": {
+            "log": "Registro"
+        },
+        "description": ""
+    },
+    "HFRepoDownloader|Mie": {
+        "title": "🐑 Downloader de repositórios HF",
+        "inputs": {
+            "trigger_signal": "Sinal de disparo"
+        },
+        "widgets": {
+            "url_or_repo_id": "Endereço URL ou ID do repositório",
+            "save_path": "Caminho de salvamento",
+            "use_hf_mirror": "Usar espelho do Hugging Face",
+            "hf_token": "Token do Hugging Face",
+            "revision": "Revisão",
+            "allow_patterns": "Padrões permitidos",
+            "exclude_patterns": "Padrões excluídos"
+        },
+        "outputs": {
+            "log": "Registro"
+        },
+        "description": ""
+    },
+    "BerniniPromptGenerator|Mie": {
+        "title": "🐑 Gerador de prompts Bernini",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço LLM",
+            "task_type": "Tipo de tarefa",
+            "source": "Origem",
+            "reference_images": "Imagens de referência",
+            "reference_video": "Vídeo de referência"
+        },
+        "widgets": {
+            "user_prompt": "Prompt do usuário",
+            "seed": "Semente aleatória",
+            "video_frames": "Quadros do vídeo",
+            "reference_video_frames": "Quadros do vídeo de referência",
+            "image_detail": "Detalhes da imagem",
+            "temperature": "Temperatura",
+            "top_p": "top_p",
+            "max_tokens": "Máximo de tokens",
+            "timeout": "Tempo limite"
+        },
+        "outputs": {
+            "bernini_prompt": "Prompt Bernini"
+        },
+        "description": "Nó do ComfyUI que reescreve o prompt do usuário usando modelos de tarefa Bernini.\nModos opcionais:\n  t2i, t2v, i2i, r2i, ri2i, i2v, v2v, mv2v, r2v, vi2v, rv2v, vrc2v, ads2v\nAtenção: `ri2i` é uma tarefa de extensão do MieNodes (não pertence ao conjunto de 12 tarefas upstream do bytedance/Bernini), usada para preencher a lacuna simétrica entre `i2i` (imagem de origem única) e `r2i` (nova imagem orientada por referência)."
+    },
+    "CustomSystemPromptGenerator|Mie": {
+        "title": "🐑 Gerador de prompts de sistema personalizados",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço LLM",
+            "system_prompt_name": "Nome do prompt de sistema",
+            "source": "Origem",
+            "reference_images": "Imagens de referência",
+            "reference_video": "Vídeo de referência"
+        },
+        "widgets": {
+            "input_text": "Texto de entrada",
+            "seed": "Semente aleatória",
+            "video_frames": "Quadros do vídeo",
+            "reference_video_frames": "Quadros do vídeo de referência",
+            "image_detail": "Detalhes da imagem",
+            "temperature": "Temperatura",
+            "max_tokens": "Máximo de tokens"
+        },
+        "outputs": {
+            "custom_prompt": "Prompt personalizado"
+        },
+        "description": "Executa qualquer prompt de sistema integrado ou personalizado pelo usuário no LLM, com suporte a mídia opcional."
+    },
+    "AddCustomSystemPrompt|Mie": {
+        "title": "🐑 Adicionar prompt de sistema personalizado",
+        "widgets": {
+            "prompt_name": "Nome do prompt",
+            "system_prompt": "Prompt de sistema"
+        },
+        "outputs": {
+            "success": "Sucesso",
+            "log": "Registro"
+        },
+        "description": "Persiste o prompt de sistema definido pelo usuário em user_system_prompts.json."
+    },
+    "RemoveCustomSystemPrompt|Mie": {
+        "title": "🐑 Remover prompt de sistema personalizado",
+        "inputs": {
+            "preset_name": "Nome da predefinição"
+        },
+        "outputs": {
+            "success": "Sucesso",
+            "log": "Registro"
+        },
+        "description": "Exclui o prompt de sistema definido pelo usuário (a lista suspensa exibe apenas prompts do usuário)."
+    },
+    "Ideogram4PromptGenerator|Mie": {
+        "title": "🐑 Gerador de prompts Ideogram4",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço LLM",
+            "composition_mode": "Modo de composição",
+            "aspect_ratio": "Proporção de aspecto"
+        },
+        "widgets": {
+            "user_prompt": "Prompt do usuário",
+            "seed": "Semente aleatória",
+            "temperature": "Temperatura",
+            "timeout": "Tempo limite"
+        },
+        "outputs": {
+            "ideogram4_prompt": "Prompt Ideogram4"
+        },
+        "description": "Nó do ComfyUI: converte texto puro em uma instrução JSON validada no formato Ideogram 4 por meio do LLM."
+    },
+    "Krea2PromptGenerator|Mie": {
+        "title": "🐑 Gerador de prompts Krea2",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço LLM",
+            "aspect_ratio": "Proporção de aspecto"
+        },
+        "widgets": {
+            "user_prompt": "Prompt do usuário",
+            "seed": "Semente aleatória",
+            "temperature": "Temperatura",
+            "timeout": "Tempo limite",
+            "max_tokens": "Máximo de tokens"
+        },
+        "outputs": {
+            "krea2_prompt": "Prompt Krea2"
+        },
+        "description": "Nó do ComfyUI: texto puro → parágrafo de prompt de imagem Krea-2 expandido. Envia a ideia do usuário ao LLM configurado e usa o prompt de sistema oficial ``expansao.txt`` do Krea-2 (incluído literalmente), retornando uma resposta em um único parágrafo. A dica opcional ``proporção de aspecto`` é encaminhada na mensagem do usuário; passe ``\"auto\"`` para deixar o modelo decidir."
+    },
+    "PromptGenerator|Mie": {
+        "title": "🐑 Gerador de prompts",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "widgets": {
+            "input_text": "Texto de entrada",
+            "mode": "Modo",
+            "seed": "Semente aleatória"
+        },
+        "outputs": {
+            "prompt": "Texto de prompt"
+        },
+        "description": ""
+    },
+    "KontextPromptGenerator|Mie": {
+        "title": "🐑 Gerador de prompts de texto Kontext",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço LLM",
+            "preset": "Predefinição"
+        },
+        "widgets": {
+            "image1_description": "Descrição da imagem 1",
+            "image2_description": "Descrição da imagem 2",
+            "edit_instruction": "Instrução de edição",
+            "seed": "Semente aleatória"
+        },
+        "outputs": {
+            "kontext_prompt": "Prompt de texto Kontext"
+        },
+        "description": ""
+    },
+    "AddUserKontextPreset|Mie": {
+        "title": "🐑 Adicionar predefinição de texto Kontext do usuário",
+        "widgets": {
+            "preset_name": "Nome da predefinição",
+            "system_prompt": "Prompt de sistema"
+        },
+        "outputs": {
+            "success": "Sucesso",
+            "log": "Registro"
+        },
+        "description": ""
+    },
+    "RemoveUserKontextPreset|Mie": {
+        "title": "🐑 Remover predefinição de texto Kontext do usuário",
+        "inputs": {
+            "preset_name": "Nome da predefinição"
+        },
+        "outputs": {
+            "success": "Sucesso",
+            "log": "Registro"
+        },
+        "description": ""
+    },
+    "FrameTransitionPromptGenerator|Mie": {
+        "title": "🐑 Gerador de prompts de transição de quadros",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço LLM",
+            "model": "Modelo"
+        },
+        "widgets": {
+            "start_image_description": "Descrição da imagem inicial",
+            "end_image_description": "Descrição da imagem final",
+            "seed": "Semente aleatória"
+        },
+        "outputs": {
+            "transition_prompt": "Prompt de transição"
+        },
+        "description": ""
+    },
+    "HunyuanVideoT2VPromptGenerator|Mie": {
+        "title": "🐑 Gerador de prompts HunyuanVideo texto para vídeo",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "widgets": {
+            "input_text": "Texto de entrada",
+            "seed": "Semente aleatória"
+        },
+        "outputs": {
+            "hyvideo_t2v_prompt": "Prompt HunyuanVideo texto para vídeo"
+        },
+        "description": ""
+    },
+    "HunyuanVideoI2VPromptGenerator|Mie": {
+        "title": "🐑 Gerador de prompts HunyuanVideo imagem para vídeo",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "widgets": {
+            "image_description": "Descrição da imagem",
+            "input_text": "Texto de entrada",
+            "seed": "Semente aleatória"
+        },
+        "outputs": {
+            "hyvideo_i2v_prompt": "Prompt HunyuanVideo imagem para vídeo"
+        },
+        "description": ""
+    },
+    "ZImagePromptGenerator|Mie": {
+        "title": "🐑 Gerador de prompts de imagem Z",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "widgets": {
+            "prompt": "Texto de prompt",
+            "seed": "Semente aleatória"
+        },
+        "outputs": {
+            "zimage_prompt": "Prompt de imagem Z"
+        },
+        "description": ""
+    },
+    "ZImagePromptGeneratorWithImageInput|Mie": {
+        "title": "🐑 Gerador de prompt de imagem Z com entrada de imagem",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço LLM",
+            "image": "Imagem"
+        },
+        "widgets": {
+            "prompt": "Texto de prompt",
+            "seed": "Semente aleatória",
+            "image_detail": "Detalhes da imagem"
+        },
+        "outputs": {
+            "zimage_prompt": "Prompt de imagem Z"
+        },
+        "description": ""
+    },
+    "Flux2PromptGenerator|Mie": {
+        "title": "🐑 Gerador de prompt Flux2",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço de modelo de linguagem grande"
+        },
+        "widgets": {
+            "input_text": "Texto de entrada",
+            "seed": "Semente aleatória"
+        },
+        "outputs": {
+            "flux2_prompt_json": "JSON de prompt Flux2"
+        },
+        "description": ""
+    },
+    "FluxKleinT2VPromptGenerator|Mie": {
+        "title": "🐑 Gerador de prompt FluxKlein de texto para vídeo",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço de modelo de linguagem grande"
+        },
+        "widgets": {
+            "input_text": "Texto de entrada",
+            "seed": "Semente aleatória"
+        },
+        "outputs": {
+            "flux_klein_t2v_prompt": "Prompt FluxKlein de texto para vídeo"
+        },
+        "description": ""
+    },
+    "LTX2PromptGenerator|Mie": {
+        "title": "🐑 Gerador de prompt LTX2",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço de modelo de linguagem grande"
+        },
+        "widgets": {
+            "input_text": "Texto de entrada",
+            "seed": "Semente aleatória"
+        },
+        "outputs": {
+            "ltx2_prompt": "Prompt LTX2"
+        },
+        "description": ""
+    },
+    "Scail2PromptGenerator|Mie": {
+        "title": "🐑 Gerador de prompt Scail2",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço de modelo de linguagem grande",
+            "task_type": "Tipo de tarefa",
+            "driving_video": "Vídeo de referência",
+            "reference_images": "Imagens de referência"
+        },
+        "widgets": {
+            "user_prompt": "Prompt do usuário",
+            "seed": "Semente aleatória",
+            "num_frames": "Número de quadros",
+            "image_detail": "Detalhes da imagem",
+            "temperature": "Temperatura",
+            "max_tokens_caption": "Máximo de tokens da legenda",
+            "max_tokens_enhance": "Máximo de tokens do aprimoramento",
+            "timeout": "Tempo limite"
+        },
+        "outputs": {
+            "scail2_prompt": "Prompt Scail2"
+        },
+        "description": "Nó do ComfyUI: reescreve o prompt do usuário usando o processo em duas etapas do SCAIL-2. Modos opcionais: substituição de personagem e transferência de movimento. Saída: uma única string contendo o prompt SCAIL-2 aprimorado. A legenda da etapa intermediária 1 é registrada pelo mie_log para depuração, mas não é retornada por uma porta."
+    },
+    "TextTranslator|Mie": {
+        "title": "🐑 Tradutor de texto",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço de modelo de linguagem grande"
+        },
+        "widgets": {
+            "text": "Texto",
+            "target_language": "Idioma de destino"
+        },
+        "outputs": {
+            "translated_text": "Texto traduzido"
+        },
+        "description": ""
+    },
+    "MieLoopStart|Mie": {
+        "title": "🐑 Início do loop Mie",
+        "widgets": {
+            "loop_id": "ID do loop",
+            "param_type": "Tipo de parâmetro",
+            "param_mode": "Modo do parâmetro",
+            "initial_state_json": "Estado inicial JSON",
+            "int_list": "Lista de inteiros",
+            "float_list": "Lista de números de ponto flutuante",
+            "string_list": "Lista de strings",
+            "json_list": "Lista JSON",
+            "int_range_start": "Início do intervalo de inteiros",
+            "int_range_end": "Fim do intervalo de inteiros",
+            "int_range_step": "Passo do intervalo de inteiros",
+            "float_range_start": "Início do intervalo de ponto flutuante",
+            "float_range_end": "Fim do intervalo de ponto flutuante",
+            "float_range_step": "Passo do intervalo de ponto flutuante",
+            "int_decrement_total": "Total de decremento de inteiros",
+            "int_decrement_step": "Passo de decremento de inteiros",
+            "float_decrement_total": "Total de decremento de ponto flutuante",
+            "float_decrement_step": "Passo de decremento de ponto flutuante",
+            "meta_json": "Metadados JSON",
+            "resume_loop_ctx": "Retomar contexto do loop"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop",
+            "index": "Índice",
+            "count": "Contagem",
+            "is_last": "É o último"
+        },
+        "description": ""
+    },
+    "MieLoopResume|Mie": {
+        "title": "🐑 Retomada do loop Mie",
+        "widgets": {
+            "loop_ctx_json": "JSON do contexto do loop"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "description": ""
+    },
+    "MieLoopBodyIn|Mie": {
+        "title": "🐑 Entrada do corpo do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop",
+            "anchor": "Âncora"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop",
+            "anchor": "Âncora"
+        },
+        "description": ""
+    },
+    "MieLoopBodyOut|Mie": {
+        "title": "🐑 Saída do corpo do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "state_json": "Estado JSON"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop",
+            "state_json": "Estado JSON"
+        },
+        "description": ""
+    },
+    "MieLoopEnd|Mie": {
+        "title": "🐑 Fim do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "state_json": "Estado JSON",
+            "debug": "Depuração"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop",
+            "done": "Concluído"
+        },
+        "description": ""
+    },
+    "MieLoopGetIndex|Mie": {
+        "title": "🐑 Obter índice do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "outputs": {
+            "index": "Índice"
+        },
+        "description": ""
+    },
+    "MieLoopIfCurrentIdx|Mie": {
+        "title": "🐑 Condição do índice atual do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop",
+            "operator": "Operador",
+            "then_value": "Valor quando a condição é atendida",
+            "else_value": "Valor quando a condição não é atendida"
+        },
+        "widgets": {
+            "compare_value": "Valor de comparação"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop",
+            "value": "Valor"
+        },
+        "description": "Encaminha um de dois valores com base no índice atual do loop. Usa o operador selecionado para comparar ctx['índice'] com valor_comparação e retorna o valor conectado pelo chamador para a condição atendida ou não atendida. A saída é apenas o ramo selecionado — a decisão booleana não é exposta (é possível inferi-la passando True/False como os dois ramos e usando o valor encaminhado). then_valor e else_valor são declarados como sinal_qualquer_tip, portanto qualquer tipo de dados (imagem, string, dicionário, contexto de loop etc.) pode circular; ramos desconectados retornam None."
+    },
+    "MieLoopIfIsFirst|Mie": {
+        "title": "🐑 Condição de primeira iteração do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop",
+            "then_value": "Valor da primeira iteração",
+            "else_value": "Valor das demais iterações"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop",
+            "value": "Valor"
+        },
+        "description": "Encaminha um de dois valores com base na primeira iteração. Retorna o valor da primeira iteração quando ctx['índice'] == 0; caso contrário, retorna o valor das demais iterações. A saída é apenas o ramo selecionado — a decisão booleana não é exposta (o valor encaminhado a implica). then_valor/else_valor aceitam qualquer tipo, portanto qualquer tipo de dados pode circular; ramos desconectados retornam None."
+    },
+    "MieLoopIfIsLast|Mie": {
+        "title": "🐑 Condição de última iteração do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop",
+            "then_value": "Valor da última iteração",
+            "else_value": "Valor das demais iterações"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop",
+            "value": "Valor"
+        },
+        "description": "Encaminha um de dois valores com base na última iteração. Retorna o valor da última iteração quando ctx['is_last'] é True; caso contrário, retorna o valor das demais iterações. A saída é apenas o ramo selecionado — a decisão booleana não é exposta. then_valor/else_valor aceitam qualquer tipo, portanto qualquer tipo de dados pode circular; ramos desconectados retornam None."
+    },
+    "MieLoopParamGetInt|Mie": {
+        "title": "🐑 Obter parâmetro inteiro do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "key": "Chave",
+            "default_value": "Valor padrão"
+        },
+        "description": ""
+    },
+    "MieLoopParamGetFloat|Mie": {
+        "title": "🐑 Obter parâmetro de ponto flutuante do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "key": "Chave",
+            "default_value": "Valor padrão"
+        },
+        "description": ""
+    },
+    "MieLoopParamGetString|Mie": {
+        "title": "🐑 Obter parâmetro de string do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "key": "Chave",
+            "default_value": "Valor padrão"
+        },
+        "description": ""
+    },
+    "MieLoopParamGetBool|Mie": {
+        "title": "🐑 Obter parâmetro booleano do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "key": "Chave",
+            "default_value": "Valor padrão"
+        },
+        "description": ""
+    },
+    "MieLoopStateGetInt|Mie": {
+        "title": "🐑 Obter estado inteiro do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "key": "Chave",
+            "default_value": "Valor padrão"
+        },
+        "description": ""
+    },
+    "MieLoopStateGetFloat|Mie": {
+        "title": "🐑 Obter estado de ponto flutuante do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "key": "Chave",
+            "default_value": "Valor padrão"
+        },
+        "description": ""
+    },
+    "MieLoopStateGetString|Mie": {
+        "title": "🐑 Obter estado de string do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "key": "Chave",
+            "default_value": "Valor padrão"
+        },
+        "description": ""
+    },
+    "MieLoopStateGetBool|Mie": {
+        "title": "🐑 Obter estado booleano do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "key": "Chave",
+            "default_value": "Valor padrão"
+        },
+        "description": ""
+    },
+    "MieLoopStateSet|Mie": {
+        "title": "🐑 Definir estado do loop Mie",
+        "widgets": {
+            "base_state_json": "Estado base JSON",
+            "key1": "Chave 1",
+            "value1_json": "Valor 1 JSON",
+            "key2": "Chave 2",
+            "value2_json": "Valor 2 JSON",
+            "key3": "Chave 3",
+            "value3_json": "Valor 3 JSON"
+        },
+        "outputs": {
+            "state_json": "Estado JSON"
+        },
+        "description": ""
+    },
+    "MieImageSelectFrame|Mie": {
+        "title": "🐑 Selecionar quadro de imagem Mie",
+        "inputs": {
+            "images": "Imagens"
+        },
+        "widgets": {
+            "index": "Índice"
+        },
+        "outputs": {
+            "image": "Imagem"
+        },
+        "description": ""
+    },
+    "MieLoopStateSetImage|Mie": {
+        "title": "🐑 Definir imagem no estado do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop",
+            "image": "Imagem"
+        },
+        "widgets": {
+            "key": "Chave"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "description": ""
+    },
+    "MieLoopStateSetImageBatch|Mie": {
+        "title": "🐑 Definir lote de imagens no estado do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop",
+            "image": "Imagem"
+        },
+        "widgets": {
+            "key": "Chave"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop",
+            "count": "Quantidade"
+        },
+        "description": "Armazena um lote de imagens no estado do loop e informa seu número de quadros. Este nó é semelhante a :class:`MieLoopStateSetImage`, mas se aplica a tensores IMAGE cuja dimensão do lote (``forma[0]``) é maior que 1. O tensor inteiro é armazenado sob uma única chave, permitindo que :class:`MieLoopStateGetImage` downstream (ou outros nós que usem imagens) leia o lote completo de uma vez. A chave padrão (``feedback_imagem_lote``) difere deliberadamente da chave padrão do definidor de imagem única (``feedback_imagem``), permitindo que os dois nós coexistam no mesmo fluxo sem se sobrescreverem. A saída ``quantidade`` apresenta diretamente a dimensão do lote, de modo que o chamador não precisa obter o tensor para saber quantos quadros foram armazenados."
+    },
+    "MieLoopStateSetInt|Mie": {
+        "title": "🐑 Definir valor inteiro no estado do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "key": "Chave",
+            "value": "Valor"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "description": ""
+    },
+    "MieLoopStateSetFloat|Mie": {
+        "title": "🐑 Definir valor de ponto flutuante no estado do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "key": "Chave",
+            "value": "Valor"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "description": ""
+    },
+    "MieLoopStateSetString|Mie": {
+        "title": "🐑 Definir string no estado do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "key": "Chave",
+            "value": "Valor"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "description": ""
+    },
+    "MieLoopStateSetBool|Mie": {
+        "title": "🐑 Definir valor booleano no estado do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "key": "Chave",
+            "value": "Valor"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "description": ""
+    },
+    "MieLoopStateGetImage|Mie": {
+        "title": "🐑 Obter imagem do estado do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop",
+            "fallback_image": "Imagem alternativa"
+        },
+        "widgets": {
+            "key": "Chave"
+        },
+        "outputs": {
+            "image": "Imagem",
+            "found": "Encontrado"
+        },
+        "description": ""
+    },
+    "MieLoopStateCleanupImage|Mie": {
+        "title": "🐑 Limpar imagem do estado do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "key": "Chave"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop",
+            "cleaned": "Limpo"
+        },
+        "description": ""
+    },
+    "MieLoopCollectImage|Mie": {
+        "title": "🐑 Coletar imagem no loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop",
+            "image": "Imagem"
+        },
+        "widgets": {
+            "offload_to_disk": "Descarregar para o disco",
+            "offload_dir": "Diretório de descarga"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "description": ""
+    },
+    "MieLoopFinalizeImages|Mie": {
+        "title": "🐑 Finalizar processamento de imagens do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop",
+            "done": "Concluído"
+        },
+        "widgets": {
+            "avoid_oom": "Evitar OOM"
+        },
+        "outputs": {
+            "images": "Imagens",
+            "merged_path": "Caminho da mesclagem"
+        },
+        "description": "Finaliza o processamento do coletor de imagens e transmite o resultado mesclado para o disco. Projetado para loops longos no estilo SCAIL, evita que um OOM (memória insuficiente) na etapa de mesclagem cause a perda de todo o resultado da execução. O nó sempre grava o resultado mesclado em streaming por blocos em ``<offload_dir>/merged.pt``; a segunda etapa usa numpy.memmap, de modo que o pico de memória do processo fique limitado a aproximadamente um bloco (cerca de 3,5 GB no cenário de 30 lotes do SCAIL-2), e não ao tamanho do resultado final mais o bloco (cerca de 24,5 GB). Se ocorrer qualquer falha, os arquivos ``imagem_*.pt`` de cada lote serão preservados (seguindo a convenção de retenção em caso de falha), e o usuário poderá recuperar os dados com ``scripts/manual_merge_offloaded_imagens.py``. As entradas foram deliberadamente reduzidas — o tamanho do bloco e o caminho de saída são parâmetros internos, impedindo que o usuário configure incorretamente um OOM no meio do loop. A única opção ajustável é ``avoid_oom``, ativada por padrão; a dica avisa que desativá-la em loops longos pode causar a perda do resultado da execução."
+    },
+    "MieLoopCleanupImages|Mie": {
+        "title": "🐑 Limpar imagens do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop",
+            "cleaned": "Limpo"
+        },
+        "description": ""
+    },
+    "MieImageGrid|Mie": {
+        "title": "🐑 Grade de imagens Mie",
+        "inputs": {
+            "images": "Imagens"
+        },
+        "widgets": {
+            "cols": "Número de colunas",
+            "pad": "Espaçamento"
+        },
+        "outputs": {
+            "grid": "Grade"
+        },
+        "description": ""
+    },
+    "MieLoopCollectText|Mie": {
+        "title": "🐑 Coletar texto no loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "text": "Texto"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "description": ""
+    },
+    "MieLoopFinalizeTextList|Mie": {
+        "title": "🐑 Finalizar lista de textos do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop",
+            "done": "Concluído"
+        },
+        "outputs": {
+            "text_list_json": "JSON da lista de textos"
+        },
+        "description": ""
+    },
+    "MieLoopCleanupText|Mie": {
+        "title": "🐑 Limpar texto do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop",
+            "cleaned": "Limpo"
+        },
+        "description": ""
+    },
+    "MieLoopCollectJSON|Mie": {
+        "title": "🐑 Coletar JSON no loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "widgets": {
+            "item_json": "Item JSON"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "description": ""
+    },
+    "MieLoopCollectAudio|Mie": {
+        "title": "🐑 Coletar áudio no loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop",
+            "audio": "Pista de audio"
+        },
+        "widgets": {
+            "offload_to_disk": "Descarregar para o disco",
+            "offload_dir": "Diretório de descarga"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "description": ""
+    },
+    "MieLoopFinalizeAudio|Mie": {
+        "title": "🐑 Finalizar áudio do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop",
+            "done": "Concluído"
+        },
+        "outputs": {
+            "audio": "Pista de audio"
+        },
+        "description": ""
+    },
+    "MieLoopCleanupAudio|Mie": {
+        "title": "🐑 Limpar áudio do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop",
+            "cleaned": "Limpo"
+        },
+        "description": ""
+    },
+    "MieLoopFinalizeJSONList|Mie": {
+        "title": "🐑 Finalizar lista JSON do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop",
+            "done": "Concluído"
+        },
+        "outputs": {
+            "json_list": "Lista JSON"
+        },
+        "description": ""
+    },
+    "MieLoopCleanupJSON|Mie": {
+        "title": "🐑 Limpar JSON do loop Mie",
+        "inputs": {
+            "loop_ctx": "Contexto do loop"
+        },
+        "outputs": {
+            "loop_ctx": "Contexto do loop",
+            "cleaned": "Limpo"
+        },
+        "description": ""
+    },
+    "WavConcat|Mie": {
+        "title": "🐑 Concatenação de áudio Wav",
+        "inputs": {
+            "audio1": "Pista de audio 1",
+            "audio2": "Pista de audio 2"
+        },
+        "widgets": {
+            "mute_audio1": "Silenciar audio 1",
+            "mute_audio2": "Silenciar audio 2",
+            "start_spacer": "Intervalo inicial",
+            "middle_spacer": "Intervalo intermediário",
+            "end_spacer": "Intervalo final"
+        },
+        "outputs": {
+            "concatenated_audio": "Áudio concatenado"
+        },
+        "description": ""
+    },
+    "SingleImageToVideo|Mie": {
+        "title": "🐑 Imagem única para vídeo",
+        "inputs": {
+            "images": "Imagens"
+        },
+        "widgets": {
+            "filename_prefix": "Prefixo do nome do arquivo",
+            "save_output": "Salvar saída",
+            "fps": "FPS (fotogramas por segundo)",
+            "duration": "Duração",
+            "translation_x": "Deslocamento no eixo X",
+            "translation_y": "Deslocamento no eixo Y",
+            "scale": "Escala"
+        },
+        "outputs": {
+            "video_path": "Caminho do vídeo"
+        },
+        "description": ""
+    },
+    "AddNumberWatermarkForImage|Mie": {
+        "title": "🐑 Adicionar marca d'água numérica à imagem",
+        "inputs": {
+            "images": "Imagens"
+        },
+        "widgets": {
+            "start_number": "Número inicial",
+            "position_x": "Posição no eixo X",
+            "position_y": "Posição no eixo Y",
+            "font_scale": "Escala da fonte",
+            "color_r": "Componente vermelho",
+            "color_g": "Componente verde",
+            "color_b": "Componente azul",
+            "thickness": "Espessura da linha",
+            "outline": "Contorno",
+            "outline_thickness": "Espessura do contorno"
+        },
+        "description": ""
+    },
+    "AddTextWatermarkForImage|Mie": {
+        "title": "🐑 Adicionar marca d'água de texto à imagem",
+        "inputs": {
+            "images": "Imagens"
+        },
+        "widgets": {
+            "text": "Texto",
+            "font_size": "Tamanho da fonte",
+            "position_x": "Posição no eixo X",
+            "position_y": "Posição no eixo Y",
+            "color_r": "Componente vermelho",
+            "color_g": "Componente verde",
+            "color_b": "Componente azul",
+            "outline": "Contorno",
+            "outline_width": "Largura do contorno",
+            "align": "Alinhamento"
+        },
+        "description": ""
+    },
+    "QwenTTSNode|Mie": {
+        "title": "🐑 Nó Qwen de texto para fala",
+        "inputs": {
+            "tts_connector": "Conector TTS"
+        },
+        "widgets": {
+            "text": "Texto",
+            "voice": "Timbre de voz",
+            "model": "Modelo",
+            "language_type": "Tipo de idioma",
+            "api_key": "Chave de API"
+        },
+        "outputs": {
+            "audio": "Pista de audio"
+        },
+        "description": ""
+    },
+    "SetGeneralLLMServiceConnector|Mie": {
+        "title": "🐑 Definir conector de serviço LLM geral",
+        "widgets": {
+            "api_url": "Endereço da API",
+            "api_token": "Token de API",
+            "model_select": "Seleção de modelo",
+            "config_file": "Arquivo de configuração",
+            "config_key": "Chave de configuração",
+            "prefer_local_config": "Preferir configuração local"
+        },
+        "outputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "description": ""
+    },
+    "SetGithubModelsLLMServiceConnector|Mie": {
+        "title": "🐑 Definir conector de serviço LLM dos modelos GitHub",
+        "widgets": {
+            "api_token": "Token de API",
+            "model_select": "Seleção de modelo",
+            "custom_model": "Modelo personalizado",
+            "config_file": "Arquivo de configuração",
+            "config_key": "Chave de configuração",
+            "prefer_local_config": "Preferir configuração local"
+        },
+        "outputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "description": ""
+    },
+    "SetSiliconFlowLLMServiceConnector|Mie": {
+        "title": "🐑 Definir conector de serviço LLM SiliconF (limite inferior)",
+        "widgets": {
+            "api_token": "Token de API",
+            "model_select": "Seleção de modelo",
+            "custom_model": "Modelo personalizado",
+            "config_file": "Arquivo de configuração",
+            "config_key": "Chave de configuração",
+            "prefer_local_config": "Preferir configuração local"
+        },
+        "outputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "description": ""
+    },
+    "SetZhiPuLLMServiceConnector|Mie": {
+        "title": "🐑 Definir conector de serviço LLM ZhiPu",
+        "widgets": {
+            "api_token": "Token de API",
+            "model_select": "Seleção de modelo",
+            "custom_model": "Modelo personalizado",
+            "config_file": "Arquivo de configuração",
+            "config_key": "Chave de configuração",
+            "prefer_local_config": "Preferir configuração local"
+        },
+        "outputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "description": ""
+    },
+    "SetZhiPuCodeLLMServiceConnector|Mie": {
+        "title": "🐑 Definir conector de serviço LLM de código ZhiPu",
+        "widgets": {
+            "api_token": "Token de API",
+            "model_select": "Seleção de modelo",
+            "custom_model": "Modelo personalizado",
+            "config_file": "Arquivo de configuração",
+            "config_key": "Chave de configuração",
+            "prefer_local_config": "Preferir configuração local"
+        },
+        "outputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "description": ""
+    },
+    "SetKimiLLMServiceConnector|Mie": {
+        "title": "🐑 Definir conector de serviço LLM Kimi",
+        "widgets": {
+            "api_token": "Token de API",
+            "model_select": "Seleção de modelo",
+            "custom_model": "Modelo personalizado",
+            "config_file": "Arquivo de configuração",
+            "config_key": "Chave de configuração",
+            "prefer_local_config": "Preferir configuração local"
+        },
+        "outputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "description": ""
+    },
+    "SetDeepSeekLLMServiceConnector|Mie": {
+        "title": "🐑 Definir conector de serviço LLM DeepSeek",
+        "widgets": {
+            "api_token": "Token de API",
+            "model_select": "Seleção de modelo",
+            "custom_model": "Modelo personalizado",
+            "config_file": "Arquivo de configuração",
+            "config_key": "Chave de configuração",
+            "prefer_local_config": "Preferir configuração local"
+        },
+        "outputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "description": ""
+    },
+    "SetMiniMaxLLMServiceConnector|Mie": {
+        "title": "🐑 Definir conector de serviço LLM MiniMax",
+        "widgets": {
+            "api_token": "Token de API",
+            "model_select": "Seleção de modelo",
+            "custom_model": "Modelo personalizado",
+            "config_file": "Arquivo de configuração",
+            "config_key": "Chave de configuração",
+            "prefer_local_config": "Preferir configuração local"
+        },
+        "outputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "description": "Conector padrão da plataforma aberta MiniMax.\n\nUse este nó quando tiver uma chave de API padrão da plataforma aberta MiniMax emitida pelo console de desenvolvedores da MiniMax (no formato JWT `eyJ...`). Para chaves do plano Token/plano de codificação (com prefixo `sk-cp-...`), use o nó `SetMiniMaxTokenPlanLLMServiceConnector`."
+    },
+    "SetMiniMaxTokenPlanLLMServiceConnector|Mie": {
+        "title": "🐑 Definir conector de serviço LLM do plano Token MiniMax",
+        "widgets": {
+            "api_token": "Token de API",
+            "model_select": "Seleção de modelo",
+            "custom_model": "Modelo personalizado",
+            "config_file": "Arquivo de configuração",
+            "config_key": "Chave de configuração",
+            "prefer_local_config": "Preferir configuração local"
+        },
+        "outputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "description": "Conector do plano Token/plano de codificação MiniMax.\n\nUse este nó quando tiver uma chave de API do plano Token/plano de codificação (com prefixo `sk-cp-...`). M3 é o principal modelo desse nível; as séries antigas M2.7/M2.5 são mantidas para compatibilidade com versões anteriores."
+    },
+    "SetMiMoLLMServiceConnector|Mie": {
+        "title": "🐑 Definir conector de serviço de modelo de linguagem grande Xiaomi MiMo",
+        "widgets": {
+            "api_token": "Chave de API",
+            "model_select": "Seleção de modelo",
+            "custom_model": "Modelo personalizado",
+            "config_file": "Arquivo de configuração",
+            "config_key": "Chave de configuração",
+            "prefer_local_config": "Preferir usar configuração local"
+        },
+        "outputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "description": "Conector padrão da plataforma aberta Xiaomi MiMo.\n\nUse este nó quando tiver uma chave de API padrão MiMo emitida pelo console de desenvolvedores da MiMo (no formato `sk-xxxxx`). Para chaves do plano Token/plano de codificação (com prefixo `tp-xxxxx`), use `SetMiMoTokenPlanLLMServiceConnector`."
+    },
+    "SetMiMoTokenPlanLLMServiceConnector|Mie": {
+        "title": "🐑 Definir conector de serviço de modelo de linguagem grande do plano Token Xiaomi MiMo",
+        "widgets": {
+            "api_token": "Chave de API",
+            "model_select": "Seleção de modelo",
+            "custom_model": "Modelo personalizado",
+            "config_file": "Arquivo de configuração",
+            "config_key": "Chave de configuração",
+            "prefer_local_config": "Preferir usar configuração local"
+        },
+        "outputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "description": "Conector do plano Token/plano de codificação Xiaomi MiMo.\n\nUse este nó quando tiver uma chave de API do plano Token/plano de codificação (com prefixo `tp-xxxxx`). O plano Token é uma assinatura de taxa fixa com URL base e modelo de cobrança próprios; o elenco de modelos é compartilhado com o nível padrão."
+    },
+    "SetGeminiLLMServiceConnector|Mie": {
+        "title": "🐑 Definir conector de serviço de modelo de linguagem grande Ge (valor mínimo) i",
+        "widgets": {
+            "api_token": "Chave de API",
+            "model_select": "Seleção de modelo",
+            "custom_model": "Modelo personalizado",
+            "config_file": "Arquivo de configuração",
+            "config_key": "Chave de configuração",
+            "prefer_local_config": "Preferir usar configuração local"
+        },
+        "outputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "description": ""
+    },
+    "SetBailianLLMServiceConnector|Mie": {
+        "title": "🐑 Definir conector de serviço de modelo de linguagem grande Bailian",
+        "widgets": {
+            "api_token": "Chave de API",
+            "model_select": "Seleção de modelo",
+            "custom_model": "Modelo personalizado",
+            "config_file": "Arquivo de configuração",
+            "config_key": "Chave de configuração",
+            "prefer_local_config": "Preferir usar configuração local"
+        },
+        "outputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "description": ""
+    },
+    "CheckLLMServiceConnectivity|Mie": {
+        "title": "🐑 Verificar conectividade do serviço de modelo de linguagem grande",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "outputs": {
+            "log": "Registro"
+        },
+        "description": ""
+    },
+    "CallLLMService|Mie": {
+        "title": "🐑 Chamar serviço de modelo de linguagem grande",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço LLM",
+            "image": "Imagem"
+        },
+        "widgets": {
+            "input_text": "Texto de entrada",
+            "temperature": "Temperatura",
+            "top_p": "Probabilidade de amostragem top-p",
+            "max_tokens": "Máximo de tokens",
+            "seed": "Semente aleatória",
+            "image_detail": "Detalhes da imagem"
+        },
+        "outputs": {
+            "response": "Resposta"
+        },
+        "description": ""
+    },
+    "Translator|Mie": {
+        "title": "🐑 Tradutor",
+        "inputs": {
+            "llm_service_connector": "Conector de serviço LLM"
+        },
+        "widgets": {
+            "target_language": "Idioma de destino"
+        },
+        "outputs": {
+            "translated_text": "Texto traduzido"
+        },
+        "description": ""
+    },
+    "SimpleTextNode|Mie": {
+        "title": "🐑 Nó de texto simples",
+        "description": ""
+    },
+    "RichTextNode|Mie": {
+        "title": "🐑 Nó de texto rico",
+        "description": ""
+    },
+    "AboutAuthorNode|Mie": {
+        "title": "🐑 Nó sobre o autor",
+        "description": ""
+    },
+    "SetBailianTTSConnector|Mie": {
+        "title": "🐑 Definir conector de síntese de fala Bailian",
+        "widgets": {
+            "api_token": "Chave de API",
+            "config_file": "Arquivo de configuração",
+            "config_key": "Chave de configuração",
+            "prefer_local_config": "Preferir usar configuração local"
+        },
+        "outputs": {
+            "tts_connector": "Conector de síntese de fala"
+        },
+        "description": ""
+    }
+}

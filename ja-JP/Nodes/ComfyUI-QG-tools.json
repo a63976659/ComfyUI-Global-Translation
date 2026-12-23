@@ -1,0 +1,2714 @@
+{
+    "QG_LoraLoader": {
+        "title": "LoRA ローダー",
+        "inputs": {
+            "model": "モデル",
+            "loras": "LoRA スタック",
+            "trigger_separator": "トリガーワードの区切り文字",
+            "on_missing": "ファイルが無いとき",
+            "clip": "CLIP",
+            "strength_1": "行 1 強度",
+            "strength_2": "行 2 強度",
+            "strength_3": "行 3 強度",
+            "strength_4": "行 4 強度",
+            "strength_5": "行 5 強度",
+            "strength_6": "行 6 強度",
+            "strength_7": "行 7 強度",
+            "strength_8": "行 8 強度",
+            "strength_9": "行 9 強度",
+            "strength_10": "行 10 強度",
+            "strength_11": "行 11 強度",
+            "strength_12": "行 12 強度",
+            "strength_13": "行 13 強度",
+            "strength_14": "行 14 強度",
+            "strength_15": "行 15 強度",
+            "strength_16": "行 16 強度",
+            "strength_17": "行 17 強度",
+            "strength_18": "行 18 強度",
+            "strength_19": "行 19 強度",
+            "strength_20": "行 20 強度",
+            "strength_21": "行 21 強度",
+            "strength_22": "行 22 強度",
+            "strength_23": "行 23 強度",
+            "strength_24": "行 24 強度"
+        },
+        "widgets": {
+            "loras": "LoRA スタック",
+            "trigger_separator": "トリガーワードの区切り文字",
+            "on_missing": "ファイルが無いとき"
+        },
+        "outputs": {
+            "model": "モデル",
+            "triggers": "トリガーワード",
+            "clip": "CLIP"
+        },
+        "description": "コンパクトな 1 つのノードで、LoRA のスタックをまとめてモデルと CLIP に適用します。各行には有効化スイッチ、検索できる LoRA ピッカー、ドラッグで調整できるモデル/CLIP 強度があり、名前の後ろにはゼロを中心とする目盛りの強度バーが表示されます。有効な行すべてのトリガーワードは 1 つの文字列に結合して出力します。強度バーの ▤ ボタンで、スタック全体の LoRA を名前付きテンプレートとして保存・適用できます。ギアメニューの操作の 1 つで、モデルチェーンに接続された上流・下流のすべての LoRA ローダーをこのスタックに吸収し、元のノードをバイパスできます。パスが変わった LoRA ファイルは実行時にファイル名で再特定されます。どうしても見つからないファイルはサンプリング前の検証で失敗し、エラーに該当ファイル名が示されます——ギアメニューの「LoRA が無いときは停止」をオフにすると、警告を出してスキップする動作に変更できます。  行のモデル強度はグラフ上から配線することもできます：数値の線をその行へドラッグすると行自身の強度を上書きし、CLIP 強度は行で設定した値のままです。配線できるのは 24 行目までで、それ以降はパネルの強度を引き継ぎます。",
+        "ui": {
+            "LoRA Loader settings": "LoRA ローダー設定",
+            "Default strength": "既定の強度",
+            "Strength a newly added LoRA starts at.": "新しく追加した LoRA の初期強度。",
+            "Strength step": "強度のステップ",
+            "Scrub and arrow-key step. Shift always steps by 0.01.": "ドラッグと矢印キーのステップ値。Shift を押している間は常に 0.01 刻みです。",
+            "Separate model / CLIP strength": "モデル / CLIP 強度を分ける",
+            "Two strength boxes per row on this node. New nodes always start unified.": "このノードは各行に 2 つの強度ボックスを表示します。新規ノードは常に結合モードで始まります。",
+            "Strength bars": "強度バー",
+            "Center-zero bar behind each name: teal grows right for positive strength, red grows left for negative, scaled so the stack's largest magnitude spans the field (never less than 1.0).": "名前の後ろに置くゼロ中心の目盛りバー：正の強度は青緑色で右へ、負の強度は赤で左へ伸ばし、スタック全体で絶対値が最大の値に合わせてスケールします（最小は 1.0 以上）。",
+            "Trigger word separator": "トリガーワードの区切り文字",
+            "Joins the triggers output. This node now, new nodes later.": "triggers 出力を結合するために使います。現在のノードに即時反映され、新規ノードも同じ挙動です。",
+            "Stop on missing LoRA": "LoRA が無いときは停止",
+            "On (the default): fail the run before sampling when an enabled row's file cannot be found, with an error naming it. Off: skip that row with a console warning and render without it. This node now, new nodes later.": "オン（既定）：有効な行に対応するファイルが見つからない場合、サンプリング前に実行を停止し、エラーに該当ファイル名を示します。オフ：コンソールに一度だけ警告を出してその行をスキップし、通常どおり画像を生成します。現在のノードに即時反映され、新規ノードも同じ挙動です。",
+            "Hide file extension": "拡張子を隠す",
+            "Show LoRA names without .safetensors.": "LoRA 名称を表示する際に .safetensors 拡張子を省略します。",
+            "Hide folder names": "フォルダ名を隠す",
+            "Rows show just the file name; the full path stays in the tooltip and the picker keeps its folders.": "各行はファイル名のみ表示します。完全なパスはツールチップに残り、ピッカーは引き続きフォルダ単位でグループ化します。",
+            "Civitai lookup button": "Civitai 検索ボタン",
+            "Offer a Fetch Civitai info button in the info card. Clicking it asks civitai.com about that one file, from this browser, and saves the answer next to the LoRA. Nothing is sent until you click.": "情報カードに「Civitai 情報を取得」ボタンを配置します。クリックすると本ブラウザーから civitai.com に該当ファイルを検索し、結果を LoRA のそばに保存します。クリックするまでは何も送信されません。",
+            "Long names": "長すぎる名前",
+            "How a row shortens a name that does not fit. middle keeps the end in view, where checkpoint numbers like _000004000 usually are.": "名前が収まらないときの各行の省略方法。middle（中央省略）は末尾を見えやすく保ちます——_000004000 のような学習ステップ番号は通常末尾にあります。",
+            "Scrub strength on the name": "名前の上でドラッグして強度調整",
+            "Drag left/right on a row's name to change its model strength - the bar rides along. A plain click still opens the picker.": "各行の名前を左右にドラッグすると、その行のモデル強度を調整できます——強度バーも同時に変化します。通常のクリックでは引き続きピッカーが開きます。",
+            "Preview thumbnails": "プレビューサムネイル",
+            "Poster image beside the picker while hovering a LoRA.": "LoRA 上にポインターを置くと、ピッカーの横にプレビュー画像を表示します。",
+            "Absorb chain LoRAs": "チェーン上の LoRA を吸収",
+            "Absorb": "吸収",
+            "Pull every LoRA loader wired into this node's model chain - upstream and downstream - into this stack and bypass those nodes; the graph keeps computing the same thing.": "このノードのモデルチェーンに接続された上流・下流のすべての LoRA ローダーをこのスタックにまとめ、それらのノードをバイパスします。グラフ全体の演算結果は変わりません。",
+            "Changed from the suggested value": "推奨値から変更済み",
+            "Add": "追加",
+            "Save": "保存",
+            "Reset": "リセット",
+            "Done": "完了",
+            "Cancel — keep LoRAs": "キャンセル — LoRA を保持",
+            "Loading...": "読み込み中…",
+            "No LoRAs yet": "まだ LoRA がありません",
+            "No saved templates yet.": "保存済みのテンプレートはまだありません。",
+            "No matches.": "一致する項目はありません。",
+            "Could not list LoRAs.": "LoRA を一覧表示できません。",
+            "Could not read LoRA info.": "LoRA の情報を読み取れません。",
+            "Could not hash this LoRA file.": "この LoRA ファイルのハッシュを計算できません。",
+            "Could not refresh the LoRA list.": "LoRA 一覧を更新できません。",
+            "Could not save the Civitai info.": "Civitai の情報を保存できません。",
+            "LoRA list refreshed": "LoRA 一覧を更新しました",
+            "Civitai lookup failed": "Civitai 検索に失敗",
+            "Not found on Civitai": "Civitai に見つかりません",
+            "From Civitai": "Civitai 由来",
+            "From the file": "ファイル由来",
+            "Fetch Civitai info": "Civitai 情報を取得",
+            "Refresh Civitai info": "Civitai 情報を更新",
+            "Civitai's answer is too large.": "Civitai から返された内容が大きすぎます。",
+            "Civitai's answer was not what we expected.": "Civitai から返された内容が期待と異なります。",
+            "View on Civitai ↗": "Civitai で見る ↗",
+            "Move up": "上へ移動",
+            "Move down": "下へ移動",
+            "Remove this LoRA": "この LoRA を削除",
+            "Enable or disable this LoRA": "この LoRA を有効 / 無効化",
+            "Drag to reorder": "ドラッグで並び替え",
+            "Suggested strength": "推奨強度",
+            "Insert empty LoRA above": "上に空行を挿入",
+            "Insert empty LoRA below": "下に空行を挿入",
+            "Toggle this trigger word into the row's output": "このトリガーワードをこの行の出力に追加",
+            "Trigger words": "トリガーワード",
+            "Pick a LoRA from models/loras": "models/loras から LoRA を選択",
+            "Put LoRA files in models/loras.": "LoRA ファイルを models/loras に配置してください。",
+            "Several files match this name - pick one to settle it.": "複数のファイルがこの名前と一致します——いずれか 1 つを選択してください。",
+            "Duplicate: another row loads this same LoRA.": "重複：別の行が同じ LoRA を読み込んでいます。",
+            "About this node": "このノードについて",
+            "Back to defaults for this node type": "このノードタイプの既定設定に戻す",
+            "LoRA templates: save this stack, or apply a saved one": "LoRA テンプレート：このスタックを保存、または保存済みを使用",
+            "Name this stack; saving over an existing name replaces it": "このスタックに名前を付けます。既存の名前で保存すると上書きされます",
+            "Re-check LoRA files: refresh the list and reconnect rows": "LoRA ファイルを再チェック：一覧を更新して各行を再接続",
+            "Add your own trigger word...": "自分のトリガーワードを追加…",
+            "Save current as...": "現在を名前を付けて保存…",
+            "Search LoRAs...": "LoRA をサーチ…",
+            "choose a LoRA...": "LoRA を選択…",
+            "any": "任意値",
+            "+ LoRA": "+ LoRA",
+            "No LoRA loaders found in the model chain.": "モデルチェーン上に LoRA ローダーが見つかりません。",
+            "Enable this LoRA Loader before absorbing a chain.": "先にこの LoRA ローダーを有効にしてから、モデルチェーンを吸収してください。",
+            "This stack is supplied by a connected input. Disconnect it before absorbing; nothing was changed.": "このスタックは接続された入力が供給しています。先にその接続を切ってから吸収してください。変更は加えていません。",
+            "A source loader has linked LoRA settings. Disconnect those settings before absorbing; source loaders remain active.": "上流のローダーの 1 つで LoRA 設定が結合状態です。先に分離設定へ変更してから吸収してください。それらのローダーは有効なままです。",
+            "A source loader has another connected output, such as trigger words. Bypassing it would break that connection; nothing was absorbed.": "上流のローダーの 1 つに他の接続済み出力（例：トリガーワード）があります。それをバイパスするとその接続が壊れるため、何も吸収していません。",
+            "The model chain branches or changes before reaching this stack. Keep shared loaders separate; nothing was absorbed.": "このスタックに到達する前にモデルチェーンで分岐または変化が生じています。共有ローダーは個別のまま残してください。何も吸収していません。",
+            "CLIP must follow the same serial loader chain as MODEL to preserve its patches. Nothing was absorbed.": "CLIP のパッチ効果を保持するには、CLIP は MODEL と同じ 1 本の直列ロードチェーン上になければなりません。何も吸収していません。",
+            "Toggle every LoRA: mixed saves your setup and turns all on; on turns all off; off brings your saved setup back": "全 LoRA のスイッチ：mixed は現在の混合状態を記憶してすべてオンにし、on はすべてオフ、off は保存済みの状態に戻します",
+            "Re-check LoRA files: refresh the list and reconnect rows whose files moved or came back": "LoRA ファイルを再チェック：一覧を更新し、ファイルが移動または戻ってきた行を再接続",
+            "Asks civitai.com about this one file, from this browser.": "本ブラウザーから civitai.com にこの 1 つのファイルの情報を照会します。",
+            "Fetching...": "取得中...",
+            "Advisory range for this LoRA; out-of-range strengths tint orange on the row.": "この LoRA の推奨強度範囲。範囲外の強度では行全体がオレンジ色になります。",
+            "to": "まで",
+            "🗑 Yes, delete all rows": "🗑 はい、全行を削除",
+            "Preview, base model, and trigger words": "プレビュー、ベースモデルとトリガーワード",
+            "Strength up one step. Shift = fine.": "強度を 1 ステップ上げます。Shift を押すと微調整できます。",
+            "Strength down one step. Shift = fine.": "強度を 1 ステップ下げます。Shift を押すと微調整できます。",
+            "Add a LoRA": "LoRA を追加",
+            "Duplicate": "この行を複製",
+            "🗑 Delete all LoRAs…": "🗑 すべての LoRA を削除…",
+            "no LoRAs": "LoRA なし",
+            "enabled": "有効",
+            "Remove every LoRA row from this node? Files on disk are kept.": "このノード上のすべての LoRA 行を削除しますか？ディスク上のファイルは影響を受けません。",
+            "No matches": "一致なし",
+            "more · type to narrow": "その他 · 入力で絞り込み可",
+            "Upload a video and it shows up here": "動画をアップロードすると、ここに表示されます",
+            "Upload an image and it shows up here": "画像をアップロードすると、ここに表示されます",
+            "Theme default": "テーマの既定色",
+            "Graphite": "グラファイト",
+            "Slate": "スレートグレー",
+            "Teal": "ティール",
+            "Moss": "モスグリーン",
+            "Plum": "プラム",
+            "Rust": "サビ色",
+            "Navy": "ネイビー",
+            "Amber": "アンバー",
+            "Wine": "ワインレッド",
+            "Indigo": "インディゴ",
+            "Emerald": "エメラルド",
+            "Sand": "サンドブラウン",
+            "Custom": "カスタム",
+            "Caption": "最適化ノードバンドル",
+            "More": "その他",
+            "Pick a color": "色を選択",
+            "Go": "適用",
+            "Base model": "ベースモデル",
+            "modified": "変更日時",
+            "Suggested lowest strength; erase it for any. Drag to scrub, click to type, arrows to step; Shift = fine.": "推奨される最低強度。空にすれば制限なし。ドラッグで調整、クリックで入力、矢印キーでステップ。Shift = 微調整。",
+            "Suggested highest strength; erase it for any. Drag to scrub, click to type, arrows to step; Shift = fine.": "推奨される最高強度。空にすれば制限なし。ドラッグで調整、クリックで入力、矢印キーでステップ。Shift = 微調整。",
+            "Model strength. Drag left/right to scrub, click to type, arrows to step. Shift = fine.": "モデル強度。左右にドラッグして調整、クリックで入力、矢印キーでステップ。Shift を押すと微調整。",
+            "CLIP strength. Drag left/right to scrub, click to type, arrows to step. Shift = fine.": "CLIP 強度。左右にドラッグして調整、クリックで入力、矢印キーでステップ。Shift を押すと微調整。",
+            "Imported {n} LoRA": "{n} 個の LoRA をインポートしました",
+            "Imported {n} LoRAs": "{n} 個の LoRA をインポートしました",
+            "bypassed {n} loader node": "{n} 個のローダーノードをバイパスしました",
+            "bypassed {n} loader nodes": "{n} 個のローダーノードをバイパスしました",
+            "skipped {n} already in the stack": "{n} 個は既にスタックにあるためスキップしました",
+            "{n} path remapped to this install": "{n} 個のパスを本機へ再マッピングしました",
+            "{n} paths remapped to this install": "{n} 個のパスを本機へ再マッピングしました",
+            "{n} name not resolved - check the red rows": "{n} 個の名前を解決できません——赤い行を確認してください",
+            "{n} names not resolved - check the red rows": "{n} 個の名前を解決できません——赤い行を確認してください",
+            "Reconnected {n} LoRA path": "{n} 個の LoRA パスを再接続しました",
+            "Reconnected {n} LoRA paths": "{n} 個の LoRA パスを再接続しました",
+            "{n} row still missing": "まだ {n} 行が不足しています",
+            "{n} rows still missing": "まだ {n} 行が不足しています",
+            "every row points at a real file": "すべての行が実在するファイルを指しています",
+            "LoRA Loader": "LoRA ローダー",
+            "loras": "LoRA スタック",
+            "Replace this node's rows with {a} ({b})": "このノードの各行を {a} に置き換えます（{b}）",
+            "Delete {a}": "{a} を削除",
+            "Pick one LoRA, or click a folder name to add all its LoRAs.": "LoRA を 1 つ選ぶか、フォルダ名をクリックしてその中の LoRA をすべて追加します。",
+            "Model strength": "モデル強度",
+            "CLIP strength": "CLIP 強度",
+            "Search LoRAs": "LoRA をサーチ",
+            "Empty LoRA row": "空の LoRA 行",
+            "Collapse": "折りたたみ",
+            "Expand": "展開",
+            "Every LoRA in this folder is already in this stack. Nothing was added.": "このフォルダ内のすべての LoRA は既にスタックにあるため、何も追加されませんでした。",
+            "Added {n} LoRA": "{n} 個の LoRA を追加しました",
+            "Added {n} LoRAs": "{n} 個の LoRA を追加しました",
+            "from {name}.": "{name} から。",
+            "Skipped {n} already in this stack.": "{n} 個をスキップしました（既にスタック内）。",
+            "Add all {n} LoRA": "すべての LoRA を {n} 個追加",
+            "Add all {n} LoRAs": "すべての LoRA を {n} 個追加",
+            "Add all LoRAs in this folder, including nested folders. Files already in this stack are skipped.": "このフォルダ（サブフォルダを含む）内のすべての LoRA を追加します。既にスタックにあるファイルはスキップされます。",
+            "Could not list LoRAs. Close this picker and try again.": "LoRA を一覧表示できません。このピッカーを閉じてから再試行してください。",
+            "Up/Down chooses a row, Space toggles it, and Left/Right changes strength. Hold Shift for smaller steps; Enter picks a file.": "↑/↓ で行を選択、スペースキーでその行のオン/オフ、←/→ で強度を調整。Shift を押すと刻みが小さくなり、Enter でファイルを選択します。",
+            "Rows on the box": "行をサブグラフのボックスに表示",
+            "Take back": "回収",
+            "Show": "表示",
+            "These rows are set on the box \"": "これらの行はサブグラフボックス “",
+            "\".": "”で設定されています。",
+            "The rows show on the box this subgraph sits in. Take back puts them inside this loader again, as the box you came in through holds them; every copy of the box then runs those rows.": "これらの行は、サブグラフが置かれているボックス上に表示されます。「回収」を選ぶとこのローダーの中に戻され、あなたが入ったときにそのボックスが保持していた行も維持されます。以降、ボックスの複製はすべてこれらの行を実行します。",
+            "Show these rows on the face of the box this subgraph sits in, where they can be switched on and off and set by Workflow Switches. Each copy of the box keeps its own rows.": "これらの行を、このサブグラフが置かれているボックスのパネルに表示します。そこでは直接オン/オフでき、Workflow Switches でも設定できます。ボックスの複製はそれぞれ自分の行を保持します。",
+            "This ComfyUI version cannot show the rows on the box.": "現在の ComfyUI バージョンでは行をボックスに表示できません。",
+            "The rows could not be shown on the box.": "これらの行をボックスに表示できません。",
+            "The rows now show on the box. Each copy of the box keeps its own rows.": "これらの行は現在ボックス上に表示されています。ボックスの複製はそれぞれ自分の行を保持します。",
+            "The rows are back inside the loader.": "これらの行はローダーの中に戻りました。",
+            "Each box that holds this subgraph sets these rows on its face.": "このサブグラフを含むすべてのボックスが、自分自身のパネルでこれらの行を設定します。",
+            "The diffusion model the LoRA stack patches.": "LoRA スタックを適用する拡散モデル。",
+            "Serialized LoRA stack managed by the node's row editor; edit the rows, not this value.": "このノードの行エディタが管理するシリアライズ済みの LoRA スタックです。この値ではなく行を編集してください。",
+            "Optional CLIP to patch; without it, CLIP strengths are ignored.": "任意。LoRA を適用する CLIP です。未接続の場合、CLIP 強度は無視されます。",
+            "Joins the enabled rows' trigger words into the triggers output. Set from the node's gear menu; hidden on the canvas.": "有効な各行のトリガーワードを結合して triggers 出力にします。ノードのギアメニューで設定し、キャンバス上では非表示です。",
+            "What happens when an enabled row's file cannot be found. error (the default) fails validation before sampling and names the file, so an unattended or scripted run never renders without a LoRA it asked for; skip warns once in the console and applies the rest of the stack. Set from the node's gear menu (Stop on missing LoRA); hidden on the canvas.": "有効な行に対応するファイルが見つからない場合の動作。error（既定）はサンプリング前に検証を失敗させて該当ファイルを示すため、無人実行やスクリプト実行で必要な LoRA が欠けたまま画像が出ることはありません。skip はコンソールに一度だけ警告を出し、スタックの残り部分を適用します。ノードのギアメニュー（LoRA が無いときは停止）で設定し、キャンバス上では非表示です。",
+            "The model with every enabled LoRA applied in row order.": "行の順序ですべての有効な LoRA を適用済みのモデル。",
+            "The CLIP with every enabled LoRA applied in row order.": "行の順序ですべての有効な LoRA を適用済みの CLIP。",
+            "Enabled rows' trigger words, deduplicated and joined with trigger_separator (set in the gear menu). A row skipped for a missing file adds none.": "有効な各行のトリガーワードを重複除去し、trigger_separator（ギアメニューで設定）で結合したもの。ファイル欠落によりスキップされた行はトリガーワードを出力しません。",
+            "model": "モデル",
+            "trigger_separator": "トリガーワードの区切り文字",
+            "on_missing": "ファイルが無いとき",
+            "triggers": "トリガーワード",
+            "Applies a stack of LoRAs to a model and CLIP from one compact node. Each row has an enable toggle, a searchable LoRA picker, drag-to-scrub model/CLIP strengths, and a center-zero strength bar behind its name; trigger words from all enabled rows are joined into one string output. The bar's ▤ button saves and applies named templates of the whole stack, and a gear-menu action absorbs every LoRA loader wired into the model chain - upstream and downstream - into this stack and bypasses the originals. Moved LoRA files resolve by name at run time; a genuinely missing one fails validation before anything is sampled and the error names the file - turn the gear menu's Stop on missing LoRA switch off to warn and skip it instead. A row's model strength can also come from the graph: drop a number wire on the row and it overrides the row's own strength, while the CLIP strength stays exactly as the row has it. The first 24 rows accept a wire; rows past that keep their panel strength.": "コンパクトな 1 つのノードで、LoRA のスタックをまとめてモデルと CLIP に適用します。各行には有効化スイッチ、検索できる LoRA ピッカー、ドラッグで調整できるモデル/CLIP 強度があり、名前の後ろにはゼロを中心とする目盛りの強度バーが表示されます。有効な行すべてのトリガーワードは 1 つの文字列に結合して出力します。強度バーの ▤ ボタンで、スタック全体の LoRA を名前付きテンプレートとして保存・適用できます。ギアメニューの操作の 1 つで、モデルチェーンに接続された上流・下流のすべての LoRA ローダーをこのスタックに吸収し、元のノードをバイパスできます。パスが変わった LoRA ファイルは実行時にファイル名で再特定されます。どうしても見つからないファイルはサンプリング前の検証で失敗し、エラーに該当ファイル名が示されます——ギアメニューの「LoRA が無いときは停止」をオフにすると、警告を出してスキップする動作に変更できます。  行のモデル強度はグラフ上から配線することもできます：数値の線をその行へドラッグすると行自身の強度を上書きし、CLIP 強度は行で設定した値のままです。配線できるのは 24 行目までで、それ以降はパネルの強度を引き継ぎます。",
+            "Civitai picture": "Civitai 画像",
+            "Fetch Civitai info also saves the LoRA's first picture next to the file, so hovering the LoRA shows it. PG-13 skips pictures Civitai rates R or above. A picture you already have is never replaced.": "「Civitai 情報を取得」の際に、この LoRA の 1 枚目の画像もファイルのそばに保存し、以後ホバーで表示できるようにします。PG-13 を選べば Civitai で R 以上に指定された画像はスキップします。既に持っている画像が上書きされることはありません。"
+        }
+    },
+    "QG_WorkflowNote": {
+        "title": "ワークフロー説明カード",
+        "inputs": {
+            "note": "カードデータ"
+        },
+        "widgets": {
+            "note": "カードデータ"
+        },
+        "description": "共有向けのワークフローカード：大きな見出し、Markdown の使い方説明、ワークフローが必要とするモデル（ダウンロードボタンとそれぞれの保存フォルダ付き）、依存するノードパッケージ、そしてあなたのリンク。モデルとプラグインの各行は本機のインストール状態と照合され、インストール済みか不足かが表示されるので、ワークフローを開いた人は何が足りないかを一見して分かります。鉛筆をクリックして編集。レイアウトをバナーに切り替えると見出しのみのラベルになります。実行には関与しません——出力はありません。",
+        "ui": {
+            "(folder)": "（フォルダ）",
+            "Untitled workflow": "名前未設定のワークフロー",
+            "Edit this note": "このカードを編集",
+            "Models": "モデル",
+            "Node packs": "ノードパッケージ",
+            "Links": "リンク",
+            "↻ check files": "↻ ファイルを再チェック",
+            "Look for each file again (after moving files in, or pressing R)": "各ファイルを再検索（ファイルを配置後、または R 押下後）",
+            "checking": "確認中",
+            "checking…": "確認中…",
+            "Found": "見つかりました",
+            "Found in ComfyUI/input": "ComfyUI/input 内で見つかりました",
+            "Not in ComfyUI/input yet": "まだ ComfyUI/input に配置されていません",
+            "✓ installed": "✓ インストール済み",
+            "missing": "不足",
+            "unknown": "不明",
+            "Download": "ダウンロード",
+            "Use it": "それを使用",
+            "Get it": "入手する",
+            "Open": "開く",
+            "which pack": "どのノードパッケージか",
+            "No folder set, so this file is not checked": "フォルダが未設定のため、このファイルはチェックしません",
+            "No probe node set, so this row is not checked": "探知ノードが未設定のため、この行はチェックしません",
+            "Remove this row": "この行を削除",
+            "Workflow Note": "ワークフロー説明カード",
+            "Card JSON": "カード JSON",
+            "Edit the raw card JSON instead of the form": "フォームではなくカードの生の JSON を直接編集します",
+            "The exact text stored in the workflow. Save applies it.": "ワークフローに保存されるのはこの原文です。保存後に反映されます。",
+            "Form": "フォーム",
+            "Save": "保存",
+            "Cancel": "キャンセル",
+            "That JSON does not parse - fix it or Cancel.": "この JSON は解析できません——修正するか、キャンセルを押してください。",
+            "Title": "タイトル",
+            "Subtitle": "サブタイトル",
+            "Author": "著者",
+            "Layout": "レイアウト",
+            "Accent color": "アクセントカラー",
+            "banner": "バナー",
+            "Krea 2 Outpaint": "Krea 2 拡張描画",
+            "One line on what this workflow does": "このワークフローの内容を一言で説明",
+            "your name": "あなたの名前",
+            "Pack": "ノードパッケージ",
+            "URL": "ウェブアドレス",
+            "Probe node class": "探知用ノードクラス",
+            "Label": "ラベル",
+            "Detect from this workflow": "現在のワークフローから検出",
+            "Detecting…": "検出中…",
+            "List every custom node pack the open graph uses": "現在のグラフが使用するすべてのカスタムノードパッケージを列挙",
+            "The probe node class is checked against this install; a missing one marks the pack missing.": "探知用ノードクラスは本機のインストール状態と照合し、見つからなければそのノードパッケージを不足として表示します。",
+            "copied": "コピーしました",
+            "copy blocked": "コピーがブラウザーにブロックされました",
+            "Click ✎ to give this workflow a title, a how-to, the models it needs with download links, and your own links.": "✎ をクリックして、このワークフローに見出し、使い方説明、必要なモデル（ダウンロードリンク付き）、あなた自身のリンクを記入してください。",
+            "How-to (Markdown)": "使い方（Markdown）",
+            "## How it works\n\n1. Load your image\n2. Drag the padding edges\n3. Queue\n\nMarkdown: # headings, **bold**, `code`, [links](https://...), - lists": "## 仕組み\n\n1. 読み込む画像を用意します\n2. 拡張の境目をドラッグします\n3. キューに追加して実行します\n\nMarkdown 記法：# 見出し、**太字**、`コード`、[リンク](https://...)、- リスト",
+            "Banner shows only the title, subtitle and author - a label for a column or stage.": "バナーレイアウトは見出し・サブタイトル・作者のみを表示します——列や工程のラベルに適しています。",
+            "Hex like #00b4aa; empty keeps the pack teal.": "16 進の色値、例：#00b4aa。空欄の場合は本パッケージのティール色を引き継ぎます。",
+            "Each row shows a Download button until the file is found in its folder (subfolders count). The note shows in grey under the file name.": "ファイルが見つかるまでは各行に「ダウンロード」ボタンを表示します（サブフォルダも対象）。見つかったあとは、コメントがファイル名の下にグレーで表示されます。",
+            "Download URL": "ダウンロードリンク",
+            "+ model": "+ モデル",
+            "+ pack": "+ ノードパッケージ",
+            "+ link": "+ リンク",
+            "Your pages: GitHub, Civitai, YouTube, Discord…": "あなたのホームページ：GitHub、Civitai、YouTube、Discord…",
+            "✎ Edit Workflow Note": "✎ ワークフロー説明カードを編集",
+            "Discard changes?": "変更を破棄しますか？",
+            "You have unsaved changes. Closing without saving puts everything back the way it was when the editor opened.": "保存されていない変更があります。保存せずに閉じると、エディターを開いた時点の状態に戻ります。",
+            "Keep editing": "編集を続ける",
+            "Discard changes": "変更を破棄",
+            "Card": "カード",
+            "Banner": "バナー",
+            "File": "ファイル",
+            "Folder": "フォルダ",
+            "Size": "サイズ",
+            "Note": "コメント",
+            "Theme default": "テーマの既定色",
+            "Graphite": "グラファイト",
+            "Slate": "スレートグレー",
+            "Teal": "ティール",
+            "Moss": "モスグリーン",
+            "Plum": "プラム",
+            "Rust": "サビ色",
+            "Navy": "ネイビー",
+            "Amber": "アンバー",
+            "Wine": "ワインレッド",
+            "Indigo": "インディゴ",
+            "Emerald": "エメラルド",
+            "Sand": "サンドブラウン",
+            "Custom": "カスタム",
+            "Caption": "最適化ノードバンドル",
+            "More": "その他",
+            "Pick a color": "色を選択",
+            "Go": "適用",
+            "note": "カードデータ",
+            "The card as JSON: title, subtitle, author, Markdown body, model rows, node-pack rows and links. The pencil on the card edits it; this field is the storage behind that editor.": "カードそのものを JSON で保存：見出し、サブタイトル、作者、Markdown 本文、モデル行、ノードパッケージ行、リンク。カード上の鉛筆で編集します。このフィールドはそのエディターの裏側の保存先です。",
+            "A workflow card for sharing: a big title, a Markdown how-to, the models the workflow needs with download buttons and the folder each goes in, the node packs it depends on, and your links. Each model and pack row is checked against this install and marked installed or missing, so whoever opens the workflow sees exactly what is left to set up. Click the pencil to edit; switch to the banner layout for a plain title label. Nothing runs — the node has no outputs.": "共有向けのワークフローカード：大きな見出し、Markdown の使い方説明、ワークフローが必要とするモデル（ダウンロードボタンとそれぞれの保存フォルダ付き）、依存するノードパッケージ、そしてあなたのリンク。モデルとプラグインの各行は本機のインストール状態と照合され、インストール済みか不足かが表示されるので、ワークフローを開いた人は何が足りないかを一見して分かります。鉛筆をクリックして編集。レイアウトをバナーに切り替えると見出しのみのラベルになります。実行には関与しません——出力はありません。"
+        }
+    },
+    "QG_Note": {
+        "title": "注釈",
+        "description": "キャンバス上の付箋 / 見出し注釈です。ダブルクリックでテキストを編集でき、編集時は上部のツールバーでフォントサイズ、整列、行間、文字色、背景色と不透明度、角丸、輪郭線を調整できます。CJK テキストは自動で折り返され、テキスト内の http(s) リンク、www リンクまたは [[表示文字|URL]] はクリックできる青いリンクになります。右ボタンを押したまま左右にドラッグするとテキストと板を等比で拡大縮小でき、右下隅のドラッグでは板のサイズだけを変更します。右クリックメニューではテキストの編集、ノードの固定（固定するとクリックが透過します）、テキストのコピー、配色プリセットの切り替え、スタイルのリセットができます。表示専用のノードで、出力は一切なく、実行キューにも加わりません。"
+    },
+    "QG_SetPoint": {
+        "title": "セットノード",
+        "description": "1 本のワイヤーに名前を付けます。左側ポートで上流を受け、名前 フィールドに名前を入力し、右側ポートからいつもどおり下流へ接続します。見出しとポートのタイプは上流に追随し（画像を接続すれば画像、モデルならモデル）、色はタイプに応じて自動で塗られます。同じ名前のゲットノードなら、グラフのどこにあってもこのワイヤーの値を取り出せます。フロントエンドのみの仮想ノードで、実行には参加せず、prompt にも入りません。"
+    },
+    "QG_GetPoint": {
+        "title": "ゲットノード",
+        "description": "名前のドロップダウンでセットノードの名前を選ぶと、右側ポートがそのワイヤーの値と同じになり、長いワイヤーを短い 2 本に分けられます。ポートのタイプは対応するセットノードに追随します。タイプが変わったあと、互換性のなくなった右ポートの接続は、見かけ上動くが実際には誤配線という線を放置せず、自動で切断されます。同じ名前のセットノードが見つからない場合はメッセージを表示し、ノードを赤く表示します。フロントエンドのみの仮想ノードで、実行には参加せず、prompt にも入りません。"
+    },
+    "QG_WorkflowSwitches": {
+        "title": "ワークフロースイッチ",
+        "description": "小さな 1 枚のカードでワークフローの各部分をまとめてオン/オフします。1 つの部分を構成するノード（たとえば 1 つのボックスとその保存ノード）を選択して「+ Switch」を押すと、それらに対してあなたが名付けた オフ | オン スイッチが 1 つ作成されます。グループにもそれぞれ独自のスイッチを持たせられます。オフにするとこれらのノードはバイパスされ、画像はいつもどおり次のステップへ伝わります（ミュートに変更することも可——設定を参照）。オンにすると実行を再開します。スイッチはノードを切らずにパラメータだけ変更することもできます：オンとオフそれぞれについてこれらのノードの設定を保存しておけば、ワンクリックで Steps を 8 にし、ある LoRA 行をオンにできます。Done を押すとカードは折りたたまれ、ラベルとスイッチだけが残ります。このノードは決して実行されず、接続線もありません。",
+        "ui": {
+            "Settings": "設定",
+            "When off": "オフにしたとき",
+            "Bypass": "バイパス",
+            "Mute": "ミュート",
+            "Groups": "グループ",
+            "No groups": "グループ化しない",
+            "Every group": "すべてのグループ",
+            "Numbered groups": "番号順にグループ",
+            "Match": "マッチ",
+            "Titles matching…": "タイトル一致…",
+            "Group order": "グループの順序",
+            "One at a time": "1 回につき 1 つ",
+            "Switching a row on switches the other rows off - for alternatives such as two upscalers.": "1 行をオンにすると他の行がオフになります——「拡大モデルを 2 つ」のような二者択一の場面に適しています。",
+            "Workflow Switches": "ワークフロースイッチ",
+            "Rename": "名前を変更",
+            "Select its nodes": "そのスイッチが管理するノードを選択",
+            "Select every node this switch turns off and on": "このスイッチが制御するすべてのノードを選択",
+            "Add the selected": "選択中を追加",
+            "Select nodes or groups on the canvas first, then add them to this switch": "まずキャンバス上でノードまたはグループを選択してから、このスイッチに追加します",
+            "Take out the selected": "選択中を除外",
+            "Select nodes this switch holds first, then take them out of it": "まずこのスイッチが既に管理しているノードを選択してから、それらを除外します",
+            "Move up": "上へ移動",
+            "Move down": "下へ移動",
+            "Delete this switch": "このスイッチを削除",
+            "Removes the switch. Its nodes stay as they are.": "スイッチだけを削除し、その管理下のノードはそのままです。",
+            "Bring this part into view": "この部分をビュー内に移動",
+            "Switch": "スイッチ",
+            "Group": "グループ",
+            "half set": "片側のみ設定",
+            "A setting this switch changes was set by hand to something else. Click off or on to set it again.": "このスイッチが変更する設定の 1 つが、手動で他の値に変えられています。「オフ」または「オン」をクリックして再設定してください。",
+            "nodes and settings are on": "ノードも設定もオン",
+            "nodes run": "ノードが実行中",
+            "No nodes inside this group yet": "このグループにはまだノードがありません",
+            "Run": "実行時",
+            "No switches yet. Click here to make one.": "スイッチがまだありません。ここをクリックして新規作成します。",
+            "Done": "完了",
+            "Show only the switches": "スイッチのみ表示",
+            "Edit switches": "スイッチを編集",
+            "Switch everything on": "すべてオン",
+            "Switch everything off": "すべてオフ",
+            "Name this switch, then press Enter": "スイッチに名前を付けてから Enter を押してください",
+            "upscale, face": "拡大, 顔",
+            "What off means, which groups get a switch of their own, and their order": "「オフ」の意味、どのグループが独自のスイッチを持つか、およびその順序",
+            "+ Switch": "+ スイッチ",
+            "Select nodes, then add a switch": "まずノードを選択してからスイッチを追加します",
+            "Select the nodes of one part, such as a box and its Save, then press + Switch.": "1 つの部分を構成するノード（たとえば 1 つのボックスとその保存ノード）を選択してから、+ スイッチを押します。",
+            "Select the nodes of one part on the canvas, then press this: they get one switch": "キャンバス上で 1 つの部分を構成するノードを選択し、このボタンを押します：それらにスイッチが 1 つ作成されます",
+            "Hidden groups": "非表示のグループ",
+            "Group rows removed with their delete button. Restore puts every one back on the card.": "行の削除ボタンで削除したグループ行です。復元を押すとすべてカードに戻ります。",
+            "Restore": "復元",
+            "Restore every removed group row": "削除したグループ行をすべて復元",
+            "Remove this row": "この行を削除",
+            "Select every node this group holds": "このグループ内のすべてのノードを選択",
+            "Select the group's nodes, or remove its row from this card": "グループ内のノードを選択、またはそのスイッチ行をカードから削除",
+            "Remove this group's row from this card. Nothing on the canvas changes, and Restore in Settings brings the row back.": "このグループのスイッチ行をカードから削除します。キャンバス上には何も変化せず、設定で復元を押せば戻せます。",
+            "Comma-separated text; a group is listed when its title contains any of it": "カンマ区切りのテキスト。グループの見出しにいずれかが含まれていれば列挙されます",
+            "Theme default": "テーマの既定色",
+            "Graphite": "グラファイト",
+            "Slate": "スレートグレー",
+            "Teal": "ティール",
+            "Moss": "モスグリーン",
+            "Plum": "プラム",
+            "Rust": "サビ色",
+            "Navy": "ネイビー",
+            "Amber": "アンバー",
+            "Wine": "ワインレッド",
+            "Indigo": "インディゴ",
+            "Emerald": "エメラルド",
+            "Sand": "サンドブラウン",
+            "Custom": "カスタム",
+            "Caption": "最適化ノードバンドル",
+            "More": "その他",
+            "Pick a color": "色を選択",
+            "Go": "適用",
+            "Which groups get a switch of their own, listed under the switches you made: none, every group, the numbered ones (titles starting with a digit, like 1 · Load), or titles matching text.": "どのグループがそれぞれスイッチ行を持つかを指定します。手動で追加したスイッチの下に並びます：グループ化しない、すべてのグループ、番号付きグループ（見出しが数字始まり、例 1 · Load）、または見出しの文字で一致。",
+            "What a switched-off part does. Bypass: its nodes hand their inputs straight through, so the rest of the workflow still runs. Mute: its nodes do not run, and nor does anything that needs their output.": "オフにした部分がどう動くか。バイパス：中のノードは入力をそのまま下流へ渡し、ワークフローの残りはいつもどおり実行されます。ミュート：中のノードは実行されず、その出力に依存する部分も実行されません。",
+            "rows": "行分割",
+            "Pick one": "1 つ選択してください",
+            " (on)": "（オン）",
+            "Show only the labels and their switches. Double-click a label, or right-click the node, to edit again.": "ラベルとスイッチのみを表示します。ラベルをダブルクリック、またはノードを右クリックすると再編集できます。",
+            "+ Switch from {n} selected": "+ 選択中の {n} 個でスイッチを新規作成",
+            " and {n} more": " など他 {n} 個",
+            "turns off and on {a}": "{a} のオン/オフを制御",
+            "changes {a}": "{a} を変更",
+            "{a}: {b}": "{a}：{b}",
+            "{a}: its nodes are gone": "{a}：管理していたノードはもうありません",
+            "{a}: every node inside this group": "{a}：このグループ内のすべてのノード",
+            "{a} of its {b} nodes and settings are on": "その {b} 個のノードと設定のうち {a} 個がオンです",
+            "{a} of its {b} nodes run": "その {b} 個のノードのうち {a} 個が実行中です",
+            "Its nodes are gone. Add some from its menu in the edit view, or delete the switch.": "管理していたノードはもうありません。編集ビューのメニューで再追加するか、このスイッチを削除してください。",
+            "Switch \"{a}\" off": "「{a}」をオフに切り替え",
+            "Switch \"{a}\" on": "「{a}」をオンに切り替え",
+            "Mute \"{a}\"": "「{a}」をミュート",
+            "Bypass \"{a}\"": "「{a}」をバイパス",
+            "Run \"{a}\"": "「{a}」を実行",
+            "Click: {a}": "クリック：{a}",
+            "Add the {n} selected": "選択中の {n} 個を追加",
+            "Take out the {n} selected": "選択中の {n} 個を除外",
+            "One card holds up to {n} switches.": "1 枚のカードには最大 {n} 個のスイッチを置けます。",
+            "on": "オン",
+            "off": "オフ",
+            "changed": "変更済み",
+            "empty": "なし",
+            "Rename, change or delete this switch": "このスイッチの名前変更・変更・削除",
+            "The order of the group rows. Canvas: the way the workflow reads, column by column from the left and top to bottom within a column. Title: by title, with numbers in numeric order.": "グループ行の並び順。キャンバス：ワークフローの読み順に左から右へ列を進め、列内は上から下。タイトル：見出し順で、数字は数値として並びます。",
+            "Switch parts of a workflow off and on from one small card. Select the nodes that make up a part, such as a box and its Save, and press + Switch: they get one off | on switch with a name you choose. Every group can have a switch of its own too. Off bypasses the nodes, so the picture still passes through to the next step (or mutes them - a setting). On runs them again. A switch can also change settings instead of turning nodes off: save what the nodes hold for on and for off, and one click sets Steps to 8 and turns a LoRA row on. Press Done and the node shrinks to the labels and their switches. It never runs and has no wires.": "小さな 1 枚のカードでワークフローの各部分をまとめてオン/オフします。1 つの部分を構成するノード（たとえば 1 つのボックスとその保存ノード）を選択して「+ Switch」を押すと、それらに対してあなたが名付けた オフ | オン スイッチが 1 つ作成されます。グループにもそれぞれ独自のスイッチを持たせられます。オフにするとこれらのノードはバイパスされ、画像はいつもどおり次のステップへ伝わります（ミュートに変更することも可——設定を参照）。オンにすると実行を再開します。スイッチはノードを切らずにパラメータだけ変更することもできます：オンとオフそれぞれについてこれらのノードの設定を保存しておけば、ワンクリックで Steps を 8 にし、ある LoRA 行をオンにできます。Done を押すとカードは折りたたまれ、ラベルとスイッチだけが残ります。このノードは決して実行されず、接続線もありません。",
+            "Its other side": "もう一方の側",
+            "Select nodes or groups on the canvas first. They run only while this switch is off, and are bypassed (or muted, per Settings) while it is on.": "まずキャンバス上でノードまたはグループを選択します。それらはオフのときのみ実行され、オンのときはバイパスされます（設定でミュートに変更可能）。",
+            "{n} of the selected run only while this is off": "選択中の {n} 個はオフのときのみ実行されます",
+            "The selected run only while this is off": "選択中はオフのときのみ実行されます",
+            "Take the {n} selected off that side": "選択中の {n} 個をその側から外す",
+            "Take the selected off that side": "選択中をその側から外す",
+            "Select nodes that run only while this is off, then take them off that side. They stay as they are.": "オフのときのみ実行されるノードを選択してから、それらをその側から外します。ノード自体はそのままです。",
+            "runs only while it is off: {a}": "オフのときのみ実行：{a}",
+            "Runs only while this is off: {a} ({b} while it is on)": "オフのときのみ実行：{a}（オンのときは {b}）",
+            "Nothing is on its other side now: the nodes or groups put there are gone or empty.": "もう一方の側は現在空です：あそこに置いたノードまたはグループはもう存在しないか、空になっています。",
+            "{a} of its {b} nodes and settings are set for on": "その {b} 個のノードと設定のうち {a} 個はオン用に設定済みです",
+            "{a} of its {b} nodes are set for on": "その {b} 個のノードのうち {a} 個はオン用に設定済みです",
+            "its other side starts running": "もう一方の側が実行を開始します",
+            "its other side is muted": "もう一方の側がミュートされます",
+            "its other side is bypassed": "もう一方の側がバイパスされます",
+            "the other rows are switched off": "他の行がオフになります",
+            "muted": "ミュート",
+            "bypassed": "バイパス",
+            "No group matches the Groups setting. Select nodes and press + Switch.": "「グループ」設定に一致するグループがありません。ノードを選択して + スイッチを押してください。",
+            "No LoRA row picked, so this switch changes only its other settings.": "LoRA 行が選ばれていないため、このスイッチは自身の他の設定だけを変更します。",
+            "No LoRA stack or LoRA loader with a row to switch: add rows to a LoRA stack or loader first.": "グラフに行を切り替えできる LoRA スタックや LoRA ローダーがありません：先に LoRA スタックまたはローダーへ行を追加してください。",
+            "LoRA rows": "LoRA 行",
+            "Filter rows": "行を絞り込み",
+            "This row is driven by a wire, so this switch cannot change it.": "この行はグラフ上のワイヤーが制御しているため、このスイッチでは変更できません。",
+            "On": "オン",
+            "Off": "オフ",
+            "Another switch also sets this row. Whichever you press last wins.": "他のスイッチもこの行を制御しています。後に押した方が有効になります。",
+            "Turning this switch on restores the strength each picked row has now. Turning it off leaves strength alone. Done saves the strength the rows hold at that moment, so open this list and press Done again to refresh it.": "このスイッチをオンにすると、各行は今表示されている強度に戻ります。オフにしても強度は動きません。「完了」を押すとその時点の各行の強度が記録されます。更新するにはこの一覧を開き直して再度「完了」を押してください。",
+            "This switch only turns the picked rows on and off. A LoRA loader keeps each row's strength as set on the loader itself.": "このスイッチは選択した行のオン/オフだけを切り替えます。LoRA ローダーの各行の強度は引き続きローダー側で設定され、このスイッチの影響を受けません。",
+            "LoRA stack rows": "LoRA スタックの行",
+            "Choose LoRA rows": "LoRA 行を選択",
+            "{a}: set for one side only": "{a}：片側のみ設定",
+            "Set for one side only: the other side is empty, so the switch acts one way.": "片側のみ設定：もう一方の側が空のため、このスイッチは一方方向でしか動作しません。",
+            "Click the name to bring its nodes into view": "名前をクリックすると、そのノードたちをビュー内に表示します",
+            "Sets {n} LoRA rows, {m} of them in the shipping stack.": "{n} 行の LoRA を制御し、うち {m} 行は本番スタックにあります。",
+            "Sets {n} LoRA rows.": "{n} 行の LoRA を制御します。",
+            "This switch no longer sets any LoRA row.": "このスイッチはもうどの LoRA 行も制御していません。"
+        }
+    },
+    "QG_ImageCropRotatePad": {
+        "title": "画像クロップ + 回転 + パディング",
+        "inputs": {
+            "image": "画像",
+            "rotation_degrees": "回転角度",
+            "crop_aspect_ratio": "クロップ比率",
+            "crop_x": "クロップ X",
+            "crop_y": "クロップ Y",
+            "crop_width": "クロップ幅",
+            "crop_height": "クロップ高さ",
+            "pad_left": "左側のパディング",
+            "pad_top": "上側のパディング",
+            "pad_right": "右側のパディング",
+            "pad_bottom": "下側のパディング",
+            "feather": "マスクぼかし",
+            "canvas_multiple": "サイズを倍数に整える",
+            "fill_color": "塗り色",
+            "resize_to_megapixels": "メガピクセルで拡大縮小",
+            "megapixels": "メガピクセル",
+            "resize_method": "拡大手法",
+            "resolution_steps": "解像度ステップ",
+            "stitch_blend": "スティッチ移行",
+            "stitch_grow": "スティッチ外側拡張",
+            "painted_area": "ペイント領域"
+        },
+        "widgets": {
+            "rotation_degrees": "回転角度",
+            "crop_aspect_ratio": "クロップ比率",
+            "crop_x": "クロップ X",
+            "crop_y": "クロップ Y",
+            "crop_width": "クロップ幅",
+            "crop_height": "クロップ高さ",
+            "pad_left": "左側のパディング",
+            "pad_top": "上側のパディング",
+            "pad_right": "右側のパディング",
+            "pad_bottom": "下側のパディング",
+            "feather": "マスクぼかし",
+            "canvas_multiple": "サイズを倍数に整える",
+            "fill_color": "塗り色",
+            "resize_to_megapixels": "メガピクセルで拡大縮小",
+            "megapixels": "メガピクセル",
+            "resize_method": "拡大手法",
+            "resolution_steps": "解像度ステップ",
+            "stitch_blend": "スティッチ移行",
+            "stitch_grow": "スティッチ外側拡張",
+            "painted_area": "ペイント領域"
+        },
+        "outputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "stitcher": "スティッチャー",
+            "original": "原画像",
+            "width": "幅",
+            "height": "高さ",
+            "prompt_image": "プロンプト画像"
+        },
+        "description": "1 枚の画像を読み込み、ノード上で目に見える回転・クロップ・パディングを 1 度適用します。マスクは「どこを描くか」を示します：新しく足したパディング、回転で空いた四隅、そして画像内で透明な部分（不透明度が 90% 未満）——painted_area で画像の保持を選ばない限り、これらはパディングと同じく塗りつぶされます。必要に応じて結果をメガピクセル予算へ拡大縮小します（コアの Scale Image to Total Pixels と同じ意味：アスペクト比を保持し、サイズは resolution_steps で丸めます）。",
+        "ui": {
+            "Image source": "画像のソース",
+            "Upload": "アップロード",
+            "Upload failed.": "アップロードに失敗しました。",
+            "Uploading…": "アップロード中…",
+            "Server file": "サーバー上のファイル",
+            "Server file path": "サーバーファイルパス",
+            "Choose an uploaded image or drop one onto this node.": "アップロード済みの画像を選択するか、画像をこのノードにドロップしてください。",
+            "Choose a video already in ComfyUI's input folder or upload another.": "ComfyUI の input フォルダにある動画を選ぶか、別途アップロードします。",
+            "Choose an uploaded video": "アップロード済みの動画を選択",
+            "Choose an uploaded video or add one to ComfyUI's input folder.": "アップロード済みの動画を選ぶか、動画を ComfyUI の input フォルダに配置してください。",
+            "A video already on the ComfyUI server, inside its input, output or temp folder, read in place without copying it.": "ComfyUI サーバー上（input、output または temp フォルダ内）に既にある動画を、コピーせずその場で読み込みます。",
+            "Reads directly from this server without copying the file.": "ファイルをコピーせず、本サーバーから直接読み込みます。",
+            "Choose a source to begin": "まずソースを選択してください",
+            "Could not load image preview.": "画像プレビューの読み込みに失敗しました。",
+            "Open editor": "エディターを開く",
+            "Save & close": "保存して閉じる",
+            "Close without saving: puts back everything as it was when the editor opened (Esc)": "保存せずに閉じる：すべてエディターを開いた時点の状態に戻します（Esc）",
+            "Image Crop + Rotate + Pad settings": "画像クロップ + 回転 + パディング 設定",
+            "QG Image Crop + Rotate + Pad": "QG 画像クロップ + 回転 + パディング",
+            "Reset crop": "切り抜きをリセット",
+            "Reset view": "ビューをリセット",
+            "Reset transform": "変換をリセット",
+            "Reset rotation": "回転をリセット",
+            "Reset padding": "パディングをリセット",
+            "View & reset": "ビューとリセット",
+            "Crop & shape": "クロップと形状",
+            "Padding & mask": "パディングとマスク",
+            "Resize output": "スケーリング出力",
+            "Inpaint & Stitch": "インペイントとスティッチ",
+            "Drag cyan squares to crop. Drag inside the crop to move it. Orange diamonds add padding on one side. Orange corners make the canvas bigger or smaller and keep its shape; hold Alt (Option on a Mac) to change all four sides at once. The green knob near the top-right corner rotates; hold Shift to snap to 15 degrees. Wheel zooms. Middle mouse or Alt-drag on an empty spot pans.": "青い四角をドラッグしてクロップします。クロップ枠の中をドラッグすると枠を動かせます。オレンジのひし形は片側だけパディングします。オレンジの角点でキャンバスを拡大縮小しつつ形状を保持でき、Alt（Mac では Option）を押すと 4 辺同時に変更できます。右上付近の緑のノブは回転用で、Shift を押すと 15° にスナップします。ホイールでズーム。中ボタン、または何もない場所で Alt + ドラッグすると移動します。",
+            "Show the mask on the picture": "画像上にマスクを表示",
+            "Teal over the parts of your picture the model paints: a mask drawn in the MaskEditor, or see-through parts of a PNG.": "モデルが描く部分を青緑色で示します：マスクエディタで描いたマスク、または PNG の透明部分です。",
+            "Turn this shape on its side": "この比率を横向きにする",
+            "The picture's own shape": "画像自身の形状",
+            "No ratio button has this shape": "この形状の比率ボタンはありません",
+            "Tap a ratio to pad the picture to it (or crop it, with Fit on crop). Tap the lit one to go back to the whole picture.": "比率をクリックすると、画像をその形状にパディング（「適応」をクロップに設定した場合はクロップ）します。点灯中の比率をもう一度押すと画像全体に戻ります。",
+            "Tap a ratio to pad the picture to it (or crop it, with Fit on crop); tap the lit one to go back to the whole picture. The padlock holds the shape while you drag. Drag the picture itself to move it inside its padding.": "比率をクリックすると、画像をその形状にパディング（「適応」をクロップに設定した場合はクロップ）します。点灯中の比率をもう一度押すと画像全体に戻ります。ドラッグ中は形状ロックが形状を保ちます。画像そのものをドラッグすれば、パディングの範囲内で動かせます。",
+            "Nothing to hold yet: pick a ratio, or change the shape, then lock it here.": "まだロック対象がありません：先に比率を選ぶか形状を変えてから、ここでロックしてください。",
+            "The diamonds and crop squares drag freely; the orange corners always keep the shape. Tap to hold this shape whatever you drag.": "ひし形とクロップ四角は自由にドラッグできます。オレンジの角点は常に形状を保持します。クリックすると現在の形状をロックでき、以後どうドラッグしても変わりません。",
+            "Shape held": "形状をロック中",
+            "Hold the shape": "形状をロック",
+            "Ratio buttons crop the picture to their shape.": "比率ボタンは画像をその形状にクロップします。",
+            "Ratio buttons pad the picture to their shape and keep every pixel.": "比率ボタンは画像をその形状にパディングし、ピクセルを 1 つも失いません。",
+            "More ratios": "比率を追加",
+            "More ratios…": "比率を追加…",
+            "Your own ratios from qg_presets.json. Picking one works like a ratio button.": "qg_presets.json にあるカスタム比率です。選択すると比率ボタンと同じ効果になります。",
+            "Pick a ratio first: Fit decides how a ratio button gets its shape (crop trims the picture, pad adds fill around it).": "まず比率を 1 つ選んでください。「適応」は比率ボタンがどう形状を作るかを決定します（クロップは画像を切り落とし、パディングは四周に塗り足します）。",
+            "How the lit ratio gets its shape: crop trims the picture, pad adds fill around it and keeps every pixel.": "点灯中の比率がどう形状を作るか：クロップは画像を切り落とし、パディングは四周に塗り足してピクセルを 1 つも失いません。",
+            "Center side to side": "水平中央",
+            "Center top to bottom": "垂直中央",
+            "Fill colour of the padding and rotation corners.": "パディングと回転で空いた四隅の塗り色。",
+            "Fill colour of the padding and rotation corners. Video outpaint models key on it: the LTX IC-LoRA paints pure black (#000000) and leaves other colours alone.": "パディングと回転で空いた四隅の塗り色。動画のアウトペイントモデルはこの色を参照します：LTX IC-LoRA は純黒（#000000）に描画し、他の色はそのまま残します。",
+            "Mask feather in pixels.": "マスクのフェザー（ピクセル）。",
+            "Feather of the mask into the kept pixels; the image keeps a hard edge against the fill.": "マスクのフェザーが保持ピクセル側に侵入する幅です。画像と塗り色の境はハードエッジのまま維持されます。",
+            "Feather of the mask into the kept frames, in pixels. The frames keep a hard edge against the fill whatever the feather, so a black-band outpaint still sees its bars.": "マスクのフェザーが保持フレーム側に侵入する幅（ピクセル）。フェザー量にかかわらず画像と塗り色の境はハードエッジになるため、黒帯のアウトペイントでも黒帯を認識できます。",
+            "Divisible by": "サイズを倍数に整える",
+            "Makes the width and height divide evenly by this number: padding grows by a few pixels, and a side with no padding is trimmed by a few instead. Some models need sizes divisible by 8, 16 or 32; 1 = off.": "出力の幅と高さがこの数で割り切れるようにします：パディングした側は数ピクセル足し、していない側は数ピクセル裁ちます。モデルによってはサイズを 8、16 または 32 の倍数にする必要があり、1 = オフです。",
+            "Even out": "倍数に整える",
+            "Add a few pixels of padding so the rounding stretches nothing.": "数ピクセルパディングを足して、丸めによる画像の引き伸ばしが起きないようにします。",
+            "Or press Even out: it adds a few pixels of padding so the rounding stretches nothing.": "「倍数に整える」を押すこともできます：数ピクセルパディングを足して、丸めによる画像の引き伸ばしが起きないようにします。",
+            "With Resize on, Step already rounds the size: Divisible by 1 adds no fill and trims nothing.": "「スケーリング出力」がオンのとき、「解像度ステップ」がすでにサイズを丸めています：「サイズを倍数に整える」を 1 にすれば、パディングもクロップもされません。",
+            "Keep the canvas size.": "キャンバスサイズを維持します。",
+            "Resize the output to the megapixel budget, each side rounded to the step.": "出力をメガピクセル予算へ拡大縮小し、各辺をさらにステップの倍数に丸めます。",
+            "Resize the output to a megapixel budget, each side rounded to the step (32 for LTX and Wan). The budget and step open in a row below.": "出力をメガピクセル予算へ拡大縮小し、各辺をさらにステップの倍数に丸めます（LTX と Wan は 32）。予算とステップは下の行で展開されます。",
+            "Output budget in megapixels (x 1024x1024).": "出力のピクセル予算（メガピクセル、×1024×1024）。",
+            "Output budget in megapixels (x 1024x1024). The size readout under the picture shows where it lands.": "出力のピクセル予算（メガピクセル、×1024×1024）。画像の下にあるサイズ表示が実際の結果を示します。",
+            "Rounds each resized side to a multiple of this (32 for LTX and Wan).": "拡大縮小後の各辺をこの数の倍数に丸めます（LTX と Wan は 32）。",
+            "Rounds each resized side to a multiple of this (32 for LTX and Wan, 8 or 64 for image models). Each side rounds on its own, so a large step can stretch the picture slightly; the readout warns above 1%.": "拡大縮小後の各辺をこの数の倍数に丸めます（LTX と Wan は 32、画像モデルは 8 または 64）。両辺は別々に丸めるため、ステップが大きすぎると画像がわずかに歪むことがあります。歪みが 1% を超えるとサイズ表示が警告します。",
+            "Outside the paste mask the stitcher puts the source back bit-for-bit. Inside it - the padded and rotated-in area plus the blend ramp - the generation takes over.": "ペーストバック用マスクの外側では、スティッチャーが元画像をビット単位で復元します。マスクの内側——パディングと回転で生じた領域に移行帯を足した部分——は生成結果が引き継ぎます。",
+            "Ramp where generated pixels fade over the source, in pixels of the output. Separate from the padding feather.": "生成ピクセルが元画像へフェードインする移行帯の幅（出力ピクセル基準）。パディングのフェザーとは別のものです。",
+            "Tint the paste mask the stitcher will use - the same mask math as the backend, at preview resolution.": "スティッチャーが使うペーストバック用マスクを色づけします——バックエンドと同じマスクアルゴリズムですが、プレビュー解像度で計算します。",
+            "Show blend": "移行帯を表示",
+            "Painted area": "ペイント領域",
+            "The painted part is handed on as flat fill. The model never sees what was there.": "ペイントした部分は一面の塗りとして下流に渡します。モデルは元の内容をまったく見ません。",
+            "Your picture stays under the paint and only the mask marks it. For a step that needs what was there, like a denoise under 1.": "ペイント下にも画像をそのまま保持し、マスクで印だけを付けます。後段に元内容が必要なステップがある場合に適します。例えばノイズ除去強度が 1 未満のケースです。",
+            "Grow paste": "ペーストバック外側拡張",
+            "Moves the paste boundary before the ramp. Positive lets the generation replace a strip of the source next to the seam; negative keeps more source.": "移行帯より手前でペーストバックの境界を動かします。正の値だと生成結果が継ぎ目近くの元画像の帯も描き替え、負の値だと元画像をより多く保持します。",
+            "Use a few pixels of grow when a seam still shows: the generation then repaints the source edge too.": "継ぎ目が見える場合は数ピクセルの外側拡張を足してください：生成結果が元画像の縁も描き直します。",
+            "Show the whole picture again; rotation, padding and the timeline stay. With the padlock on, the bands it added to keep the shape go too.": "画像全体を再び表示します。回転・パディング・タイムラインはそのまま維持されます。形状ロックがオンの場合、形状を保つために足した余白も一緒に解除されます。",
+            "Reset rotation, crop and padding, and turn the padlock off. Fill, feather, Divisible by and the timeline stay.": "回転・クロップ・パディングをリセットし、形状ロックもオフにします。塗り色、フェザー、サイズの倍数丸め、タイムラインはそのままです。",
+            "Reset rotation, crop, padding, fill, feather and Divisible by. Keep the source, current frame, trim window, fixed length, resize and stitch settings.": "回転・クロップ・パディング・塗り色・フェザー・サイズの倍数丸めをリセットします。ソース、現在のフレーム、トリミングウィンドウ、固定長、拡大縮小、スティッチ設定は保持します。",
+            "Playhead frame / last frame": "再生ヘッドのフレーム / 最終フレーム",
+            "Play / pause (Space)": "再生 / 一時停止（スペース）",
+            "First frame (Home)": "最初のフレーム（Home）",
+            "Last frame (End)": "最終フレーム（End）",
+            "Set IN": "イン点に設定",
+            "Put IN at the playhead (I)": "イン点を再生ヘッドへ移動（I）",
+            "Set OUT": "アウト点に設定",
+            "Put OUT at the playhead (O)": "アウト点を再生ヘッドへ移動（O）",
+            "Could not read video metadata.": "動画のメタデータを読み取れません。",
+            "Could not decode video preview frame.": "動画のプレビューフレームのデコードに失敗しました。",
+            "Could not display video frame.": "動画フレームを表示できません。",
+            "Choose a source to set the clip window": "トリミングウィンドウを設定するには先にソースを選んでください",
+            "The starting frame is supplied by a connected input. Disconnect it to edit IN here.": "開始フレームは接続された入力が供給しています。イン点をここで編集するにはその接続を切断してください。",
+            "The ending frame is supplied by a connected input. Disconnect it to edit OUT here.": "終了フレームは接続された入力が供給しています。アウト点をここで編集するにはその接続を切断してください。",
+            "Drag to slide the kept part: IN and OUT move together.": "ドラッグすると保持範囲をスライドできます：イン点とアウト点が一緒に動きます。",
+            "Drag to slide the clip: OUT follows at the Length.": "ドラッグするとクリップをスライドできます：アウト点は設定した長さに従って一緒に動きます。",
+            "Drag IN to trim; Shift + arrow moves one frame.": "イン点をドラッグしてトリミングします。Shift + 矢印キーで 1 フレーム移動。",
+            "The Length is the whole clip, so IN has nowhere to go. Shorten the Length to move IN.": "設定した長さがクリップ全体と等しいため、イン点を動かす余地がありません。長さを短くするとイン点を移動できます。",
+            "Drag IN to move the clip; OUT follows at the Length. Shift + arrow moves one frame.": "イン点をドラッグしてクリップをスライドします。アウト点は設定した長さに従って一緒に動きます。Shift + 矢印キーで 1 フレーム移動。",
+            "Drag OUT to trim; it lands on the last frame the run keeps.": "アウト点をドラッグしてトリミングします。これは今回の実行で保持される最後のフレームに置かれます。",
+            "Drag OUT to change the Length; IN stays.": "アウト点をドラッグすると設定した長さが変わり、イン点は動きません。",
+            "Full clip": "クリップ全体",
+            "To start": "先頭へ戻る",
+            "Reset IN/OUT to the full source. Keeps Every nth and Frames for.": "イン点/アウト点をソース全体にリセットします。「n フレームごと」と「フレーム数ランク」は保持されます。",
+            "Move IN to the start of the source; the length stays.": "イン点をソースの先頭へ移動します。長さは変わりません。",
+            "Every nth is supplied by a connected input.": "「n フレームごと」は接続された入力が供給しています。",
+            "An exact fixed_frames count is used as it is; this does not apply.": "正確な fixed_frames 数が指定されている場合はそのまま使われるため、これは有効になりません。",
+            "Keep a frame count the video model takes: LTX wants 8n+1 (49, 97, 121), Wan 4n+1. OUT and Length step to those counts. Any keeps every frame.": "フレーム数を動画モデルが受け付ける値に合わせます：LTX は 8n+1（49、97、121）、Wan は 4n+1 を要求します。アウト点と長さは自動でこれらの値へ飛びます。「任意」はすべてのフレームを保持します。",
+            "IN, OUT and the playhead refer to source frames. A connected input decides the exact frame count when the workflow runs. Connect the fps output to the next video node's fps input.": "イン点・アウト点・再生ヘッドはいずれもソースのフレームを指します。ワークフロー実行時は、接続された入力が実際のフレーム数を決定します。fps 出力を次の動画ノードの fps 入力に接続してください。",
+            "An older Fixed frames value: an exact count from IN. Any change here turns it into a Length.": "旧バージョンの「固定フレーム数」の値：イン点からの正確なフレーム数です。ここで変更すると「設定した長さ」に置き換わります。",
+            "Length keeps OUT this many output frames after IN; drag IN to move the clip, OUT to change the Length.": "「長さ」は、アウト点をイン点からこの数の出力フレーム後に保ちます。イン点をドラッグすればクリップをスライド、アウト点をドラッグすれば長さを変えます。",
+            "Frames the run outputs, at the fps the node reports.": "今回の実行が出力するフレーム数（ノードが報告する fps 基準）。",
+            "Clip IN": "クリップのイン点",
+            "Clip OUT": "クリップのアウト点",
+            "IN frame: the first frame the run keeps (stored as start_seconds).": "イン点フレーム：今回の実行で保持される最初のフレーム（start_seconds として保存）。",
+            "OUT frame: the last frame the run keeps. With Length on it follows IN; typing it changes the Length.": "アウト点フレーム：今回の実行で保持される最後のフレーム。「長さ」がオンの間はイン点に追随し、手動で入力すると「長さ」が変わります。",
+            "The frame this node outputs (frame_index).": "このノードが出力する 1 フレーム（frame_index）。",
+            "OUT ends the clip: drag both handles freely.": "アウト点がクリップの終点：両方のハンドルを自由にドラッグできます。",
+            "Set the clip by a frame count from IN: OUT follows IN, and the count stays when you swap the video.": "イン点からのフレーム数でクリップを設定：アウト点はイン点に追随し、動画を入れ替えてもフレーム数はそのままです。",
+            "Output frames from IN. Under a snap rule it steps to the counts the model keeps (97, 105, ... for 8n+1).": "イン点からの出力フレーム数。スナップを有効にするとモデルが受け付ける値（8n+1 なら 97、105、…）へ自動で飛びます。",
+            "= the whole clip. Shorten it to move IN": "＝クリップ全体。短くするとイン点を動かせます",
+            "OUT ends the clip": "アウト点がクリップの終点",
+            "Every nth": "n フレームごと",
+            "Keep one frame in this many. Output fps is adjusted to keep real-time playback; a Length counts the frames kept.": "このフレーム数ごとに 1 フレーム残します。実時間再生を維持して出力 fps が自動的に調整されます。「長さ」は残したフレーム数で計算されます。",
+            "Frames for": "フレーム数プリセット",
+            "LTX (8n+1)": "LTX（8n+1）",
+            "Wan (4n+1)": "Wan（4n+1）",
+            "Advanced": "詳細",
+            "Blend": "ブレンド",
+            "Center": "中央",
+            "Degrees": "角度",
+            "Feather": "フェザー",
+            "Fill": "パディング",
+            "Fit": "適応",
+            "Held": "ロック済み",
+            "Image Crop + Rotate + Pad": "画像クロップ + 回転 + パディング",
+            "Megapixels": "メガピクセル",
+            "Method": "手法",
+            "Pause": "一時停止",
+            "Play": "再生",
+            "Preview": "プレビュー",
+            "Ratio": "比率",
+            "Remove all padding.": "すべてのパディングを削除します。",
+            "Resize": "リサイズ",
+            "Rotate": "回転",
+            "Rotation in degrees: 1° per step, Shift for 0.1°. The crop stays over the same part of the picture.": "度数で回転：1 ステップ 1°、Shift 押下時は 0.1°。クロップ枠は映像の同じ位置を向いたままです。",
+            "Source": "原画像",
+            "Step": "ステップ",
+            "Uploads": "アップロード",
+            "Length": "長さ",
+            "off": "オフ",
+            "on": "オン",
+            "crop": "クロップ",
+            "pad": "パディング",
+            "pick a ratio first": "先に比率を選択してください",
+            "Custom": "カスタム",
+            "Reset": "リセット",
+            "Turn {a} into {b}": "{a} を {b} に切り替えます",
+            "Show the landscape ratios": "横位置比率を表示",
+            "Show the portrait ratios": "縦位置比率を表示",
+            "The padlock holds this shape ({n}) while you drag a handle.": "ハンドルをドラッグしても、ロックがこの形状（{n}）を維持します。",
+            "The picture's own shape: {n}. Tap a ratio to use one.": "映像自体の形状：{n}。比率をクリックすると適用できます。",
+            "No ratio button has this shape: {n}. Tap a ratio to use one.": "この形状の比率ボタンはありません：{n}。比率をクリックすると適用できます。",
+            "{a} is picked: the picture you choose is padded to it. Tap again to unpick it.": "{a} を選択中：以後選んだ映像はこの比率へパディングされます。もう一度クリックで解除。",
+            "{a} is picked: the picture you choose is cropped to it. Tap again to unpick it.": "{a} を選択中：以後選んだ映像はこの比率へクロップされます。もう一度クリックで解除。",
+            "Padded to {a}. Tap again to go back to the whole picture.": "{a} までパディング済み。もう一度クリックで全体に戻ります。",
+            "Cropped to {a}. Tap again to go back to the whole picture.": "{a} までクロップ済み。もう一度クリックで全体に戻ります。",
+            "Pad to {a}: keep every pixel and add fill around it.": "{a} へパディング：すべてのピクセルを保持し、四周に塗りを加えます。",
+            "Crop to {a}: trim the picture to that shape.": "{a} へクロップ：映像はこの形状に切り抜かれます。",
+            "Shape held at {a}: dragging a handle keeps this shape, and the padding on the other side follows, split evenly. Tap to drag freely.": "形状を {a} に固定：ハンドルをドラッグしても形状を維持し、反対側のパディングは等分されます。クリックで自由にドラッグできます。",
+            "Shape held: dragging a handle keeps this shape, and the padding on the other side follows, split evenly. Tap to drag freely.": "形状を固定：ハンドルをドラッグしても形状を維持し、反対側のパディングは等分されます。クリックで自由にドラッグできます。",
+            "left and right": "左から右へ",
+            "top and bottom": "上から下へ",
+            "{a}: moves padding so the {b} bands are even. The canvas keeps its size.": "{a}：パディングを動かして{b}両側の余白を等分にします。キャンバスサイズは不変です。",
+            "No padding on the {a} to move. {b}": "{a}には動かせるパディングがありません。{b}",
+            "The picture is already in the middle. {a}": "映像はすでに正確な中央です。{a}",
+            "As close to the middle as this padding allows: Divisible by adds its fill on one side. {a}": "現行のパディングで中央に到達できる最も近い位置です。サイズ丸めはいずれかの側に塗りを加えます。{a}",
+            "{a} Now {b}.": "{a} 現在 {b}。",
+            "already {a}: pick another ratio or turn it": "すでに {a}：別の比率を選ぶか、向きを変えてください",
+            "Already {a}: nothing to add. Pick another ratio or turn it.": "すでに {a}：補える余地がありません。別の比率を選ぶか、向きを変えてください。",
+            "Already {a}: nothing to trim. Pick another ratio or turn it.": "すでに {a}：切れる余地がありません。別の比率を選ぶか、向きを変えてください。",
+            "The picture is already {a}, so there is nothing to add and a render would paint nothing new. Pick another ratio, or turn this one with the button at the start of the row.": "映像はすでに {a} なので、補える余地がなく、実行しても新しい内容は描かれません。別の比率を選ぶか、行の先頭のボタンで現行比率の向きを変えてください。",
+            "The picture is already {a}, so there is nothing to trim and a render would paint nothing new. Pick another ratio, or turn this one with the button at the start of the row.": "映像はすでに {a} なので、切れる余地がなく、実行しても新しい内容は描かれません。別の比率を選ぶか、行の先頭のボタンで現行比率の向きを変えてください。",
+            "The resize rounds the width and the height to a multiple of the Step ({a} px) separately, so the picture comes out {b}% wider than it is.": "拡大縮小は幅と高さをそれぞれステップ（{a} px）の倍数へ丸めるため、映像は元より {b}% 広くなります。",
+            "The resize rounds the width and the height to a multiple of the Step ({a} px) separately, so the picture comes out {b}% taller than it is.": "拡大縮小は幅と高さをそれぞれステップ（{a} px）の倍数へ丸めるため、映像は元より {b}% 高くなります。",
+            "Step {a} keeps it under 1%.": "ステップ {a} なら 1% 以内に抑えられます。",
+            "Source {a} x {b}": "元画像 {a} × {b}",
+            "Rotated {a} x {b}": "回転後 {a} × {b}",
+            "Crop {a}, {b}, {c} x {d}": "クロップ {a}, {b}, {c} × {d}",
+            "Padding {a} / {b} / {c} / {d} → {e} x {f}": "パディング {a} / {b} / {c} / {d} → {e} × {f}",
+            "Divisible by {a} → {b} x {c} ({d})": "サイズ丸め {a} → {b} × {c}（{d}）",
+            "Canvas {a} x {b}": "キャンバス {a} × {b}",
+            "Resize {a} MP, steps {b} → {c} x {d} ({e} MP)": "拡大縮小 {a} MP、ステップ {b} → {c} × {d}（{e} MP）",
+            "Stitch blend {a} px": "縫合ブレンド {a} px",
+            ", grow {a} px": "、貼り戻し外側拡張 {a} px",
+            "resize": "スケール",
+            "round to {n}": "{n} へ丸める",
+            "{a}% wider: each side rounds to {b} px": "幅が {a}% 増：各辺を個別に {b} px へ丸めます",
+            "{a}% taller: each side rounds to {b} px": "高さが {a}% 増：各辺を個別に {b} px へ丸めます",
+            "rounding to {a} adds {b} of fill": "{a} への丸めで {b} の塗りが加わります",
+            "rounding to {a} trims {b}": "{a} への丸めで {b} が切られます",
+            "the resize undoes rounding to {a}": "拡大縮小は {a} への丸めの効果を打ち消します",
+            "{n} px on the left": "左側 {n} px",
+            "{n} px on the right": "右側 {n} px",
+            "{n} px at the top": "上部 {n} px",
+            "{n} px at the bottom": "下部 {n} px",
+            "{n} px off the width": "幅を {n} px クロップ",
+            "{n} px off the height": "高さを {n} px クロップ",
+            "Choose an uploaded image…": "アップロード済みの画像を選択…",
+            "Uploaded image": "アップロード済み画像",
+            "Upload image": "画像をアップロード",
+            "Click to choose another image": "クリックすると別の画像を選べます",
+            "Filter {a} image…": "{a} 枚の画像を絞り込み…",
+            "Filter {a} images…": "{a} 枚の画像を絞り込み…",
+            "Filter images": "画像を絞り込み",
+            "No images in the input folder": "input フォルダに画像がありません",
+            "Can't preview this image": "この画像をプレビューできません",
+            "Step up; Shift = fine.": "1 ステップ上げ。Shift 押下で微調整。",
+            "Step down; Shift = fine.": "1 ステップ下げ。Shift 押下で微調整。",
+            "Send {a} with the request; off leaves it to the server": "「{a}」をリクエストに一緒に送信。オフならサーバー側の判断に委ねます",
+            "Reset {a} to {b}": "「{a}」を {b} にリセット",
+            "fill": "パディング",
+            "keep": "保持",
+            "Choose or upload an image from ComfyUI's input folder.": "ComfyUI の input フォルダから画像を選択またはアップロードします。",
+            "Clockwise rotation applied before crop and padding.": "クロップとパディングの前に適用される時計回り回転。",
+            "Locks crop handles to a ratio; free allows any rectangle.": "クロップ枠を特定の比率にロック。free は任意の矩形。",
+            "Left edge of the crop in pixels, measured on the rotated image.": "クロップ枠の左端のピクセル座標。回転後の画像基準。",
+            "Top edge of the crop in pixels, measured on the rotated image.": "クロップ枠の上端のピクセル座標。回転後の画像基準。",
+            "0 keeps the full available width.": "0 は利用可能な幅をすべて保持します。",
+            "0 keeps the full available height.": "0 は利用可能な高さをすべて保持します。",
+            "Fill-color pixels added on the left; padding lands in the output mask.": "左側で補った塗り色のピクセル。補った領域は出力マスクに含まれます。",
+            "Fill-color pixels added on top; padding lands in the output mask.": "上部で補った塗り色のピクセル。補った領域は出力マスクに含まれます。",
+            "Fill-color pixels added on the right; padding lands in the output mask.": "右側で補った塗り色のピクセル。補った領域は出力マスクに含まれます。",
+            "Fill-color pixels added on the bottom; padding lands in the output mask.": "下部で補った塗り色のピクセル。補った領域は出力マスクに含まれます。",
+            "Feathers the mask into kept pixels; the image keeps a hard edge against the fill.": "マスクのエッジを残したピクセルへフェザー。画像と塗り色の間はハードエッジのままです。",
+            "Color for rotation voids and padding; accepts #RGB/#RRGGBB hex, R, G, B (0-255 or 0..1 floats), one grayscale number, or a CSS color name. Unparseable values fall back to mid-gray.": "回転で生じた欠けとパディングの塗り色。#RGB/#RRGGBB 16 進、R,G,B（0-255 または 0..1 の浮動小数）、グレースケールの単一数値、CSS 色名に対応。パース失敗時は中間グレーへフォールバックします。",
+            "Resize the output to the megapixel budget below, aspect preserved.": "出力を下記のメガピクセル予算へ拡大縮小。アスペクト比を維持します。",
+            "Output pixel budget in megapixels (x 1024x1024, matching the core Scale Image to Total Pixels node).": "出力のピクセル予算、単位はメガピクセル（×1024×1024、コアの「総ピクセルで画像を拡大縮小」ノードと一致）。",
+            "Sampling filter for the resize; lanczos is the sharp default.": "拡大縮小で使うサンプリングフィルター。既定の lanczos が最もシャープです。",
+            "Rounds each resized dimension to a multiple of this - 8 or 64 keeps VAE-friendly sizes.": "拡大縮小後の各辺をこの数の倍数へ丸めます——8 または 64 なら VAE に優しいサイズを保てます。",
+            "Ramp of the stitcher's paste, in pixels, into the kept picture: where generated pixels fade over the source. Separate from feather, which shapes the mask itself.": "シンチャーの貼り戻し時の遷移帯幅（出力ピクセル基準）：生成ピクセルがどの程度の幅で元画像へフェードインするか。feather（マスク自体に作用）とは別物です。",
+            "Moves the paste boundary before the ramp: positive lets the generation replace a strip of the source next to the seam, negative keeps more of the source.": "遷移帯の前に貼り戻し境界を動かします：正の値は継ぎ目際の元の一条も生成結果で描き換え、負の値は元の画像を多く保持します。",
+            "What the parts you painted in the MaskEditor are handed on as (see-through parts of a PNG count too). Fill: flat fill, so the model never sees what was there. Keep picture: your picture stays under the paint and only the mask marks it. Pick keep picture when a later step needs what was there, like a denoise under 1.": "MaskEditor で塗った部分（PNG の透明部も含む）をどう下流へ渡すか。fill：平らに塗り潰し、モデルは元の内容をまったく見ません。keep picture：映像をそのまま塗った下に残し、マスクでマーキングするのみ。後段が元の内容を必要なら（denoise 強度が 1 未満など）keep picture を選んでください。",
+            "The transformed image batch in BHWC format.": "変換後の画像バッチ（BHWC 形式）。",
+            "White where the model paints: padding, the corners a turn leaves empty, and see-through parts of your picture.": "モデルが描ける場所が白：パディング、回転で空いた角、元画像の透明部分。",
+            "Full-canvas stitcher: restores kept source pixels over an outpaint result; wire to Stitch Inpaint.": "全キャンバスシンチャー：保持した元画像のピクセルをアウトペイント結果へ貼り戻します。Stitch Inpaint に接続して使用します。",
+            "Your picture before rotation, crop, padding or resize. See-through parts show as white, or as your picture when painted_area keeps it.": "回転・クロップ・パディング・拡大縮小前の元画像。透明部は白、painted_area で映像保持を選ぶと元画像を表示します。",
+            "Output width after the transform and any resize.": "変換と拡大縮小後の出力幅。",
+            "Output height after the transform and any resize.": "変換と拡大縮小後の出力高さ。",
+            "The image with see-through parts shown on white instead of the fill. Wire it to the node that writes your prompt, so a cutout gets a real backdrop. The same as image when your picture has no see-through parts, or painted_area keeps the picture.": "透明部を塗り色ではなく白へ描き換えた画像。プロンプトを書くノードへ接続して、切り抜きに実背景を与えます。元画像に透明部がないか、painted_area が映像を保持する場合は image と同じです。",
+            "rotation_degrees": "回転角度",
+            "crop_aspect_ratio": "クロップ比率",
+            "crop_x": "クロップ X",
+            "crop_y": "クロップ Y",
+            "crop_width": "クロップ幅",
+            "crop_height": "クロップ高さ",
+            "pad_left": "左側のパディング",
+            "pad_top": "上側のパディング",
+            "pad_right": "右側のパディング",
+            "pad_bottom": "下側のパディング",
+            "canvas_multiple": "サイズを倍数に整える",
+            "fill_color": "塗り色",
+            "resize_to_megapixels": "メガピクセルで拡大縮小",
+            "resize_method": "拡大手法",
+            "resolution_steps": "解像度ステップ",
+            "stitch_blend": "スティッチ移行",
+            "stitch_grow": "スティッチ外側拡張",
+            "painted_area": "ペイント領域",
+            "stitcher": "スティッチャー",
+            "prompt_image": "プロンプト画像",
+            "Loads an image and applies one visual rotate, crop, and pad transform. The mask marks what to paint: new padding, the corners a turn leaves empty, and see-through parts of the picture (less than 90% solid), which are filled like the padding unless painted_area keeps the picture there. Optionally resizes the result to a megapixel budget (core Scale Image to Total Pixels semantics: aspect preserved, dimensions rounded to resolution_steps).": "1 枚の画像を読み込み、ノード上で目に見える回転・クロップ・パディングを 1 度適用します。マスクは「どこを描くか」を示します：新しく足したパディング、回転で空いた四隅、そして画像内で透明な部分（不透明度が 90% 未満）——painted_area で画像の保持を選ばない限り、これらはパディングと同じく塗りつぶされます。必要に応じて結果をメガピクセル予算へ拡大縮小します（コアの Scale Image to Total Pixels と同じ意味：アスペクト比を保持し、サイズは resolution_steps で丸めます）。"
+        }
+    },
+    "QG_RunTimer": {
+        "title": "ランニングタイマー",
+        "description": "1 回のフル実行ストップウォッチ。キャンバス上のダーク角丸パネル：中央に付属の Capture it フォントで経過時間をリアルタイム表示、左の小さな丸が状態を示します（グレイ=アイドル、緑=実行中、青=完了、赤=エラー）。キュー実行開始で計時開始、終了後に総時間を停止。実行イベントに加え状態ブロードキャストと /queue ポーリングの 2 段フォールバックがあり、切断再接続でも計時をこぼしません。右クリックでリセット、履歴表示、テーマとフォント色の変更ができます。フォントはプラグイン自身の /qg/timer/font ルート経由で提供され、システムへインストール不要です。入出力は無く、配線もしません。",
+        "ui": {
+            "A canvas stopwatch for the whole run: a dark panel with elapsed time and a status dot. Right-click to switch themes and font colour. Font served from /qg/timer/font.": "1 回のフル実行ストップウォッチ。キャンバス上のダーク角丸パネル：中央に付属の Capture it フォントで経過時間をリアルタイム表示、左の小さな丸が状態を示します（グレイ=アイドル、緑=実行中、青=完了、赤=エラー）。キュー実行開始で計時開始、終了後に総時間を停止。実行イベントに加え状態ブロードキャストと /queue ポーリングの 2 段フォールバックがあり、切断再接続でも計時をこぼしません。右クリックでリセット、履歴表示、テーマとフォント色の変更ができます。フォントはプラグイン自身の /qg/timer/font ルート経由で提供され、システムへインストール不要です。入出力は無く、配線もしません。"
+        }
+    },
+    "QG_TextEditOutput": {
+        "title": "テキスト",
+        "inputs": {
+            "text": "テキストを編集"
+        },
+        "widgets": {
+            "text": "テキストを編集"
+        },
+        "outputs": {
+            "text": "テキスト"
+        },
+        "description": "手動テキストボックス。入力内容を要素数 1 の文字列リストとして出力します。キャンバスにプロンプトやメモを書き、下流の任意のテキスト入力へ接続。モデルロードなし、追加依存なし。",
+        "ui": {
+            "text": "テキストを編集",
+            "Manually entered text": "手動入力テキスト",
+            "A manual text box that outputs its content as a one-element STRING list. Type a prompt or a note on the canvas, then pipe it into any downstream text input. No model, no dependencies.": "手動テキストボックス。入力内容を要素数 1 の文字列リストとして出力します。キャンバスにプロンプトやメモを書き、下流の任意のテキスト入力へ接続。モデルロードなし、追加依存なし。"
+        }
+    },
+    "QG_MDReader": {
+        "title": "ドキュメント読み込み",
+        "inputs": {
+            "md_file": "ドキュメント",
+            "mode": "モード",
+            "custom_path": "カスタムパス"
+        },
+        "widgets": {
+            "md_file": "ドキュメント",
+            "mode": "モード",
+            "custom_path": "カスタムパス"
+        },
+        "outputs": {
+            "text": "テキスト"
+        },
+        "description": "Markdown ファイルを読み取り、テキストを出力します。出力は STRING で、任意のテキスト入力——プロンプト欄、CLIP Text Encode、説明カード——に接続できます。プレーンテキストモードは Markdown マーク（#、*、-、[]()）を除去し、そのままモードはファイルの原文で出力。ノード上にドキュメント内容を直接プレビューします。",
+        "ui": {
+            "Refresh the file list": "ファイル一覧を更新",
+            "Open it larger": "拡大して表示",
+            "Copy what is on screen now": "現在のビューのテキストをコピー",
+            "Switch between the document and the plain text it outputs": "切り替え：Markdown 描画 / 出力のプレーンテキスト",
+            "Copy the plain text": "プレーンテキストをコピー",
+            "Close (Esc)": "閉じる（Esc）",
+            "Copied": "コピーしました",
+            "Copy failed": "コピーに失敗",
+            "Nothing to show yet": "まだ内容がありません",
+            "Found {a} documents": "更新完了、計 {a} 件のドキュメント",
+            "Refresh failed: {a}": "更新に失敗：{a}",
+            "{a} characters · {b} · {c}": "{a} 文字 · {b} · {c}",
+            "rendered": "描画ビュー",
+            "plain text": "プレーンテキストビュー",
+            "Loading…": "読み込み中…",
+            "Read failed": "読み取りに失敗",
+            "Nothing here yet": "内容なし",
+            "(the file is empty)": "（空のファイル）",
+            "No document chosen — put a .md in the input folder, then press refresh": "ドキュメント未選択：.md を input ディレクトリに置いてから更新を押してください",
+            "image": "画像",
+            "<no document>": "<ドキュメントなし>",
+            "plain": "プレーンテキスト",
+            "raw": "そのまま",
+            "md_file": "ドキュメント",
+            "custom_path": "カスタムパス"
+        }
+    },
+    "QG_AnySwitch": {
+        "title": "任意スイッチ",
+        "description": "複数の同一タイプ入力を 1 つにまとめ、最初に空でない接続済みの入力を出力します——「フォールバック」接続によく使います：高精細モデルがあればそちら、無ければ通常版。すべての入力は同一タイプでなければならず、タイプ混在やすべて空はエラーになります。",
+        "ui": {
+            "original": "原画像",
+            "height": "高さ",
+            "text": "テキストを編集"
+        },
+        "outputs": {
+            "any": "任意値"
+        },
+        "inputs": {
+            "any_01": "値 1",
+            "any_02": "値 2",
+            "any_03": "値 3",
+            "any_04": "値 4",
+            "any_05": "値 5",
+            "any_06": "値 6",
+            "any_07": "値 7",
+            "any_08": "値 8",
+            "any_09": "値 9",
+            "any_10": "値 10",
+            "any_11": "値 11",
+            "any_12": "値 12",
+            "any_13": "値 13",
+            "any_14": "値 14",
+            "any_15": "値 15",
+            "any_16": "値 16"
+        }
+    },
+    "QG_DisplayAny": {
+        "title": "任意表示",
+        "description": "あらゆる入力をそのままスルーして表示：テキスト・画像・マスク・音声・動画すべてプレビュー可能。下流接続があれば必要時に実行、無ければプレビュー更新のため自発実行。バッチプレビュー、アルバムモード、テキストのフォントサイズと色の設定、右クリックコピー / 保存に対応。",
+        "ui": {
+            "clip": "CLIP",
+            "image": "画像",
+            "mask": "マスク"
+        },
+        "outputs": {
+            "Any": "任意値"
+        },
+        "inputs": {
+            "Any": "任意値"
+        }
+    },
+    "QG_IfElse": {
+        "title": "真偽判定",
+        "description": "ブール分岐：条件が真なら「true の場合」入力をスルー、偽なら「false の場合」入力をスルー。通らなかった側は遅延実行で計算されないため、高コストまたはリスクのあるサブグラフ（ループ内でエラーになる分岐など）に最適です。",
+        "inputs": {
+            "boolean": "真かどうか",
+            "on_true": "trueの場合",
+            "on_false": "falseの場合"
+        },
+        "outputs": {
+            "any": "出力"
+        },
+        "ui": {
+            "Condition. True passes on_true through, false passes on_false.": "条件。真なら「true の場合」をスルー、偽なら「false の場合」をスルー。",
+            "Value passed through when the condition is true. Not evaluated otherwise.": "条件が真のときにスルーする値。それ以外は計算されません。",
+            "Value passed through when the condition is false. Not evaluated otherwise.": "条件が偽のときにスルーする値。それ以外は計算されません。",
+            "on_true": "trueの場合",
+            "on_false": "falseの場合"
+        }
+    },
+    "QG_Exists": {
+        "title": "存在判定",
+        "description": "「上流から本当に値が届いているか」を確認し、値をそのまま下流へ渡します。入力は任意——配線が無い、または上流が空値（空テキスト、空リスト、全面黒マスク、オールゼロ潜在空間）の場合「ブール値」は偽を出力。それ以外は真で、0 と False は値あり、全面黒画像もあり（有効な黒画像です）。「ブール値」を分岐やスイッチへ、「任意」を下流へ接続すると、欠けた任意値が 1 回の判定になり、エラーにはなりません。",
+        "inputs": {
+            "any_input": "任意値"
+        },
+        "outputs": {
+            "any": "任意値",
+            "boolean": "ブール値"
+        }
+    },
+    "QG_RouteBlocker": {
+        "title": "ルートブロック",
+        "description": "1 本のラインのメインスイッチ：オフのときはそのまま通過、このノードが無いのと同じ。オンのときは「ブロックモード」で処理——「空値のみ出力」は値を空にして下流は通常実行、空値の扱いは下流側次第。「後続分岐を中断」は下流をサイレントにスキップ（このラインへ Ctrl+M と同じ）、グラフ内の他分岐は走ります。ラインを 2 本に分けず任意の場所に挿入でき、上流のブール出力を受けてフローが自動で通過可否を決められます。",
+        "inputs": {
+            "block": "ブロックするかどうか",
+            "mode": "ブロックモード",
+            "any": "任意値"
+        },
+        "outputs": {
+            "any": "任意値"
+        }
+    },
+    "QG_StringSwitch": {
+        "title": "文字列切り替え",
+        "description": "ブール値で 2 択の文字列出力：真なら「true 時テキスト」、偽なら「false 時テキスト」。2 つのテキストはノードに直接書けて余計なテキストノード不要、上流接続で上書きも可。通らない側は遅延実行で計算されないため、同じ場所に 2 バージョンのプロンプトを置いて A/B 比較に適しています。",
+        "inputs": {
+            "boolean": "真かどうか",
+            "on_true": "true 時テキスト",
+            "on_false": "false 時テキスト"
+        },
+        "outputs": {
+            "string": "文字列"
+        }
+    },
+    "QG_BoolToggle": {
+        "title": "ブールスイッチ",
+        "description": "ノード全体がスイッチ：左に大きめの「オン / オフ」、右にカプセル、クリックで切り替え。ブール値を 1 つ出力し、1 本のラインで複数の下流ブール条件（真偽判定・文字列切り替えなど）に同時接続でき、1 回の切り替えで全部追随。カードはノード幅に応じて等比拡大。値は通常のブールで、保存・取り消し・API エクスポートもネイティブと同じです。",
+        "inputs": {
+            "boolean": "スイッチ",
+            "label": "ラベル"
+        },
+        "outputs": {
+            "boolean": "ブール値"
+        },
+        "ui": {
+            "Turn on": "開く",
+            "Turn off": "オフにする",
+            "Currently on, click to turn off": "現在オン、クリックでオフ",
+            "Currently off, click to turn on": "現在オフ、クリックでオン",
+            "Rename label...": "ラベルの名前を変更…",
+            "Leave empty to show on / off": "空欄なら「オン / オフ」と表示",
+            "Double-click to rename the label": "ここをダブルクリックでラベル変更",
+            "Inputs": "入力",
+            "boolean": "真かどうか"
+        }
+    },
+    "QG_Number": {
+        "title": "数値",
+        "description": "整数と浮動小数を 1 つに統合した数値。カードは「値」1 行と数字ボックス：左右ドラッグで変更、クリックで直接入力、右の矢印はステップ単位（Shift 押下で微細ステップ）。整数か浮動小数かはタイトルバーの `?` 左の歯車で選択。整数なら INT（小数は四捨五入）、浮動小数なら FLOAT を出力、出力スロットは固定で「任意」なのでどちらのモードも浮動小数ポートへ接続できます。保存・取り消し・API エクスポートはネイティブの数値ノードと同じです。",
+        "inputs": {
+            "kind": "タイプ",
+            "value": "値"
+        },
+        "outputs": {
+            "value": "数値"
+        }
+    },
+    "QG_Slider": {
+        "title": "数値スライダー",
+        "description": "1 本のスライダーで範囲自由な数選び。初期状態は 0–1、ステップ 0.1、小数出力で LoRA 強度にちょうどいい。範囲とタイプはカード右端の歯車で変更。カードは 1 行のみ：中央がスライダー、右端に現在値（クリックで直接入力、Enter 確定、Esc キャンセル）、隣に歯車。整数なら INT（ステップ固定 1、小数四捨五入）、浮動小数なら FLOAT（ステップは歯車で調整）、出力スロット固定「任意」なので両モードとも LoRA 強度のような浮動小数ポートへ接続可。範囲外の値は両端で計算されます。",
+        "inputs": {
+            "kind": "タイプ",
+            "value": "値",
+            "min_value": "最小",
+            "max_value": "最大",
+            "step": "ステップ"
+        },
+        "outputs": {
+            "value": "数値"
+        }
+    },
+    "QG_Math": {
+        "title": "数学演算",
+        "description": "1 行の式で 1 つの数を計算：カードに数式を入力（例：round(a / b * 2, 2)）。変数は左側の a、b、c…で、上流の接続からのみ取得：標準で空スロット 3 個、1 つ埋まると次が自動で増える（最大 z まで）。整数・小数・ブールすべて接続可、未接続時は 0 として扱うので定数は直接式に書けます。同じ結果を 3 つ出力：数値（小数）、整数（四捨五入）、ブール（非零が真）。式はパースのみで実行しないため、他者が共有したワークフローにコードは持ち込めません。記述を誤るとノードがどの部分か直接教えてくれます。各関数の使い方は docs/math.md を参照。表記：a + b * 2。演算子 + - * / // % **。比較 == != > < >= <=。論理 and or not。三項 a if a > b else b。定数 pi、e、tau。関数：abs round min max sum pow int float bool。sqrt exp log log2 log10。sin cos tan asin acos atan atan2 sinh cosh tanh。floor ceil trunc。hypot degrees radians。factorial gcd lcm sign fmod fabs copysign dist prod fsum isnan isinf isfinite。注意：^ はビット XOR、累乗は ** を使用してください。",
+        "inputs": {
+            "expr": "数式"
+        },
+        "outputs": {
+            "value": "数値",
+            "integer": "整数値",
+            "boolean": "ブール値",
+            "text": "テキスト"
+        }
+    },
+    "QG_TripleLoader": {
+        "title": "モデルローダー",
+        "description": "1 つのノードで拡散モデル・テキストエンコーダ・VAE を同時にロード。公式の UNETローダー / CLIP読み込み / VAE読み込み の 3 ノードを 1 つのパネルに統合し、標準の MODEL / CLIP / VAE を出力するので、あの 3 ノードを直接置き換えてサンプラーへ接続できます。モデル系統に非依存——Qwen-Image、Flux、SD すべて利用可。すべてのドロップダウン（モデルファイル / 重み精度 / テキストエンコーダタイプ / 読み込みデバイス）はインポート時にこのマシンへインストール済みの ComfyUI 内蔵ノードから動的取得、バージョンが変わっても修正不要。ファイルドロップダウンには完全パス、ノード上の折りたたみ時は短いファイル名のみ表示します。",
+        "inputs": {
+            "unet_name": "UNET / 拡散モデル",
+            "weight_dtype": "重み精度",
+            "clip_name": "CLIP / テキストエンコーダ",
+            "clip_type": "テキストエンコーダタイプ",
+            "device": "読み込みデバイス",
+            "vae_name": "VAE"
+        }
+    },
+    "QG_ColorCorrect": {
+        "title": "色補正",
+        "description": "6 本のスライダーでカラーグレーディング全体：色温度（寒暖）、トーン（色相回転）、明るさ、コントラスト、彩度、ガンマを写真調色の順序で順に適用。バッチ一括計算で全工程 float、8bit 往復なし、グラデーションに階調崩れが出ません。色温度は輝度重みで正規化済みなので、調整すると色だけ変わって明るくなりません。彩度は輝度ベースのブレンドで、-100 は完全モノクロ、輝度は維持。トーンは HSV 回転、純紅を 120 度回すと純緑で、くすみません。パラメータを既定値に戻すとその工程は素通し：ガンマ 1.0、他が 0 なら出力は入力と完全に一致します。",
+        "inputs": {
+            "image": "画像",
+            "temperature": "温度",
+            "hue": "トーン",
+            "brightness": "明るさ",
+            "contrast": "コントラスト",
+            "saturation": "彩度",
+            "gamma": "ガンマ",
+            "vibrance": "自然な彩度",
+            "highlights": "ハイライト",
+            "shadows": "シャドウ",
+            "whites": "ホワイト",
+            "blacks": "ブラック",
+            "light_feel": "光の印象"
+        },
+        "outputs": {
+            "IMAGE": "画像"
+        }
+    },
+    "QG_ColorMatch": {
+        "title": "色合わせ",
+        "description": "参照画像の配色をターゲット画像へ移します：ターゲットは自分の構図と明暗階調を保ったまま、参照のトーン・コントラスト・全体の色シフトだけ入れ替えます。9 手法——ウェーブレット変換（低域のみ変更、テクスチャは動かない）、AdaIN（適応的インスタンス正規化、sRGB 上）、最大平均差異（カーネル平均一致）、ヒストグラムマッチング（分布を完全整合）、Reinhard 色転写（最も汎用）、多変量ガウス分布（チャンネル相関までまとめて補正）、3 ステップ直列のブレンド 2 種、Reinhard のバッチ GPU 実装。ほかに平均のみ（平均色だけ移動、最も保守的）。強度は結果と元画像のブレンドで、一致範囲は彩度だけ・明暗だけも可。マスクは作用領域を絞るだけでなく、統計をマスク内からのみ取ることもでき、参照画像側にも別マスクを接続して統計領域を限定できます。ディテール復元は高域を元画像レベルへ戻します（削れた分は補い、強めた分は戻す）。参照がバッチのときは統計統合 / 先頭フレームのみ / フレーム対応を選択可、複数フレームのバッチはちらつき防止にバッチ共通の統計も使えます。全工程 float、8bit 往復なし、範囲外の色は LCh で彩度を縮小（色相維持）してハードクリップせず、グラデーションの階調崩れや飽和部の色ズレも起きません。",
+        "inputs": {
+            "image": "画像",
+            "reference": "参考画像",
+            "method": "手法",
+            "strength": "強度",
+            "ref_mode": "参照フレーム取得",
+            "mask": "マスク",
+            "src_mode": "対象画像の統計",
+            "scope": "色合わせの範囲",
+            "feather": "マスクのフェザー",
+            "mask_use": "マスクの用途",
+            "detail": "ディテールの復元",
+            "ref_mask": "参照マスク"
+        },
+        "outputs": {
+            "IMAGE": "画像"
+        }
+    },
+    "QG_ImageScale": {
+        "title": "画像拡大縮小",
+        "description": "画像とマスクを目標サイズへ同時に拡大縮小：長辺 / 短辺基準の等比率またはカスタム幅・高を選択、引き伸ばし、クロップ、3 種の塗り（カスタム色 / 境界色 / エッジピクセル）、総ピクセル等比率に対応。補間、配置方向、実行条件、塗り色、整除数を設定できます。画像もマスクも任意ですが最低 1 つ接続。マスクのみのとき画像出力は黒のプレースホルダー。出力の幅 / 高はサイズ系パラメータへ直接接続でき、パラメータは Goohaitools「画像拡大縮小 V2 Guhai」と項目単位で対応するため既存配線をそのまま置換できます。",
+        "inputs": {
+            "width": "幅",
+            "height": "高さ",
+            "scale_method": "拡大手法",
+            "edge_size": "辺を拡大縮小",
+            "interpolation": "拡大縮小補間",
+            "scale_mode": "スケール モード",
+            "anchor": "固定方向",
+            "condition": "実行条件",
+            "fill_color": "塗り色",
+            "multiple_of": "整除数",
+            "image": "画像",
+            "mask": "マスク"
+        },
+        "outputs": {
+            "image": "画像",
+            "width": "幅",
+            "height": "高さ",
+            "mask": "マスク"
+        }
+    },
+    "QG_ImageNormalize": {
+        "title": "画像標準化",
+        "description": "画像をモデルが認識する標準解像度バケット（Qwen-Image 1K / 2K、SDXL 1K、SD 1.5 512 / 768、Flux 1MP / 2MP）へ拡大縮小し、さらにその段の比率へ中央クロップします。入力画像のアスペクト比に対し対数距離が最も近い段を照合してから、覆すように等比拡大縮小して中央クロップ：出力は常にその段の標準サイズで歪みません、ただしエッジが一部切れます。実際の幅・高、一致した比率名とその段の基準辺長も出力するので、下流でどれだけ切れたか判断できます。",
+        "inputs": {
+            "image": "画像",
+            "model": "モデルサイズ段",
+            "resize_method": "拡大手法"
+        },
+        "outputs": {
+            "image": "画像",
+            "width": "幅",
+            "height": "高さ",
+            "matched_ratio": "比率に合わせる",
+            "resolution_value": "基準辺長"
+        }
+    },
+    "QG_ImageOrLatentSize": {
+        "title": "画像またはLatentサイズ",
+        "description": "画像 / マスク / Latent の幅・高さ・フレーム数を読み取り整数で出力します（Latent は自動で 8 倍に復元）。サイズ関連ノードの駆動に最適で、3 番目はバッチ / フレーム数系パラメータへ直接接続できます。マスクの一般的な形状はすべて解釈：3 次元 (B,H,W)、4 次元 (B,1,H,W)、2 次元 (H,W)、フレーム数は batch 次元を読み取り（単一は 1 と計算）。未接続時は 3 つとも 0、接続済みで幅・高さを読み取れない場合（1 次元テンソル、文字列など）は取得した内容を説明するエラーを直接出力し、黙って 0 を返しません。",
+        "inputs": {
+            "input": "入力"
+        },
+        "outputs": {
+            "WIDTH": "幅",
+            "HEIGHT": "長身",
+            "COUNT": "フレーム数"
+        }
+    },
+    "QG_RatioResolution": {
+        "title": "比率と解像度",
+        "description": "「比率」と「モード」から幅・高の一組を計算：長辺 / 短辺 / 幅 / 高さ固定、総ピクセル（メガピクセル × 1024²）または長辺範囲（接続画像に追従）を選択可、最後に「倍数に丸める」で最も近い値へ丸め、比率文字列と幅・高を出力します。画像を 1 枚任意で接続可：原比率 / 長辺範囲モードはそのサイズを読み取ります。フロントエンドはモードに応じてコントロールを表示 / 非表示し、幅 / 高さ出力ポートの横に青緑色の数値をリアルタイムプレビュー、実行後は実結果を折り返し表示します。アルゴリズムは Goohaitools「比率と解像度」と項目単位で一致し、同一パラメータなら両者結果は同じです。",
+        "inputs": {
+            "ratio": "比率",
+            "mode": "モード",
+            "fixed_edge": "固定辺ピクセル",
+            "megapixels": "メガピクセル",
+            "long_edge_min": "長辺最小",
+            "long_edge_max": "長辺最大",
+            "custom_width": "カスタム幅",
+            "custom_height": "カスタム高さ",
+            "multiple": "倍数に丸める",
+            "image": "画像"
+        },
+        "outputs": {
+            "ratio": "比率",
+            "width": "幅",
+            "height": "高さ"
+        }
+    },
+    "QG_Seed": {
+        "title": "シード",
+        "description": "シード制御。下流へ INT ラインを 1 本出し、複数のサンプラーで同一の数を共有できます。カード上：空欄へ直接シードを入力、「ランダム値 / 固定 / ステップ」は毎回キュー投入後の変化を決定。「新規シード」は抽選後固定、「前回を使用」は前回実際に走ったシードを折り返し入力、▾ はこのノードの最近のシード履歴です。",
+        "inputs": {
+            "seed": "シード"
+        },
+        "outputs": {
+            "SEED": "シード"
+        }
+    },
+    "QG_AddWatermark": {
+        "title": "透かしを追加",
+        "description": "画像へ文字または画像ウォーターマークを重ねます：文字サイズはベース画像高さのパーセント指定。不透明度、9 マス位置＋パーセントオフセット、文字色、敷き詰め、回転角度、敷き詰め間隔に対応。画像ウォーターマーク接続時はウォーターマーク自体のサイズ基準のパーセントで拡大縮小します。フォントは本機のシステムフォントから取得（プラグインディレクトリ内の fonts/ が優先）、見つからない場合既定フォールバック。Goohaitools「Guhai-画像ウォーターマーク追加」と項目単位で対応し、パラメータはそのまま互換。バッチは先頭フレームのみ処理し単一フレーム出力（参照と同じ）。",
+        "inputs": {
+            "image": "画像",
+            "watermark_text": "ウォーターマークテキスト",
+            "font": "フォント",
+            "size_percent": "ウォーターマークサイズ割合",
+            "opacity": "ウォーターマーク不透明度",
+            "h_position": "水平位置",
+            "v_position": "垂直位置",
+            "x_offset": "X オフセット率",
+            "y_offset": "Y オフセット率",
+            "text_color": "文字色",
+            "tile": "ウォーターマーク敷き詰め",
+            "angle": "ウォーターマーク角度",
+            "spacing": "ウォーターマーク間隔",
+            "alpha_output": "アルファチャンネルを出力",
+            "watermark_image": "ウォーターマーク画像"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_ImageGrid": {
+        "title": "グリッド画像結合",
+        "description": "複数画像をグリッドへ結合（最大 16 枚）：標準は全マスを先頭画像サイズへ統一し、マス内で等比中央寄せ、クロップ無し。マス間のピクセル隙間と背景色を設定でき、上流のバッチノードが未接続入力へ補った全面黒プレースホルダーフレームを破棄するオプションもあります。完成結果はノード上に直接プレビューされます。",
+        "inputs": {
+            "images": "画像リスト",
+            "match_size": "サイズ統一",
+            "drop_black": "全面黒フレーム除去",
+            "gap": "グリッド間隔",
+            "background": "背景色"
+        },
+        "outputs": {
+            "IMAGE": "画像"
+        }
+    },
+    "QG_MaskColorize": {
+        "title": "マスク着色",
+        "description": "マスク領域を単色へ塗ります：内蔵 6 色、または R/G/B の 3 欄へ直接入力（-1 はそのチャンネルが内蔵色を引き継ぐことを示す）、または上流から [R, G, B] の 3 つ組を受信（3 つとも ≤1 なら 0-1 として、それ以外は 0-255 として解釈、接続すると前 2 者を優先）。マスクは 0.5 閾値でハードに切り、単一マスク受信時はバッチ全フレームへ適用します。目視でのマスクチェック、局所修復前に領域を単色で固定する場合に最適です。",
+        "inputs": {
+            "image": "ベース画像",
+            "mask": "マスク",
+            "color_name": "内蔵色",
+            "color_rgb": "カスタム RGB",
+            "r": "赤 R",
+            "g": "緑 G",
+            "b": "青 B"
+        },
+        "outputs": {
+            "IMAGE": "画像"
+        }
+    },
+    "QG_MaskConcat": {
+        "title": "マスク結合",
+        "description": "2 つのマスクを横方向または縦方向に 1 つへ結合し、標準の (1, H, W) を出力します。「サイズ統一」をオンにすると小さいマスクを大きい方へ引き伸ばします。オフのとき両者は各自のサイズを保ち、十分な大きさのキャンバス上へ左揃え配置、余剰領域は黒になります。",
+        "inputs": {
+            "mask1": "マスク1",
+            "mask2": "マスク2",
+            "match_size": "サイズ統一",
+            "direction": "結合方向"
+        },
+        "outputs": {
+            "MASK": "マスク"
+        }
+    },
+    "QG_TextReplace": {
+        "title": "テキストを置換",
+        "description": "最大 3 組の「検索 → 置換」ルールでテキストを順に書き換えます。ルール 1 → 2 → 3 の順で有効。モードが「リテラル」のときは通常の文字列でマッチし、括弧・ドット・縦線は正規表現として解釈されません。「正規表現」では正規表現として処理され（置換内容で \\1 の逆参照可）、記述を誤ると直接エラーを出します。ある組の検索が空欄ならその組はスキップされます。",
+        "inputs": {
+            "text": "テキスト",
+            "mode": "モード",
+            "find1": "検索 1",
+            "replace1": "置換 1",
+            "find2": "検索 2",
+            "replace2": "置換 2",
+            "find3": "検索 3",
+            "replace3": "置換 3"
+        },
+        "outputs": {
+            "text": "文字列"
+        }
+    },
+    "QG_TextSplit": {
+        "title": "テキスト区切り分割",
+        "description": "区切り文字（正規表現可）でテキストを複数セグメントへ分割し、3 つの出力それぞれに：全テキストのセグメント集計、選択した入力の完全分割、指定セグメントを渡します。既定の区切り <think> はモデルの思考ブロック除去にちょうど使えます。空セグメントは削除されます。3 つのインデックスはすべて 1 スタート、集計の 0 は全量、ほか 2 つの 0 は取得なしを意味します。",
+        "inputs": {
+            "input_source": "入力ソース",
+            "text": "テキスト",
+            "delimiter": "区切り文字",
+            "use_regex": "正規表現を使用",
+            "segment_index": "セグメント番号",
+            "list_index": "リスト番号",
+            "total_index": "集計番号",
+            "texts": "外部テキストリスト"
+        },
+        "outputs": {
+            "ALL": "全セグメント",
+            "LIST": "単一入力分割",
+            "SEGMENT": "指定セグメント"
+        }
+    },
+    "QG_TextConcat": {
+        "title": "テキスト結合",
+        "description": "2 つのテキストを区切り文字で結合します：text1 + 区切り + text2、空白除去は行いません。両テキストは入力スロットで、上流からの接続が必要です。",
+        "inputs": {
+            "text1": "テキスト1",
+            "text2": "テキスト2",
+            "separator": "区切り文字",
+            "text3": "テキスト3",
+            "text4": "テキスト4",
+            "text5": "テキスト5",
+            "text6": "テキスト6",
+            "text7": "テキスト7",
+            "text8": "テキスト8"
+        },
+        "outputs": {
+            "text": "文字列"
+        }
+    },
+    "QG_PromptLine": {
+        "title": "プロンプト行",
+        "description": "複数行テキストを行ごとにリストへ分割して出力：1 行 1 プロンプト、STRING（文字列リスト）と COMBO（コンボリスト）の 2 つ出力は同じ内容です。「空行を除去」は空行・空白のみ行をフィルタ、「開始インデックス」＋「最大行数」は開始行と取得行数を制御します。キャンバス上の「COMBO 接続から値を取得」ボタンで下流ドロップダウンノードの全選択肢をワンクリックでテキスト欄へ流し込めます。仕様は Easy-Use「プロンプト行」と対応し、同一入力なら両者結果は同じです。",
+        "inputs": {
+            "prompt": "プロンプト",
+            "start_index": "開始インデックス",
+            "max_rows": "最大行数",
+            "remove_empty_lines": "空行を除去"
+        },
+        "outputs": {
+            "STRING": "文字列リスト",
+            "COMBO": "コンボリスト"
+        }
+    },
+    "QG_SizeSelector": {
+        "title": "サイズセレクター",
+        "description": "プリセットまたはカスタム比率から幅・高の一組を計算し、対応する空 Latent を直接生成：長辺拡大縮小、比率上書き（例：16:9）、メガピクセル面積、フレーム数（0 超ならビデオモデル）、幅・高の整列倍数、潜在チャンネル数 4 / 16 を選択可。比率と整列倍数が同時に有効なときは w=rx·k、h=ry·k で解き、比率は正確に維持されずれません。出力 Latent は 8 倍ダウンサンプルを宣言するため、16 倍ダウンサンプルのモデルもサンプラーが自動換算し、出力サイズが倍になるのを防げます。",
+        "inputs": {
+            "preset": "プリセットサイズ",
+            "batch_size": "バッチサイズ",
+            "long_edge": "長辺",
+            "ratio": "比率",
+            "frames": "フレーム数",
+            "factor": "整列倍数",
+            "latent_channels": "潜在チャンネル数",
+            "width": "幅（上書き）",
+            "height": "高さ（上書き）",
+            "mp": "メガピクセル",
+            "ratio_custom": "カスタム比率"
+        },
+        "outputs": {
+            "LATENT": "Latent",
+            "WIDTH": "幅",
+            "HEIGHT": "長身",
+            "FRAMES": "フレーム数"
+        }
+    },
+    "QG_EmptyLatentResolution": {
+        "title": "空 Latent 解像度",
+        "inputs": {
+            "aspect_ratio": "アスペクト比",
+            "megapixels": "メガピクセル",
+            "batch_size": "バッチサイズ",
+            "multiple": "整列倍数",
+            "preview": "解像度プレビュー"
+        },
+        "outputs": {
+            "latent": "Latent",
+            "width": "幅",
+            "height": "長身"
+        },
+        "description": "アスペクト比とメガピクセルから幅・高を計算し、サンプリング可能な空 Latent を直接生成、最終ピクセルサイズも同時に出力します。サイズアルゴリズムは公式のサイズセレクターと一致し、latent 構造も公式の空 Latent と同じなので、元の 2 ノードをこれ 1 つへ置き換えても出力結果は変わりません。アスペクト比やメガピクセルをドラッグすると、ノード上のプレビュー枠が結果の形状をリアルタイムに描画します。"
+    },
+    "QG_ImageCompare": {
+        "title": "画像比較",
+        "description": "1 つのパネルで A と B を同時表示：画面上でスライドすると「スライド」モードで縦線がポインターに追随し、左に A、右に B。下部で A か B へ切り替えるとその 1 枚のみ表示。ポインターが離れると結果側の画像に静止し、どちらが「結果」かは配線で判断されます（B が標準で編集後の画像、逆に B が A を生成したノードへ戻る場合は A）。「消し」はブラシで上側の画像を一部消して下側を露出し、合成図を PNG 保存も可（レイヤー付き PSD とマスクのオプション）。両系統の入力はそのまま送出、それぞれ画像 A・画像 B のため、本ノードはフローの中間に挟んでも下流に影響しません。",
+        "inputs": {
+            "image_a": "画像 A",
+            "image_b": "画像 B",
+            "filename": "ファイル名"
+        },
+        "outputs": {
+            "image_a": "画像 A",
+            "image_b": "画像 B"
+        },
+        "ui": {
+            "Outputs": "出力"
+        }
+    },
+    "QG_ExportImage": {
+        "title": "画像を書き出し",
+        "description": "画像バッチを JPEG / PNG / WEBP で保存。品質パラメータは実際にファイルサイズを決める場所＝エンコーダに配置されています。JPEG は品質と彩度サブサンプリングを調整可、PNG はロスレス維持、WEBP は品質調整と透明に対応。アルファチャンネル付き画像は白または黒背景へ合成でき、黒フチは残りません。ファイル名は ComfyUI ネイティブの保存ノードと完全一致（ComfyUI_00001_.png、5 桁連番、既存番号は自動スキップ）、プレフィックスは %date:yyyyMMdd% / %time:HHmmss% の日付時刻と %INDEX% / %BATCH% の連番テンプレートにも対応。既定は ComfyUI の output ディレクトリへ書き込み、サブディレクトリや絶対パスの指定も可能です。",
+        "ui": {
+            "Export settings": "書き出し設定"
+        },
+        "outputs": {
+            "images": "画像"
+        },
+        "inputs": {
+            "images": "画像",
+            "format": "形式",
+            "quality": "品質",
+            "subsampling": "クロマサブサンプリング",
+            "alpha_mode": "透明部分の処理",
+            "filename_prefix": "ファイル名のプレフィックス",
+            "save_path": "保存先のパス"
+        }
+    },
+    "QG_LoadImage": {
+        "title": "画像を読み込み",
+        "description": "ComfyUI の input フォルダから画像を 1 枚読み、画像とマスクを出力します。マスクエディタの描画結果は画像の隣に保存され、読み戻し時はペアの元画像コピーでアルファチャンネルを復元するため、画像出力は常に描画前の画像です。「色付き画像を出力」をオンにするとマスク領域へ選択した色と不透明度で 1 層ブレンドし、一目で描いた場所が分かります。その色と不透明度はマスクエディタの保存時に持ち帰ります。",
+        "inputs": {
+            "image": "画像",
+            "keep_alpha": "アルファチャンネルを保持",
+            "tint_output": "色付き画像を出力",
+            "tint_color": "オーバーレイ色",
+            "tint_alpha": "オーバーレイ透明度",
+            "crop": "クロップ領域"
+        },
+        "outputs": {
+            "IMAGE": "画像",
+            "MASK": "マスク"
+        },
+        "ui": {
+            "Upload": "アップロード",
+            "Choose an uploaded image…": "アップロード済みの画像を選択…",
+            "Uploaded image": "アップロード済み画像",
+            "Upload an image into ComfyUI's input folder.": "画像を ComfyUI の input フォルダへアップロードします。",
+            "Choose an image to begin": "開始する画像を選択",
+            "Loading…": "読み込み中…",
+            "Could not load this image.": "この画像を読み取れませんでした。",
+            "Edit mask": "編集マスク",
+            "Paint the mask straight onto this picture.": "この画像に直接マスクを描きます。",
+            "Mask editor": "マスクエディタ",
+            "Close": "オフ",
+            "Paint": "ぼかし",
+            "Erase": "消し",
+            "Undo": "元に戻す",
+            "Redo": "やり直し",
+            "Clear": "クリア",
+            "Invert": "色反転",
+            "Show: colour": "表示：カラーオーバーレイ",
+            "Show: mask": "表示：マスクのみ",
+            "Show: picture": "表示：元画像",
+            "Brush size": "ブラシサイズ",
+            "Brush soft": "柔らかさ",
+            "Filled {count} pixels of holes.": "{count} ピクセル分の穴を埋めました。",
+            "Saving…": "保存中…",
+            "The browser could not make this image.": "ブラウザーがこの画像を作成できませんでした。",
+            "Saved as {name}.": "{name} として保存しました。",
+            "How wide the brush is, in picture pixels.": "ブラシの広さ、単位は画像上のピクセルです。",
+            "How soft the brush edge is: 0 is hard, 100 fades from the middle.": "ブラシのエッジの柔らかさ：0 はハードエッジ、100 はちょうど中央からフェードします。",
+            "Paint the mask on. B": "マスクを塗る。ショートカットキー B",
+            "Rub the mask out. E": "マスクを消す。ショートカットキー E",
+            "Undo the last stroke. Ctrl+Z": "最後の 1 筆を取り消す。Ctrl+Z",
+            "Put the last stroke back. Ctrl+Shift+Z": "最後の 1 筆をやり直す。Ctrl+Shift+Z",
+            "Throw the whole mask away.": "マスク全体を破棄します。",
+            "Swap what is masked and what is not.": "マスクした部分としていない部分を反転します。",
+            "How the mask is drawn over the picture.": "マスクを画像上へどう描くか、3 状態をサイクルで切り替えます。",
+            "Right button or Ctrl does the opposite tool. Alt + right drag resizes. Wheel zooms, Space or middle drag pans.": "右ボタンまたは Ctrl は現在のブラシを逆用途で実行。Alt＋右ドラッグでブラシ調整できます。ホイールでズーム、スペースまたは中ボタンドラッグでキャンバス移動。",
+            "Drag to paint. [ and ] resize, Shift + [ ] soften. Alt + right drag adjusts. Ctrl+Z undoes. Wheel zooms, Space or middle drag pans.": "ドラッグして描きます。[ と ] で筆幅、Shift + [ ] でぼかし量を調整。Alt + 右ドラッグでも変更できます。Ctrl+Z で取り消し。ホイールでズーム、Space または中央ボタンでキャンバスを移動。",
+            "Keep alpha channel": "アルファチャンネルを保持",
+            "Off: see-through pixels turn white": "オフ：透明部を白に変換",
+            "Keep four channels instead of compositing over white.": "4 チャンネルを保持し、白背景へ合成しません",
+            "Auto fill holes": "穴を自動充填",
+            "Fill the gaps the mask closes all the way round, after every stroke. On by default.": "ペンを離すたびにマスクが囲んだ穴を塞ぎます。標準でオンです。",
+            "Opacity": "不透明度",
+            "How strong the colour overlay is. Also the strength the tinted output uses.": "オーバーレイ色の実入りの程度です。色付き画像にも同じ強度が使われます。",
+            "Off: the picture comes out clean": "オフ：画像出力はそのままのクリーンな元画像",
+            "Overlay colour: white": "オーバーレイ色：白",
+            "Overlay colour: red": "オーバーレイ色：赤",
+            "Overlay colour: orange": "オーバーレイ色：オレンジ",
+            "Overlay colour: yellow": "オーバーレイ色：黄",
+            "Overlay colour: green": "オーバーレイ色：緑",
+            "Overlay colour: cyan": "オーバーレイ色：シアン",
+            "Overlay colour: blue": "オーバーレイ色：青",
+            "Overlay colour: purple": "オーバーレイ色：紫",
+            "Overlay colour: gray": "オーバーレイ色：グレー",
+            "Write the mask into a new file and use it.": "マスクを新規ファイルへ書き出し、それを使用します。",
+            "Frame": "矩形ツール",
+            "Drag out a rectangle, then let go to fill it. M. Shift keeps it square; right button or Ctrl erases a rectangle instead.": "矩形をドラッグで作り、離すと塗り込みます。M で切替。Shift 押下で正方形。右ボタンまたは Ctrl は矩形をくり抜きます。",
+            "Drag out a rectangle and let go to fill it. Shift keeps it square. Right button or Ctrl erases a rectangle. Ctrl+Z undoes.": "矩形をドラッグし、離すと即塗り込み。Shift 押下で正方形。右ボタンまたは Ctrl は矩形をくり抜き。Ctrl+Z で取り消し。",
+            "Refresh": "更新"
+        }
+    },
+    "QG_FreeMemory": {
+        "title": "VRAMを解放",
+        "description": "どんな入力もそのままスルーしつつ、ComfyUI がキャッシュしたモデルを降ろし VRAM キャッシュも空にします。重い処理の 2 区間の間に挟めば、後半区間は空き VRAM から開始でき、OOM を真正面から受けずに済みます。各ステップはベストエフォート：コアインターフェースが改名済みまたは存在しない場合そのステップをスキップし、ラインは通ります。他ノード同様、入力が変わったときだけ再実行なので、下流のキャッシュを潰しません。",
+        "inputs": {
+            "value": "値"
+        },
+        "outputs": {
+            "value": "値"
+        }
+    },
+    "QG_RemoveBGByMask": {
+        "title": "マスクで切り抜き",
+        "description": "マスクで切り抜き：マスク内は元画像を保持、外側は透明へくり抜き、BiRefNet などのノードが出力したマスクを完成 PNG に変えるのに最適です。オプションで前景に囲まれたマスク内の穴を埋め（外側背景は触らない）、コンテンツ外接枠で自動クロップ（係数が大きいほど余白が多い）、前景の輪郭にひとまわりストローク追加が可能です。出力は 3 系統：RGBA 画像（アルファチャンネル保持）、RGB 画像（透明部をストローク色へ充填、直接閲覧や不透明背景への貼付に便利）、マスク（クロップ後の単一チャンネルマスク）。1 バッチ複数画像は全フレーム外接枠の和集合で統一クロップし、出力サイズを一致させます。",
+        "inputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "fill_holes": "穴埋め",
+            "crop_to_mask": "自動トリミング",
+            "crop_factor": "クロップ係数",
+            "stroke_width": "ストローク幅",
+            "stroke_color": "輪郭色"
+        },
+        "outputs": {
+            "rgba": "RGBA 画像",
+            "rgb": "RGB 画像",
+            "mask": "マスク"
+        }
+    },
+    "QG_MaskBlend": {
+        "title": "マスク合成演算",
+        "description": "2 つのマスクで合成演算：加算 / 減算 / 積集合 / 排除はピクセル単位。左右上下の半分の取得は両マスクの実範囲で境界を引き、マスク 1 の側だけ残します。続いて BBOX ルールで結果の非零外接矩形を純白矩形へ置換（クロップではなく）し、矩形の幅・高さも出力するため出力サイズへ直接接続できます。両マスクのサイズ不一致は自動拡大縮小、複数フレームのバッチは全フレームの全体範囲で計算します。",
+        "inputs": {
+            "blend_mode": "ブレンドモード",
+            "bbox": "外接枠",
+            "align": "整列",
+            "mask1": "マスク1",
+            "mask2": "マスク2"
+        },
+        "outputs": {
+            "mask": "マスク",
+            "width": "幅",
+            "height": "高さ"
+        }
+    },
+    "QG_MaskAnalysis": {
+        "title": "マスク分析",
+        "description": "マスクの非零領域の外接矩形を測定し、上 / 下 / 左 / 右の 4 方向のパーセントで外側拡張または内側縮小します。その矩形を埋める純白マスク、キャンバス幅・高、矩形幅・高、矩形中心座標を出力。正数は拡張、負数は縮小（縮小保護は参照ノードと一致、パラメータはそのまま入替可）。有効ピクセルは >=0.5 で判定、batch は全フレームの全体範囲で計算します。",
+        "inputs": {
+            "mask": "マスク",
+            "expand_top": "上方向拡張率",
+            "expand_bottom": "下方向拡張率",
+            "expand_left": "左方向拡張率",
+            "expand_right": "右方向拡張率"
+        },
+        "outputs": {
+            "mask": "マスク",
+            "canvas_width": "キャンバス幅",
+            "canvas_height": "キャンバス高さ",
+            "mask_width": "マスク幅",
+            "mask_height": "マスク高さ",
+            "center_x": "マスク中心 x",
+            "center_y": "マスク中心 y"
+        }
+    },
+    "QG_MaskDetect": {
+        "title": "マスク検出",
+        "description": "マスクに十分な面積の有効領域があるか判定します：有効ピクセルは 0.5 を厳密に超えるかで判定し、有効ピクセルがマスク全体（全フレーム含む）に占めるパーセントを集計、「除外最小値」に達すれば True を出力します。除外最小値が 0 なら面積判定をスキップし、有効ピクセルが 1 つでもあれば True。全面黒マスクは常に False です。判定は「Guhai マスク検出」と項目単位で一致しパラメータはそのまま互換、分岐 / スイッチ系ノードの条件として使えます。「存在判定」とは重複しません：あちらは「値が届いたか」（全タイプ受信、マスク最大値が 0.02 未満なら空扱い）、こちらは「マスクが十分巨大か」（マスクのみ受信、閾値固定 0.5 に調整可パーセントを加算）です。",
+        "inputs": {
+            "mask": "マスク",
+            "min_ratio": "除外最小値"
+        },
+        "outputs": {
+            "has_mask": "マスクの有無"
+        }
+    },
+    "QG_MaskRefine": {
+        "title": "マスク仕上げ",
+        "description": "固定順序でマスクを整えます：まず拡縮（整数ピクセルで拡大または縮小）、次に穴補完（全量、または max_hole_size まで）、続いて平滑（ギザギザを消すがフェザーは加えない）、次にガウシアンフェザー、さらにガイド図でエッジ精密化（ガイドフィルタまたは alpha matting）、最後に白黒レベルでレベル補正し、かすみを消します。修整済みマスクとその反転を出力します。",
+        "inputs": {
+            "mask": "マスク",
+            "expand": "拡縮",
+            "blur": "フェザー",
+            "fill_holes": "穴補完",
+            "smooth": "滑らか",
+            "black_point": "黒レベル",
+            "white_point": "ホワイトポイント",
+            "edge_refine": "エッジ精密化",
+            "preview": "プレビュー",
+            "guide_image": "ガイド図",
+            "max_hole_size": "穴補完上限",
+            "feather_mode": "フェザー方式",
+            "inner_feather": "内側へのフェザー",
+            "outer_feather": "外側へのフェザー"
+        },
+        "outputs": {
+            "mask": "マスク",
+            "mask_inverted": "反転マスク"
+        }
+    },
+    "QG_MaskCrop": {
+        "title": "マスククロップ",
+        "description": "描いたマスクどおりに本体を切り出し、四周に調整可の余白を取り、サンプラーが受け付けるサイズへ整えます。pad_* はマスク短辺の倍数：1.4 はその側に 40% 余計に確保、1.0 はピタリと縁に接します。size_mode が native なら合成後のサイズを保持、square は正方形へ補完、custom は custom_width × custom_height で切り取り枠を設定します（片方が 0 でもう片方と合成比率から導出）。multiple は結果をその整数倍へ切り上げ、8 なら latent サイズが合法になります。画面外へ切れた部分は自身のエッジ色で充填します。seam を「クロップ復元」へ接続すれば、処理済みのクロップ図を元の位置へ貼り戻せます。",
+        "inputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "size_mode": "サイズモード",
+            "custom_width": "カスタム幅",
+            "custom_height": "カスタム高さ",
+            "multiple": "倍数に丸める",
+            "pad_top": "上方向に拡張",
+            "pad_right": "右方向に拡張",
+            "pad_bottom": "下方向に拡張",
+            "pad_left": "左方向に拡張",
+            "fill_holes": "マスク穴補完",
+            "fill": "塗りつぶし方式"
+        },
+        "outputs": {
+            "seam": "継ぎ目",
+            "image": "クロップ画像",
+            "mask": "クロップマスク"
+        }
+    },
+    "QG_CropRestore": {
+        "title": "クロップ復元",
+        "description": "処理済みのクロップ図を「マスククロップ」の切り取り位置へ貼り戻します。クロップ図はまずクロップ矩形のサイズへ戻し、その後マスク経由で元画像へブレンドするため、マスク外のピクセルは元とピクセル単位で同一です。expand は貼り付け前にマスクを数ピクセル拡大（修復の継ぎ目は通常このように覆います）、feather はこのエッジを遷移させ、colour_match はクロップ図の全体色を元画像へ整合させ、拡大→縮小で残る明度ずれを消します。画面内に収まる部分のみ書き戻され、画面外のクロップ余白は外に残ります。",
+        "inputs": {
+            "seam": "継ぎ目",
+            "image": "画像",
+            "expand": "マスク拡大",
+            "feather": "フェザー",
+            "colour_match": "色整列",
+            "mask": "クロップマスク",
+            "background": "背景画像"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_MaskAlign": {
+        "title": "マスク整列",
+        "description": "描いた領域を平行移動して参照マスクへ整合。参照が無い場合はキャンバスへ整合します。2 軸それぞれにアンカーを選択：center は本体を参照の中央に配置、left/top は近側の 2 辺を揃え、right/bottom は遠側の 2 辺を揃え、none はその軸を動かしません。output が aligned ならマスク自体を移動（ソフトエッジも一緒に）、bbox なら着地点を覆う塗り矩形を描画、union_bbox はさらに参照の枠も内包します。バッチ全体で単一のオフセットのみ使用するため、動画フレームがそれぞれずれ込むことはありません。",
+        "inputs": {
+            "mask": "マスク",
+            "align_x": "水平整列",
+            "align_y": "垂直整列",
+            "output": "出力",
+            "union_bbox": "外接枠を統合",
+            "reference": "参考マスク"
+        },
+        "outputs": {
+            "mask": "マスク"
+        }
+    },
+    "QG_CropForInpaint": {
+        "title": "インペイント切り抜き",
+        "description": "インペイント専用クロップ：描いたマスクどおりに領域を切り出し、四周にコンテキストを取り、サンプラーが受け付けるサイズへ拡大縮小し、シームレス貼り戻しのため縫合データの 1 份を「インペイント縫合」へ渡します。context_factor は倍数でマスクのバウンディングボックスを四周へ拡大し、モデルが周辺を見られるようにします。context_pixels はその後にさらに固定ピクセルの 1 周加えます。blend_pixels は貼り戻すエッジだけをフェザーし、本当に修復範囲を変えたいなら mask_grow と mask_blur を使ってください。target_megapixels または明示の target_width / target_height でクロップ図を目標面積へ拡大縮小。extend_left / right / up / down は直接画面を広げ、この 1 対のノードはこれでアウトペイントを実現します。マスクが空なら画面全体を選択した扱いで、貼り戻してもそのまま変わりません。「マスククロップ」との役割分担：あちらは純幾何で「クロップ復元」が色を見ずにハード貼り戻し、こちらは縫合用のデータを保持します——トーンマッチング、エッジハロー修復、画面自身のエッジに沿ったグラデーション接続です。",
+        "inputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "context_factor": "コンテキスト倍数",
+            "blend_pixels": "貼り戻しフェザー",
+            "output_multiple": "サイズ整列",
+            "target_width": "目標幅",
+            "target_height": "目標高さ",
+            "mask_grow": "マスク拡縮",
+            "mask_blur": "マスクぼかし",
+            "invert_mask": "反転マスク",
+            "context_pixels": "追加コンテキスト",
+            "target_megapixels": "目標面積",
+            "rescale_algorithm": "拡大手法",
+            "extend_left": "左へ拡張",
+            "extend_right": "右へ拡張",
+            "extend_up": "上へ拡張",
+            "extend_down": "下へ拡張",
+            "keep_inside": "はみ出し防止"
+        },
+        "outputs": {
+            "image": "クロップ画像",
+            "mask": "サンプリングマスク",
+            "stitcher": "縫合データ"
+        }
+    },
+    "QG_StitchInpaint": {
+        "title": "インペイント縫合",
+        "description": "描き直したクロップ図を元の画面へ貼り戻します。縫合データは「インペイントクロップ」由来で、アウトペイント時は「クロップ + 回転 + パディング」を接続しても構いません。継ぎ目方式が「クラシック貼り戻し」なら縫合データに記録されたフェザーマスクでブレンドします。従来のワークフローは常にこの方法でした。「画面へ溶け込む」を選ぶと、モデル側の映像をあなたの映像の内側少し手前からグラデーション遷移させ、アウトペイントも正転も斜め回転も自然になります。新領域が明るすぎる・暗すぎる・暖かすぎるなら「トーンマッチング」を調整。フェザー縫合が暗い輪または明るい輪を残す場合は「エッジハロー修復」をオンにします。こちらはオプションの pymatting が必要です。縫合が触れていないピクセルは元の画面とビット単位で同一——一切拡大縮小を通りません。「ブレンドマスク」が示す範囲はまさに縫合が変えた箇所で、トーンマッチングや合成ノードへ直接接続できます。",
+        "inputs": {
+            "stitcher": "縫合データ",
+            "inpainted": "修復画像",
+            "fix_edge_halo": "エッジハロー修復",
+            "color_match": "トーンマッチング",
+            "seam": "継ぎ目方式",
+            "paste_onto": "貼り戻し位置",
+            "follow_changes": "変化に追従",
+            "seamless_edges": "エッジをシームレスに"
+        },
+        "outputs": {
+            "image": "画像",
+            "blend_mask": "ブレンドマスク"
+        }
+    },
+    "QG_StepPreview": {
+        "title": "サンプリングプレビュー",
+        "description": "このワークフローのサンプリング過程に中間ステッププレビューを表示します。起動パラメータの変更は不要で、サーバー上の他ワークフローにも影響しません。キャンバスの任意の場所に置くだけで、配線も不要。プレビュー方式は 3 段階：高速（Latent2RGB 直接マッピング、モデルロードなし）、高精細（TAESD デコード、実画面に近く、vae_approx に taesd モデルが必要）、オフ（グローバルで開いているプレビューも一緒にオフ）。実際のプレビューは ComfyUI のサンプラーから送出され、ワークフロー完了後に自動リセットします。「サンプラーサムネイルを隠す」にチェックすると、映像はノードパネルにのみ表示され、サンプラーノード上には出ません——表示層のみの話で、サーバー負荷はそのままです。",
+        "inputs": {
+            "method": "プレビュー方式",
+            "max_size": "最大辺サイズ",
+            "hide_sampler": "サンプラーサムネイルを隠す"
+        }
+    },
+    "_QG_Shared": {
+        "ui": {
+            "QG color": "QG 配色",
+            "Recolor every QG node": "全 QG ノードを現在の配色へ再適用",
+            "feather": "マスクぼかし",
+            "megapixels": "メガピクセル",
+            "width": "幅",
+            "mode": "モード"
+        }
+    },
+    "QG_OutpaintBoard": {
+        "title": "アウトペイントキャンバス（可視化）",
+        "description": "キャンバスを外側へ広げ、同時に「どこを描き足すか」のマスクを出力します。パネルで 4 辺をドラッグするか枠外をクリックすると、その側がマウス位置へ吸着——拡張サイズとマスクが同期更新されます。元画像のピクセルは複製するのみで、再サンプリングは一切せず、絵は元の位置に固定のまま。マスク内のパディングは 1.0、元画像領域は入力マスクをそのまま使用（未接続なら 0）。3 本のサイズルールが順に有効：単位換算 → 長辺上限（パディングのみ削り、画像は動かさない）→ 整除数（幅・高を切り上げ、差分は右辺と下辺へ補います）。",
+        "inputs": {
+            "image": "画像",
+            "unit": "単位",
+            "left": "左側のパディング",
+            "right": "右側のパディング",
+            "top": "上側のパディング",
+            "bottom": "下側のパディング",
+            "max_output_side": "最大出力長辺",
+            "divisible_by": "整除数",
+            "pad_color": "外側パディング色",
+            "mask": "マスク"
+        },
+        "widgets": {
+            "image": "画像",
+            "unit": "単位",
+            "left": "左側のパディング",
+            "right": "右側のパディング",
+            "top": "上側のパディング",
+            "bottom": "下側のパディング",
+            "max_output_side": "最大出力長辺",
+            "divisible_by": "整除数",
+            "pad_color": "外側パディング色"
+        },
+        "outputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "has_padding": "外側パディングの有無"
+        }
+    },
+    "QG_DualMath": {
+        "title": "2 式数学演算",
+        "description": "2 行の式が a、b、c、d、f の 5 変数を共有し、それぞれに小数出力と整数出力 1 系統ずつ。式が空欄なら 0。評価はホワイトリスト方式で、属性アクセスも任意コードもすべて拒否されます。",
+        "inputs": {
+            "expr1": "数式 1",
+            "expr2": "数式 2",
+            "a": "変数 a",
+            "b": "変数 b",
+            "c": "変数 c",
+            "d": "変数 d",
+            "f": "変数 f",
+            "g": "変数 g",
+            "h": "変数 h",
+            "i": "変数 i",
+            "j": "変数 j",
+            "k": "変数 k",
+            "l": "変数 l",
+            "m": "変数 m",
+            "n": "変数 n",
+            "o": "変数 o",
+            "p": "変数 p",
+            "q": "変数 q",
+            "r": "変数 r",
+            "s": "変数 s",
+            "t": "変数 t",
+            "u": "変数 u",
+            "v": "変数 v",
+            "w": "変数 w",
+            "x": "変数 x",
+            "y": "変数 y",
+            "z": "変数 z"
+        },
+        "outputs": {
+            "float_1": "浮動小数 1",
+            "int_1": "整数値 1",
+            "float_2": "浮動小数 2",
+            "int_2": "整数値 2"
+        }
+    },
+    "QG_LongShortSide": {
+        "title": "長辺と短辺",
+        "description": "画像 1 枚の長辺・短辺・アスペクト比を測定します。画像が接続されていればそのサイズで計算、無ければ 2 つの整数入力を使用。片方だけ指定なら両辺同値、比率は 0 を出力します。",
+        "inputs": {
+            "image": "画像",
+            "width": "幅",
+            "height": "高さ"
+        },
+        "outputs": {
+            "long_side": "長辺",
+            "short_side": "短辺",
+            "ratio": "比率値"
+        }
+    },
+    "QG_LoraSwitchStack": {
+        "title": "QG LoRA スタック",
+        "description": "積み重ねた LoRA で、各行のスイッチはグラフ上の配線で制御できます。",
+        "inputs": {
+            "model": "モデル",
+            "rows_data": "行データ",
+            "clip": "CLIP",
+            "on_1": "行 1 スイッチ",
+            "on_2": "行 2 スイッチ",
+            "on_3": "行 3 スイッチ",
+            "on_4": "行 4 スイッチ",
+            "on_5": "行 5 スイッチ",
+            "on_6": "行 6 スイッチ",
+            "on_7": "行 7 スイッチ",
+            "on_8": "行 8 スイッチ",
+            "trigger_separator": "トリガーワードの区切り文字",
+            "on_missing": "ファイルが無いとき",
+            "on_9": "行 9 スイッチ",
+            "on_10": "行 10 スイッチ",
+            "on_11": "行 11 スイッチ",
+            "on_12": "行 12 スイッチ",
+            "on_13": "行 13 スイッチ",
+            "on_14": "行 14 スイッチ",
+            "on_15": "行 15 スイッチ",
+            "on_16": "行 16 スイッチ",
+            "on_17": "行 17 スイッチ",
+            "on_18": "行 18 スイッチ",
+            "on_19": "行 19 スイッチ",
+            "on_20": "行 20 スイッチ",
+            "on_21": "行 21 スイッチ",
+            "on_22": "行 22 スイッチ",
+            "on_23": "行 23 スイッチ",
+            "on_24": "行 24 スイッチ",
+            "strength_1": "行 1 強度",
+            "strength_2": "行 2 強度",
+            "strength_3": "行 3 強度",
+            "strength_4": "行 4 強度",
+            "strength_5": "行 5 強度",
+            "strength_6": "行 6 強度",
+            "strength_7": "行 7 強度",
+            "strength_8": "行 8 強度",
+            "strength_9": "行 9 強度",
+            "strength_10": "行 10 強度",
+            "strength_11": "行 11 強度",
+            "strength_12": "行 12 強度",
+            "strength_13": "行 13 強度",
+            "strength_14": "行 14 強度",
+            "strength_15": "行 15 強度",
+            "strength_16": "行 16 強度",
+            "strength_17": "行 17 強度",
+            "strength_18": "行 18 強度",
+            "strength_19": "行 19 強度",
+            "strength_20": "行 20 強度",
+            "strength_21": "行 21 強度",
+            "strength_22": "行 22 強度",
+            "strength_23": "行 23 強度",
+            "strength_24": "行 24 強度"
+        },
+        "outputs": {
+            "model": "モデル",
+            "clip": "CLIP",
+            "triggers": "トリガーワード"
+        }
+    },
+    "QG_ImageFitResize": {
+        "title": "画像フィット拡大縮小",
+        "description": "画像（と任意でマスク）をピクセル予算 / 指定辺長 / 幅・高 / 倍数へ拡大縮小し、比率不一致は引き伸ばし、キャンバスへ適応、クロップまたはパディングで処理（クロップとパディングはアンカー方向を選択可）。拡大縮小画像、マスク、最終幅・高を出力します。",
+        "inputs": {
+            "image": "画像",
+            "target_mode": "ターゲット",
+            "megapixels": "ピクセル予算",
+            "edge_length": "一辺の長さ",
+            "width": "幅",
+            "height": "高さ",
+            "scale_factor": "倍率",
+            "keep_proportion": "適応",
+            "anchor": "アンカー",
+            "divisible_by": "整除数",
+            "interpolation": "フィルター",
+            "fill_color": "塗り色",
+            "mask": "マスク"
+        },
+        "outputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "width": "幅",
+            "height": "高さ"
+        }
+    },
+    "QG_BatchSplit": {
+        "title": "バッチ分割",
+        "description": "1 スタートのフレーム番号で画像バッチを 2 区間に分割：1..index を a へ、残り全部を b へ出力します。両区間とも最低 1 フレーム残す必要があります。",
+        "inputs": {
+            "images": "画像バッチ",
+            "index": "分割点"
+        },
+        "outputs": {
+            "a": "前区間 a",
+            "b": "後区間 b"
+        }
+    },
+    "QG_BatchMerge": {
+        "title": "バッチ統合",
+        "description": "2 つの画像バッチを 1 つへ結合し、a のフレームが前です。解像度不一致のときは on_mismatch でどちらを縮小するか（バイリニア）を決めるかエラーにします。チャンネル数は必ず一致させる必要があります。",
+        "inputs": {
+            "a": "バッチ A",
+            "b": "バッチ B",
+            "on_mismatch": "サイズ不一致"
+        },
+        "outputs": {
+            "images": "バッチ統合"
+        }
+    },
+    "QG_BatchEveryNth": {
+        "title": "バッチ間引き",
+        "description": "画像バッチから n フレームごとに 1 枚抽出、先に offset フレームを飛ばし、順序は変えません。fps を接続すると fps/nth を出力し、間引き後もクリップの長さが変わらないようにします。",
+        "inputs": {
+            "images": "画像バッチ",
+            "nth": "間隔",
+            "offset": "スキップ",
+            "fps": "フレームレート"
+        },
+        "outputs": {
+            "images": "保持フレーム",
+            "fps": "フレームレート"
+        }
+    },
+    "QG_RealignToSource": {
+        "title": "編集位置復元",
+        "description": "編集モデルが加えた拡大 / 平行移動のずれを計測し、編集図を元画像のフレームへ戻します。アウトペイントシンチャー接続も可、絵本体領域のみ返します。",
+        "inputs": {
+            "edited": "編集図",
+            "source": "ソース画像",
+            "fit": "整列",
+            "empty_fill": "余白帯の充填",
+            "max_zoom": "スケール上限",
+            "stitcher": "スティッチャー"
+        },
+        "outputs": {
+            "image": "整合マップ",
+            "empty_mask": "余白帯のマスク",
+            "report": "レポート"
+        }
+    },
+    "QG_TiledUpscale": {
+        "title": "タイル分割超解像",
+        "description": "目標メガピクセルに従い大画像をモデルが 1 タイルずつ描き直せる tiles へ分割、下流サンプラーが各タイル 1 回ずつ実行します。元画像の通常の拡大比較図と、貼り戻しに必要なシンチャーを添付します。",
+        "inputs": {
+            "image": "画像",
+            "megapixels": "目標メガピクセル",
+            "upscale_model": "超解像モデル",
+            "tile_megapixels": "1 タイルあたりメガピクセル",
+            "overlap": "オーバーラップピクセル",
+            "multiple": "整除数",
+            "max_growth": "再描画上限",
+            "enforce_qwen_tile_limit": "Qwen の 1 タイルあたりの上限"
+        },
+        "outputs": {
+            "tiles": "タイル",
+            "stitcher": "スティッチャー",
+            "before": "比較図",
+            "width": "幅",
+            "height": "高さ",
+            "report": "レポート"
+        }
+    },
+    "QG_TiledUpscaleStitch": {
+        "title": "タイル超解像貼り戻し",
+        "description": "サンプラーが描き直したタイルを完成画像へ貼り戻します：重複領域はグラデーション合成し、各タイルの色を LAB で元画像の対応領域へ引き戻します。",
+        "inputs": {
+            "tiles": "再描画タイル",
+            "stitcher": "スティッチャー",
+            "keep_colors": "元画像の色を保持",
+            "align": "位置合わせ",
+            "color_match": "色合わせの方式"
+        },
+        "outputs": {
+            "image": "完成画像"
+        }
+    },
+    "QG_ColorImage": {
+        "title": "単色画像",
+        "description": "指定色で単色画像を 1 枚生成します。サイズは入力 3 系統、優先度は高い順：「参照サイズ」接続時はその入力の幅・高を取得。次はプリセット段（例：1024x1024）を選択すればその段。最後は「カスタム」時にカスタム幅・高を使用。色は #RRGGBB（#RGB も受理）で記入し、結果は全面同一色の画像なので、画像を入力とするノードへ直接渡せます。",
+        "inputs": {
+            "size": "サイズ",
+            "custom_width": "カスタム幅",
+            "custom_height": "カスタム高さ",
+            "color": "色",
+            "size_as": "参照サイズ"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_ColorMatchPro": {
+        "title": "色合わせ Pro",
+        "description": "参照画像の配色をターゲット画像へ移します。「色合わせ」の複数統合版で：9 手法（MKL 線形マッピング、ヒストグラムマッチング、Reinhard、多変量ガウスと直列、Reinhard Lab 高速版、ウェーブレット、AdaIN）は Pro ノードの分類を踏襲、アルゴリズムはすべて本プラグイン既存の純 torch 自作実装で、color-matcher/kornia に依存しません。強度は全手法に有効、0 なら元画像を直接スルー。任意のマスクは白い領域だけを変更しガウシアンフェザー付き。明暗保持は色相と彩度だけ入れ替え、明暗はターゲット画像を継承。参照画像は常に先頭フレームを取得。あるフレームが失敗してもバッチ全体を捨てず元画像へフォールバックします。プレビュースイッチで結果をプレビューパネルへ表示します。alpha チャンネルはそのまま出力します。",
+        "inputs": {
+            "image_target": "対象画像",
+            "image_ref": "参考画像",
+            "method": "手法",
+            "strength": "強度",
+            "mask": "マスク",
+            "mask_feather": "マスクフェザー",
+            "keep_luma": "明暗を保持",
+            "multithread": "マルチスレッド",
+            "preview": "プレビュー"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_ImageMergeMask": {
+        "title": "画像合成（マスク）",
+        "description": "オーバーレイ図をマスクどおりに背景画像へ重ねます：マスクの白い所はオーバーレイ図を取り、黒い所は背景を保持、中間値は遷移します。不透明度はオーバーレイ図のマスク領域内での表示強度を制御し、0 なら背景を完全に保持します。マスク拡大はピクセル単位で塗布範囲を広げ（正）または縮め（負）、ぼかし半径はマスクエッジをフェザーします。「画像サイズを合わせる」をオンにするとオーバーレイ図を先に背景サイズへ拡大縮小してから合成。オフならオーバーレイ図は自分のサイズを保ち背景中央へ貼り、右下へはみ出した部分はクロップしますが本体は圧縮しません。マスク未接続は全体選択を意味します。バッチ全体をフレーム単位で処理：単一フレームのオーバーレイ図またはマスクは背景の全フレームへブロードキャストされます。",
+        "inputs": {
+            "bg_image": "背景画像",
+            "overlay_image": "オーバーレイ図",
+            "opacity": "不透明度",
+            "mask_grow": "マスク拡大",
+            "blur_radius": "ぼかし半径",
+            "match_size": "画像サイズを合わせる",
+            "mask": "マスク",
+            "blend_mode": "ブレンドモード"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_ImageScaleRange": {
+        "title": "画像拡大縮小（範囲）",
+        "description": "画像とマスクを範囲制限で拡大縮小します：「制限モード」でその範囲がどの辺を管理するか決定（長辺 / 短辺 / 幅 / 高さ / 幅と高さ）。範囲を超えたら等比で縮小させ、比率は不変です。整除数が 0 より大きければその倍数へ丸め、cover で等比拡大→中央クロップするため本体が狭く潰れることはなく、余分な辺は切られます。画像とマスクは同一ジオメトリでフレーム単位処理、両者接続時はバッチ数を一致させてください。マスクが全面黒または未接続なら、結果画像と同サイズの全面黒マスクを出力します。マスクのみ接続時は画像出力は空です。",
+        "inputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "limit_mode": "制限モード",
+            "min_size": "最小サイズ",
+            "max_size": "最大サイズ",
+            "divisible": "整除数"
+        },
+        "outputs": {
+            "image": "画像",
+            "mask": "マスク"
+        }
+    },
+    "QG_StringConstant": {
+        "title": "文字列定数",
+        "description": "1 行の文字列定数：ノードに固定テキストを書き、文字列として出力します。入力そのままを出力し、空白除去も書き換えもしません。固定プロンプト・ファイル名の一部・ラベルの提供によく使い、上流テキストノードを足す必要はありません。",
+        "inputs": {
+            "string": "文字列"
+        },
+        "outputs": {
+            "string": "文字列"
+        }
+    },
+    "QG_StringConstantMultiline": {
+        "title": "文字列定数（複数行）",
+        "description": "複数行文字列定数：複数行テキスト欄に「改行除去」スイッチを組み合わせます。スイッチがオン（標準）ならテキストの改行をすべて消し前後の空白も除去し、複数行で書いたプロンプトがきれいな 1 行になります。オフならテキストをそのまま出力します。",
+        "inputs": {
+            "string": "文字列",
+            "strip_newlines": "改行を除去"
+        },
+        "outputs": {
+            "string": "文字列"
+        }
+    },
+    "QG_BoolToInt": {
+        "title": "ブール値を整数に変換",
+        "description": "ブール値を整数へ変換します：True なら 1、False なら 0 を出力。",
+        "inputs": {
+            "A": "ブール値"
+        },
+        "outputs": {
+            "INT": "整数値"
+        }
+    },
+    "QG_StringSelect": {
+        "title": "文字列選択",
+        "description": "複数行テキストから N 行目を取り出します。「複数行」をオンにすると # 区切りのブロックで選択します。",
+        "inputs": {
+            "strings": "文字列",
+            "multiline": "複数行",
+            "select": "選択"
+        },
+        "outputs": {
+            "STRING": "文字列"
+        }
+    },
+    "QG_BatchCount": {
+        "title": "バッチカウント",
+        "description": "接続されたバッチの数を数え、整数を出力します。",
+        "inputs": {
+            "batch": "バッチ"
+        },
+        "outputs": {
+            "INT": "整数値"
+        }
+    },
+    "QG_ForLoopStart": {
+        "title": "ループ開始",
+        "description": "For ループ起点：総ラウンド数と 4 つの保持値を設定し、フロー・インデックス・値 1～値 4 を出力します。インデックスは 0 スタート。⚠️ 終点は必ずいずれかの出力ノードへ接続してください、さもないとループ全体が起動しません。総数は固定数字を入力しても、他ノードの出力を受信しても構いません（実行時に評価）。「ループ終了」とペアで使う、依存ゼロの本物のループです。",
+        "inputs": {
+            "total": "総量",
+            "value1": "初期値1",
+            "value2": "初期値2",
+            "idx": "内部インデックス",
+            "value3": "初期値3",
+            "value4": "初期値4",
+            "mode": "モード",
+            "list": "リスト",
+            "cache_iterations": "反復処理のキャッシュ"
+        },
+        "outputs": {
+            "flow": "フロー",
+            "index": "インデックス",
+            "value1": "値1",
+            "value2": "値2",
+            "value3": "値3",
+            "value4": "値4",
+            "is_first": "最初の反復か",
+            "is_last": "最後の反復か",
+            "list_item": "リスト項目"
+        }
+    },
+    "QG_ForLoopEnd": {
+        "title": "ループ終了",
+        "description": "For ループ終点：起点が導いたフローと 4 つの保持値を受け戻し、インデックスを進めます。総数に到達したら抜けて値を出力します。⚠️ 本ノードの出力は最終出力ノード（任意表示や画像保存など）へ必ず接続してください——ComfyUI は出力から逆方向にスケジュールするため、未接続だとループは実行されず、ループ本体は 1 回しか走りません。「ループ開始」とペアで使います。",
+        "inputs": {
+            "flow": "フロー",
+            "value1": "値1",
+            "value2": "値2",
+            "idx": "内部インデックス",
+            "value3": "値3",
+            "value4": "値4",
+            "terminations": "副作用用スロット",
+            "show_progress": "進捗を表示"
+        },
+        "outputs": {
+            "value1": "値1",
+            "value2": "値2",
+            "value3": "値3",
+            "value4": "値4"
+        }
+    },
+    "QG_ColorPicker": {
+        "title": "カラーピッカー",
+        "description": "カラーブロックをクリックして色を選ぶと、正規化した色値と書式に沿った文字列を出力します。不正な色値は #213d50 へフォールバックし、汚れた文字列を下流へ渡しません。",
+        "inputs": {
+            "color": "色",
+            "mode": "出力形式"
+        },
+        "outputs": {
+            "color_control": "カラーコントロール",
+            "string": "文字列"
+        }
+    },
+    "QG_DualColorPicker": {
+        "title": "2 色カラーピッカー",
+        "description": "モードドロップダウン 1 つとカラーブロック 2 つで、モード・メインカラー・サブカラーを出力します。両色とも小文字の #rrggbb へ正規化します。",
+        "inputs": {
+            "mode": "カラームード",
+            "primary_color": "メインカラー",
+            "secondary_color": "サブカラー"
+        },
+        "outputs": {
+            "mode": "モード",
+            "primary_color": "メインカラー",
+            "secondary_color": "サブカラー"
+        }
+    },
+    "QG_ColorConvert": {
+        "title": "色変換",
+        "description": "hex / RGB 整数 / HSL パーセント / 0-1 浮動小数の 4 表記を相互変換し、目標形式で出力します。別に正規化 hex も 1 系統出力。パース失敗時は白へフォールバックします。",
+        "inputs": {
+            "color": "色",
+            "format": "出力形式"
+        },
+        "outputs": {
+            "string": "文字列",
+            "color_control": "カラーコントロール"
+        }
+    },
+    "QG_CustomColor": {
+        "title": "カスタムカラー",
+        "description": "幅・高で単色またはグラデーションのキャンバスを生成します。スケールはグラデーションの進み速度または半径を制御し、粒子はグレースケールのノイズを重ねます。",
+        "inputs": {
+            "width": "幅",
+            "height": "長身",
+            "mode": "モード",
+            "color1": "色 1",
+            "color2": "色 2",
+            "scale": "スケール",
+            "grain": "粒子"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_DominantColor": {
+        "title": "メインカラー抽出",
+        "description": "占有率最大の色を集計し、大文字の #RRGGBB で出力します。まずダウサンプル、白黒のエッジを除去してから、許容差でバケット分けてカウントし、同率ならより明るい方を取ります。",
+        "inputs": {
+            "image": "画像",
+            "downsample": "ダウサンプリング",
+            "tolerance": "許容差"
+        },
+        "outputs": {
+            "hex": "メインカラー"
+        }
+    },
+    "QG_ImageBatchBuilder": {
+        "title": "画像バッチ結合",
+        "description": "最大 24 枚を受信して 1 つのバッチへ結合、スロット順で繋ぎ、空スロットはスキップします。サイズ不一致時は「サイズ不一致」で拡大縮小かエラーを決めます。",
+        "inputs": {
+            "image_01": "第 1～24 枚",
+            "image_02": "第 1～24 枚",
+            "image_03": "第 1～24 枚",
+            "image_04": "第 1～24 枚",
+            "image_05": "第 1～24 枚",
+            "image_06": "第 1～24 枚",
+            "image_07": "第 1～24 枚",
+            "image_08": "第 1～24 枚",
+            "image_09": "第 1～24 枚",
+            "image_10": "第 1～24 枚",
+            "image_11": "第 1～24 枚",
+            "image_12": "第 1～24 枚",
+            "image_13": "第 1～24 枚",
+            "image_14": "第 1～24 枚",
+            "image_15": "第 1～24 枚",
+            "image_16": "第 1～24 枚",
+            "image_17": "第 1～24 枚",
+            "image_18": "第 1～24 枚",
+            "image_19": "第 1～24 枚",
+            "image_20": "第 1～24 枚",
+            "image_21": "第 1～24 枚",
+            "image_22": "第 1～24 枚",
+            "image_23": "第 1～24 枚",
+            "image_24": "第 1～24 枚",
+            "resize_mode": "サイズ不一致"
+        },
+        "outputs": {
+            "image": "画像",
+            "count": "枚数"
+        }
+    },
+    "QG_ImageComposite": {
+        "title": "画像合成",
+        "description": "ソース画像をベース画像の (x + offset_x, y + offset_y) へ貼り、任意でマスクブレンド。負の座標はクロップ扱いで、四辺のはみ出しはまとめて切ります。フレーム数は両者の大きい方を取ります。",
+        "inputs": {
+            "destination": "ベース画像",
+            "source": "ソース画像",
+            "x": "X",
+            "y": "Y",
+            "offset_x": "X オフセット",
+            "offset_y": "Y オフセット",
+            "mask": "マスク"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_MaskOrderFilter": {
+        "title": "マスク順序選別",
+        "description": "マスクバッチを面積・幅高・位置でソート & グループ化し、インデックスで選別、IoU で重複排除してから、1 枚へ統合またはフレーム単位出力します。QG_SEGS のセグメント入力にも対応します。",
+        "inputs": {
+            "priority": "優先ルール",
+            "direction": "順序の向き",
+            "start_index": "開始インデックス",
+            "count": "除外数",
+            "group_threshold": "グループ化閾値",
+            "overlap": "オーバーラップ係数",
+            "merge_mask": "マスクを結合",
+            "segs": "セグメント",
+            "masks": "マスク"
+        },
+        "outputs": {
+            "segs": "セグメント",
+            "MASK": "マスク"
+        }
+    },
+    "QG_ImageMaskPreview": {
+        "title": "画像とマスクプレビュー",
+        "description": "マスク領域に色を塗り、任意で各セグメントの中心に番号を描画します。マスクバッチの各フレームは独立のオブジェクトとして、個別に着色・番号付けします。",
+        "inputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "mask_opacity": "マスク不透明度",
+            "mask_color": "マスク色",
+            "show_index": "番号を表示",
+            "index_opacity": "番号不透明度",
+            "index_scale": "番号サイズ",
+            "index_ratio": "番号比率",
+            "index_font": "番号フォント",
+            "index_color": "番号色"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_BatchFrame": {
+        "title": "バッチフレーム取り出し",
+        "description": "整数インデックスで画像バッチから 1 フレーム取得し、そのインデックスを文字列でも出力します。負数は末尾から逆算。範囲外はエラーまたは剰余で折り返せます。",
+        "inputs": {
+            "images": "画像バッチ",
+            "index": "インデックス",
+            "wrap_index": "インデックス折り返し"
+        },
+        "outputs": {
+            "image": "画像",
+            "index_string": "インデックス文字列"
+        }
+    },
+    "QG_LoadImageFolder": {
+        "title": "画像フォルダ読み込み",
+        "description": "フォルダ内の画像をバッチとして読み込み：パスの手入力、3 種の拡大縮小、読み込み上限と開始番号。画像 / マスク / 数 / パスを出力します。",
+        "inputs": {
+            "folder": "フォルダ",
+            "width": "幅",
+            "height": "高さ",
+            "keep_aspect_ratio": "アスペクト比保持",
+            "image_load_cap": "読み込み上限",
+            "start_index": "開始番号",
+            "include_subfolders": "サブフォルダを含む"
+        },
+        "outputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "count": "数",
+            "image_path": "画像パス"
+        }
+    },
+    "QG_ImageSmartSharpen": {
+        "title": "画像スマートシャープ",
+        "description": "バイラテラルフィルタでエッジ保護ノイズ除去＋ 3×3 カーネルシャープ、比率でブレンドします。4 パラメータは一般的なスマートシャープツールと一致。",
+        "inputs": {
+            "image": "画像",
+            "noise_radius": "ノイズ半径",
+            "preserve_edges": "エッジを保持",
+            "sharpen": "シャープ",
+            "ratio": "比率"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_Levels": {
+        "title": "レベル補正",
+        "description": "チャンネル別にレベル補正：入力の黒 / 白点＋グレー点 gamma＋出力の黒 / 白点、8bit 量子化基準で、参照実装とピクセル単位で一致します。",
+        "inputs": {
+            "image": "画像",
+            "channel": "チャンネル",
+            "black_point": "黒点",
+            "white_point": "白点",
+            "gray_point": "灰点",
+            "output_black_point": "出力黒点",
+            "output_white_point": "出力白点"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_ClearCache": {
+        "title": "キャッシュを整理",
+        "description": "任意の接続値をそのまま通し、今回の実行終了後にスイッチの設定に従って実行キャッシュを消去 / モデルをアンロードします。ComfyUI-Manager 上部の 2 つのボタンと同じ動作です。",
+        "inputs": {
+            "value": "任意の内容",
+            "clear_cache": "キャッシュを消去",
+            "clear_models": "モデルをアンロード"
+        },
+        "outputs": {
+            "value": "任意の内容"
+        }
+    },
+    "QG_SetAlpha": {
+        "title": "Alpha を設定",
+        "description": "画像に Alpha を書き込みます。マスク未接続時は画像全体に適用し、マスク接続時はマスク内に Alpha、マスク外に Outside Alpha を書き込みます。半透明のマスクでは半透明の結果になります。RGBA 画像、Alpha マスク、Alpha 値を出力します。",
+        "inputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "outside_alpha": "マスク外の透明度"
+        },
+        "outputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "alpha": "透明度の値"
+        }
+    },
+    "QG_SkinBeauty": {
+        "title": "美肌補正",
+        "description": "8 項目の肌補正を一度に調整できます。肌のスムージング、美白、肌色の均一化、ふっくら感、シミ・ニキビの除去、ほうれい線の除去、目の下のクマの除去、鮮明さを調整します。肌色の領域を自動検出し、肌だけを変更します。マスクを接続すると領域をさらに限定でき、エッジのフェザーも調整できます。モデルは使わず、アルゴリズムのみで処理します。",
+        "inputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "smooth": "肌のスムージング",
+            "whiten": "美白",
+            "unify": "肌色の均一化",
+            "plump": "ふっくら感",
+            "blemish": "シミ・ニキビの除去",
+            "wrinkle": "ほうれい線の除去",
+            "dark_circle": "目の下のクマの除去",
+            "clarity": "鮮明さ",
+            "feather": "フェザー",
+            "auto_refresh": "自動更新"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_ColorCalibrator": {
+        "title": "色のキャリブレーター",
+        "description": "元画像と AI で編集した画像を比較し、変更領域を自動検出します。変更領域内は編集内容を保持し、領域外は元画像に合わせてアフィン色補正を行い、コントラストを元の範囲へ抑えます。マスクを直接接続して検出を省略することもできます。補正画像、マスク、変更領域の割合を出力します。",
+        "inputs": {
+            "image_original": "元画像",
+            "image_edited": "編集画像",
+            "mask": "マスク",
+            "threshold": "差分のしきい値",
+            "expand": "外側への拡張",
+            "open_k": "オープニングカーネル",
+            "close_k": "クロージングカーネル",
+            "strength": "強度",
+            "outside_mode": "領域外の処理モード",
+            "feather": "フェザー"
+        },
+        "outputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "changed_ratio": "変更領域の割合"
+        }
+    },
+    "QG_ImageToMask": {
+        "title": "画像をマスクに変換",
+        "description": "画像からマスクを生成します。輝度、R/G/B の単一チャンネル、3 チャンネルの最大値、画像に含まれる Alpha、または対象色との距離を使用します。しきい値とソフトエッジで切り抜きを調整し、反転やぼかしも適用できます。",
+        "inputs": {
+            "image": "画像",
+            "source": "ソース",
+            "threshold": "しきい値",
+            "softness": "ソフトエッジ",
+            "tolerance": "許容差",
+            "color": "対象色",
+            "invert": "反転",
+            "blur": "ぼかし"
+        },
+        "outputs": {
+            "mask": "マスク"
+        }
+    },
+    "QG_MaskInvert": {
+        "title": "マスクを反転",
+        "description": "マスクの白黒を入れ替え、中間値も対称に反転します（0.25 は 0.75 になります）。強度 0 では元のまま返し、1 では完全に反転します。中間の強度では、元のマスクと完全に反転したマスクの間を補間します。",
+        "inputs": {
+            "mask": "マスク",
+            "strength": "強度"
+        },
+        "outputs": {
+            "mask": "マスク"
+        }
+    },
+    "QG_ImageBlend": {
+        "title": "画像ブレンド",
+        "description": "2 枚の画像をピクセル単位でブレンドします。normal（通常）、乗算、スクリーン、オーバーレイ、ソフトライト、ハードライト、比較（暗）、比較（明）、差の絶対値、加算、減算に対応します。不透明度で効果の強さを調整でき、任意のマスクで領域を限定できます。",
+        "inputs": {
+            "background": "背景",
+            "foreground": "前景",
+            "blend_mode": "ブレンドモード",
+            "opacity": "不透明度",
+            "mask": "マスク",
+            "size_mode": "サイズ合わせ"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_ChannelMerge": {
+        "title": "チャンネルを結合",
+        "description": "赤・緑・青の 3 系統の画像を 1 枚に合成し、任意で Alpha マスクを第 4 チャンネルへ書き込みます。未接続のチャンネルには指定した値を補充し、3 チャンネルの入力は平均値を使用します。",
+        "inputs": {
+            "red": "赤",
+            "green": "緑",
+            "blue": "青",
+            "fill": "補充値",
+            "keep_alpha": "アルファチャンネルを保持"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_ChannelSplit": {
+        "title": "チャンネルを分割",
+        "description": "画像を R、G、B の 3 枚の単一チャンネル画像と 1 系統の Alpha マスクに分割します。1 チャンネル画像では 3 系統とも同じ値になり、2 チャンネル画像はグレースケール + Alpha として解釈します。Alpha がない場合は全白のマスクを出力します。",
+        "inputs": {
+            "image": "画像"
+        },
+        "outputs": {
+            "red": "赤",
+            "green": "緑",
+            "blue": "青"
+        }
+    },
+    "QG_LatentScale": {
+        "title": "Latent 拡大縮小",
+        "description": "画像にデコードせず、倍率、指定したピクセル幅・高さ、または長辺を基準に Latent を直接拡大縮小します。ノイズの配置とシードの意味を維持し、その他の latent 情報はそのまま保持します。",
+        "inputs": {
+            "mode": "モード",
+            "scale_by": "倍率",
+            "width": "幅",
+            "height": "高さ",
+            "long_side": "長辺",
+            "upscale_method": "補間",
+            "align_latent": "整列単位のセル数"
+        },
+        "outputs": {
+            "width": "幅",
+            "height": "高さ"
+        }
+    },
+    "QG_LatentCrop": {
+        "title": "Latent クロップ",
+        "description": "Latent から領域を切り抜きます。座標にはピクセルまたは 0~1 の比率を指定できます。範囲外の領域は画像内に収めるか、黒い余白で補います。画像へのデコードは行いません。",
+        "inputs": {
+            "width": "幅",
+            "height": "高さ",
+            "coordinate_mode": "座標の単位",
+            "out_of_bounds": "範囲外の処理",
+            "align_latent": "整列単位のセル数"
+        },
+        "outputs": {
+            "width": "幅",
+            "height": "高さ"
+        }
+    },
+    "QG_TextCondition": {
+        "title": "テキスト条件判定",
+        "description": "テキストとキーワードを比較し、「真偽判定」などのノードへブール値を出力します。含む、含まない、完全一致、前方一致、後方一致、正規表現に対応します。",
+        "inputs": {
+            "text": "テキスト",
+            "pattern": "照合する内容",
+            "mode": "判定方式",
+            "case_sensitive": "大文字と小文字を区別",
+            "invert": "結果を反転"
+        },
+        "outputs": {
+            "boolean": "ブール値"
+        }
+    },
+    "QG_SaveVideo": {
+        "title": "動画を保存",
+        "description": "画像バッチを動画にエンコードし、ComfyUI の出力ディレクトリに保存します。MP4/MKV（H.264、MPEG-4）と WebM（VP9）に対応し、フレームレートと画質を調整できます。",
+        "inputs": {
+            "images": "画像",
+            "filename_prefix": "ファイル名のプレフィックス",
+            "fps": "フレームレート",
+            "format": "コンテナ",
+            "codec": "エンコード",
+            "crf": "画質"
+        },
+        "outputs": {
+            "path": "パス"
+        }
+    },
+    "QG_AspectRatioScale": {
+        "title": "アスペクト比に合わせて拡大縮小",
+        "description": "画像またはマスクを指定したキャンバスに合わせて拡大縮小します。まずアスペクト比を選び、基準にする辺と目標の長さを指定し、最後に比率を保持した余白追加、比率を保持したクロップ、または引き伸ばしを選択します。拡大縮小後の画像とマスク、元のサイズ、最終的な幅・高さを出力します。",
+        "inputs": {
+            "aspect_ratio": "アスペクト比",
+            "proportional_width": "比率の幅",
+            "proportional_height": "比率の高さ",
+            "fit": "拡大縮小モード",
+            "method": "サンプリング方法",
+            "round_to_multiple": "倍数に丸める",
+            "scale_to_side": "拡大縮小の基準辺",
+            "scale_to_length": "拡大縮小後の長さ",
+            "background_color": "背景色",
+            "image": "画像",
+            "mask": "マスク"
+        },
+        "outputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "original_size": "元のサイズ",
+            "width": "幅",
+            "height": "高さ"
+        }
+    },
+    "QG_KandinskyUpscale": {
+        "title": "Kandinsky SR2 超解像",
+        "description": "Kandinsky ImageSR 2.0 による 1 ステップの生成型超解像です。1 倍では元の解像度で画質を向上し、2/4 倍では 1 回で拡大、8/16 倍では 2 段階のカスケード処理を行います。モデルと VAE はドロップダウンから直接選択でき、個別のローダーは不要です。",
+        "inputs": {
+            "image": "画像",
+            "model": "モデル",
+            "precision": "精度",
+            "scale_factor": "倍率",
+            "creativity": "創造性",
+            "overlap": "オーバーラップ",
+            "tile_batch": "タイルのバッチサイズ",
+            "decode_mode": "デコードモード",
+            "refine_creativity": "精細化の創造性",
+            "sharpen_strength": "シャープネス維持の強度",
+            "sharpen_sigma": "シャープネス維持の半径",
+            "color_align": "色合わせ",
+            "multi_gpu": "2 GPU で並列処理",
+            "timestep_override": "タイムステップの上書き"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_KandinskyMaskedDual": {
+        "title": "Kandinsky SR2 マスク内外で創造性を使い分け",
+        "description": "Kandinsky ImageSR 2.0 による、マスク内外で 2 つの創造性を使い分ける超解像です。マスク内は低い創造性で忠実に再構成し、マスク外は高い創造性でディテールを補い、境界をフェザーでブレンドします。モデルと VAE はドロップダウンから直接選択します。",
+        "inputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "model": "モデル",
+            "precision": "精度",
+            "scale_factor": "倍率",
+            "base_creativity": "基本の創造性",
+            "protect_creativity": "保護領域の創造性",
+            "feather": "フェザー",
+            "overlap": "オーバーラップ",
+            "tile_batch": "タイルのバッチサイズ",
+            "timestep_override": "タイムステップの上書き"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_BackgroundRemove": {
+        "title": "ワンクリック切り抜き",
+        "description": "1 つのノードで背景を除去します。ドロップダウンでモデルを選ぶだけで、前景マスクとアルファチャンネル付き画像を直接出力します。ComfyUI コアのインターフェースを再利用し、現在のコアが認識できる重みのみを一覧表示します。",
+        "inputs": {
+            "image": "画像",
+            "model": "モデル",
+            "resolution": "解像度"
+        },
+        "outputs": {
+            "rgba": "透過画像",
+            "mask": "マスク"
+        }
+    },
+    "QG_IdeogramMagicPrompt": {
+        "title": "Ideogram マジックプロンプト",
+        "description": "1 つのノードで Ideogram 4.6 の magic prompt を生成します。選択した LoRA を内部で固定強度によりテキストエンコーダーへ適用し（CLIP のみを変更し、モデルは変更しません）、短いプロンプトを Ideogram 4.6 が直接読み取れるコンパクトな JSON caption に拡張します。画像未接続時はテキストから画像を生成するための 2 段階の拡張を行い、画像接続時は参照画像の比率に合わせた編集指示を生成します。",
+        "inputs": {
+            "clip": "テキストエンコーダー",
+            "lora_name": "LoRA の重み",
+            "prompt": "プロンプト",
+            "width": "幅",
+            "height": "高さ",
+            "seed": "シード",
+            "max_length": "最大長",
+            "temperature": "温度",
+            "images": "参考画像"
+        }
+    },
+    "QG_ColorMatchExact": {
+        "title": "色合わせ（精密）",
+        "description": "精密な色合わせです。参照画像と対象画像が同じ被写体で、色や照明だけが異なる場合、対象画像のテクスチャ、エッジ、明暗の階調を保持しながら、参照画像の色をほぼピクセル単位で再現します。画像全体の統計による色合わせとは異なり、まずマルチスケールのオプティカルフローで参照画像を対象画像にわずかに位置合わせします（局所的な変更はロバストなアフィン推定で外れ値として除外し、位置合わせに失敗した場合は自動でスキップします）。次に各ピクセルの近傍で対象チャンネルから参照チャンネルへの 3×3 の線形色写像を求め、位置に応じて滑らかに変化する色変換場を得て、元画像にピクセル単位で適用します。マスクは白い領域にのみ効果を適用し、エッジにガウシアンフェザーを加え、統計からはマスク外のピクセルを除外します。強度は結果を混ぜる割合を制御します。すでに位置合わせ済みの画像では、位置合わせを無効にして時間を短縮できます。全工程で float による累積演算を行い、サードパーティーのカラーライブラリや ComfyUI の非公開モジュールには依存しません。",
+        "inputs": {
+            "image": "画像",
+            "reference": "参考画像",
+            "mask": "マスク",
+            "reference_mask": "参照マスク",
+            "strength": "強度",
+            "align": "参照画像を位置合わせ",
+            "feather": "マスクのフェザー",
+            "enabled": "実行"
+        },
+        "outputs": {
+            "IMAGE": "画像"
+        }
+    },
+    "QG_ResizeImageMask": {
+        "title": "画像/マスクのサイズ変更",
+        "description": "10 種類の方法で画像またはマスクのサイズを変更します。ComfyUI 内蔵の「画像/マスクのサイズ変更」ノードと同じ動作で、幅・高さの指定、倍率、長辺/短辺、幅のみ/高さのみ、総ピクセル数、別の入力のサイズに合わせる方法、指定の数で割り切れるサイズにする方法（クロップまたは引き伸ばし）に対応します。画像（NHWC）とマスク（NHW）の 2 種類の型に追従し、接続した型をそのまま出力します。中央クロップでアスペクト比を保持し、補間には area/lanczos などを選択できます。リサンプリングには内蔵ノードと同じ下位関数を呼び出すため、ピクセル単位で結果が一致します。ドロップダウンの値は内蔵の英語文字列をそのまま使用し、元のノードの接続を直接置き換えられます。",
+        "inputs": {
+            "input": "入力",
+            "resize_type": "拡大縮小方式",
+            "scale_method": "補間方式"
+        },
+        "outputs": {
+            "resized": "結果"
+        }
+    },
+    "QG_LayoutBox": {
+        "title": "レイアウトボックス（アートボード）",
+        "inputs": {
+            "background": "背景画像",
+            "bboxes": "参照ボックス",
+            "width": "キャンバスの幅",
+            "height": "キャンバスの高さ",
+            "layout": "レイアウトデータ",
+            "model": "対象モデル",
+            "prompt": "全体のプロンプト",
+            "character_boxes": "キャラクターボックス",
+            "background_desc": "背景の説明",
+            "aesthetics": "美学",
+            "lighting": "照明",
+            "medium": "メディア"
+        },
+        "widgets": {
+            "width": "キャンバスの幅",
+            "height": "キャンバスの高さ",
+            "layout": "レイアウトデータ",
+            "model": "対象モデル",
+            "prompt": "全体のプロンプト",
+            "character_boxes": "キャラクターボックス",
+            "background_desc": "背景の説明",
+            "aesthetics": "美学",
+            "lighting": "照明",
+            "medium": "メディア"
+        },
+        "outputs": {
+            "preview": "プレビュー画像",
+            "bboxes": "ピクセル座標のボックス",
+            "mask": "マスク",
+            "h3_prompt": "メインプロンプト"
+        },
+        "description": "アートボードまたは背景画像の上でドラッグしてボックスを描き、各ボックスに説明や画像に表示する文字を記入します。プレビュー画像、ピクセル座標のボックス、マスク、メインプロンプトの 4 項目を一度に出力します。4 種類の対象モデル形式（MiniMax H3 / FLUX3 / MOSS / Ideogram 4.6）を内蔵し、ボックスの説明から全体の説明を自動合成します。従来のフロントエンドと Nodes 2.0 の両方で使用できます。"
+    }
+}

@@ -1,0 +1,73 @@
+{
+    "SelfLiftH3Sampler": {
+        "title": "🎬 نمونه‌گیر تدریجی SelfLift (MiniMax H3)",
+        "description": "نمونه‌گیر تدریجی افزایش وضوح SelfLift: نخست نیمهٔ اول نمونه‌برداری را در وضوح پایین انجام می‌دهد، با Artifact-Aware Consistency Lift نقطهٔ پایان تمیز را به وضوح کامل می‌رساند و سپس با افزودن دوبارهٔ نویز، نیمهٔ دوم را تکمیل می‌کند. برای Latentهای AV تودرتوی MiniMax H3 مناسب است.",
+        "inputs": {
+            "model": "مدل",
+            "positive": "پرامپت مثبت",
+            "negative": "پرامپت منفی",
+            "vae": "VAE",
+            "latent_image": "Latent خالی هدف",
+            "sampler": "نمونه‌گیر",
+            "sigmas": "سطح نویز (Sigmas)",
+            "highres_tiling": "کاشی‌بندی وضوح بالا"
+        },
+        "widgets": {
+            "seed": "بذر تصادفی",
+            "cfg": "CFG",
+            "transition_step": "تعداد گام‌های گذار وضوح",
+            "lowres_scale": "مقیاس وضوح پایین",
+            "rho": "نسبت تصحیح لنگر پیکسلی",
+            "w_min": "کمینهٔ شدت تصحیح",
+            "w_max": "بیشینهٔ شدت تصحیح",
+            "upscaler_model": "مدل بزرگ‌نمایی",
+            "highres_tiling": "کاشی‌بندی وضوح بالا",
+            "Video VAE used for the pixel re-encode anchor at the resolution transition.": "VAE ویدیویی مورد استفاده برای لنگر بازکدگذاری دوبارهٔ پیکسل‌ها هنگام گذار وضوح.",
+            "All-zero target-resolution latent (e.g. Empty MiniMax H3 AV Latent), defines size and duration. Encoded/init latents and noise masks are not supported; supply keyframes through conditioning.": "Latent کاملاً صفر با وضوح هدف (مثلاً Empty MiniMax H3 AV Latent) که اندازه و مدت خروجی را تعیین می‌کند. Latentهای کدگذاری‌شده و Latentهای آغازین و ماسک‌های نویز پشتیبانی نمی‌شوند؛ فریم‌های کلیدی را از طریق conditioning وارد کنید.",
+            "Standard Euler only; SelfLift reuses its transition-step prediction to keep the original NFE count.": "فقط نمونه‌گیر استاندارد Euler؛ SelfLift از پیش‌بینی گام گذار آن برای حفظ تعداد NFE اولیه استفاده مجدد می‌کند.",
+            "Number of low-resolution denoiser evaluations. The paper uses 6 of 8 NFEs for its 8-step image model; H3 requires independent validation.": "تعداد ارزیابی‌های denoiser در وضوح پایین. مقاله برای مدل تصویری 8 مرحله‌ای از 6 مورد از 8 NFE استفاده می‌کند؛ H3 نیاز به اعتبارسنجی مستقل دارد.",
+            "Spatial scale of the low-resolution prefix (paper: 0.5).": "مقیاس فضایی پیشوند وضوح پایین (مقدار پیشنهادی مقاله: 0.5).",
+            "Fraction of highest-risk spatiotemporal locations corrected toward the pixel-VAE anchor. The H3 default 0 uses only the external latent upscaler and skips the VAE round trip. For SelfLift-zero with upscaler_model=none, start near 0.6.": "نسبت موقعیت‌های مکانی-زمانی با خطر بیشتر که به سمت لنگر VAE پیکسلی تصحیح می‌شوند. مقدار پیش‌فرض 0 در H3 فقط از بزرگ‌نمای Latent خارجی استفاده می‌کند و سفر رفت‌وبرگشت VAE را حذف می‌کند. برای SelfLift-zero با upscaler_model=none، آزمایش را نزدیک 0.6 آغاز کنید.",
+            "Correction-strength floor. H3's widespread nearest-lift error can require 1.0; 0.5 is the paper's image-model setting.": "کمینهٔ شدت تصحیح. خطای گستردهٔ nearest-lift در H3 ممکن است به 1.0 نیاز داشته باشد؛ 0.5 تنظیم مدل تصویری در مقاله است.",
+            "Correction-strength ceiling. Keep at 1.0 for the H3 SelfLift-zero diagnostic.": "بیشینهٔ شدت تصحیح. برای سناریوی تشخیصی H3 SelfLift-zero آن را روی 1.0 نگه دارید.",
+            "External H3 latent upscaler (models/latent_upscale_models). The first detected H3 model is selected by default; 'none' uses nearest-neighbor lifting.": "بزرگ‌نمای Latent خارجی H3 (models/latent_upscale_models). به‌طور پیش‌فرض نخستین مدل H3 تشخیص‌داده‌شده انتخاب می‌شود؛ 'none' از افزایش وضوح با درون‌یابی نزدیک‌ترین همسایه استفاده می‌کند.",
+            "Experimental: select 1–8 spatial tiles from available memory at high-resolution preparation. Audio input and references remain complete; only the first tile's audio prediction is retained. Quality and speed may change.": "آزمایشی: انتخاب خودکار 1–8 کاشی فضایی بر اساس حافظهٔ در دسترس هنگام آماده‌سازی وضوح بالا. ورودی صوتی و فریم‌های مرجع کامل می‌مانند؛ فقط پیش‌بینی صوتی نخستین کاهی نگه داشته می‌شود. کیفیت و سرعت ممکن است تغییر کنند."
+        },
+        "outputs": {
+            "LATENT": "Latent"
+        }
+    },
+    "SelfLiftImageSampler": {
+        "title": "🖼️ نمونه‌گیر تدریجی SelfLift (تصویر)",
+        "description": "نمونه‌گیر تدریجی افزایش وضوح تصویر SelfLift-zero: فقط از افزایش Latent با درون‌یابی نزدیک‌ترین همسایه و تصحیح اختیاری VAE پیکسلی استفاده می‌کند. با مدل‌های تصویری rectified-flow سازگار است.",
+        "inputs": {
+            "model": "مدل",
+            "positive": "پرامپت مثبت",
+            "negative": "پرامپت منفی",
+            "vae": "VAE",
+            "latent_image": "Latent خالی هدف",
+            "sampler": "نمونه‌گیر",
+            "sigmas": "سطح نویز (Sigmas)"
+        },
+        "widgets": {
+            "seed": "بذر تصادفی",
+            "cfg": "CFG",
+            "transition_step": "تعداد گام‌های گذار وضوح",
+            "lowres_scale": "مقیاس وضوح پایین",
+            "rho": "نسبت تصحیح لنگر پیکسلی",
+            "w_min": "کمینهٔ شدت تصحیح",
+            "w_max": "بیشینهٔ شدت تصحیح",
+            "latent_upsample": "بزرگ‌نمایی Latent",
+            "VAE used for the pixel re-encode anchor at the resolution transition.": "VAE مورد استفاده برای لنگر بازکدگذاری دوبارهٔ پیکسل‌ها هنگام گذار وضوح.",
+            "All-zero target-resolution latent (e.g. Empty Latent Image), defines the output size. Encoded/init latents and noise masks are not supported.": "Latent کاملاً صفر با وضوح هدف (مثلاً Empty Latent Image) که اندازهٔ خروجی را تعیین می‌کند. Latentهای کدگذاری‌شده و Latentهای آغازین و ماسک‌های نویز پشتیبانی نمی‌شوند.",
+            "Standard Euler only; SelfLift reuses its transition-step prediction to keep the original NFE count.": "فقط نمونه‌گیر استاندارد Euler؛ SelfLift از پیش‌بینی گام گذار آن برای حفظ تعداد NFE اولیه استفاده مجدد می‌کند.",
+            "Number of low-resolution denoiser evaluations. Paper: 3 of 4 for FLUX.2-Klein, 6 of 8 for Z-Image-Turbo.": "تعداد ارزیابی‌های denoiser در وضوح پایین. مقاله: 3 از 4 برای FLUX.2-Klein و 6 از 8 برای Z-Image-Turbo.",
+            "Spatial scale of the low-resolution prefix (paper: 0.5).": "مقیاس فضایی پیشوند وضوح پایین (مقدار پیشنهادی مقاله: 0.5).",
+            "Fraction of locations corrected toward the pixel-VAE anchor. Paper: 0.4 for FLUX.2-Klein, 0.3 for Z-Image-Turbo.": "نسبت موقعیت‌های تصحیح‌شده به سمت لنگر VAE پیکسلی. مقاله: 0.4 برای FLUX.2-Klein و 0.3 برای Z-Image-Turbo.",
+            "Interpolation for the direct latent lift (paper: nearest).": "درون‌یابی مورد استفاده برای افزایش مستقیم Latent (مقاله: نزدیک‌ترین همسایه)."
+        },
+        "outputs": {
+            "LATENT": "Latent"
+        }
+    }
+}

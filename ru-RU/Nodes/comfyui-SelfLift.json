@@ -1,0 +1,73 @@
+{
+    "SelfLiftH3Sampler": {
+        "title": "Прогрессивный сэмплер SelfLift (MiniMax H3)",
+        "description": "Прогрессивный сэмплер SelfLift с повышением разрешения: сначала выполняет сэмплирование первой половины в низком разрешении, затем поднимает чистую конечную точку до полного разрешения с помощью Artifact-Aware Consistency Lift, снова добавляет шум и завершает вторую половину. Подходит для вложенного AV Latent MiniMax H3.",
+        "inputs": {
+            "model": "Модель",
+            "positive": "Позитивный промпт",
+            "negative": "Негативный промпт",
+            "vae": "VAE",
+            "latent_image": "Целевой пустой Latent",
+            "sampler": "Сэмплер",
+            "sigmas": "Уровни шума (Sigmas)",
+            "highres_tiling": "Тайлинг высокого разрешения"
+        },
+        "widgets": {
+            "seed": "Зерно",
+            "cfg": "CFG",
+            "transition_step": "Число шагов перехода разрешения",
+            "lowres_scale": "Масштаб низкого разрешения",
+            "rho": "Доля коррекции пиксельного якоря",
+            "w_min": "Нижняя граница силы коррекции",
+            "w_max": "Верхняя граница силы коррекции",
+            "upscaler_model": "Модель апскейла",
+            "highres_tiling": "Тайлинг высокого разрешения",
+            "Video VAE used for the pixel re-encode anchor at the resolution transition.": "Видео VAE для пиксельного якоря с повторным кодированием при переходе разрешения.",
+            "All-zero target-resolution latent (e.g. Empty MiniMax H3 AV Latent), defines size and duration. Encoded/init latents and noise masks are not supported; supply keyframes through conditioning.": "Полностью нулевой Latent целевого разрешения (например, Empty MiniMax H3 AV Latent), определяющий размер и длительность выходных данных. Закодированные Latent, инициализирующие Latent и маски шума не поддерживаются; ключевые кадры передавайте через conditioning.",
+            "Standard Euler only; SelfLift reuses its transition-step prediction to keep the original NFE count.": "Поддерживается только стандартный сэмплер Euler; SelfLift повторно использует его прогноз на переходном шаге, сохраняя исходное число NFE.",
+            "Number of low-resolution denoiser evaluations. The paper uses 6 of 8 NFEs for its 8-step image model; H3 requires independent validation.": "Число вычислений denoiser в низком разрешении. В исходной статье для 8-шаговой модели изображения используется 6 из 8 NFE; для H3 значение требует отдельной проверки.",
+            "Spatial scale of the low-resolution prefix (paper: 0.5).": "Пространственный масштаб префикса низкого разрешения (рекомендация статьи: 0.5).",
+            "Fraction of highest-risk spatiotemporal locations corrected toward the pixel-VAE anchor. The H3 default 0 uses only the external latent upscaler and skips the VAE round trip. For SelfLift-zero with upscaler_model=none, start near 0.6.": "Доля наиболее рискованных пространственно-временных позиций, корректируемых к пиксельному якорю VAE. Значение H3 по умолчанию 0 использует только внешний апскейлер Latent и пропускает цикл VAE; для SelfLift-zero (upscaler_model=none) рекомендуется начать эксперименты примерно с 0.6.",
+            "Correction-strength floor. H3's widespread nearest-lift error can require 1.0; 0.5 is the paper's image-model setting.": "Нижняя граница силы коррекции. Распространённая в H3 ошибка nearest-lift может потребовать 1.0; значение по умолчанию для модели изображения из статьи — 0.5.",
+            "Correction-strength ceiling. Keep at 1.0 for the H3 SelfLift-zero diagnostic.": "Верхняя граница силы коррекции. Для диагностического сценария H3 SelfLift-zero сохраняйте 1.0.",
+            "External H3 latent upscaler (models/latent_upscale_models). The first detected H3 model is selected by default; 'none' uses nearest-neighbor lifting.": "Внешняя модель повышения разрешения H3 Latent (в models/latent_upscale_models); по умолчанию выбирается первая обнаруженная модель H3; 'none' использует интерполяцию по ближайшим соседям.",
+            "Experimental: select 1–8 spatial tiles from available memory at high-resolution preparation. Audio input and references remain complete; only the first tile's audio prediction is retained. Quality and speed may change.": "Экспериментально: автоматически выбирает 1–8 пространственных тайлов для предобработки высокого разрешения с учётом доступной видеопамяти. Аудиовход и референсные кадры сохраняются полностью; аудиопрогноз сохраняется только для первого тайла. Качество и скорость могут измениться."
+        },
+        "outputs": {
+            "LATENT": "Latent"
+        }
+    },
+    "SelfLiftImageSampler": {
+        "title": "Прогрессивный сэмплер SelfLift (изображения)",
+        "description": "Прогрессивный сэмплер SelfLift-zero для изображений с повышением разрешения: использует только повышение Latent по ближайшим соседям и необязательную коррекцию пиксельным VAE. Совместим с моделями изображений rectified-flow.",
+        "inputs": {
+            "model": "Модель",
+            "positive": "Позитивный промпт",
+            "negative": "Негативный промпт",
+            "vae": "VAE",
+            "latent_image": "Целевой пустой Latent",
+            "sampler": "Сэмплер",
+            "sigmas": "Уровни шума (Sigmas)"
+        },
+        "widgets": {
+            "seed": "Зерно",
+            "cfg": "CFG",
+            "transition_step": "Число шагов перехода разрешения",
+            "lowres_scale": "Масштаб низкого разрешения",
+            "rho": "Доля коррекции пиксельного якоря",
+            "w_min": "Нижняя граница силы коррекции",
+            "w_max": "Верхняя граница силы коррекции",
+            "latent_upsample": "Увеличение Latent",
+            "VAE used for the pixel re-encode anchor at the resolution transition.": "VAE для пиксельного якоря с повторным кодированием при переходе разрешения.",
+            "All-zero target-resolution latent (e.g. Empty Latent Image), defines the output size. Encoded/init latents and noise masks are not supported.": "Полностью нулевой Latent целевого разрешения (например, Empty Latent Image), определяющий размер выходного изображения. Закодированные Latent, инициализирующие Latent и маски шума не поддерживаются.",
+            "Standard Euler only; SelfLift reuses its transition-step prediction to keep the original NFE count.": "Поддерживается только стандартный сэмплер Euler; SelfLift повторно использует его прогноз на переходном шаге, сохраняя исходное число NFE.",
+            "Number of low-resolution denoiser evaluations. Paper: 3 of 4 for FLUX.2-Klein, 6 of 8 for Z-Image-Turbo.": "Число вычислений denoiser в низком разрешении. Рекомендация статьи: 3 из 4 для FLUX.2-Klein, 6 из 8 для Z-Image-Turbo.",
+            "Spatial scale of the low-resolution prefix (paper: 0.5).": "Пространственный масштаб префикса низкого разрешения (рекомендация статьи: 0.5).",
+            "Fraction of locations corrected toward the pixel-VAE anchor. Paper: 0.4 for FLUX.2-Klein, 0.3 for Z-Image-Turbo.": "Доля позиций, корректируемых к пиксельному якорю VAE. Рекомендация статьи: 0.4 для FLUX.2-Klein, 0.3 для Z-Image-Turbo.",
+            "Interpolation for the direct latent lift (paper: nearest).": "Метод интерполяции при прямом повышении Latent (рекомендация статьи: по ближайшим соседям)."
+        },
+        "outputs": {
+            "LATENT": "Latent"
+        }
+    }
+}
