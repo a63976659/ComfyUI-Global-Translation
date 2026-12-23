@@ -340,6 +340,12 @@ Drag a blueprint from **Nodes → Comfy Blueprints** in the sidebar, or open an 
 
 ## Changelog
 
+### 2026-12-23
+
+- Fixed the translation toggle being stretched by the top bar when the page is zoomed or the window is narrowed; it now keeps its size and stays centered.
+- Settings are now stored at `C:\Users\<username>\.comfyui\ComfyUI-Global-Translation\config.json`. Plugin updates no longer overwrite them, and legacy configs in the plugin folder are no longer read or migrated.
+- Config saves now use atomic replacement and a write lock, preventing partial files after failed writes and Windows concurrent-replacement conflicts.
+
 ### 2026-11-18
 
 - Added translation for exposed components in subgraphs embedded in official workflow templates and in user-created subgraphs, including nested subgraphs and newly exposed widgets. Added terms for Text to Image (MiniMax H3 Image) and its prompt enhancement controls.

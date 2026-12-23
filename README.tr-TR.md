@@ -339,6 +339,12 @@ Kenar çubuğunda **Düğümler → Comfy Şablonları** bölümünden bir plan�
 
 ## Değişiklik Günlüğü
 
+### 2026-12-23
+
+- Sayfa yakınlaştırıldığında veya pencere daraltıldığında çeviri anahtarının üst çubuk tarafından gerilmesi düzeltildi; artık boyutunu koruyor ve ortada kalıyor.
+- Ayarlar artık `C:\Users\<kullanıcı adı>\.comfyui\ComfyUI-Global-Translation\config.json` konumunda saklanıyor. Eklenti güncellemeleri ayarların üzerine yazmıyor ve eklenti klasöründeki eski yapılandırmalar okunmuyor veya taşınmıyor.
+- Kaydetme artık atomik değiştirme ve yazma kilidi kullanıyor; bu da yazma hatasından sonra eksik dosyaları ve Windows’ta eşzamanlı değiştirme çakışmalarını önlüyor.
+
 ### 2026-11-18
 
 - Resmî iş akışı şablonlarındaki ve kullanıcıların oluşturduğu alt grafiklerdeki dışa açılan bileşenler çevriliyor. İç içe alt grafikler ve yeni dışa açılan denetimler de kapsama dahil. «Metinden Görüntüye (MiniMax H3 Image)» ve ilgili istem geliştirme terimleri eklendi.

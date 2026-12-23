@@ -341,6 +341,12 @@ Na barra lateral esquerda, abra **Nós → Comfy Blueprints** e arraste um bluep
 
 ## Registro de alterações
 
+### 2026-12-23
+
+- Corrigido o problema que esticava o interruptor de tradução pela barra superior ao ampliar a página ou reduzir a janela; agora ele mantém o tamanho e fica centralizado.
+- As configurações agora ficam em `C:\Users\<nome de usuário>\.comfyui\ComfyUI-Global-Translation\config.json`. As atualizações do plugin não as sobrescrevem mais, e as configurações antigas da pasta do plugin não são mais lidas nem migradas.
+- O salvamento agora usa substituição atômica e um bloqueio de escrita, evitando arquivos incompletos após falhas e conflitos de substituição simultânea no Windows.
+
 ### 2026-11-18
 
 - Adicionada a tradução dos componentes expostos de subgrafos em modelos oficiais e em fluxos de trabalho próprios, incluindo subgrafos aninhados e controles recém-expostos. O dicionário em chinês simplificado inclui o título de «Texto para imagem (MiniMax H3 Image)» e os termos de aprimoramento de prompt.

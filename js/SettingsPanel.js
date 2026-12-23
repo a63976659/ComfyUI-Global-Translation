@@ -472,7 +472,7 @@ function injectToggleStyles() {
     }
     .tl-toggle-pill {
       position: relative;
-      display: inline-flex; align-items: stretch; margin: 2px;
+      display: inline-flex; align-items: stretch; align-self: center; flex: 0 0 auto; margin: 2px;
       background: var(--comfy-input-bg, #1e1e1e);
       border: 1px solid var(--border-color, #45484c);
       border-radius: 999px; padding: 3px;

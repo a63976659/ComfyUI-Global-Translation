@@ -341,6 +341,12 @@ Ziehen Sie einen Blueprint aus „Knoten“ → „Comfy Blueprints“ auf die A
 
 ## Änderungsverlauf
 
+### 2026-12-23
+
+- Behoben, dass die Übersetzungs-Schaltfläche bei Seitenzoom oder schmalerem Fenster von der oberen Leiste in die Höhe gezogen wurde. Sie behält jetzt ihre Größe und bleibt zentriert.
+- Einstellungen werden jetzt fest unter `C:\Users\<Benutzername>\.comfyui\ComfyUI-Global-Translation\config.json` gespeichert. Plugin-Updates überschreiben sie nicht mehr, und alte Konfigurationen im Plugin-Ordner werden weder gelesen noch migriert.
+- Das Speichern verwendet jetzt atomaren Ersatz und eine Schreibsperre. So werden unvollständige Dateien nach Schreibfehlern und Konflikte beim gleichzeitigen Ersetzen unter Windows vermieden.
+
 ### 2026-11-18
 
 - Sichtbare Elemente in Subgraphen offizieller Workflow-Vorlagen und in eigenen Subgraphen werden übersetzt, einschließlich verschachtelter Subgraphen und neu nach außen geführter Widgets. Begriffe für „Text to Image (MiniMax H3 Image)“ und die zugehörige Prompt-Verbesserung wurden ergänzt.

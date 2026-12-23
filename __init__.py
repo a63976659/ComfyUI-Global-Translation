@@ -13,6 +13,7 @@ import sys
 import shutil
 import stat
 import atexit
+import tempfile
 import server
 import folder_paths
 from aiohttp import web
@@ -43,6 +44,7 @@ TRANSLATION_CACHE_SIZE = 8
 translation_cache = OrderedDict()
 translation_work = {}
 blueprint_catalog_lock = Lock()
+config_lock = Lock()
 
 
 def read_json(path: Path, *, object_only=False, read_errors=None, **kwargs):
@@ -66,8 +68,27 @@ def disabled_plugin_names(value):
     return [name for name in value if isinstance(name, str)] if isinstance(value, list) else []
 
 
+def user_config_path():
+    return Path.home().joinpath(".comfyui", ADDON_NAME, "config.json")
+
+
+def write_config(config_data):
+    with config_lock:
+        config_path = user_config_path()
+        config_path.parent.mkdir(parents=True, exist_ok=True)
+        temp_path = None
+        try:
+            with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=config_path.parent, prefix=config_path.name + ".", suffix=".tmp", delete=False) as f:
+                temp_path = Path(f.name)
+                json.dump(config_data, f, indent=2, ensure_ascii=False)
+            os.replace(temp_path, config_path)
+        finally:
+            if temp_path is not None:
+                temp_path.unlink(missing_ok=True)
+
+
 def load_config():
-    config_path = CUR_PATH.joinpath("config.json")
+    config_path = user_config_path()
     default_config = {"translation_enabled": True, "locale": "zh-CN", "button_style": "gradient", "disabled_plugins": [], "translate_options": True}
     if config_path.exists():
         config_data = read_json(config_path, object_only=True)
@@ -542,10 +563,7 @@ async def set_config(request: web.Request):
             "disabled_plugins": disabled_plugins,
             "translate_options": translate_options
         }
-        config_path = CUR_PATH.joinpath("config.json")
-
-        with open(config_path, 'w', encoding='utf-8') as f:
-            json.dump(config_data, f, indent=2, ensure_ascii=False)
+        write_config(config_data)
 
         global GLOBAL_CONFIG
         GLOBAL_CONFIG = config_data
