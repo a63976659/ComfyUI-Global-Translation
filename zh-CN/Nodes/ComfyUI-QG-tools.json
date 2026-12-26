@@ -1946,7 +1946,7 @@
     "ui": {}
   },
   "QG_TiledUpscale": {
-    "title": "切块超分",
+    "title": "切块(像素)",
     "description": "按目标兆像素把大图切成模型能逐块重绘的 tiles，下游采样器每块跑一次。附送原图普通放大的对照图与拼回所需的缝合器。",
     "inputs": {
       "image": "图像",
@@ -1969,7 +1969,7 @@
     "ui": {}
   },
   "QG_TiledUpscaleStitch": {
-    "title": "切块超分拼回",
+    "title": "切块拼回",
     "description": "把采样器重绘的切块拼回成品图：重叠区渐变融合，按 LAB 把每块颜色拉回原图对应区域。",
     "inputs": {
       "tiles": "重绘块",
@@ -1979,7 +1979,8 @@
       "color_match": "颜色匹配方式"
     },
     "outputs": {
-      "image": "成品图"
+      "image": "成品图",
+      "diagnostics": "诊断信息"
     },
     "ui": {}
   },
@@ -2736,36 +2737,84 @@
     "inputs": {
       "background": "背景图",
       "bboxes": "参考框",
-      "width": "画布宽",
-      "height": "画布高",
-      "layout": "布局数据",
-      "model": "目标模型",
-      "prompt": "总提示词",
-      "character_boxes": "角色框",
-      "background_desc": "背景描述",
-      "aesthetics": "美学",
-      "lighting": "光照",
-      "medium": "媒介"
+      "width": "宽度",
+      "height": "高度",
+      "layout": "布局数据"
     },
     "widgets": {
       "width": "画布宽",
       "height": "画布高",
-      "layout": "布局数据",
-      "model": "目标模型",
-      "prompt": "总提示词",
-      "character_boxes": "角色框",
-      "background_desc": "背景描述",
-      "aesthetics": "美学",
-      "lighting": "光照",
-      "medium": "媒介"
+      "layout": "布局数据"
     },
     "outputs": {
       "preview": "预览图",
       "bboxes": "像素框",
       "mask": "遮罩",
-      "h3_prompt": "主提示词"
+      "elements": "元素"
     },
-    "description": "在画板或背景图上拖拽画框，并给每个框写说明或图上文字。一次输出四项：预览图、像素框、遮罩、主提示词。四种目标模型格式内置（MiniMax H3 / FLUX3 / MOSS / Ideogram 4.6），整体描述自动从框描述合成；经典前端与 Nodes 2.0 均可使用。",
+    "description": "在画板或背景图上拖拽画框，并给每个框写说明或图上文字。左侧有背景图、参考框、宽度、高度四个输入口；一次输出四项：预览图、像素框、遮罩、元素（0-1000 网格，可直接接官方 FLUX 3 图像布局提示词）；参考框输入也兼容 0-1000 网格元素。经典前端与 Nodes 2.0 均可使用。",
+    "ui": {}
+  },
+  "QG_TiledSquareUpscale": {
+    "title": "切块(分辨率)",
+    "description": "把图切成统一边长的正方形 tiles（默认 2048×2048），成图等比、块形恒定；输出 切块/缝合器/对照图/宽度/高度/报告，可直接接切块拼回。",
+    "inputs": {
+      "image": "图像",
+      "megapixels": "目标兆像素",
+      "upscale_model": "超分模型",
+      "tile_size": "方块边长",
+      "overlap": "重叠像素",
+      "multiple": "整除数",
+      "max_growth": "重绘上限"
+    },
+    "outputs": {
+      "tiles": "切块",
+      "stitcher": "缝合器",
+      "before": "对照图",
+      "width": "宽度",
+      "height": "高度",
+      "report": "报告"
+    },
+    "ui": {}
+  },
+  "QG_TileMerge": {
+    "title": "切块拼回(高级)",
+    "description": "把 QG 切块的重绘块拼回成品图，开放融合/校色/配准/接缝/边缘修复等高级参数并输出接缝分数；缝合器必填。",
+    "inputs": {
+      "tiles": "重绘块",
+      "stitcher": "缝合器",
+      "blend_mode": "融合方式",
+      "color_fit": "校色方式",
+      "color_strength": "校色强度",
+      "blend_strength": "融合强度",
+      "final_wavelet": "整图颜色对齐",
+      "align_mode": "配准方式",
+      "max_align_shift": "最大配准位移",
+      "seam_mode": "接缝方式",
+      "blend_band": "接缝渐变带宽",
+      "edge_fix": "边缘暗带修复"
+    },
+    "outputs": {
+      "image": "成品图",
+      "diagnostics": "诊断信息",
+      "seam_score": "接缝分数"
+    },
+    "ui": {}
+  },
+  "QG_TileSeamMetrics": {
+    "title": "接缝评估",
+    "description": "无参考接缝质量评估：输出接缝指数（越低越好）与报告；可选接缝合器用真实网格、接参考图给 PSNR / MAE。",
+    "inputs": {
+      "image": "图像",
+      "reference": "参考图",
+      "tile_size": "单块边长",
+      "overlap": "重叠像素",
+      "stitcher": "缝合器"
+    },
+    "outputs": {
+      "score": "接缝分数",
+      "report": "评估报告"
+    },
     "ui": {}
   }
 }
