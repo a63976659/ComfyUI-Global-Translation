@@ -282,7 +282,9 @@
         "widgets": {
             "start_frame": "起始帧",
             "frame_count": "帧数",
-            "start_from": "起始位置"
+            "start_from": "起始位置",
+            "Start frame index. beginning: 0=first frame; end: -1=last frame": "起始帧索引。beginning 模式下 0 为第一帧；end 模式下 -1 为最后一帧。",
+            "Number of frames to extract": "要提取的帧数。"
         },
         "outputs": {},
         "description": "类别: 图像/批处理"
@@ -560,7 +562,8 @@
         "title": "绘画 视频合并",
         "inputs": {
             "images": "图像序列",
-            "audio": "音频"
+            "audio": "音频",
+            "save_workflow_info": "保存工作流信息"
         },
         "widgets": {
             "frame_rate": "帧率",
@@ -568,7 +571,9 @@
             "filename_prefix": "文件名前缀"
         },
         "outputs": {
-            "filename": "文件名"
+            "filename": "文件名",
+            "frame_count": "帧数",
+            "frame_rate": "帧率"
         },
         "description": "类别: 绘画 /视频"
     },
@@ -632,11 +637,547 @@
         "widgets": {
             "reserved": "预留",
             "mode": "模式",
-            "clean_gpu_before": "执行前清理GPU"
+            "clean_gpu_before": "执行前清理GPU",
+            "auto_max": "自动上限",
+            "seed": "随机种子"
         },
         "outputs": {
-            "output": "输出"
+            "output": "输出",
+            "reserved_gb": "预留显存(GB)"
         },
         "description": "类别: 显存"
+    },
+    "PainterVideoCombine2": {
+        "title": "绘画 视频合并 2",
+        "inputs": {
+            "images": "图像序列",
+            "audio": "音频"
+        },
+        "widgets": {
+            "frame_rate": "帧率",
+            "format": "格式",
+            "filename_prefix": "文件名前缀",
+            "save_workflow_info": "保存工作流信息"
+        },
+        "outputs": {
+            "frame_count": "帧数",
+            "frame_rate": "帧率"
+        },
+        "description": "类别: 绘画 /视频"
+    },
+    "PainterVideoCombine3": {
+        "title": "绘画 视频合并 3",
+        "inputs": {
+            "images": "图像序列",
+            "audio": "音频"
+        },
+        "widgets": {
+            "frame_rate": "帧率",
+            "format": "格式",
+            "filename_prefix": "文件名前缀",
+            "save_workflow_info": "保存工作流信息"
+        },
+        "outputs": {
+            "frame_count": "帧数",
+            "frame_rate": "帧率"
+        },
+        "description": "类别: 绘画 /视频"
+    },
+    "PainterFrameExtractor": {
+        "title": "绘画 帧提取器",
+        "inputs": {
+            "image": "图像"
+        },
+        "widgets": {
+            "image1_idx": "图像1序号",
+            "image2_idx": "图像2序号"
+        },
+        "outputs": {
+            "start_image": "起始图像",
+            "end_image": "结束图像",
+            "image1": "图像1",
+            "image2": "图像2",
+            "image1_idx": "图像1序号",
+            "image2_idx": "图像2序号"
+        },
+        "description": "类别: 图像/批处理"
+    },
+    "PainterLTX2Vomni": {
+        "title": "绘画 LTX2V 全模态",
+        "inputs": {
+            "positive": "正向提示词",
+            "negative": "负向提示词",
+            "video_vae": "视频VAE",
+            "audio_vae": "音频VAE",
+            "start_image": "起始图像",
+            "end_image": "结束图像",
+            "source_video": "源视频",
+            "reference_image1": "参考图像1",
+            "reference_image2": "参考图像2"
+        },
+        "widgets": {
+            "width": "宽度",
+            "height": "高度",
+            "length": "长度",
+            "frame_rate": "帧率",
+            "strength": "强度",
+            "reference1_frame_idx": "参考1帧序号",
+            "reference2_frame_idx": "参考2帧序号"
+        },
+        "outputs": {
+            "positive": "正向提示词",
+            "negative": "负向提示词",
+            "video_latent": "视频Latent",
+            "audio_latent": "音频Latent"
+        },
+        "description": "类别: 模型/条件/ltxv"
+    },
+    "PainterV2AV": {
+        "title": "绘画 视频转音视频",
+        "inputs": {
+            "video_vae": "视频VAE",
+            "audio_vae": "音频VAE",
+            "image": "图像",
+            "video": "视频"
+        },
+        "widgets": {
+            "width": "宽度",
+            "height": "高度",
+            "frames_number": "帧数",
+            "frame_rate": "帧率",
+            "strength": "强度",
+            "batch_size": "批处理大小"
+        },
+        "outputs": {
+            "audio_latent": "音频Latent",
+            "video_latent": "视频Latent"
+        },
+        "description": "类别: 绘画/LTXV"
+    },
+    "PainterImageConcat": {
+        "title": "绘画 图像拼接",
+        "inputs": {
+            "images": "图像序列"
+        },
+        "widgets": {
+            "direction": "拼接方向",
+            "max_long_edge": "最长边限制",
+            "If > 0, scale down the final concatenated result so that its longest edge does not exceed this value. Aspect ratio is preserved. 0 means no constraint.": "大于 0 时缩小最终拼接结果，使其最长边不超过该值，并保持宽高比。0 表示不限制。"
+        },
+        "outputs": {
+            "image": "图像"
+        },
+        "description": "沿指定方向拼接多张图像或图像序列。所有输入等比缩放到与 image_0 一致；较短的序列用最后一帧冻结补齐到最长序列。最终输出可用最长边约束。"
+    },
+    "PainterResizeImages": {
+        "title": "绘画 图像缩放",
+        "inputs": {
+            "images": "图像序列"
+        },
+        "widgets": {
+            "long_edge": "长边"
+        },
+        "outputs": {
+            "image": "图像",
+            "width": "宽度",
+            "height": "高度"
+        },
+        "description": "类别: 绘画/工具"
+    },
+    "PainterSizeSettings": {
+        "title": "绘画 H3 尺寸设置",
+        "widgets": {
+            "aspect_ratio": "宽高比",
+            "resolution": "分辨率",
+            "duration": "时长（秒）"
+        },
+        "outputs": {
+            "width": "宽度",
+            "height": "高度",
+            "num_frames": "帧数"
+        },
+        "description": "MiniMax H3 的尺寸设置。宽高比决定分辨率列表（横屏或竖屏），时长以秒为单位并换算成对齐 24 fps 的帧数（17k+5）。输出宽度、高度与帧数。"
+    },
+    "PainterQwenImageEdit": {
+        "title": "绘画 Qwen 图像编辑",
+        "inputs": {
+            "clip": "CLIP模型",
+            "vae": "VAE模型",
+            "image0_mask": "图像0遮罩",
+            "images": "参考图像"
+        },
+        "widgets": {
+            "prompt": "提示词",
+            "batch_size": "批处理大小",
+            "width": "宽度",
+            "height": "高度",
+            "Mask applied to the first input image (image_0)": "应用在第一张输入图像（image_0）上的遮罩"
+        },
+        "outputs": {
+            "positive": "正向提示词",
+            "negative": "负向提示词",
+            "latent": "Latent"
+        },
+        "description": "使用最新 Comfy API 的动态图像输入，实现像素级精确的 Qwen 图像编辑。"
+    },
+    "PainterQwenImage21": {
+        "title": "绘画 Qwen 图像 2.1",
+        "inputs": {
+            "clip": "CLIP模型",
+            "vae": "VAE模型",
+            "images": "参考图像"
+        },
+        "widgets": {
+            "prompt": "提示词",
+            "width": "宽度",
+            "height": "高度",
+            "batch_size": "批处理大小"
+        },
+        "outputs": {
+            "positive": "正向提示词",
+            "negative": "负向提示词",
+            "latent": "Latent"
+        },
+        "description": "Qwen Image 2.1 编辑条件节点：输出 positive / negative / latent。参考图同时供文本编码器的视觉塔与 VAE 使用，负向条件由正向条件零化得到，无需输入负向提示词。输出尺寸由 width / height 精确控制（32 倍数对齐）。"
+    },
+    "PainterTextOverlay": {
+        "title": "绘画 文字叠加",
+        "inputs": {
+            "image": "图像"
+        },
+        "widgets": {
+            "text": "文字",
+            "x_margin": "水平边距",
+            "y_margin": "垂直边距",
+            "font_size": "字号",
+            "font_color": "字体颜色"
+        },
+        "outputs": {
+            "image": "图像"
+        },
+        "description": "类别: 绘画"
+    },
+    "PainterMiniMaxRefToVideo": {
+        "title": "绘画 MiniMax 参考转视频",
+        "inputs": {
+            "clip": "CLIP模型",
+            "vae": "VAE模型",
+            "audio_vae": "音频VAE",
+            "ref_images": "参考图像",
+            "ref_videos": "参考视频",
+            "ref_video_audios": "参考视频音频",
+            "ref_audios": "参考音频"
+        },
+        "widgets": {
+            "prompt": "提示词",
+            "width": "宽度",
+            "height": "高度",
+            "length": "长度",
+            "ref_max_size": "参考最长边",
+            "Frame count at 24 fps, (124 = ~5s, trained range is ~124-362)": "24 fps 下的帧数（124 约等于 5 秒，训练范围约 124–362）",
+            "Reference max long edge. Reference images and videos are scaled down (never up) so the longest side fits this value, then snapped to 32px.": "参考素材的最长边。参考图与参考视频只缩小不放大，使最长边不超过该值，再对齐到 32 的倍数。"
+        },
+        "outputs": {
+            "positive": "正向提示词",
+            "LATENT": "Latent",
+            "width": "宽度",
+            "height": "高度",
+            "length": "长度",
+            "prompt": "提示词"
+        },
+        "description": "MiniMax H3 的参考条件。写提示词时用 <Picture i> / <Video k> / <Audio j> 标签引用素材。"
+    },
+    "PainterMiniMaxRefToVideo2": {
+        "title": "绘画 MiniMax 参考转视频 2",
+        "inputs": {
+            "clip": "CLIP模型",
+            "vae": "VAE模型",
+            "audio_vae": "音频VAE",
+            "ref_images": "参考图像",
+            "ref_videos": "参考视频",
+            "ref_video_audios": "参考视频音频",
+            "ref_audios": "参考音频",
+            "ref_image_files": "参考图文件"
+        },
+        "widgets": {
+            "prompt": "提示词",
+            "width": "宽度",
+            "height": "高度",
+            "length": "长度",
+            "ref_max_size": "参考最长边",
+            "Frame count at 24 fps, (124 = ~5s, trained range is ~124-362)": "24 fps 下的帧数（124 约等于 5 秒，训练范围约 124–362）",
+            "Reference max long edge. Reference images and videos are scaled down (never up) so the longest side fits this value, then snapped to 32px.": "参考素材的最长边。参考图与参考视频只缩小不放大，使最长边不超过该值，再对齐到 32 的倍数。",
+            "Internal: JSON array of uploaded reference image file info (managed by frontend upload area)": "内部使用：已上传参考图文件信息的 JSON 数组（由前端上传区管理）"
+        },
+        "outputs": {
+            "positive": "正向提示词",
+            "LATENT": "Latent",
+            "width": "宽度",
+            "height": "高度",
+            "length": "长度",
+            "prompt": "提示词"
+        },
+        "description": "MiniMax H3 的参考条件（v2：内置图片上传）。写提示词时用 <Picture i> / <Video k> / <Audio j> 标签引用素材。"
+    },
+    "PainterMiniMaxRefToVideo3": {
+        "title": "绘画 MiniMax 参考转视频 3",
+        "inputs": {
+            "clip": "CLIP模型",
+            "vae": "VAE模型",
+            "audio_vae": "音频VAE",
+            "ref_images": "参考图像",
+            "ref_videos": "参考视频",
+            "ref_video_audios": "参考视频音频",
+            "ref_audios": "参考音频",
+            "ref_image_files": "参考图文件",
+            "enable_prompt_optimize": "启用提示词优化",
+            "opt_model": "优化模型",
+            "opt_api_url": "优化接口地址",
+            "opt_max_length": "优化最大长度",
+            "opt_template": "优化模板"
+        },
+        "widgets": {
+            "prompt": "提示词",
+            "width": "宽度",
+            "height": "高度",
+            "length": "长度",
+            "ref_max_size": "参考最长边",
+            "Frame count at 24 fps, (124 = ~5s, trained range is ~124-362)": "24 fps 下的帧数（124 约等于 5 秒，训练范围约 124–362）",
+            "Reference max long edge. Reference images and videos are scaled down (never up) so the longest side fits this value, then snapped to 32px.": "参考素材的最长边。参考图与参考视频只缩小不放大，使最长边不超过该值，再对齐到 32 的倍数。",
+            "Internal: JSON array of uploaded reference image file info (managed by frontend upload area)": "内部使用：已上传参考图文件信息的 JSON 数组（由前端上传区管理）"
+        },
+        "outputs": {
+            "positive": "正向提示词",
+            "LATENT": "Latent",
+            "width": "宽度",
+            "height": "高度",
+            "length": "长度",
+            "prompt": "提示词"
+        },
+        "description": "MiniMax H3 的参考条件（v3：内置图片上传 + 按钮式提示词优化）。写提示词时用 <Picture i> / <Video k> / <Audio j> 标签引用素材。"
+    },
+    "PainterMiniMaxRefToVideo6": {
+        "title": "绘画 MiniMax 参考转视频 6",
+        "inputs": {
+            "clip": "CLIP模型",
+            "vae": "VAE模型",
+            "audio_vae": "音频VAE",
+            "ref_images": "参考图像",
+            "ref_videos": "参考视频",
+            "ref_video_audios": "参考视频音频",
+            "ref_audios": "参考音频",
+            "ref_image_files": "参考图文件",
+            "enable_prompt_optimize": "启用提示词优化",
+            "opt_model": "优化模型",
+            "opt_api_url": "优化接口地址",
+            "opt_max_length": "优化最大长度",
+            "opt_template": "优化模板"
+        },
+        "widgets": {
+            "prompt": "提示词",
+            "width": "宽度",
+            "height": "高度",
+            "length": "长度",
+            "ref_max_size": "参考最长边",
+            "Frame count at 24 fps, (124 = ~5s, trained range is ~124-362)": "24 fps 下的帧数（124 约等于 5 秒，训练范围约 124–362）",
+            "Reference max long edge. Reference images and videos are scaled down (never up) so the longest side fits this value, then snapped to 32px.": "参考素材的最长边。参考图与参考视频只缩小不放大，使最长边不超过该值，再对齐到 32 的倍数。",
+            "Internal: JSON array of uploaded reference image file info (managed by frontend upload area)": "内部使用：已上传参考图文件信息的 JSON 数组（由前端上传区管理）"
+        },
+        "outputs": {
+            "positive": "正向提示词",
+            "LATENT": "Latent",
+            "prompt": "提示词"
+        },
+        "description": "MiniMax H3 的参考条件（v6：内置图片上传，支持拖拽添加与拖动排序，所见即所得快捷标签，不输出宽度/高度/帧数）。写提示词时用 <Picture i> / <Video k> / <Audio j> 标签引用素材。"
+    },
+    "PainterMinimaxH3LatentUpscaler": {
+        "title": "绘画 H3 Latent 放大（3D）",
+        "inputs": {
+            "latent": "Latent"
+        },
+        "widgets": {
+            "model_name": "放大模型",
+            "width": "宽度",
+            "height": "高度",
+            "device": "设备",
+            "precision": "精度"
+        },
+        "outputs": {
+            "LATENT": "Latent"
+        },
+        "description": "Minimax H3 Latent 放大（3D）。输入目标视频分辨率（width/height，步长 16，自动对齐到 16 的倍数），自动计算放大倍数并放大 video latent。"
+    },
+    "PainterAudioUpload": {
+        "title": "绘画 音频上传",
+        "widgets": {
+            "audio_filename": "音频文件",
+            "trim_start": "起始裁剪（秒）",
+            "trim_end": "结束裁剪（秒）"
+        },
+        "outputs": {
+            "audio": "音频"
+        },
+        "description": "类别: 音频/输入"
+    },
+    "PainterAudioMask": {
+        "title": "绘画 音频遮罩",
+        "widgets": {
+            "mask_points": "遮罩点",
+            "duration": "时长（秒）"
+        },
+        "outputs": {
+            "mask": "遮罩"
+        },
+        "description": "类别: 音频/遮罩"
+    },
+    "PainterSigmasGraph": {
+        "title": "绘画 Sigma 曲线",
+        "widgets": {
+            "steps": "总步数",
+            "start_step": "起始步数",
+            "graph_data": "曲线数据"
+        },
+        "outputs": {
+            "sigmas": "Sigmas 序列"
+        },
+        "description": "类别: 绘画/Sigmas"
+    },
+    "PainterMiniMaxFL2VA": {
+        "title": "绘画 MiniMax 首尾帧转音视频",
+        "inputs": {
+            "clip": "CLIP模型",
+            "vae": "VAE模型",
+            "audio_vae": "音频VAE",
+            "first_frame": "首帧",
+            "last_frame": "尾帧",
+            "ref_audios": "参考音频"
+        },
+        "widgets": {
+            "prompt": "提示词",
+            "width": "宽度",
+            "height": "高度",
+            "length": "长度",
+            "First frame hard anchor (<Picture 1>)": "首帧硬锚定（<Picture 1>）",
+            "Last frame hard anchor (<Picture 2>; becomes <Picture 1> when no first frame)": "尾帧硬锚定（<Picture 2>；没有首帧时它会变成 <Picture 1>）"
+        },
+        "outputs": {
+            "positive": "正向提示词",
+            "LATENT": "Latent"
+        },
+        "description": "首尾帧硬锚定（fl2va）+ 参考音频音色。人声跟随 <Audio 1> 的音色，台词写在提示词里。"
+    },
+    "PainterMiniMaxFL2VA2": {
+        "title": "绘画 MiniMax 首尾帧转音视频 2",
+        "inputs": {
+            "clip": "CLIP模型",
+            "vae": "VAE模型",
+            "audio_vae": "音频VAE",
+            "first_frame": "首帧",
+            "last_frame": "尾帧",
+            "ref_audios": "参考音频"
+        },
+        "widgets": {
+            "prompt": "提示词",
+            "width": "宽度",
+            "height": "高度",
+            "length": "长度",
+            "First frame hard anchor (<Picture 1>)": "首帧硬锚定（<Picture 1>）",
+            "Last frame hard anchor (<Picture 2>; becomes <Picture 1> when no first frame)": "尾帧硬锚定（<Picture 2>；没有首帧时它会变成 <Picture 1>）",
+            "upscale_width": "放大宽度",
+            "upscale_height": "放大高度",
+            "Canvas width of the upscale_positive conditioning (snapped to 32). Feed the same value to PainterMinimaxH3LatentUpscaler for the refine pass.": "放大正向条件的画布宽度（对齐到 32）。精修阶段把同一个值传给 PainterMinimaxH3LatentUpscaler。",
+            "Canvas height of the upscale_positive conditioning (snapped to 32). Feed the same value to PainterMinimaxH3LatentUpscaler for the refine pass.": "放大正向条件的画布高度（对齐到 32）。精修阶段把同一个值传给 PainterMinimaxH3LatentUpscaler。"
+        },
+        "outputs": {
+            "positive": "正向提示词",
+            "LATENT": "Latent",
+            "upscale_positive": "放大正向提示词",
+            "upscale_width": "放大宽度",
+            "upscale_height": "放大高度"
+        },
+        "description": "首尾帧硬锚定（fl2va）+ 参考音频音色，并额外生成一份用于放大画布的正向条件。输出 positive（width × height）、upscale_positive（upscale_width × upscale_height）与音视频 Latent。人声跟随 <Audio 1> 的音色，台词写在提示词里。"
+    },
+    "PainterMiniMaxFL2VA3": {
+        "title": "绘画 MiniMax 首尾帧转音视频 3",
+        "inputs": {
+            "clip": "CLIP模型",
+            "vae": "VAE模型",
+            "audio_vae": "音频VAE",
+            "first_frame": "首帧",
+            "last_frame": "尾帧",
+            "ref_audios": "参考音频"
+        },
+        "widgets": {
+            "prompt": "提示词",
+            "width": "宽度",
+            "height": "高度",
+            "length": "长度",
+            "First frame hard anchor (<Picture 1>)": "首帧硬锚定（<Picture 1>）",
+            "Last frame hard anchor (<Picture 2>; becomes <Picture 1> when no first frame)": "尾帧硬锚定（<Picture 2>；没有首帧时它会变成 <Picture 1>）"
+        },
+        "outputs": {
+            "positive": "正向提示词",
+            "LATENT": "Latent",
+            "prompt": "提示词",
+            "width": "宽度",
+            "height": "高度"
+        },
+        "description": "首尾帧硬锚定（fl2va）+ 参考音频音色。与 Painter MiniMax FL2VA 相同，但 prompt / width / height 也作为额外端口输出，可直接连到下游节点。人声跟随 <Audio 1> 的音色，台词写在提示词里。"
+    },
+    "PainterLoadVideo": {
+        "title": "绘画 加载视频",
+        "widgets": {
+            "video": "视频文件",
+            "force_rate": "强制帧率",
+            "custom_width": "自定义宽度",
+            "custom_height": "自定义高度",
+            "frame_load_cap": "帧数上限",
+            "start_frame": "起始帧",
+            "format": "输出格式"
+        },
+        "outputs": {
+            "IMAGE": "图像",
+            "audio": "音频",
+            "video_info": "视频信息"
+        },
+        "description": "类别: 绘画"
+    },
+    "PainterSeed": {
+        "title": "绘画 随机种子",
+        "widgets": {
+            "seed": "随机种子"
+        },
+        "outputs": {
+            "seed": "随机种子"
+        },
+        "description": "把单个随机种子值传给所有连接到它的采样器。"
+    },
+    "H3SageAttention": {
+        "title": "绘画 H3 SageAttention（显存优化）",
+        "inputs": {
+            "model": "模型"
+        },
+        "widgets": {
+            "head_chunks": "头部分组数",
+            "Split the attention call into this many head groups. Heads are independent so the result is unchanged; the kernel's internal transients shrink by the chunk count. Measured on a 56-head/128-dim block at 32k tokens: 1 = no saving (slightly more than stock), 4 = ~7% below stock. 1 is the fastest, higher values trade speed for VRAM.": "把注意力调用拆成这么多头分组。各头相互独立，结果不变；内核内部的临时量按分组数缩小。在 56 头 / 128 维、32k token 的块上实测：1 为不节省（略高于原版），4 约为原版的 93%。1 最快，数值越大越用速度换显存。"
+        },
+        "outputs": {
+            "model": "模型"
+        },
+        "description": "实验性功能！在内核层用 int8-QK / fp8-V 的 SageAttention 替换所有 MiniMax H3 自注意力，内核运行前即释放浮点 q/k/v。可降低显存峰值并覆盖注意力模式。需要与本 GPU 匹配的、带 CUDA 内核的较新 sageattention 构建。"
+    },
+    "PainterMelBandRoFormer": {
+        "title": "绘画 Mel-Band RoFormer 人声分离",
+        "inputs": {
+            "audio": "音频"
+        },
+        "widgets": {
+            "model_name": "分离模型"
+        },
+        "outputs": {
+            "vocals": "人声",
+            "instruments": "伴奏"
+        },
+        "description": "Mel-Band RoFormer 人声分离：输入音频，输出 vocals（人声）与 instruments（伴奏）。模型放在 models/diffusion_models，首次加载后按文件名缓存。"
     }
 }

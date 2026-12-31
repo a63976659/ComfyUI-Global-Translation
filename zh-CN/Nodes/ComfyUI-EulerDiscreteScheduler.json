@@ -15,7 +15,8 @@
             "width": "宽度",
             "height": "高度",
             "filename": "文件名"
-        }
+        },
+        "description": "从图像 PNG 元数据中提取生成参数（正向提示词、宽高、文件名）。"
     },
     "PatchFlashAttention": {
         "title": "闪现注意力 补丁2",
@@ -40,13 +41,15 @@
         "outputs": {
             "model": "模型",
             "string": "字符串"
-        }
+        },
+        "description": "为模型打补丁以使用 Flash Attention 2 优化注意力计算。需要安装 flash_attn 库且 GPU 兼容。"
     },
     "NunchakuQwenPatches": {
         "title": "双节棍 Qwen千问补丁",
         "inputs": {
             "model": "模型",
-            "image": "图像"
+            "image": "图像",
+            "mode": "模式"
         },
         "widgets": {
             "mode": "模式"
@@ -54,11 +57,31 @@
         "outputs": {
             "model": "模型",
             "image": "图像"
-        }
+        },
+        "description": "为 Nunchaku 量化的 Qwen 图像模型应用补丁。"
     },
     "FlowMatchEulerDiscreteScheduler (Custom)": {
         "title": "FlowMatch Euler离散调度器（自定义）",
-        "inputs": {},
+        "inputs": {
+            "steps": "步数",
+            "start_at_step": "起始步",
+            "end_at_step": "结束步",
+            "base_image_seq_len": "基准序列长度",
+            "base_shift": "基准偏移",
+            "invert_sigmas": "反转 Sigma",
+            "max_image_seq_len": "最大序列长度",
+            "max_shift": "最大偏移",
+            "num_train_timesteps": "训练时间步数",
+            "shift": "调度偏移",
+            "shift_terminal": "偏移终值",
+            "stochastic_sampling": "随机采样",
+            "time_shift_type": "偏移方法",
+            "use_beta_sigmas": "使用 Beta Sigma",
+            "use_dynamic_shifting": "动态偏移",
+            "use_exponential_sigmas": "指数 Sigma",
+            "use_karras_sigmas": "使用 Karras Sigma",
+            "device": "计算设备"
+        },
         "widgets": {
             "steps": "步数",
             "start_at_step": "起始步",
@@ -77,11 +100,31 @@
             "use_dynamic_shifting": "使用动态偏移",
             "use_exponential_sigmas": "使用指数噪声级别",
             "use_karras_sigmas": "使用Karras 噪声级别",
-            "device": "设备"
+            "device": "设备",
+            "Total number of diffusion steps to generate the full sigma schedule.": "生成完整 Sigma 序列的总扩散步数。",
+            "The starting step (index) of the sigma schedule to use. Set to 0 to start at the beginning (first step).": "Sigma 序列的起始步（索引）。设为 0 表示从第一步开始。",
+            "The ending step (index) of the sigma schedule to use. Set higher than 'steps' to use all steps.": "Sigma 序列的结束步（索引）。设为大于 steps 的值表示使用全部步数。",
+            "Base sequence length for dynamic shifting. Should match model's training resolution (e.g., 256 for 512x512 images).": "动态偏移的基准序列长度。应与模型训练分辨率一致（如 512x512 图像用 256）。",
+            "Stabilizes generation. Higher values = more consistent/predictable outputs. Z-Image-Turbo uses default 0.5.": "稳定生成。数值越高输出越一致、越可预测。Z-Image-Turbo 默认 0.5。",
+            "Reverses the sigma schedule. Keep disabled unless experimenting with advanced techniques.": "反转 Sigma 序列。除非尝试高级技巧，否则保持禁用。",
+            "Maximum sequence length for dynamic shifting. Affects how the scheduler adapts to large images.": "动态偏移的最大序列长度。影响调度器适配大图的方式。",
+            "Maximum variation allowed. Higher = more exaggerated/stylized results. Z-Image-Turbo uses default 1.15.": "允许的最大变化。数值越高结果越夸张、越风格化。Z-Image-Turbo 默认 1.15。",
+            "Timesteps the model was trained with. Should match your model's config (typically 1000).": "模型训练时使用的时间步数。应与模型配置一致（通常为 1000）。",
+            "Global timestep schedule shift. Z-Image-Turbo uses 3.0 for optimal performance with the Turbo model.": "全局时间步调度偏移。Z-Image-Turbo 使用 3.0 以获得 Turbo 模型最佳效果。",
+            "End value for shifted schedule. Set to 0.0 to disable. Advanced parameter for timestep schedule control.": "偏移后调度的终值。设为 0.0 禁用。时间步调度控制的高级参数。",
+            "Adds controlled randomness to each step. Enable for more varied outputs (similar to ancestral samplers).": "为每一步加入受控随机性。启用后输出更多样（类似祖先采样器）。",
+            "Method for resolution-dependent shifting. Use 'exponential' for most cases, 'linear' for experiments.": "随分辨率变化的偏移方法。多数情况用 exponential，linear 用于实验。",
+            "Uses beta distribution for sigmas. Experimental alternative noise schedule.": "使用 Beta 分布生成 Sigma。实验性的替代噪声调度。",
+            "Auto-adjusts timesteps based on image resolution. Z-Image-Turbo disables this for consistent Turbo performance.": "根据图像分辨率自动调整时间步。Z-Image-Turbo 为保持 Turbo 性能关闭此项。",
+            "Uses exponential sigma spacing. Try enabling for different noise distribution characteristics.": "使用指数间距的 Sigma。启用后噪声分布特性不同，可尝试。",
+            "Uses Karras noise schedule for smoother results. Similar to DPM++ samplers, often improves quality.": "使用 Karras 噪声调度，结果更平滑。与 DPM++ 采样器类似，常能提升质量。",
+            "Device for sigma computation. 'auto' detects GPU if available, otherwise CPU. Using GPU avoids CPU->GPU transfers.": "计算 Sigma 的设备。auto 有 GPU 用 GPU、否则用 CPU。用 GPU 可避免 CPU 到 GPU 的传输。"
         },
         "outputs": {
-            "sigmas": "噪声级别（Sigmas）"
-        }
+            "sigmas": "噪声级别（Sigmas）",
+            "SIGMAS": "Sigma 序列"
+        },
+        "description": "FlowMatch Euler 离散调度器，支持完整参数控制并可裁剪调度区间（start_at_step/end_at_step）。"
     },
     "VQDiffusionSchedulerNode": {
         "title": "VQ扩散调度器节点",
@@ -97,6 +140,7 @@
         },
         "outputs": {
             "sigmas": "噪声级别（Sigmas）"
-        }
+        },
+        "description": "VQ 扩散调度器（实验性）。用于 VQ-Diffusion 模型。返回虚拟 sigma 以保持兼容性。"
     }
 }

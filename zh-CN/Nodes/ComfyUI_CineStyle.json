@@ -1,0 +1,546 @@
+{
+    "CS_MOSS_Audio_Transcribe": {
+        "title": "MOSS 语音转字幕",
+        "description": "下载并运行官方 MOSS 模型对标准音频输入转写，返回 SRT 字幕文本。",
+        "inputs": {
+            "audio": "音频",
+            "language": "转写语言",
+            "max_chars_per_line": "每行最大字符数",
+            "auto_unload_model": "转写后卸载模型"
+        },
+        "widgets": {
+            "Standard ComfyUI AUDIO input.": "标准 ComfyUI AUDIO 音频输入。",
+            "Unload MOSS weights after each transcription.": "每次转写后卸载 MOSS 权重释放显存。"
+        },
+        "outputs": {
+            "SRT": "SRT 字幕"
+        }
+    },
+    "CS_Color_Grade": {
+        "title": "电影调色",
+        "description": "RGB 白平衡、AFX/Nuke 风格调色控制、RGB 通道控制与 PCHIP 曲线。",
+        "inputs": {
+            "image": "图像",
+            "lut": "LUT 文件",
+            "white_point": "白点",
+            "color_temperature": "色温",
+            "tint": "色调",
+            "offset": "偏移",
+            "multiply": "乘量",
+            "gamma": "伽马",
+            "brightness": "亮度",
+            "contrast": "对比度",
+            "saturation": "饱和度",
+            "rgb_offset": "RGB 偏移",
+            "rgb_multiply": "RGB 乘量",
+            "rgb_gamma": "RGB 伽马",
+            "curves": "曲线",
+            "lut_strength": "LUT 强度",
+            "wait_for_input_cache": "缓存后暂停执行",
+            "mask": "效果遮罩"
+        },
+        "widgets": {
+            "Standard ComfyUI IMAGE. RGBA inputs ignore the fourth channel.": "标准 ComfyUI IMAGE 图像输入，RGBA 输入忽略第四通道。",
+            "Optional .cube LUT from ComfyUI/models/luts; applied after the built-in curves.": "可选 .cube LUT 文件（ComfyUI/models/luts 目录），在内置曲线之后应用。",
+            "sRGB HEX white point converted to linear Rec.709 and normalized by channel mean.": "sRGB HEX 白点，转换为线性 Rec.709 并按通道均值归一化。",
+            "Versioned JSON control points for RGB, R, G, and B PCHIP curves.": "RGB、R、G、B 四条 PCHIP 曲线的版本化 JSON 控制点。",
+            "Blend between the image before the external LUT (0) and the full LUT result (1).": "在外部 LUT 之前的图像（0）与完整 LUT 结果（1）之间混合。",
+            "Interrupt execution when this node is reached after caching its input.": "缓存输入后执行到本节点时中断运行。",
+            "Optional effect mask; black keeps the source and white applies the grade.": "可选效果遮罩；黑色保留原图，白色应用调色。"
+        },
+        "outputs": {
+            "IMAGE": "图像"
+        }
+    },
+    "CS_Color_Match": {
+        "title": "色彩匹配",
+        "description": "将 IMAGE 批次匹配到单张参考图的色彩风格，同时保留源图明度、对比、饱和度与细节。",
+        "inputs": {
+            "image": "源图像批次",
+            "reference_image": "参考图像",
+            "method": "颜色迁移方法",
+            "color_space": "色彩空间",
+            "match_strength": "匹配强度",
+            "preserve_luminance": "保留明度",
+            "preserve_contrast": "保留对比",
+            "preserve_saturation": "保留饱和度",
+            "hue_strength": "色相强度",
+            "chroma_strength": "色度强度",
+            "wait_for_input_cache": "缓存后暂停执行"
+        },
+        "widgets": {
+            "Source IMAGE batch; a batch is processed in its original frame order.": "源 IMAGE 批次，按原始帧顺序处理。",
+            "Reference IMAGE; only the first image is used.": "参考 IMAGE，只使用第一张图像。",
+            "Global color transfer method.": "全局颜色迁移方法。",
+            "Color space used for statistics and transfer.": "用于统计与迁移的色彩空间。",
+            "Overall interpolation from the source to the matched lightness, hue, and chroma target.": "从源到匹配后亮度、色相、色度目标的整体插值。",
+            "0 to 1, where 1 keeps source perceptual lightness.": "0 到 1，1 为完全保留源图感知明度。",
+            "0 to 1, where 1 restores source luminance contrast.": "0 到 1，1 为完全还原源图亮度对比。",
+            "0 to 1, where 1 keeps source chroma.": "0 到 1，1 为完全保留源图色度。",
+            "Cache both connected input chains, then interrupt this execution for Match Preview.": "缓存两侧已连接的输入链，然后中断本次执行供匹配预览使用。"
+        },
+        "outputs": {
+            "IMAGE": "图像"
+        }
+    },
+    "CS_Compare_Any": {
+        "title": "万能对比预览",
+        "description": "对比两个同类型 ComfyUI 值，提供同步媒体与文本差异预览。",
+        "inputs": {
+            "source_a": "对比值 A",
+            "source_b": "对比值 B",
+            "view_port_layout": "视口布局"
+        },
+        "widgets": {
+            "First value to compare.": "第一个对比值。",
+            "Second value to compare.": "第二个对比值。",
+            "Show only the comparison viewport, or arrange the source and comparison viewports horizontally or vertically.": "仅显示对比视口，或将源与对比视口水平/垂直排列。"
+        },
+        "outputs": {}
+    },
+    "CS_Image_Composite": {
+        "title": "图像合成",
+        "description": "在背景 IMAGE 批次上合成图层 IMAGE，GPU 加速变换与 LayerStyle 混合模式。",
+        "inputs": {
+            "background_image": "背景图像",
+            "layer_image": "图层图像",
+            "x": "图层中心 X",
+            "y": "图层中心 Y",
+            "scale_x": "水平缩放",
+            "scale_y": "垂直缩放",
+            "sync_scale": "同步缩放",
+            "rotation": "旋转角度",
+            "opacity": "不透明度",
+            "blend_mode": "混合模式",
+            "wait_for_input_cache": "缓存后暂停执行",
+            "layer_mask": "图层遮罩"
+        },
+        "widgets": {
+            "Background IMAGE batch and output canvas.": "背景 IMAGE 批次，同时作为输出画布。",
+            "Layer IMAGE; a single frame broadcasts to the background batch.": "图层 IMAGE，单帧会广播到背景批次。",
+            "Layer center X, normalized to the background canvas.": "图层中心 X，按背景画布归一化。",
+            "Layer center Y, normalized to the background canvas.": "图层中心 Y，按背景画布归一化。",
+            "Layer horizontal scale relative to letterbox-fit size.": "图层水平缩放，相对信箱适配尺寸。",
+            "Layer vertical scale relative to letterbox-fit size.": "图层垂直缩放，相对信箱适配尺寸。",
+            "Keep Scale X and Scale Y linked.": "保持水平与垂直缩放联动。",
+            "Layer rotation in degrees.": "图层旋转角度（度）。",
+            "Layer opacity, fixed for the complete batch.": "图层不透明度，整个批次固定。",
+            "LayerStyle ImageBlendAdvance V2 blend mode; fixed for the complete batch.": "LayerStyle ImageBlendAdvance V2 混合模式，整个批次固定。",
+            "Cache both image inputs and interrupt execution so Edit Timeline can inspect generated tensors.": "缓存两侧图像输入并中断执行，供编辑时间线检查生成的张量。",
+            "Layer coverage mask: white (1) is visible and black (0) is hidden.": "图层覆盖遮罩：白色（1）可见，黑色（0）隐藏。"
+        },
+        "outputs": {
+            "image": "图像",
+            "composit_mask": "合成遮罩"
+        }
+    },
+    "CS_Mask_Grow": {
+        "title": "遮罩扩展收缩",
+        "description": "精确欧氏遮罩扩展/收缩，显存受限时自动分批处理视频。",
+        "inputs": {
+            "mask": "遮罩",
+            "grow": "扩展像素",
+            "preserve_soft_edges": "保留软边"
+        },
+        "widgets": {
+            "Standard ComfyUI MASK tensor; video frames are processed as a batch.": "标准 ComfyUI MASK 张量，视频帧按批次处理。",
+            "Positive values grow outward; negative values shrink inward, in pixels.": "正值向外扩展，负值向内收缩，单位像素。",
+            "Keep grayscale alpha transitions. When disabled, input is binarized at gray value 128 before processing.": "保留灰度 alpha 过渡。关闭时输入先按灰度 128 二值化再处理。"
+        },
+        "outputs": {
+            "MASK": "遮罩"
+        }
+    },
+    "CS_MatAnyone2": {
+        "title": "MatAnyone2 视频抠像",
+        "description": "从匹配的 IMAGE 与粗 MASK 序列生成单人或联合 alpha 抠像。",
+        "inputs": {
+            "image": "视频帧",
+            "mask": "粗遮罩",
+            "max_megapixels": "最大百万像素",
+            "anchor_frames": "锚点帧",
+            "anchor_min_spacing": "锚点最小间距",
+            "anchor_hysteresis": "锚点迟滞",
+            "anchor_limit": "锚点上限",
+            "overlap": "重叠帧",
+            "analysis_stride": "分析步长",
+            "anchor_sensitivity": "锚点灵敏度",
+            "mask_threshold": "遮罩阈值",
+            "seed_morphology": "种子形态学",
+            "warmup": "预热帧",
+            "memory_interval": "记忆间隔",
+            "memory_frames": "记忆帧数",
+            "use_long_term": "启用长期记忆",
+            "device": "计算设备",
+            "model_file": "模型文件",
+            "auto_unload_model": "完成后卸载模型",
+            "wait_for_input_cache": "缓存后暂停执行"
+        },
+        "widgets": {
+            "Video frames as a ComfyUI IMAGE batch.": "视频帧作为 ComfyUI IMAGE 批次。",
+            "Matched per-frame coarse masks from SAM3 or another segmenter.": "来自 SAM3 或其他分割器的逐帧粗遮罩。",
+            "JSON list or comma-separated local frame numbers.": "JSON 列表或逗号分隔的局部帧号。",
+            "Negative erodes; positive dilates anchor masks.": "负值腐蚀锚点遮罩，正值膨胀。"
+        },
+        "outputs": {
+            "MASK": "遮罩",
+            "info": "信息"
+        }
+    },
+    "CS_Preview_Any": {
+        "title": "万能预览",
+        "description": "预览支持的媒体并检查任意 ComfyUI 值；潜空间值仅显示元数据。",
+        "inputs": {
+            "source": "任意输入"
+        },
+        "widgets": {
+            "Any ComfyUI value, including OUTPUT_IS_LIST values.": "任意 ComfyUI 值，包括 OUTPUT_IS_LIST 值。"
+        },
+        "outputs": {
+            "output": "预览输出"
+        }
+    },
+    "CS_ProPainterX_Inpaint": {
+        "title": "ProPainterX 视频修补",
+        "description": "用 ProPainterX 擦除视频中被遮罩标记的区域并贴回源帧。推理在源尺寸运行，单批次覆盖显存允许的帧数，长片段分重叠批次处理并交叉淡化拼接。",
+        "inputs": {
+            "image": "视频帧",
+            "mask": "移除区域遮罩",
+            "device": "计算设备",
+            "subvideo_length": "子片段长度",
+            "neighbor_length": "邻域帧数",
+            "ref_stride": "参考帧间隔",
+            "mask_dilation": "遮罩膨胀",
+            "force_unload_model": "完成后卸载模型",
+            "batch_overlap": "批次重叠帧"
+        },
+        "widgets": {
+            "Video frames as a ComfyUI IMAGE batch.": "视频帧作为 ComfyUI IMAGE 批次。",
+            "Matched per-frame masks marking what to remove; one shared mask broadcasts to every frame.": "标记移除区域的逐帧遮罩；单一遮罩会广播到每一帧。",
+            "Frames the transformer stage reasons over at once. This is what sets peak VRAM, and the node lowers it automatically when memory is tight.": "Transformer 阶段一次推理的帧数，决定显存峰值；显存紧张时节点会自动降低。",
+            "ProPainterX's own dilation of the removal region.": "ProPainterX 自身对移除区域的膨胀。",
+            "Release the models when this run ends so other nodes can take the VRAM back.": "本轮结束时释放模型，让其他节点取回显存。",
+            "Frames two consecutive passes share; they are cross-faded to hide the seam.": "两个相邻批次共享的帧数，通过交叉淡化隐藏接缝。"
+        },
+        "outputs": {
+            "IMAGE": "图像"
+        }
+    },
+    "CS_Spatial_Stabilize": {
+        "title": "空间稳定裁切",
+        "description": "将被遮罩主体在 IMAGE 批次中居中并等面积缩放，返回固定倍数对齐的裁切与可逆变换数据。",
+        "inputs": {
+            "image": "源视频帧",
+            "mask": "遮罩批次",
+            "multiple": "尺寸倍数",
+            "crop_margin_percent": "裁切边距百分比",
+            "average_frames": "滑动平均窗口",
+            "mask_blur_sigma": "遮罩模糊 Sigma"
+        },
+        "widgets": {
+            "Source video frames as a standard ComfyUI IMAGE batch.": "源视频帧作为标准 ComfyUI IMAGE 批次。",
+            "Corresponding MASK batch. Frames beyond the IMAGE batch are discarded; missing frames are treated as empty masks.": "对应 MASK 批次。超出 IMAGE 批次的帧被丢弃；缺失帧按空遮罩处理。",
+            "Crop width and height are rounded upward to this multiple.": "裁切宽高向上取整到该倍数。",
+            "Extra margin on each side as a percentage of the maximum stabilized BBox; one multiple per side is always added first.": "每侧额外边距，按最大稳定 BBox 的百分比；每侧始终先加一个倍数。",
+            "Centred moving-average window applied to the interpolated X, Y, and Scale values while the first and last frames remain locked; 1 disables smoothing.": "对插值后的 X、Y、Scale 应用居中滑动平均窗口，首尾帧保持锁定；1 为关闭平滑。",
+            "Gaussian sigma applied only before the > 0.5 BBox threshold. This suppresses isolated mask pixels; 0 disables pre-blur.": "仅在 >0.5 BBox 阈值之前应用的高斯 Sigma，抑制孤立遮罩像素；0 为关闭预模糊。"
+        },
+        "outputs": {
+            "IMAGE": "图像",
+            "STABLE_DATA": "稳定数据",
+            "MASK": "遮罩"
+        }
+    },
+    "CS_Spatial_Restore": {
+        "title": "空间稳定还原",
+        "description": "使用 CS 空间稳定裁切的变换数据，把处理后的局部 IMAGE 批次合成回原始源帧。",
+        "inputs": {
+            "source_image": "源图像批次",
+            "stabilized_image": "处理后图像",
+            "stable_data": "稳定数据",
+            "soft_border": "软边宽度",
+            "mask": "局部遮罩"
+        },
+        "widgets": {
+            "The same source IMAGE batch connected to CS Spatial Stabilize.": "与 CS 空间稳定裁切相连的同一源 IMAGE 批次。",
+            "Processed local IMAGE batch with unchanged crop size and frame count.": "裁切尺寸与帧数不变的处理后局部 IMAGE 批次。",
+            "Transform data produced by the matching CS Spatial Stabilize execution.": "对应 CS 空间稳定裁切执行产生的变换数据。",
+            "Feather width measured in stabilized crop pixels. Used only when no mask is connected.": "以稳定裁切像素度量的羽化宽度，仅在未连接遮罩时使用。",
+            "Optional local MASK batch corresponding to stabilized_image. When connected, it controls the restored composite and Soft Border is ignored.": "可选的与处理后图像对应的局部 MASK 批次。连接后由它控制还原合成，软边宽度被忽略。"
+        },
+        "outputs": {
+            "IMAGE": "图像"
+        }
+    },
+    "CS_VFX_Beauty": {
+        "title": "VFX 磨皮美颜",
+        "description": "Beauty 磨皮管线的 Torch 移植。",
+        "inputs": {
+            "image": "前景图像",
+            "colour": "肤色采样",
+            "weights": "HSV 权重",
+            "blur_m": "遮罩模糊",
+            "sigma": "模糊 Sigma",
+            "threshold": "阈值",
+            "r_spots_blend": "斑点融合",
+            "r_h_blend": "色相融合",
+            "strength": "磨皮强度",
+            "blur_h": "色相模糊",
+            "blur_s": "饱和模糊",
+            "o_amount": "不透明度调整",
+            "sat_amount": "饱和度调整",
+            "hue_amount": "色相调整",
+            "wait_for_input_cache": "缓存后暂停执行",
+            "mask": "肤色遮罩"
+        },
+        "widgets": {
+            "Original foreground image.": "原始前景图像。",
+            "Use auto for clip skin-colour estimation, or enter a #RRGGBB value to bypass automatic estimation.": "auto 为自动估计肤色，或输入 #RRGGBB 值绕过自动估计。",
+            "HSV keying weights vec3.": "HSV 抠像权重 vec3。",
+            "Interrupt execution when this node is reached after caching its input.": "缓存输入后执行到本节点时中断运行。",
+            "Optional skin mask. When connected, it is used automatically for the beauty region and colour estimation.": "可选肤色遮罩。连接后自动用于美肤区域与肤色估计。"
+        },
+        "outputs": {
+            "IMAGE": "图像",
+            "MASK": "遮罩"
+        }
+    },
+    "CS_Load_Video": {
+        "title": "加载视频",
+        "description": "将上传的视频加载为 ComfyUI IMAGE 批次。用编辑时间线选择帧范围、输出尺寸与帧率，保持源宽高比。",
+        "inputs": {
+            "video": "视频文件",
+            "multiple": "尺寸倍数",
+            "start_frame": "起始帧",
+            "end_frame": "结束帧",
+            "width": "输出宽度",
+            "height": "输出高度",
+            "fps": "帧率"
+        },
+        "widgets": {
+            "Video file in the ComfyUI input directory.": "ComfyUI input 目录中的视频文件。",
+            "Round output dimensions to the nearest multiple.": "输出尺寸向上取整到最近倍数。",
+            "Inclusive first frame. Edit Timeline is the preferred control.": "包含首帧。编辑时间线是首选控制方式。",
+            "Inclusive last frame. -1 uses the final source frame.": "包含末帧。-1 使用源视频最后一帧。",
+            "Output width. 0 keeps the source width.": "输出宽度。0 保持源宽度。",
+            "Output height. 0 keeps the source height.": "输出高度。0 保持源高度。",
+            "Output frame rate. 0 keeps the source frame rate.": "输出帧率。0 保持源帧率。"
+        },
+        "outputs": {
+            "VIDEO": "视频",
+            "IMAGE": "图像",
+            "frame_count": "帧数",
+            "audio": "音频",
+            "video_info": "视频信息",
+            "fps": "帧率"
+        }
+    },
+    "CS_Save_Video": {
+        "title": "保存视频",
+        "description": "保存 VIDEO、IMAGE 或 MASK 输入，可选元数据开关与显式 H.264 码率。",
+        "inputs": {
+            "fps": "帧率",
+            "filename_prefix": "文件名前缀",
+            "format": "容器格式",
+            "codec": "视频编码",
+            "save_metadata": "写入元数据",
+            "video": "视频源",
+            "image": "图像批次",
+            "mask": "遮罩批次",
+            "audio": "音频"
+        },
+        "widgets": {
+            "Frame rate used when saving IMAGE or MASK input. VIDEO input keeps its embedded frame rate.": "保存 IMAGE 或 MASK 输入时使用的帧率。VIDEO 输入保留内嵌帧率。",
+            "Output filename prefix; date and node widget formatting are supported.": "输出文件名前缀，支持日期与节点控件格式化。",
+            "The container format used for the output video.": "输出视频使用的容器格式。",
+            "The video codec. H.264 is the default and exposes a target bitrate control.": "视频编码。默认 H.264，并提供目标码率控制。",
+            "When enabled, write workflow and source metadata like the official Save Video node.": "启用时像官方 Save Video 节点一样写入工作流与来源元数据。",
+            "Primary video source. When connected, image, mask, audio, and FPS are ignored.": "主视频源。连接后 image、mask、audio 与 FPS 全部忽略。",
+            "Optional IMAGE batch used when video is not connected.": "未连接 video 时可选的 IMAGE 批次。",
+            "Optional MASK batch converted to grayscale video when video and image are not connected.": "未连接 video 与 image 时可选的 MASK 批次，转为灰度视频。",
+            "Optional audio used with image or mask input when video is not connected.": "未连接 video 时与 image 或 mask 输入配合使用的可选音频。"
+        },
+        "outputs": {
+            "video": "视频"
+        }
+    },
+    "CS_Video_Segment_SAM3": {
+        "title": "SAM3 视频分割",
+        "description": "在任意视频帧上定义语义、遮罩、边界框与正/负点提示，然后向两侧传播。",
+        "inputs": {
+            "model": "SAM3 模型",
+            "anchor_frame": "锚点帧",
+            "propagation_direction": "传播方向",
+            "max_objects": "最大对象数",
+            "wait_for_input_cache": "缓存后暂停执行",
+            "images": "视频帧",
+            "video_input": "视频输入",
+            "prompt_data": "选择器提示"
+        },
+        "widgets": {
+            "Official ComfyUI SAM3/SAM3.1 model.": "官方 ComfyUI SAM3/SAM3.1 模型。",
+            "Frame where the selector prompt is defined.": "定义选择器提示的帧。",
+            "Propagate toward both sides of the anchor or only one side.": "向锚点两侧传播或仅单侧传播。",
+            "Maximum SAM3.1 multiplex object slots.": "SAM3.1 复用对象槽上限。",
+            "Interrupt execution when this node is reached after caching its input.": "缓存输入后执行到本节点时中断运行。",
+            "Video frames as an IMAGE batch. Connect CS Load Video for Selector input.": "IMAGE 批次视频帧。选择器输入请连接 CS 加载视频。",
+            "Optional VIDEO input from CS Load Video.": "来自 CS 加载视频的可选 VIDEO 输入。",
+            "Selector multi-object semantic, mask, bbox, and point prompts.": "选择器多对象语义、遮罩、边界框与点提示。"
+        },
+        "outputs": {
+            "MASK": "遮罩",
+            "anchor_mask": "锚点帧遮罩",
+            "video_info": "视频信息"
+        }
+    },
+    "CS_SeC_ModelLoader": {
+        "title": "SeC 模型加载器",
+        "description": "加载 SeC 单文件权重供视频分割使用。",
+        "inputs": {
+            "model_file": "模型文件",
+            "device": "计算设备",
+            "use_flash_attn": "启用 FlashAttention",
+            "allow_mask_overlap": "允许遮罩重叠"
+        },
+        "widgets": {
+            "SeC single-file weights found in ComfyUI/models/sams/SeC-4B.": "位于 ComfyUI/models/sams/SeC-4B 的 SeC 单文件权重。"
+        },
+        "outputs": {
+            "SEC_MODEL": "SEC 模型"
+        }
+    },
+    "CS_Video_Segment_SeC": {
+        "title": "SeC 视频分割",
+        "description": "用 SeC 模型在视频上做分割跟踪，支持锚点帧与双向传播。",
+        "inputs": {
+            "model": "SEC 模型",
+            "anchor_frame": "锚点帧",
+            "tracking_direction": "跟踪方向",
+            "max_frames_to_track": "最大跟踪帧数",
+            "mllm_memory_size": "MLLM 记忆条数",
+            "offload_video_to_cpu": "视频转存 CPU",
+            "auto_unload_model": "完成后卸载模型",
+            "wait_for_input_cache": "缓存后暂停执行",
+            "images": "视频帧",
+            "video_input": "视频输入",
+            "prompt_data": "选择器提示"
+        },
+        "widgets": {
+            "Loaded SeC-4B model.": "已加载的 SeC-4B 模型。",
+            "Interrupt execution when this node is reached after caching its input.": "缓存输入后执行到本节点时中断运行。",
+            "Video frames as an IMAGE batch.": "IMAGE 批次视频帧。",
+            "Optional VIDEO input.": "可选 VIDEO 输入。",
+            "Selector multi-object mask, bbox, and point prompts.": "选择器多对象遮罩、边界框与点提示。"
+        },
+        "outputs": {
+            "MASK": "遮罩",
+            "anchor_mask": "锚点帧遮罩",
+            "video_info": "视频信息"
+        }
+    },
+    "CS_Video_Subtitle": {
+        "title": "视频字幕烧录",
+        "description": "在标准 ComfyUI 视频上烧录可编辑的 SRT 字幕轨。",
+        "inputs": {
+            "video": "视频源",
+            "preview_in": "预览入点",
+            "preview_out": "预览出点",
+            "font": "字体",
+            "font_size": "字号",
+            "primary_color": "主颜色",
+            "secondary_color": "次颜色",
+            "gradient": "渐变填充",
+            "text_align": "文本对齐",
+            "italic": "斜体",
+            "letter_spacing": "字间距",
+            "position_x": "位置 X",
+            "position_y": "位置 Y",
+            "outline_size": "描边宽度",
+            "outline_color": "描边颜色",
+            "shadow_size": "阴影宽度",
+            "shadow_color": "阴影颜色",
+            "wait_for_input_cache": "缓存后暂停执行",
+            "srt": "SRT 字幕",
+            "edited_srt": "编辑后字幕"
+        },
+        "widgets": {
+            "Connect any compatible VIDEO output.": "连接任意兼容的 VIDEO 输出。",
+            "Interrupt execution when this node is reached after caching its input.": "缓存输入后执行到本节点时中断运行。",
+            "Optional STRING input containing valid SRT cues. When connected, this input takes priority over edited_srt.": "包含有效 SRT 字幕的可选 STRING 输入。连接时优先于 edited_srt。",
+            "Persisted SRT text edited in Edit Timeline. Used when the optional srt input is not connected.": "编辑时间线中编辑并保存的 SRT 文本。未连接 srt 输入时使用。"
+        },
+        "outputs": {
+            "video": "视频",
+            "SRT": "SRT 字幕"
+        }
+    },
+    "CS_Video_Timeline_Edit": {
+        "title": "视频时间线编辑",
+        "description": "在双视频双音轨上编辑视频。时间线 JSON 由节点保存；预览用低分辨率代理，执行时渲染所选入出点范围。输入必须为恒定帧率。",
+        "inputs": {
+            "video": "视频源",
+            "width": "画布宽度",
+            "height": "画布高度",
+            "multiple": "尺寸倍数",
+            "fit_mode": "适配方式",
+            "fill_color": "填充颜色",
+            "in_frame": "入点帧",
+            "out_frame": "出点帧",
+            "shot_detect_threshold": "镜头检测阈值",
+            "shot_detect_min_scene_sec": "最小镜头时长",
+            "wait_for_input_cache": "缓存后暂停执行",
+            "timeline_json": "时间线 JSON"
+        },
+        "widgets": {
+            "Connect any standard ComfyUI VIDEO.": "连接任意标准 ComfyUI VIDEO。",
+            "Output canvas width; -1 uses the input source width. Positive values are rounded up to the selected multiple.": "输出画布宽度；-1 使用输入源宽度。正值向上取整到所选倍数。",
+            "Output canvas height; -1 uses the input source height. Positive values are rounded up to the selected multiple.": "输出画布高度；-1 使用输入源高度。正值向上取整到所选倍数。",
+            "Round each output side up to this integer multiple.": "每个输出边向上取整到该整数倍数。",
+            "Fit each clip to the output canvas.": "每个片段适配输出画布的方式。",
+            "Hex color for letterbox bars and empty timeline regions.": "信箱黑边与时间线空白区域的十六进制颜色。",
+            "Timeline In frame; also trims final output.": "时间线入点帧，同时裁剪最终输出。",
+            "Timeline Out frame (exclusive); -1 uses the timeline end.": "时间线出点帧（不含）；-1 使用时间线末尾。",
+            "Shot detection threshold.": "镜头检测阈值。",
+            "Minimum shot duration used by automatic detection.": "自动检测使用的最小镜头时长。",
+            "Build the timeline preview cache and pause execution.": "构建时间线预览缓存并暂停执行。",
+            "Persisted timeline JSON written by Edit Timeline.": "编辑时间线写入并保存的时间线 JSON。"
+        },
+        "outputs": {
+            "VIDEO": "视频",
+            "IMAGE": "图像",
+            "frame_count": "帧数",
+            "audio": "音频",
+            "video_info": "视频信息",
+            "fps": "帧率"
+        }
+    },
+    "CS_VideoMaMa": {
+        "title": "VideoMaMa 视频抠像",
+        "description": "用 VideoMaMa 把逐帧粗二值遮罩变成柔和视频抠像。推理在遮罩边界框内以缩小的工作尺寸运行，单批次覆盖显存允许的帧数，批次间通过短接缝衔接。输出保持输入帧数、顺序与分辨率。",
+        "inputs": {
+            "device": "计算设备",
+            "seed": "随机种子",
+            "image": "视频帧",
+            "mask": "粗遮罩",
+            "batch_overlap": "批次重叠帧",
+            "max_resolution": "最大分辨率",
+            "motion_bucket_id": "运动强度",
+            "cpu_offload": "CPU 转存",
+            "force_unload_model": "完成后卸载模型"
+        },
+        "widgets": {
+            "auto follows whatever device ComfyUI is currently using.": "auto 跟随 ComfyUI 当前使用的设备。",
+            "Drives both the UNet noise and the VAE posterior sample, so the same seed reproduces a clip bit for bit. The global RNG is snapshotted and restored, so other nodes in the workflow are unaffected.": "同时驱动 UNet 噪声与 VAE 后验采样，相同种子可逐位复现片段。全局 RNG 会被快照并恢复，不影响工作流中其他节点。",
+            "Video frames as a ComfyUI IMAGE batch.": "视频帧作为 ComfyUI IMAGE 批次。",
+            "Matched per-frame coarse masks; one shared mask broadcasts to every frame. Binarised at 0.5, so feathered edges are discarded.": "逐帧粗遮罩；单一遮罩广播到每一帧。按 0.5 二值化，羽化边缘会被丢弃。",
+            "Frames two consecutive passes share. They are re-predicted from the previous pass's soft alpha, then cross-faded; 2 is enough because of that feedback. 0 disables both and leaves visible seams. Capped at half the pass length: a wider seam re-predicts more than half of every pass, which costs more than it buys.": "两个相邻批次共享的帧数。它们基于上一批次的软 alpha 重新预测，然后交叉淡化；因为有这个反馈，2 就够了。0 则两者都关闭并留下可见接缝。上限为批次长度一半：更宽的接缝会让每个批次重预测超过一半，得不偿失。",
+            "Cap on the longest side of the region actually fed to the model. This is the main speed control, since pixel count decides how many frames fit in one pass. Output always returns to the source resolution.": "实际送入模型区域最长边的上限。这是主要速度控制，像素数决定一个批次能装多少帧。输出始终回到源分辨率。",
+            "SVD motion conditioning, not the clip's real motion. Lower (50-100) = subtle, higher (150-200) = dynamic. Leave at 127 unless edges flicker.": "SVD 运动条件，不是片段的真实运动。低（50-100）=平缓，高（150-200）=动态。保持 127，除非边缘闪烁。",
+            "Keep weights in RAM and move them per stage. Saves VRAM but costs a transfer per pass, a poor trade once a clip needs many passes.": "权重保留在内存并按阶段搬运。省显存但每批次多一次传输；片段需要多批次时得不偿失。",
+            "Release the models when this run ends so other nodes can take the VRAM back. ComfyUI does not track these diffusers modules by itself.": "本轮结束时释放模型，让其他节点取回显存。ComfyUI 本身不会跟踪这些 diffusers 模块。"
+        },
+        "outputs": {
+            "MASK": "遮罩"
+        }
+    }
+}
