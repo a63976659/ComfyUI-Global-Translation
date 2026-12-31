@@ -1,0 +1,43 @@
+{
+    "VOSR2ModelLoader": {
+        "title": "VOSR 2.0 模型加载器",
+        "inputs": {},
+        "widgets": {
+            "model": "模型包",
+            "dtype": "计算精度",
+            "default": "默认",
+            "VOSR 2.0 bundle folder under models/vosr2/ (DiT + its matched VAE + vision encoder). Downloaded from CSWRY/VOSR on first run if absent.": "models/vosr2/ 下的 VOSR 2.0 模型包文件夹（DiT + 配套 VAE + 视觉编码器）。若缺失，首次运行时从 CSWRY/VOSR 下载。",
+            "Compute dtype for the DiT and vision encoder. The VAE always runs in fp32.": "DiT 与视觉编码器的计算精度。VAE 始终以 fp32 运行。"
+        },
+        "outputs": {
+            "VOSR2_MODEL": "VOSR2 模型",
+            "model": "模型"
+        },
+        "description": "加载 VOSR 2.0（单步 1.4B）模型包：配套的 LightningDiT + Qwen-Image 2D VAE + DINOv2-L。若本地缺失，首次运行时会从 CSWRY/VOSR Hugging Face 仓库下载整个模型包。"
+    },
+    "VOSR2Upscale": {
+        "title": "VOSR 2.0 超分辨率放大",
+        "inputs": {
+            "model": "模型",
+            "image": "图像"
+        },
+        "widgets": {
+            "upscale": "放大倍数",
+            "seed": "随机种子",
+            "color_alignment": "色彩对齐",
+            "tile_size": "分块大小",
+            "tile_overlap": "分块重叠",
+            "vae_tile_size": "VAE 分块大小",
+            "vae_tile_overlap": "VAE 分块重叠",
+            "Loaded VOSR 2.0 bundle.": "已加载的 VOSR 2.0 模型包。",
+            "Exact output multiplier. VOSR 2.0 was trained on degradations up to 16x, so higher factors are supported, but there's no general quality guarantee above ~4x -- results depend on the specific image and starting/target resolution, not just the factor. Uncapped so you can experiment; use tiling for large outputs.": "精确的输出倍数。VOSR 2.0 训练时覆盖最高 16 倍的退化，因此支持更高倍率，但超过约 4 倍后没有整体质量保证——结果取决于具体图像与起始/目标分辨率，而不仅是倍数。倍数不设上限以便实验；大尺寸输出请使用分块。",
+            "Initial latent-noise seed.": "初始潜空间噪声种子。",
+            "DiT pixel tile size; 0 disables tiling. VOSR 2.0 was trained natively at up to 512px, so tiling is required (e.g. 512) whenever the upscaled output exceeds 512x512 -- otherwise quality degrades.": "DiT 像素分块大小；0 为禁用分块。VOSR 2.0 原生训练分辨率最高 512px，因此放大输出超过 512×512 时必须启用分块（例如 512），否则质量会下降。",
+            "VAE pixel tile size; 0 disables VAE tiling and decodes the full image in one pass regardless of tile_size -- a common source of CUDA OOM once the upscaled output goes much past 1024px. Set a nonzero value (e.g. 1024) for large outputs.": "VAE 像素分块大小；0 为禁用 VAE 分块，无论分块大小如何都一次性解码整图——输出超过约 1024px 后这是 CUDA 显存溢出的常见原因。大尺寸输出请设为非零值（例如 1024）。"
+        },
+        "outputs": {
+            "IMAGE": "图像"
+        },
+        "description": "单步 VOSR 2.0 图像超分辨率。"
+    }
+}

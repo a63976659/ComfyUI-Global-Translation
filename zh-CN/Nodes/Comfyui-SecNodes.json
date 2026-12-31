@@ -1,0 +1,187 @@
+{
+    "SeC Model Loader": {
+        "title": "SeC 模型加载器",
+        "inputs": {},
+        "widgets": {
+            "model_file": "模型文件",
+            "(No models found - see README for download instructions)": "（未找到模型 - 参见 README 下载说明）",
+            "Select SeC model file. Each file has a native precision that will be used automatically.": "选择 SeC 模型文件。每个文件有原生精度，会自动使用。",
+            "device": "设备",
+            "Device: auto (gpu0 if available, else CPU), cpu, gpu0/gpu1/etc (specific GPU)": "设备：auto（有 GPU 时用 gpu0，否则 CPU）、cpu、gpu0/gpu1 等（指定 GPU）",
+            "auto": "自动",
+            "cpu": "CPU",
+            "use_flash_attn": "使用 Flash Attention",
+            "Enable Flash Attention 2 for faster inference. Automatically disabled for float32 precision.": "启用 Flash Attention 2 加速推理。float32 精度时自动禁用。",
+            "allow_mask_overlap": "允许蒙版重叠",
+            "Allow tracked objects to overlap. Disable for strictly separate objects.": "允许跟踪的目标重叠。禁用则严格分离各目标。"
+        },
+        "outputs": {
+            "model": "模型"
+        }
+    },
+    "SeC Video Segmentation": {
+        "title": "SeC 视频分割",
+        "inputs": {
+            "model": "模型",
+            "SeC model loaded from SeCModelLoader node": "从 SeCModelLoader 节点加载的 SeC 模型",
+            "frames": "视频帧",
+            "Sequential video frames as IMAGE tensor batch": "作为 IMAGE 张量批次的顺序视频帧",
+            "bbox": "边界框",
+            "Bounding box as (x_min, y_min, x_max, y_max) or (x, y, width, height) tuple. Compatible with KJNodes Points Editor bbox output.": "边界框，格式为 (x_min, y_min, x_max, y_max) 或 (x, y, width, height) 元组。兼容 KJNodes Points Editor 的 bbox 输出。",
+            "input_mask": "输入蒙版",
+            "Binary mask for object initialization": "用于目标初始化的二值蒙版"
+        },
+        "widgets": {
+            "positive_points": "正向点击坐标",
+            "Positive click coordinates as JSON: '[{\"x\": 63, \"y\": 782}]'": "正向点击坐标（JSON）：'[{\"x\": 63, \"y\": 782}]'",
+            "negative_points": "负向点击坐标",
+            "Negative click coordinates as JSON: '[{\"x\": 100, \"y\": 200}]'": "负向点击坐标（JSON）：'[{\"x\": 100, \"y\": 200}]'",
+            "tracking_direction": "跟踪方向",
+            "Tracking direction from annotation frame": "从标注帧开始的跟踪方向",
+            "forward": "正向",
+            "backward": "反向",
+            "bidirectional": "双向",
+            "annotation_frame_idx": "标注帧索引",
+            "Frame where initial prompt is applied": "施加初始提示的帧",
+            "object_id": "目标 ID",
+            "Unique ID for multi-object tracking": "多目标跟踪的唯一 ID",
+            "max_frames_to_track": "最大跟踪帧数",
+            "Advanced: Max frames to process (-1 for all)": "高级：最大处理帧数（-1 为全部）",
+            "mllm_memory_size": "MLLM 记忆帧数",
+            "Number of keyframes for semantic understanding (no VRAM impact). Original paper used 7, we default to 12 for balance.": "用于语义理解的关键帧数（不影响显存）。原论文用 7，默认 12 取平衡。",
+            "offload_video_to_cpu": "视频帧转存 CPU",
+            "Offload video frames to CPU (saves significant GPU memory, ~3% slower)": "把视频帧转存到 CPU（显著节省 GPU 显存，速度约慢 3%）",
+            "auto_unload_model": "自动卸载模型",
+            "Automatically unload model from memory after segmentation to free GPU and RAM. Model will auto-reload if needed for subsequent runs.": "分割完成后自动从内存卸载模型以释放 GPU 和 RAM。后续运行需要时会自动重新加载。"
+        },
+        "outputs": {
+            "masks": "蒙版",
+            "object_ids": "目标 ID 列表"
+        },
+        "description": "基于大视觉语言模型的概念驱动视频目标分割。提供视觉提示（点/边界框/蒙版），SeC 会自动理解目标概念并稳定跟踪。"
+    },
+    "Coordinate Plotter": {
+        "title": "坐标绘制器",
+        "inputs": {
+            "image": "图像",
+            "Optional image to plot on. If provided, overrides width/height.": "可选的绘制底图。提供时忽略宽度/高度设置。"
+        },
+        "widgets": {
+            "coordinates": "坐标",
+            "JSON coordinates to plot: '[{\"x\": 100, \"y\": 200}]'": "要绘制的 JSON 坐标：'[{\"x\": 100, \"y\": 200}]'",
+            "point_shape": "点形状",
+            "Shape to draw for each coordinate point": "每个坐标点绘制的形状",
+            "circle": "圆形",
+            "square": "方形",
+            "triangle": "三角形",
+            "point_size": "点大小",
+            "Size of points in pixels": "点的像素大小",
+            "point_color": "点颜色",
+            "Point color as hex '#FF0000' or RGB '255,0,0'": "点的颜色，十六进制 '#FF0000' 或 RGB '255,0,0'",
+            "width": "画布宽度",
+            "Canvas width (ignored if image provided)": "画布宽度（提供图像时忽略）",
+            "height": "画布高度",
+            "Canvas height (ignored if image provided)": "画布高度（提供图像时忽略）"
+        },
+        "outputs": {
+            "image": "图像"
+        },
+        "description": "在图像或空白画布上可视化坐标点。用于预览点选位置。"
+    },
+    "CoordinatePlotter": {
+        "title": "坐标绘制",
+        "inputs": {
+            "coordinates": "坐标(JSON)",
+            "image": "图像",
+            "point_shape": "点形状",
+            "point_size": "点大小",
+            "point_color": "点颜色",
+            "width": "画布宽度",
+            "height": "画布高度",
+            "circle": "圆形",
+            "square": "方形",
+            "triangle": "三角形"
+        },
+        "widgets": {
+            "JSON coordinates to plot: '[{\"x\": 100, \"y\": 200}]'": "要绘制的 JSON 坐标，格式：'[{\"x\": 100, \"y\": 200}]'",
+            "Optional image to plot on. If provided, overrides width/height.": "可选的绘制底图。提供后将忽略宽高设置。",
+            "Shape to draw for each coordinate point": "每个坐标点绘制的形状",
+            "Size of points in pixels": "点的大小（像素）",
+            "Point color as hex '#FF0000' or RGB '255,0,0'": "点的颜色，十六进制 '#FF0000' 或 RGB '255,0,0'",
+            "Canvas width (ignored if image provided)": "画布宽度（提供图像时忽略）",
+            "Canvas height (ignored if image provided)": "画布高度（提供图像时忽略）"
+        },
+        "outputs": {
+            "IMAGE": "图像",
+            "image": "图像"
+        },
+        "description": "在图像或空白画布上绘制坐标点，适用于预览选点位置。"
+    },
+    "SeCModelLoader": {
+        "title": "SeC 模型加载器",
+        "inputs": {
+            "model_file": "模型文件",
+            "device": "运行设备",
+            "use_flash_attn": "启用 Flash Attention",
+            "allow_mask_overlap": "允许遮罩重叠",
+            "auto": "自动",
+            "cpu": "CPU",
+            "gpu0": "GPU0",
+            "(No models found - see README for download instructions)": "（未找到模型 - 下载方法见 README）"
+        },
+        "widgets": {
+            "Select SeC model file. Each file has a native precision that will be used automatically.": "选择 SeC 模型文件。每个文件自带原生精度并会自动使用。",
+            "Device: auto (gpu0 if available, else CPU), cpu, gpu0/gpu1/etc (specific GPU)": "设备：auto（有 GPU 时用 gpu0，否则用 CPU）、cpu、gpu0/gpu1 等（指定 GPU）",
+            "Enable Flash Attention 2 for faster inference. Automatically disabled for float32 precision.": "启用 Flash Attention 2 以加快推理。float32 精度下自动禁用。",
+            "Allow tracked objects to overlap. Disable for strictly separate objects.": "允许被跟踪对象相互重叠。需要严格分离各对象时请关闭。"
+        },
+        "outputs": {
+            "SEC_MODEL": "SeC 模型",
+            "model": "模型"
+        },
+        "description": "加载 SeC 视频分割模型。"
+    },
+    "SeCVideoSegmentation": {
+        "title": "SeC 视频分割",
+        "inputs": {
+            "model": "模型",
+            "frames": "视频帧",
+            "positive_points": "正向选点(JSON)",
+            "negative_points": "负向选点(JSON)",
+            "bbox": "边界框",
+            "input_mask": "初始遮罩",
+            "tracking_direction": "跟踪方向",
+            "annotation_frame_idx": "标注帧序号",
+            "object_id": "对象 ID",
+            "max_frames_to_track": "最大跟踪帧数",
+            "mllm_memory_size": "语义记忆帧数",
+            "offload_video_to_cpu": "视频帧转存 CPU",
+            "auto_unload_model": "自动卸载模型",
+            "forward": "正向",
+            "backward": "反向",
+            "bidirectional": "双向"
+        },
+        "widgets": {
+            "SeC model loaded from SeCModelLoader node": "由 SeC 模型加载器节点加载的 SeC 模型",
+            "Sequential video frames as IMAGE tensor batch": "以 IMAGE 张量批次输入的连续视频帧",
+            "Positive click coordinates as JSON: '[{\"x\": 63, \"y\": 782}]'": "正向点击坐标 JSON：'[{\"x\": 63, \"y\": 782}]'",
+            "Negative click coordinates as JSON: '[{\"x\": 100, \"y\": 200}]'": "负向点击坐标 JSON：'[{\"x\": 100, \"y\": 200}]'",
+            "Bounding box as (x_min, y_min, x_max, y_max) or (x, y, width, height) tuple. Compatible with KJNodes Points Editor bbox output.": "边界框，格式为 (x_min, y_min, x_max, y_max) 或 (x, y, 宽, 高)。兼容 KJNodes Points Editor 的 bbox 输出。",
+            "Binary mask for object initialization": "用于初始化对象的二值遮罩",
+            "Tracking direction from annotation frame": "从标注帧开始的跟踪方向",
+            "Frame where initial prompt is applied": "施加初始提示的帧",
+            "Unique ID for multi-object tracking": "多对象跟踪的唯一 ID",
+            "Advanced: Max frames to process (-1 for all)": "高级：最大处理帧数（-1 为全部）",
+            "Number of keyframes for semantic understanding (no VRAM impact). Original paper used 7, we default to 12 for balance.": "用于语义理解的关键帧数量（不占额外显存）。原论文取 7，默认 12 以平衡效果。",
+            "Offload video frames to CPU (saves significant GPU memory, ~3% slower)": "将视频帧转存到 CPU（显著节省显存，速度约慢 3%）",
+            "Automatically unload model from memory after segmentation to free GPU and RAM. Model will auto-reload if needed for subsequent runs.": "分割完成后自动从内存卸载模型以释放显存和内存；后续运行需要时会自动重新加载。"
+        },
+        "outputs": {
+            "MASK": "遮罩",
+            "INT": "帧数",
+            "masks": "遮罩",
+            "object_ids": "对象 ID"
+        },
+        "description": "概念驱动的视频对象分割：利用大型视觉语言模型提取视觉概念，只需提供视觉提示（点/边界框/遮罩），SeC 即可自动理解对象概念并稳健跟踪。"
+    }
+}

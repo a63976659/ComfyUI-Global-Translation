@@ -1,0 +1,258 @@
+{
+  "Load Audio Separation Model": {
+    "title": "加载音频分离模型",
+    "inputs": {
+      "model": "模型"
+    },
+    "widgets": {
+      "Audio separation model: Hybrid Demucs (fast, accurate) or Open-Unmix (alternative)": "音频分离模型：Hybrid Demucs（快速、精准）或 Open-Unmix（替代）"
+    },
+    "outputs": {
+      "AUDIO_SEPARATION_MODEL": "音频分离模型",
+      "audio_sep_model": "音频分离模型"
+    },
+    "description": "加载用于提取鼓、人声、贝斯及其他音频成分的音频分离模型。如果本地没有该模型，会自动下载到 ComfyUI/models/audio_separation_model/。可在 HybridDemucs（最精准、最快且轻量）与 OpenUnmix（备选模型）之间选择。输出 audio_sep_model 应连接到音频分析或音频混音器节点。"
+  },
+  "Audio Analysis": {
+    "title": "音频分析",
+    "inputs": {
+      "audio_sep_model": "音频分离模型",
+      "batch_size": "批次大小",
+      "fps": "帧率",
+      "audio": "音频",
+      "analysis_mode": "分析模式",
+      "threshold": "阈值",
+      "multiply": "放大倍数"
+    },
+    "widgets": {
+      "Loaded model from Load Audio Separation Model node": "来自\"加载音频分离模型\"节点的已加载模型",
+      "Number of frames to generate audio weights for": "生成音频权重的帧数",
+      "Frames per second for audio weight calculation": "音频权重计算的帧率",
+      "Input audio file to analyze": "要分析的输入音频文件",
+      "Audio component to analyze: Drums, Vocals, Bass, Others, or Full Audio": "要分析的音频组件：鼓、人声、贝斯、其他或完整音频",
+      "Minimum weight value to pass through (0-1)": "允许通过的最小权重值（0-1）",
+      "Amplification factor applied to weights before normalization": "归一化前应用于权重的放大倍数"
+    },
+    "outputs": {
+      "AUDIO": "音频",
+      "FLOATS": "浮点数列表",
+      "IMAGE": "图像",
+      "processed_audio": "处理后的音频",
+      "original_audio": "原始音频",
+      "audio_weights": "音频权重",
+      "graph_audio": "音频图表"
+    },
+    "description": "分析音频以生成反应权重和可视化图表。可从音频中提取鼓、人声或贝斯等特定成分。输入需要来自加载音频分离模型节点的 audio_sep_model、音频文件、batch_size（帧数）和 fps（每秒帧数）。通过 analysis_mode 选择要分析的音频成分。threshold 参数设定允许通过的最小权重值（0.0 到 1.0），multiply 在归一化前放大权重。输出包括 audio_weights（反应权重列表）、processed_audio（分离出的成分）、original_audio（未修改的输入）和 graph_audio（可视化图表）。"
+  },
+  "Audio Peaks Detection": {
+    "title": "音频峰值检测",
+    "inputs": {
+      "audio_weights": "音频权重",
+      "peaks_threshold": "峰值阈值",
+      "min_peaks_distance": "最小峰值间距"
+    },
+    "widgets": {
+      "Audio weights from Audio Analysis node": "来自\"音频分析\"节点的音频权重",
+      "Minimum height for peak detection (0-1)": "峰值检测的最小高度（0-1）",
+      "Minimum frames between peaks (removes close unwanted peaks)": "峰值之间的最小帧数（移除过近的无用峰值）"
+    },
+    "outputs": {
+      "FLOATS": "浮点数列表",
+      "STRING": "文本",
+      "INT": "INT",
+      "IMAGE": "图像",
+      "peaks_weights": "峰值权重",
+      "peaks_alternate_weights": "备用峰值权重",
+      "peaks_index": "峰值帧索引",
+      "peaks_count": "峰值数量",
+      "graph_peaks": "峰值图表"
+    },
+    "description": "基于阈值和峰值间最小距离检测音频权重中的峰值。该节点识别显著的音频事件，用于触发视觉变化或动作。peaks_threshold 参数控制峰值检测所需的最小高度（0.0 到 1.0），min_peaks_distance 设定相邻峰值之间的最小帧数，帮助移除大峰值附近不需要的过近峰值。输出包括 peaks_weights（二值列表，峰值为 1，其余为 0）、peaks_alternate_weights（交替模式）、peaks_index（逗号分隔的帧号）、peaks_count（检测到的峰值总数）和 graph_peaks（显示检测峰值的可视化叠加图）。"
+  },
+  "Audio IPAdapter Transitions": {
+    "title": "音频 IPAdapter 过渡",
+    "inputs": {
+      "images": "图像",
+      "peaks_weights": "peaks_weights",
+      "transition_mode": "过渡模式",
+      "transition_length": "过渡长度",
+      "min_IPA_weight": "最小 IPAdapter 权重",
+      "max_IPA_weight": "最大 IPAdapter 权重"
+    },
+    "widgets": {
+      "Batch of images for transitions (loops if fewer than peaks)": "用于过渡的图像批次（少于峰值数时循环）",
+      "Peak weights from Audio Peaks Detection node": "来自\"音频峰值检测\"节点的峰值权重",
+      "Blending curve between images": "图像之间的混合曲线",
+      "Number of frames for each transition blend": "每次过渡混合的帧数",
+      "Minimum IPAdapter weight per frame": "每帧的最小 IPAdapter 权重",
+      "Maximum IPAdapter weight per frame": "每帧的最大 IPAdapter 权重"
+    },
+    "outputs": {
+      "IMAGE": "图像",
+      "FLOAT": "浮点数",
+      "image_1": "图像 1",
+      "weights": "权重",
+      "image_2": "图像 2",
+      "weights_invert": "反转权重",
+      "graph_transition": "过渡图表"
+    },
+    "description": "控制与音频峰值同步的 IPAdapter 图像过渡。使用来自音频峰值检测的 peaks_weights 在检测到的峰值处切换图像。为两个 IPAdapter 批处理节点输出图像和混合权重。images 输入接受图像批次，若图像数少于峰值数会循环使用。选择 transition_mode（linear、ease_in_out、ease_in、ease_out）控制混合曲线，transition_length 定义混合占用的帧数。min_IPA_weight 和 max_IPA_weight 参数控制每帧的 IPAdapter 权重范围。将 image_1 和 weights 连接到第一个 IPAdapter 批处理，image_2 和 weights_invert 连接到第二个，即可实现流畅的音频反应式过渡。"
+  },
+  "Audio Prompt Schedule": {
+    "title": "音频提示词计划",
+    "inputs": {
+      "peaks_index": "峰值索引",
+      "prompts": "提示词"
+    },
+    "widgets": {
+      "Comma-separated frame indices from Audio Peaks Detection": "来自\"音频峰值检测\"节点的逗号分隔帧索引",
+      "One prompt per line, loops if fewer prompts than peaks": "每行一个提示词，少于峰值数时循环"
+    },
+    "outputs": {
+      "STRING": "文本",
+      "prompt_schedule": "提示词调度"
+    },
+    "description": "将提示词与 peaks_index 关联，生成与批量提示词调度节点兼容的调度格式。输入 peaks_index 来自音频峰值检测（逗号分隔的帧号），prompts 是多行字符串，每行一个不同提示词。提示词数量少于峰值数时会循环使用。每个提示词之间请加一个空行以保证格式正确。输出 prompt_schedule 将每个峰值帧索引映射到对应提示词，可直接连接 Fizz Nodes 等调度器的批量提示词调度。"
+  },
+  "Edit Audio Weights": {
+    "title": "编辑音频权重",
+    "inputs": {
+      "any_audio_weights": "任意音频权重",
+      "smooth": "平滑度",
+      "min_range": "最小范围",
+      "max_range": "最大范围"
+    },
+    "widgets": {
+      "Audio weights from Audio Analysis or Audio Peaks Detection": "来自\"音频分析\"或\"音频峰值检测\"节点的音频权重",
+      "Smoothing factor (0=none, 1=max smoothing)": "平滑系数（0=无平滑，1=最大平滑）",
+      "Minimum output value after rescaling": "重新缩放后的最小输出值",
+      "Maximum output value after rescaling": "重新缩放后的最大输出值"
+    },
+    "outputs": {
+      "FLOAT": "浮点数",
+      "IMAGE": "图像",
+      "process_weights": "处理后权重",
+      "graph_audio": "音频图表"
+    },
+    "description": "平滑并重新缩放音频权重以控制动画。将输出连接到 AnimateDiff-Evolved 的 Multival (Float List) 可用音频调度运动，或连接到 Latent Keyframe From List 调度 ControlNet 应用。smooth 参数（0.0 到 1.0）控制平滑系数，值越大过渡越平滑。min_range 和 max_range 参数定义缩放后权重的最小值和最大值，AnimateDiff multival 在 0.9 到 1.3 区间效果最佳。输出包括 process_weights（平滑缩放后的音频权重，可直接连接 AD multival）和 graph_audio（处理后权重的可视化图表）。"
+  },
+  "Audio Remixer": {
+    "title": "音频混音器",
+    "inputs": {
+      "audio_sep_model": "音频分离模型",
+      "audio": "音频",
+      "drums_volume": "鼓音量",
+      "vocals_volume": "人声音量",
+      "bass_volume": "贝斯音量",
+      "others_volume": "其他音量"
+    },
+    "widgets": {
+      "Loaded model from Load Audio Separation Model node": "来自\"加载音频分离模型\"节点的已加载模型",
+      "Input audio file to remix": "要混音的输入音频文件",
+      "Drums volume adjustment (-10=mute, 0=original, 10=boost)": "鼓音量调整（-10=静音，0=原始，10=增强）",
+      "Vocals volume adjustment (-10=mute, 0=original, 10=boost)": "人声音量调整（-10=静音，0=原始，10=增强）",
+      "Bass volume adjustment (-10=mute, 0=original, 10=boost)": "贝斯音量调整（-10=静音，0=原始，10=增强）",
+      "Other instruments volume (-10=mute, 0=original, 10=boost)": "其他乐器音量调整（-10=静音，0=原始，10=增强）"
+    },
+    "outputs": {
+      "AUDIO": "音频",
+      "merged_audio": "合并音频"
+    },
+    "description": "通过调整鼓、贝斯、人声或其他音频成分的强度来修改输入音频。需要来自加载音频分离模型的 audio_sep_model 和音频输入文件。使用音量参数（drums_volume、vocals_volume、bass_volume、others_volume）调整各成分强度。取值范围从 -10.0（静音）到 10.0（增强），0.0 为原始音量。输出 merged_audio 是所有分离音轨按所设音量修改混合后的合成结果。"
+  },
+  "Repeat Image To Count": {
+    "title": "图像重复计数",
+    "inputs": {
+      "image": "图像",
+      "count": "数量"
+    },
+    "widgets": {
+      "Batch of images to repeat": "要重复的图像批次",
+      "Number of output images (cycles if count > batch size)": "输出图像数量（数量大于批次时循环）"
+    },
+    "outputs": {
+      "IMAGE": "图像",
+      "images": "图像"
+    },
+    "description": "重复图像批次以达到指定数量。若数量大于输入图像数，节点会循环使用图像直到达到目标数量。输入图像批次并指定所需数量（最小 1）。输出是精确匹配指定数量的图像批次，可用于将图像批次与音频帧数或其他批次操作同步。"
+  },
+  "Invert Floats": {
+    "title": "浮点数反转",
+    "inputs": {
+      "floats": "浮点数"
+    },
+    "widgets": {
+      "List of float values to invert relative to range midpoint": "相对于范围中点反转的浮点值列表"
+    },
+    "outputs": {
+      "FLOATS": "浮点数列表",
+      "inverted_floats": "反转浮点值"
+    },
+    "description": "相对于范围中点反转浮点值列表中的每个值。取一组浮点值，围绕列表最小值与最大值之间的中点翻转。例如范围为 0.0 到 1.0 时，0.3 会变成 0.7。可用于反转音频权重或其他基于浮点数的动画。输出 inverted_floats 为反转后的浮点值列表。"
+  },
+  "Floats Visualizer": {
+    "title": "浮点数可视化",
+    "inputs": {
+      "floats": "浮点数",
+      "title": "标题",
+      "x_label": "X 轴标签",
+      "y_label": "Y 轴标签",
+      "floats_optional1": "第二组浮点值",
+      "floats_optional2": "第三组浮点值"
+    },
+    "widgets": {
+      "Primary list of floats to visualize": "要可视化的主浮点值列表",
+      "Title displayed at top of graph": "图表顶部显示的标题",
+      "Label for the horizontal axis": "横轴标签",
+      "Label for the vertical axis": "纵轴标签",
+      "Second list of floats to compare (green dashed)": "用于比较的第二组浮点值（绿色虚线）",
+      "Third list of floats to compare (red dash-dot)": "用于比较的第三组浮点值（红色点划线）"
+    },
+    "outputs": {
+      "IMAGE": "图像",
+      "visual_graph": "可视化图表"
+    },
+    "description": "从一个或多个浮点值列表生成可视化图表，用于数据对比。特别适合比较不同的音频权重或分析浮点数据。输入主浮点值列表，可选添加 floats_optional1 和 floats_optional2 进行对比（最多 3 组）。用 title、x_label、y_label 参数自定义图表。每组数据用不同颜色和线型绘制，便于区分。输出 visual_graph 为显示所有浮点列表一起绘制的图像。"
+  },
+  "Mask To Float": {
+    "title": "蒙版转浮点数",
+    "inputs": {
+      "mask": "蒙版"
+    },
+    "widgets": {
+      "Batch of masks to convert to mean float values": "要转换为平均浮点值的遮罩批次"
+    },
+    "outputs": {
+      "FLOATS": "浮点数列表",
+      "floats": "浮点数值"
+    },
+    "description": "将遮罩批次转换为浮点值列表。批次中每个遮罩通过计算其所有像素值的平均值转换为单个浮点值。支持单个遮罩或遮罩批次。输入遮罩（单个或批次），输出 floats 为每个遮罩对应一个浮点值的列表，表示各遮罩的平均强度。可用于将遮罩数据转换为动画或其他浮点操作所需的权重。"
+  },
+  "Floats To Weights Strategy": {
+    "title": "浮点数转权重策略",
+    "inputs": {
+      "floats": "浮点数"
+    },
+    "widgets": {
+      "List of floats to convert to IPAdapter weights strategy": "要转换为 IPAdapter 权重策略的浮点值列表"
+    },
+    "outputs": {
+      "WEIGHTS_STRATEGY": "权重策略"
+    },
+    "description": "将浮点值列表转换为 IPAdapter 权重策略格式。该节点把浮点列表格式化为与 IPAdapter Weights From Strategy 或 Prompt Schedule From Weights Strategy 节点兼容的字典结构。输入浮点值列表，输出 WEIGHTS_STRATEGY 为格式正确的字典，包含 IPAdapter 流程节点所需的权重、时序信息、帧数和方法设置。让你可以在 IPAdapter 系统中使用自定义的浮点权重。"
+  },
+  "Float to Int": {
+    "title": "浮点数转整数",
+    "inputs": {
+      "floats": "浮点数"
+    },
+    "widgets": {
+      "List of floats to round to nearest integers": "要四舍五入为整数的浮点值列表"
+    },
+    "outputs": {
+      "INTS": "整数列表",
+      "ints": "整数值"
+    },
+    "description": "通过四舍五入将浮点值列表转换为整数。输入任意浮点列表，输出元素数量相同的整数列表（INTS 类型）。每个浮点值按标准四舍五入规则取整（0.5 进位）。可用于将连续的权重值转换为基于帧的操作所需的离散整数索引或计数。"
+  }
+}

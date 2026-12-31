@@ -1,0 +1,324 @@
+{
+  "OTUNetLoaderW8A8": {
+    "title": "加载量化扩散模型",
+    "inputs": {
+      "unet_name": "模型",
+      "weight_dtype": "权重数据类型",
+      "model_type": "架构预设",
+      "on_the_fly_quantization": "实时量化",
+      "quantization_mode": "量化模式",
+      "int4_mixed_ratio": "INT4 混合比例",
+      "small_batch_fallback": "小批量回退",
+      "runtime_backend": "运行时后端",
+      "prepack_weights": "预打包权重"
+    },
+    "widgets": {
+      "default": "默认",
+      "only_small_layers": "仅小层",
+      "always": "总是",
+      "never": "从不",
+      "as_needed": "按需",
+      "bypass": "跳过",
+      "auto": "自动",
+      "true": "开启",
+      "false": "关闭",
+      "Stochastic": "随机",
+      "Dynamic": "动态",
+      "Standard": "标准",
+      "max-autotune": "最大自动调优",
+      "max-autotune-no-cudagraphs": "最大自动调优（无 CUDA 图）",
+      "reduce-overhead": "降低开销",
+      "Diffusion model checkpoint to load from ComfyUI's diffusion_models folder.": "从 ComfyUI 的 diffusion_models 文件夹加载的扩散模型检查点。",
+      "Requested source weight dtype passed to ComfyUI during model construction. INT8 checkpoints still load as INT8 when weight_scale tensors are present.": "在模型构建期间传递给 ComfyUI 的请求源权重数据类型。当存在 weight_scale 张量时，INT8 检查点仍以 INT8 加载。",
+      "Architecture preset. Known quality-sensitive or unsafe layers remain floating-point in every mode. flux2_fast_unsafe is opt-in and less conservative.": "架构预设。已知质量敏感或不安全的层在每种模式下都保持浮点。flux2_fast_unsafe 是可选启用的，且不那么保守。",
+      "Quantize eligible float or FP8 weights using the selected mode during loading. Leave off for checkpoints that already contain native quantization metadata.": "在加载过程中使用所选模式对符合条件的浮点或 FP8 权重进行量化。对于已包含原生量化元数据的检查点，请关闭此项。",
+      "Quantization mode. int4_mixed and int4_full use W4A4; w4a8 and w4a8_mixed use 4-bit weights with ConvRot INT8 activations; w6a8 uses 6-bit weights. All low-bit modes preserve keep-float layers.": "量化模式。int4_mixed 和 int4_full 使用 W4A4；w4a8 和 w4a8_mixed 使用 4 位权重和 ConvRot INT8 激活；w6a8 使用 6 位权重。所有低位模式都保留 keep-float 层。",
+      "Fraction of W4-compatible eligible linears kept in ConvRot INT8 for int4_mixed or w4a8_mixed. Architecture-specific sensitive layers are prioritized; the remaining budget is distributed deterministically. 0 uses the aggressive mode's full low-bit target and 1 keeps all compatible linears in INT8.": "在 int4_mixed 或 w4a8_mixed 中，W4 兼容的符合条件的线性层保持在 ConvRot INT8 的比例。架构特定的敏感层优先处理；剩余预算按确定性方式分配。0 表示使用激进模式的完整低位目标，1 表示将所有兼容线性层保持为 INT8。",
+      "Controls the fp16/bf16 fallback for very small activation batches on Toolkit W8A8 layers. It does not alter native W4A4 or W4A8 execution. only_small_layers is the default; always can help tiny row counts but often slows larger layers; never forces the INT8 backend.": "控制 Toolkit W8A8 层上极小激活批次的 fp16/bf16 回退。它不会改变原生 W4A4 或 W4A8 的执行。only_small_layers 是默认值；always 可以帮助行数极小的层，但通常会拖慢较大的层；never 强制使用 INT8 后端。",
+      "Backend for non-ConvRot INT8 linear layers. int8_convrot always uses Comfy-Kitchen's native fused runtime. torch_int_mm is the default for other INT8 modes; triton may be faster on some shapes; triton_legacy_unsafe is diagnostic only and may be incorrect on tail shapes.": "非 ConvRot INT8 线性层的后端。int8_convrot 始终使用 Comfy-Kitchen 的原生融合运行时。torch_int_mm 是其他 INT8 模式的默认值；triton 在某些形状上可能更快；triton_legacy_unsafe 仅用于诊断，在尾部形状上可能不正确。",
+      "Experimental runtime weight prepacking. This currently applies only to Triton INT8 layers, where it keeps an extra transposed weight buffer so output columns are read contiguously. It may improve speed but adds roughly one extra INT8 copy of each affected weight.": "实验性运行时权重预打包。目前仅适用于 Triton INT8 层，它会保留一个额外的转置权重缓冲区，以便输出列被连续读取。它可能提高速度，但会增加每个受影响权重大约一份额外的 INT8 副本。"
+    },
+    "outputs": {
+      "MODEL": "模型"
+    },
+    "description": "加载原生 W8A8、W4A4、W4A8 或 W6A8 检查点，或实时量化浮点和 FP8 扩散模型。"
+  },
+  "INT8ModelAdapter": {
+    "title": "对模型启用量化",
+    "inputs": {
+      "model": "模型",
+      "enable_quantization": "启用量化",
+      "model_type": "架构预设",
+      "quantization_mode": "量化模式",
+      "int4_mixed_ratio": "INT4 混合比例",
+      "small_batch_fallback": "小批量回退",
+      "runtime_backend": "运行时后端",
+      "prepack_weights": "预打包权重",
+      "bake_loaded_loras": "烘焙已加载 LoRA",
+      "log_progress": "记录进度"
+    },
+    "widgets": {
+      "default": "默认",
+      "only_small_layers": "仅小层",
+      "always": "总是",
+      "never": "从不",
+      "as_needed": "按需",
+      "bypass": "跳过",
+      "auto": "自动",
+      "true": "开启",
+      "false": "关闭",
+      "Stochastic": "随机",
+      "Dynamic": "动态",
+      "Standard": "标准",
+      "max-autotune": "最大自动调优",
+      "max-autotune-no-cudagraphs": "最大自动调优（无 CUDA 图）",
+      "reduce-overhead": "降低开销",
+      "The stock-loaded diffusion model to convert to the selected quantization mode.": "要转换为所选量化模式的普通加载的扩散模型。",
+      "as_needed converts FP8 and floating-point inputs, but leaves MODEL inputs containing Toolkit-supported INT8, W4A4, W4A8, or W6A8 layers unchanged. always converts remaining eligible layers; bypass returns the MODEL unchanged.": "as_needed 转换 FP8 和浮点输入，但保持包含 Toolkit 支持的 INT8、W4A4、W4A8 或 W6A8 层的 MODEL 输入不变。always 转换剩余的符合条件的层；bypass 原样返回 MODEL。",
+      "Architecture preset. Known quality-sensitive or unsafe layers remain floating-point in every mode. Auto inspects the loaded MODEL. flux2_fast_unsafe is opt-in and uses less defensive targeting. Use none only for experiments.": "架构预设。已知质量敏感或不安全的层在每种模式下都保持浮点。Auto 检查已加载的 MODEL。flux2_fast_unsafe 是可选启用的，使用较少防御性的目标。仅在实验中使用 none。",
+      "Quantization mode. int4_mixed and int4_full use W4A4; w4a8 and w4a8_mixed use 4-bit weights with ConvRot INT8 activations; w6a8 uses 6-bit weights. All low-bit modes preserve keep-float layers.": "量化模式。int4_mixed 和 int4_full 使用 W4A4；w4a8 和 w4a8_mixed 使用 4 位权重和 ConvRot INT8 激活；w6a8 使用 6 位权重。所有低位模式都保留 keep-float 层。",
+      "Fraction of W4-compatible eligible linears kept in ConvRot INT8 for int4_mixed or w4a8_mixed. Architecture-specific sensitive layers are prioritized; the remaining budget is distributed deterministically. 0 uses the aggressive mode's full low-bit target and 1 keeps all compatible linears in INT8.": "在 int4_mixed 或 w4a8_mixed 中，W4 兼容的符合条件的线性层保持在 ConvRot INT8 的比例。架构特定的敏感层优先处理；剩余预算按确定性方式分配。0 表示使用激进模式的完整低位目标，1 表示将所有兼容线性层保持为 INT8。",
+      "Controls the fp16/bf16 fallback for very small activation batches on Toolkit W8A8 layers. It does not alter native W4A4 or W4A8 execution. only_small_layers is the default; always can help tiny row counts but often slows larger layers; never forces the INT8 backend.": "控制 Toolkit W8A8 层上极小激活批次的 fp16/bf16 回退。它不会改变原生 W4A4 或 W4A8 的执行。only_small_layers 是默认值；always 可以帮助行数极小的层，但通常会拖慢较大的层；never 强制使用 INT8 后端。",
+      "Backend for non-ConvRot INT8 linear layers. int8_convrot always uses Comfy-Kitchen's native fused runtime. torch_int_mm is the default for other INT8 modes; triton may be faster on some shapes; triton_legacy_unsafe is diagnostic only and may be incorrect on tail shapes.": "非 ConvRot INT8 线性层的后端。int8_convrot 始终使用 Comfy-Kitchen 的原生融合运行时。torch_int_mm 是其他 INT8 模式的默认值；triton 在某些形状上可能更快；triton_legacy_unsafe 仅用于诊断，在尾部形状上可能不正确。",
+      "Experimental runtime weight prepacking. This currently applies only to Triton INT8 layers, where it keeps an extra transposed weight buffer so output columns are read contiguously. It may improve speed but adds roughly one extra INT8 copy of each affected weight.": "实验性运行时权重预打包。目前仅适用于 Triton INT8 层，它会保留一个额外的转置权重缓冲区，以便输出列被连续读取。它可能提高速度，但会增加每个受影响权重大约一份额外的 INT8 副本。",
+      "Apply existing stock LoRA weight patches, including sliced patches, before quantization, then remove the consumed patches to avoid applying them twice. If disabled, layers with pending patches are left unquantized.": "在量化之前应用现有的普通 LoRA 权重补丁（包括切片补丁），然后移除已消耗的补丁以避免重复应用。如果禁用，带有待处理补丁的层将保持未量化状态。",
+      "Log quantization progress and layer counts to the ComfyUI console.": "在 ComfyUI 控制台记录量化进度和层数。",
+      "enable_quantization": "「按需」：转换 FP8 及浮点输入，但保持 Toolkit 支持的 INT8/W4A4/W4A8/W6A8 层不变。「总是」：转换所有符合条件的层；「跳过」：保持模型原样。",
+      "model_type": "架构预设。所有模式下，已知质量敏感或不安全的层将保持浮点。Auto 将自动检测模型。flux2_fast_unsafe 为选择性开启，采用较少的防御性目标。none 仅用于实验。",
+      "quantization_mode": "量化模式。int4_mixed 和 int4_full 使用 W4A4；w4a8 和 w4a8_mixed 使用 4-bit 权重与 ConvRot INT8 激活；w6a8 使用 6-bit 权重。所有低比特模式均保留浮点层。",
+      "small_batch_fallback": "控制 Toolkit W8A8 层在极小激活批次时的 fp16/bf16 回退。不影响原生 W4A4/W4A8 执行。默认「仅小层」；「总是」可帮助极小行数但常减慢大层；「从不」强制使用 INT8 后端。",
+      "runtime_backend": "非 ConvRot INT8 线性层的后端。int8_convrot 始终使用 Comfy-Kitchen"
+    },
+    "outputs": {
+      "MODEL": "模型"
+    },
+    "description": "将标准加载的扩散模型转换为 Toolkit W8A8、原生 ConvRot W4A4, W4A8 或 W6A8。请将其置于「加载 LoRA」之后，以便在量化前烘焙已加载的 LoRA。"
+  },
+  "INT8ModelSave": {
+    "title": "保存量化模型（动态显存安全）",
+    "inputs": {
+      "model": "模型",
+      "filename_prefix": "文件名前缀"
+    },
+    "widgets": {},
+    "outputs": {},
+    "description": "保存包含 Toolkit INT8、原生 ConvRot W4A4, W4A8 或 W6A8 层的模型输出，采用 DynamicVRAM 安全保存路径。"
+  },
+  "INT8LazyTorchCompile": {
+    "title": "量化惰性 Torch 编译",
+    "inputs": {
+      "model": "模型",
+      "backend": "后端",
+      "fullgraph": "完整图",
+      "mode": "优化模式",
+      "dynamic_shape_tracing": "动态形状追踪",
+      "compile_transformer_blocks_only": "仅编译 transformer 块",
+      "dynamo_cache_size_limit": "Dynamo 缓存大小上限",
+      "use_guard_filter": "使用保护过滤器",
+      "disable_dynamic_vram": "禁用动态显存",
+      "verbose": "详细输出"
+    },
+    "widgets": {
+      "default": "默认",
+      "always": "总是",
+      "never": "从不",
+      "as_needed": "按需",
+      "bypass": "跳过",
+      "auto": "自动",
+      "true": "开启",
+      "false": "关闭",
+      "Stochastic": "随机",
+      "Dynamic": "动态",
+      "Standard": "标准",
+      "max-autotune": "最大自动调优",
+      "max-autotune-no-cudagraphs": "最大自动调优（无 CUDA 图）",
+      "reduce-overhead": "降低开销",
+      "Model to compile lazily at first sampling call, after Comfy object patches such as INT8 module replacement are active.": "在首次采样调用时惰性编译的模型，此时 Comfy 对象补丁（如 INT8 模块替换）已生效。",
+      "torch.compile backend.": "torch.compile 后端。",
+      "Require a single full graph. Usually leave off for Comfy workflows.": "要求单个完整图。通常在 Comfy 工作流中关闭。",
+      "torch.compile optimization mode.": "torch.compile 优化模式。",
+      "Use dynamic shape tracing. true is often safer for changing image sizes; false may be faster for fixed shapes.": "使用动态形状追踪。true 对变化的图像尺寸通常更安全；false 对固定形状可能更快。",
+      "Compile recognized transformer block lists instead of the entire diffusion model.": "编译识别的 transformer 块列表，而非整个扩散模型。",
+      "torch._dynamo.config.cache_size_limit for this process.": "本进程的 torch._dynamo.config.cache_size_limit。",
+      "Ignore volatile transformer_options guards, matching Comfy's stock TorchCompileModel behavior. Disabling this can retrace every transformer block and every LoRA change.": "忽略易变的 transformer_options 保护，与 Comfy 原生 TorchCompileModel 行为一致。禁用此选项会导致每次 transformer 块更改和每次 LoRA 更改都重新追踪。",
+      "Demote only this MODEL output to ComfyUI's non-dynamic patcher, matching the stock Torch Compile node. This does not disable Dynamic VRAM globally.": "仅将此 MODEL 输出降级为 ComfyUI 的非动态补丁器，与原生 Torch Compile 节点一致。这不会全局禁用动态显存。",
+      "Log compile preparation, graph-cache growth, dispatch timing, and Dynamo guard-failure diagnostics.": "记录编译准备、图缓存增长、调度时序以及 Dynamo 保护失败诊断。"
+    },
+    "outputs": {
+      "MODEL": "模型"
+    },
+    "description": "在首次采样调用时延迟应用 torch.compile（在 Comfy 对象补丁安装后执行）。"
+  },
+  "INT8LoraLoader": {
+    "title": "加载 LoRA（量化）",
+    "inputs": {
+      "mode": "模式",
+      "model": "模型",
+      "lora_name": "LoRA 文件",
+      "strength": "强度"
+    },
+    "widgets": {
+      "Stochastic": "随机",
+      "Dynamic": "动态",
+      "Standard": "标准",
+      "Standard uses ComfyUI's regular MODEL patch path. Stochastic requantizes patched low-bit weights. Dynamic applies runtime deltas to INT8/W4A4 and falls back to Standard with a warning for W4A8/W6A8.": "Standard 使用 ComfyUI 常规的 MODEL 补丁路径。Stochastic 对已打补丁的低位权重进行重新量化。Dynamic 对 INT8/W4A4 应用运行时增量，对 W4A8/W6A8 则在回退到 Standard 前给出警告。",
+      "Quantized or float diffusion model to receive the LoRA patch.": "接收 LoRA 补丁的量化或浮点扩散模型。",
+      "LoRA file from ComfyUI's loras folder.": "ComfyUI loras 文件夹中的 LoRA 文件。",
+      "LoRA strength for the diffusion model. Negative values invert the LoRA effect.": "扩散模型的 LoRA 强度。负值会反转 LoRA 效果。",
+      "mode": "标准模式：使用 ComfyUI 默认补丁。"
+    },
+    "outputs": {
+      "MODEL": "模型"
+    },
+    "description": "加载单个 LoRA，支持 Toolkit W8A8、原生 ConvRot W4A4, W4A8, 和 W6A8 模型的格式感知补丁。"
+  },
+  "INT8LoraLoaderStack": {
+    "title": "加载 LoRA 堆栈（量化）",
+    "inputs": {
+      "mode": "模式",
+      "model": "模型"
+    },
+    "widgets": {
+      "lora_1": "LoRA 槽 1",
+      "lora_2": "LoRA 槽 2",
+      "lora_3": "LoRA 槽 3",
+      "lora_4": "LoRA 槽 4",
+      "lora_5": "LoRA 槽 5",
+      "lora_6": "LoRA 槽 6",
+      "lora_7": "LoRA 槽 7",
+      "lora_8": "LoRA 槽 8",
+      "lora_9": "LoRA 槽 9",
+      "lora_10": "LoRA 槽 10",
+      "strength_1": "槽 1 强度",
+      "strength_2": "槽 2 强度",
+      "strength_3": "槽 3 强度",
+      "strength_4": "槽 4 强度",
+      "strength_5": "槽 5 强度",
+      "strength_6": "槽 6 强度",
+      "strength_7": "槽 7 强度",
+      "strength_8": "槽 8 强度",
+      "strength_9": "槽 9 强度",
+      "strength_10": "槽 10 强度",
+      "Stochastic": "随机",
+      "Dynamic": "动态",
+      "Standard": "标准",
+      "Standard uses ComfyUI patching. Stochastic combines and requantizes patched weights. Dynamic preserves runtime deltas for INT8/W4A4 and falls back to Standard with a warning for W4A8/W6A8.": "Standard 使用 ComfyUI 补丁。Stochastic 合并并重新量化已打补丁的权重。Dynamic 保留 INT8/W4A4 的运行时增量，对 W4A8/W6A8 则在回退到 Standard 前给出警告。",
+      "Quantized or float diffusion model to receive the LoRA stack.": "接收 LoRA 堆栈的量化或浮点扩散模型。",
+      "Optional LoRA slot 1. Choose None to leave this slot unused.": "可选的 LoRA 槽 1。选择 None 表示不使用此槽。",
+      "Strength for LoRA slot 1. Ignored when the slot is None or strength is 0.": "LoRA 槽 1 的强度。当槽为 None 或强度为 0 时忽略。",
+      "Optional LoRA slot 2. Choose None to leave this slot unused.": "可选的 LoRA 槽 2。选择 None 表示不使用此槽。",
+      "Strength for LoRA slot 2. Ignored when the slot is None or strength is 0.": "LoRA 槽 2 的强度。当槽为 None 或强度为 0 时忽略。",
+      "Optional LoRA slot 3. Choose None to leave this slot unused.": "可选的 LoRA 槽 3。选择 None 表示不使用此槽。",
+      "Strength for LoRA slot 3. Ignored when the slot is None or strength is 0.": "LoRA 槽 3 的强度。当槽为 None 或强度为 0 时忽略。",
+      "Optional LoRA slot 4. Choose None to leave this slot unused.": "可选的 LoRA 槽 4。选择 None 表示不使用此槽。",
+      "Strength for LoRA slot 4. Ignored when the slot is None or strength is 0.": "LoRA 槽 4 的强度。当槽为 None 或强度为 0 时忽略。",
+      "Optional LoRA slot 5. Choose None to leave this slot unused.": "可选的 LoRA 槽 5。选择 None 表示不使用此槽。",
+      "Strength for LoRA slot 5. Ignored when the slot is None or strength is 0.": "LoRA 槽 5 的强度。当槽为 None 或强度为 0 时忽略。",
+      "Optional LoRA slot 6. Choose None to leave this slot unused.": "可选的 LoRA 槽 6。选择 None 表示不使用此槽。",
+      "Strength for LoRA slot 6. Ignored when the slot is None or strength is 0.": "LoRA 槽 6 的强度。当槽为 None 或强度为 0 时忽略。",
+      "Optional LoRA slot 7. Choose None to leave this slot unused.": "可选的 LoRA 槽 7。选择 None 表示不使用此槽。",
+      "Strength for LoRA slot 7. Ignored when the slot is None or strength is 0.": "LoRA 槽 7 的强度。当槽为 None 或强度为 0 时忽略。",
+      "Optional LoRA slot 8. Choose None to leave this slot unused.": "可选的 LoRA 槽 8。选择 None 表示不使用此槽。",
+      "Strength for LoRA slot 8. Ignored when the slot is None or strength is 0.": "LoRA 槽 8 的强度。当槽为 None 或强度为 0 时忽略。",
+      "Optional LoRA slot 9. Choose None to leave this slot unused.": "可选的 LoRA 槽 9。选择 None 表示不使用此槽。",
+      "Strength for LoRA slot 9. Ignored when the slot is None or strength is 0.": "LoRA 槽 9 的强度。当槽为 None 或强度为 0 时忽略。",
+      "Optional LoRA slot 10. Choose None to leave this slot unused.": "可选的 LoRA 槽 10。选择 None 表示不使用此槽。",
+      "Strength for LoRA slot 10. Ignored when the slot is None or strength is 0.": "LoRA 槽 10 的强度。当槽为 None 或强度为 0 时忽略。",
+      "mode": "标准：使用 ComfyUI 补丁。随机：组合并对补丁权重重新量化。动态：为 INT8/W4A4 保留运行时增量，对于 W4A8/W6A8 则回退至标准模式并发出警告。"
+    },
+    "outputs": {
+      "MODEL": "模型"
+    },
+    "description": "为 Toolkit W8A8、原生 ConvRot W4A4, W4A8, 和 W6A8 模型应用 LoRA 堆栈。"
+  },
+  "QuantizedLoraConfig": {
+    "title": "LoRA 堆栈条目（量化）",
+    "inputs": {
+      "path": "路径",
+      "strength": "强度"
+    },
+    "widgets": {
+      "LoRA path relative to ComfyUI's loras folder.": "相对于 ComfyUI loras 文件夹的 LoRA 路径。",
+      "LoRA strength. Set to 0 or bypass this node to disable the LoRA.": "LoRA 强度。设为 0 或绕过此节点以禁用该 LoRA。"
+    },
+    "outputs": {
+      "lora": "LoRA"
+    },
+    "description": "为「应用 LoRA 堆栈（量化）」配置一个 LoRA，无需加载或修改 MODEL。"
+  },
+  "QuantizedLoraGate": {
+    "title": "LoRA 门控（量化）",
+    "inputs": {
+      "lora": "LoRA",
+      "active_steps": "激活步数"
+    },
+    "widgets": {
+      "Active for the first N intervals of the sampler's actual sigma schedule. 0 disables this entry. Each sampling invocation starts a fresh gate; intermediate solver evaluations use the same sigma boundary.": "在采样器实际 sigma 计划的前 N 个区间内激活。0 表示禁用此条目。每次采样调用启动一个新的门控；中间求解器评估使用相同的 sigma 边界。"
+    },
+    "outputs": {
+      "lora": "LoRA"
+    },
+    "description": "仅在所选采样步数之后的 sigma 边界之上应用堆栈条目。门控条目无论堆栈模式如何都使用运行时 LoRA；支持普通线性 LoRA，包括混合精度层。"
+  },
+  "QuantizedLoraPatcher": {
+    "title": "应用 LoRA 堆栈（量化）",
+    "inputs": {
+      "mode": "模式",
+      "pool_stochastic_stacks": "池化随机堆栈",
+      "model": "模型",
+      "loras": "LoRA"
+    },
+    "widgets": {
+      "Stochastic": "随机",
+      "Dynamic": "动态",
+      "Standard": "标准",
+      "Standard uses ComfyUI patching. Stochastic requantizes patched weights. Dynamic preserves runtime deltas on INT8/W4A4 and warns before using Standard fallback on W4A8/W6A8.": "Standard 使用 ComfyUI 补丁。Stochastic 对已打补丁的权重进行重新量化。Dynamic 保留 INT8/W4A4 上的运行时增量，并在对 W4A8/W6A8 使用 Standard 回退前给出警告。",
+      "Off quantizes this stack independently, as before. On defers the merge: candidates from every pooled Apply LoRA Stack are combined and requantized once, just before inference. Stochastic mode only.": "关闭时像以前一样独立量化此堆栈。开启时推迟合并：来自每个池化的「应用 LoRA 堆栈」的候选项在推理前合并并重新量化一次。仅随机模式。",
+      "Quantized or floating-point diffusion model to receive the LoRAs.": "接收这些 LoRA 的量化或浮点扩散模型。",
+      "Connect LoRA Stack Entry (Quantized) outputs; another input appears as each one is connected.": "连接「LoRA 堆栈条目（量化）」的输出；每连接一个就会出现一个新的输入。"
+    },
+    "outputs": {
+      "MODEL": "模型"
+    },
+    "description": "将任意数量已配置的 LoRA 打补丁到量化或浮点扩散 MODEL 中。"
+  },
+  "INT8KernelConfigTuner": {
+    "title": "INT8 内核配置",
+    "inputs": {
+      "model": "模型",
+      "run_microbench": "运行微基准测试",
+      "block_m": "BLOCK_M 分块",
+      "block_n": "BLOCK_N 分块",
+      "block_k": "BLOCK_K 分块",
+      "group_size_m": "GROUP_SIZE_M 分组",
+      "num_warps": "warp 数",
+      "num_stages": "流水线阶段数",
+      "bench_m": "基准 M 维度",
+      "bench_k": "基准 K 维度",
+      "bench_n": "基准 N 维度",
+      "bench_warmup": "预热迭代次数",
+      "bench_iterations": "计时迭代次数",
+      "bench_include_scalar": "包含标量权重内核"
+    },
+    "widgets": {
+      "INT8 model whose Triton kernel settings should be synchronized during sampling.": "在采样期间应同步其 Triton 内核设置的 INT8 模型。",
+      "Benchmark candidate kernel settings now and use the fastest result for this model.": "立即对候选内核设置进行基准测试，并将最快的结果用于此模型。",
+      "Triton BLOCK_M tile size for fixed INT8 matmul kernels.": "固定 INT8 矩阵乘法内核的 Triton BLOCK_M 分块大小。",
+      "Triton BLOCK_N tile size for fixed INT8 matmul kernels.": "固定 INT8 矩阵乘法内核的 Triton BLOCK_N 分块大小。",
+      "Triton BLOCK_K reduction tile size for fixed INT8 matmul kernels.": "固定 INT8 矩阵乘法内核的 Triton BLOCK_K 归约分块大小。",
+      "Triton GROUP_SIZE_M launch grouping value for fixed INT8 matmul kernels.": "固定 INT8 矩阵乘法内核的 Triton GROUP_SIZE_M 启动分组值。",
+      "Number of Triton warps per program for fixed INT8 matmul kernels.": "固定 INT8 矩阵乘法内核每个程序的 Triton warp 数。",
+      "Number of Triton pipeline stages for fixed INT8 matmul kernels.": "固定 INT8 矩阵乘法内核的 Triton 流水线阶段数。",
+      "M dimension used by the optional synthetic kernel microbenchmark.": "可选合成内核微基准测试使用的 M 维度。",
+      "K dimension used by the optional synthetic kernel microbenchmark.": "可选合成内核微基准测试使用的 K 维度。",
+      "N dimension used by the optional synthetic kernel microbenchmark.": "可选合成内核微基准测试使用的 N 维度。",
+      "Warmup iterations before timing each candidate kernel config.": "对每个候选内核配置计时前的预热迭代次数。",
+      "Timed iterations per candidate kernel config.": "每个候选内核配置的计时迭代次数。",
+      "Include scalar-weight kernel candidates in the benchmark. Usually leave off for per-row INT8 models.": "在基准测试中包含标量权重内核候选。对于逐行 INT8 模型通常关闭。"
+    },
+    "outputs": {
+      "MODEL": "模型"
+    },
+    "description": "应用 INT8 Triton 内核配置。可选运行按需微基准测试并记录推荐的环境变量。"
+  }
+}
