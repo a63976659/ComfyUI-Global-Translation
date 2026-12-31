@@ -4,7 +4,19 @@
         "inputs": {
             "image": "输入图像",
             "dit": "DiT模型配置",
-            "vae": "VAE模型配置"
+            "vae": "VAE模型配置",
+            "seed": "随机种子",
+            "resolution": "目标分辨率",
+            "max_resolution": "最大分辨率",
+            "batch_size": "批帧数",
+            "uniform_batch_size": "填充末批",
+            "color_correction": "色彩校正",
+            "temporal_overlap": "批间重叠帧",
+            "prepend_frames": "前置帧数",
+            "input_noise_scale": "输入噪声强度",
+            "latent_noise_scale": "潜空间噪声强度",
+            "offload_device": "中间张量存放设备",
+            "enable_debug": "调试日志"
         },
         "widgets": {
             "seed": "随机种子",
@@ -18,16 +30,39 @@
             "input_noise_scale": "输入噪声系数",
             "latent_noise_scale": "Latent 噪声系数",
             "offload_device": "中间张量卸载设备",
-            "enable_debug": "启用调试"
+            "enable_debug": "启用调试",
+            "Input video frames as image batch.\nAccepts both RGB (3-channel) and RGBA (4-channel) formats.\nOutput format will match input format.": "以图像批次输入的视频帧。\n支持 RGB（3 通道）与 RGBA（4 通道）格式。\n输出格式与输入一致。",
+            "DiT model configuration from SeedVR2 (Down)Load DiT Model node": "来自 SeedVR2 DiT 模型加载节点的 DiT 模型配置",
+            "VAE model configuration from SeedVR2 (Down)Load VAE Model node": "来自 SeedVR2 VAE 模型加载节点的 VAE 模型配置",
+            "Random seed for reproducible generation (default: 42).\nSame seed with same inputs produces identical output.": "用于可复现生成的随机种子（默认 42）。\n相同种子与相同输入产生完全相同的输出。",
+            "Target resolution for the shortest edge in pixels (default: 1080).\nAutomatically maintains aspect ratio of input.\nEven values required for optimal processing.": "最短边的目标分辨率（像素，默认 1080）。\n自动保持输入宽高比。\n为获得最佳处理效果需为偶数。",
+            "Maximum resolution limit for any dimension (default: 0, no limit).\nIf any edge exceeds this after applying resolution,\nboth dimensions are scaled down proportionally.\nUseful to prevent excessive VRAM usage on extreme aspect ratios.": "任意维度的分辨率上限（默认 0，不限制）。\n若按分辨率放大后任一边超出此值，\n两个维度将按比例缩小。\n用于防止极端宽高比下的显存占用过高。",
+            "Number of frames processed together per batch (default: 5).\nMust follow pattern 4n+1: 1, 5, 9, 13, 17, 21, ...\n\n• Higher values: Better temporal consistency and faster processing\n• Lower values: Reduced VRAM usage\n\nIdeally match to shot length for best quality.": "每批一起处理的帧数（默认 5）。\n必须满足 4n+1 规律：1、5、9、13、17、21……\n\n• 数值越高：时序一致性更好、处理更快\n• 数值越低：显存占用更低\n\n理想情况下与镜头长度匹配以获得最佳质量。",
+            "Pad final batch to match batch_size (default: False).\nPrevents temporal artifacts caused by small final batch.\nAdd extra compute but recommended for optimal quality.": "将最后一批填充到 batch_size 尺寸（默认关闭）。\n避免过小的最后一批引发时序伪影。\n增加少量计算，但建议开启以获得最佳质量。",
+            "Corrects color shifts in upscaled output to match original input (default: lab).\nThe upscaling process may alter colors; this applies color grading to restore them.\n\n• lab: Perceptual color matching with detail preservation (recommended)\n• wavelet: Frequency-based natural colors, preserves fine details\n• wavelet_adaptive: Wavelet base with targeted saturation correction\n• hsv: Hue-conditional saturation matching\n• adain: Statistical style transfer approach\n• none: No color correction applied": "校正放大输出的色彩偏移，使其匹配原始输入（默认 lab）。\n放大过程可能改变颜色，此项通过调色恢复。\n\n• lab：感知色彩匹配并保留细节（推荐）\n• wavelet：基于频率的自然色彩，保留精细细节\n• wavelet_adaptive：小波基础上进行针对性饱和度校正\n• hsv：按色相条件匹配饱和度\n• adain：统计风格迁移方式\n• none：不做色彩校正",
+            "Overlapping frames between consecutive batches (default: 0, disabled).\nImproves temporal consistency across batch boundaries through blending.\nValues 1-4 work well for most content.": "相邻批次之间的重叠帧数（默认 0，禁用）。\n通过混合重叠帧改善批次交界处的时序一致性。\n多数内容取 1-4 效果良好。",
+            "Number of frames to prepend (reversed from start) before processing (default: 0).\nHelps reduce artifacts at video beginning.\nPrepended frames are automatically removed from final output.": "处理前在开头前置的帧数（从首帧倒序取，默认 0）。\n有助于减轻视频开头的伪影。\n前置帧会自动从最终输出中移除。",
+            "Input noise injection scale (default: 0.0, disabled).\nAdds controlled variation to input images before encoding.\nRange: 0.0 (no noise) to 1.0 (maximum noise).\nCan help with certain types of artifacts.": "输入噪声注入强度（默认 0.0，禁用）。\n编码前为输入图像加入受控变化。\n范围 0.0（无噪声）到 1.0（最大噪声）。\n对某些类型的伪影有帮助。",
+            "Latent space noise injection scale (default: 0.0, disabled).\nAdds controlled variation during the diffusion process.\nRange: 0.0 (no noise) to 1.0 (maximum noise).\nCan soften details if input_noise_scale doesn't help.": "潜空间噪声注入强度（默认 0.0，禁用）。\n扩散过程中加入受控变化。\n范围 0.0（无噪声）到 1.0（最大噪声）。\n若 input_noise_scale 无效可尝试此项柔化细节。",
+            "Device for storing intermediate tensors between processing phases (default: cpu).\n• 'none': Keep all tensors on inference device (fastest but highest VRAM usage)\n• 'cpu': Offload to system RAM (recommended for long videos, slower transfers)\n• 'cuda:X': Offload to another GPU (good balance if available, faster than CPU)": "处理阶段之间存放中间张量的设备（默认 cpu）。\n• none：全部保留在推理设备（最快但显存占用最高）\n• cpu：转存系统内存（推荐用于长视频，传输较慢）\n• cuda:X：转存另一块 GPU（若可用，是速度与显存的良好折中）",
+            "Enable detailed debug logging (default: False).\nShows memory usage, timing information, and processing details.\nUseful for troubleshooting errors and performance issues.": "启用详细调试日志（默认关闭）。\n显示显存用量、耗时与处理细节。\n排查错误和性能问题时有用。"
         },
         "outputs": {
             "IMAGE": "超分输出图像"
-        }
+        },
+        "description": "SeedVR2 主超分节点：使用 DiT 与 VAE 模型以扩散增强方式处理视频帧。支持 RGB/RGBA 格式、帧间时序一致性保持与色彩校正。"
     },
     "SeedVR2LoadDiTModel": {
         "title": "SeedVR2 加载DiT模型",
         "inputs": {
-            "torch_compile_args": "Torch编译参数"
+            "torch_compile_args": "Torch编译参数",
+            "model": "DiT 模型",
+            "device": "推理设备",
+            "blocks_to_swap": "交换块数",
+            "swap_io_components": "转存嵌入层",
+            "offload_device": "空闲转存设备",
+            "cache_model": "保留模型缓存",
+            "attention_mode": "注意力后端"
         },
         "widgets": {
             "model": "模型选择",
@@ -36,16 +71,36 @@
             "swap_io_components": "交换IO组件",
             "offload_device": "卸载设备",
             "cache_model": "缓存模型",
-            "attention_mode": "注意力模式"
+            "attention_mode": "注意力模式",
+            "DiT (Diffusion Transformer) model for video upscaling.\nModels automatically download on first use.\nAdditional models can be added to the ComfyUI models folder.": "用于视频超分的 DiT（扩散 Transformer）模型。\n首次使用时自动下载。\n更多模型可放入 ComfyUI 模型目录。",
+            "GPU device for DiT model inference (upscaling phase)": "DiT 模型推理（放大阶段）使用的 GPU 设备",
+            "Number of transformer blocks to swap between devices for VRAM optimization.\n• 0: Disabled (default)\n• 3B model: 0-32 blocks\n• 7B model: 0-36 blocks\n\nRequires offload_device to be set and different from device.\nNot available on macOS (unified memory architecture).": "为优化显存，在设备间交换的 transformer 块数。\n• 0：禁用（默认）\n• 3B 模型：0-32 块\n• 7B 模型：0-36 块\n\n要求 offload_device 已设置且不同于 device。\nmacOS（统一内存架构）不可用。",
+            "Offload input/output embeddings and normalization layers to reduce VRAM.\nRequires offload_device to be set and different from device.\nNot available on macOS (unified memory architecture).": "将输入/输出嵌入层与归一化层转存以降低显存。\n要求 offload_device 已设置且不同于 device。\nmacOS（统一内存架构）不可用。",
+            "Device to offload DiT model when not actively processing.\n• 'none': Keep model on inference device (default, fastest)\n• 'cpu': Offload to system RAM (reduces VRAM usage)\n• 'cuda:X': Offload to another GPU (good balance if available)\n\nRequired for BlockSwap (blocks_to_swap or swap_io_components).": "DiT 模型空闲时的转存设备。\n• none：保留在推理设备（默认，最快）\n• cpu：转存系统内存（降低显存占用）\n• cuda:X：转存另一块 GPU（若可用，较均衡）\n\nBlockSwap（blocks_to_swap 或 swap_io_components）必需。",
+            "Keep DiT model loaded on offload_device between workflow runs.\nUseful for batch processing to avoid repeated loading.\nRequires offload_device to be set.": "在工作流多次运行之间把 DiT 模型保留在转存设备上。\n批处理时可避免重复加载。\n要求 offload_device 已设置。",
+            "Attention computation backend:\n• sdpa: PyTorch scaled_dot_product_attention (default, stable, always available)\n• flash_attn_2: Flash Attention 2 (Ampere+, requires flash-attn package)\n• flash_attn_3: Flash Attention 3 (Hopper+, requires flash-attn with FA3 support)\n• sageattn_2: SageAttention 2 (requires sageattention package)\n• sageattn_3: SageAttention 3 (Blackwell/RTX 50xx only, requires sageattn3 package)\n\nSDPA is recommended - stable and works everywhere.\nFlash Attention and SageAttention provide speedup through optimized CUDA kernels on compatible GPUs.": "注意力计算后端：\n• sdpa：PyTorch scaled_dot_product_attention（默认，稳定，始终可用）\n• flash_attn_2：Flash Attention 2（Ampere 及以上，需 flash-attn 包）\n• flash_attn_3：Flash Attention 3（Hopper 及以上，需支持 FA3 的 flash-attn）\n• sageattn_2：SageAttention 2（需 sageattention 包）\n• sageattn_3：SageAttention 3（仅 Blackwell/RTX 50 系，需 sageattn3 包）\n\n推荐 SDPA——稳定且处处可用。\nFlash Attention 与 SageAttention 通过优化的 CUDA 内核在兼容 GPU 上提速。",
+            "Optional torch.compile optimization settings from SeedVR2 Torch Compile Settings node.\nProvides 20-40% speedup with compatible PyTorch 2.0+ and Triton installation.": "来自 SeedVR2 Torch Compile 设置节点的可选 torch.compile 优化配置。\n在 PyTorch 2.0+ 与 Triton 环境下可提速 20-40%。"
         },
         "outputs": {
             "SEEDVR2_DIT": "DiT模型配置"
-        }
+        },
+        "description": "加载并配置 SeedVR2 DiT（扩散 Transformer）模型用于视频超分。支持 BlockSwap 显存优化（低显存设备）、模型缓存（批处理）与多 GPU 分载。"
     },
     "SeedVR2LoadVAEModel": {
         "title": "SeedVR2 加载VAE模型",
         "inputs": {
-            "torch_compile_args": "Torch编译参数"
+            "torch_compile_args": "Torch编译参数",
+            "model": "VAE 模型",
+            "device": "推理设备",
+            "encode_tiled": "分块编码",
+            "encode_tile_size": "编码分块尺寸",
+            "encode_tile_overlap": "编码分块重叠",
+            "decode_tiled": "分块解码",
+            "decode_tile_size": "解码分块尺寸",
+            "decode_tile_overlap": "解码分块重叠",
+            "tile_debug": "分块调试可视化",
+            "offload_device": "空闲转存设备",
+            "cache_model": "保留模型缓存"
         },
         "widgets": {
             "model": "模型选择",
@@ -58,25 +113,52 @@
             "decode_tile_overlap": "解码分块重叠",
             "tile_debug": "分块调试模式",
             "offload_device": "卸载设备",
-            "cache_model": "缓存模型"
+            "cache_model": "缓存模型",
+            "VAE (Variational Autoencoder) model for encoding/decoding.\nModels automatically download on first use.\nAdditional models can be added to the ComfyUI models folder.": "用于编解码的 VAE（变分自编码器）模型。\n首次使用时自动下载。\n更多模型可放入 ComfyUI 模型目录。",
+            "GPU device for VAE model inference (encoding/decoding phases)": "VAE 模型推理（编码/解码阶段）使用的 GPU 设备",
+            "Enable tiled encoding to reduce VRAM usage during the encoding phase": "启用分块编码以降低编码阶段的显存占用",
+            "Encoding tile size in pixels (default: 1024).\nApplied to both height and width.\nLower values reduce VRAM usage but may increase processing time.\nOnly used when encode_tiled is enabled.": "编码分块尺寸（像素，默认 1024）。\n同时应用于高与宽。\n数值越低显存占用越小，但处理时间可能增加。\n仅在启用 encode_tiled 时生效。",
+            "Pixel overlap between encoding tiles (default: 128).\nReduces visible seams between tiles through blending.\nHigher values improve quality but slow processing.\nOnly used when encode_tiled is enabled.": "编码分块间的像素重叠（默认 128）。\n通过混合减少分块间可见接缝。\n数值越高质量越好但处理越慢。\n仅在启用 encode_tiled 时生效。",
+            "Enable tiled decoding to reduce VRAM usage during the decoding phase": "启用分块解码以降低解码阶段的显存占用",
+            "Decoding tile size in pixels (default: 1024).\nApplied to both height and width.\nLower values reduce VRAM usage but may increase processing time.\nOnly used when decode_tiled is enabled.": "解码分块尺寸（像素，默认 1024）。\n同时应用于高与宽。\n数值越低显存占用越小，但处理时间可能增加。\n仅在启用 decode_tiled 时生效。",
+            "Pixel overlap between decoding tiles (default: 128).\nReduces visible seams between tiles through blending.\nHigher values improve quality but slow processing.\nOnly used when decode_tiled is enabled.": "解码分块间的像素重叠（默认 128）。\n通过混合减少分块间可见接缝。\n数值越高质量越好但处理越慢。\n仅在启用 decode_tiled 时生效。",
+            "Tile debug visualization mode:\n• 'false': No visualization overlay (default)\n• 'encode': Show encoding tile boundaries\n• 'decode': Show decoding tile boundaries\n\nOnly works when respective tiling is enabled.": "分块调试可视化模式：\n• false：不显示可视化叠加（默认）\n• encode：显示编码分块边界\n• decode：显示解码分块边界\n\n仅在对应分块模式启用时生效。",
+            "Device to offload VAE model when not actively processing.\n• 'none': Keep model on inference device (default, fastest)\n• 'cpu': Offload to system RAM (reduces VRAM usage)\n• 'cuda:X': Offload to another GPU (good balance if available)": "VAE 模型空闲时的转存设备。\n• none：保留在推理设备（默认，最快）\n• cpu：转存系统内存（降低显存占用）\n• cuda:X：转存另一块 GPU（若可用，较均衡）",
+            "Keep VAE model loaded on offload_device between workflow runs.\nUseful for batch processing to avoid repeated loading.\nRequires offload_device to be set.": "在工作流多次运行之间把 VAE 模型保留在转存设备上。\n批处理时可避免重复加载。\n要求 offload_device 已设置。",
+            "Optional torch.compile optimization settings from SeedVR2 Torch Compile Settings node.\nProvides 15-25% speedup with compatible PyTorch 2.0+ and Triton installation.": "来自 SeedVR2 Torch Compile 设置节点的可选 torch.compile 优化配置。\n在 PyTorch 2.0+ 与 Triton 环境下可提速 15-25%。"
         },
         "outputs": {
             "SEEDVR2_VAE": "VAE模型配置"
-        }
+        },
+        "description": "加载并配置 SeedVR2 VAE（变分自编码器）用于视频帧与潜空间之间的编解码。支持分块处理（低显存跑高分辨率）、模型缓存与多 GPU 分载。"
     },
     "SeedVR2TorchCompileSettings": {
         "title": "SeedVR2 Torch编译设置",
-        "inputs": {},
+        "inputs": {
+            "backend": "编译后端",
+            "mode": "优化模式",
+            "fullgraph": "完整计算图",
+            "dynamic": "动态形状",
+            "dynamo_cache_size_limit": "编译缓存上限",
+            "dynamo_recompile_limit": "重编译上限"
+        },
         "widgets": {
             "backend": "编译后端",
             "mode": "优化模式",
             "fullgraph": "完整图编译",
             "dynamic": "动态形状",
             "dynamo_cache_size_limit": "缓存大小限制",
-            "dynamo_recompile_limit": "重编译次数限制"
+            "dynamo_recompile_limit": "重编译次数限制",
+            "Compilation backend:\n• inductor: Full optimization with Triton kernel generation and fusion (recommended)\n• cudagraphs: Lightweight wrapper using CUDA graphs, no kernel optimization": "编译后端：\n• inductor：完整优化，生成并融合 Triton 内核（推荐）\n• cudagraphs：使用 CUDA 图的轻量包装，不做内核优化",
+            "Optimization level (compilation time vs runtime performance):\n• default: Fast compilation with good speedup (recommended for development)\n• reduce-overhead: Lower overhead, optimized for smaller models\n• max-autotune: Slowest compilation, best runtime performance (recommended for production)\n• max-autotune-no-cudagraphs: Like max-autotune but without CUDA graphs": "优化级别（编译时间与运行时性能的权衡）：\n• default：编译快、提速不错（开发推荐）\n• reduce-overhead：开销更低，适合较小模型\n• max-autotune：编译最慢、运行时性能最佳（生产推荐）\n• max-autotune-no-cudagraphs：同 max-autotune 但不用 CUDA 图",
+            "Compile entire model as single graph without breaks.\n• False: Allow graph breaks for better compatibility (default)\n• True: Enforce no breaks for maximum optimization (may fail with dynamic shapes)": "把整个模型编译为单一计算图，中途不断开。\n• False：允许图断开以获得更好兼容性（默认）\n• True：强制不断开以获得最大优化（动态形状可能失败）",
+            "Handle varying input shapes without recompilation.\n• False: Specialize for exact input shapes (default)\n• True: Create dynamic kernels that adapt to shape variations\n\nEnable when processing different resolutions or batch sizes.": "处理变化的输入形状而无需重新编译。\n• False：针对精确输入形状特化（默认）\n• True：生成可适应形状变化的动态内核\n\n处理不同分辨率或批大小时启用。",
+            "Maximum cached compiled versions per function (default: 64).\nControls how many shape variations to compile before stopping.\n\n• Increase: When processing many different input shapes (more memory usage)\n• Decrease: When recompilation cost outweighs benefits (faster fallback to eager)": "每个函数最多缓存的编译版本数（默认 64）。\n控制编译多少种形状变化后停止。\n\n• 增大：处理很多不同输入形状时（占用更多内存）\n• 减小：重新编译代价超过收益时（更快回退到 eager）",
+            "Maximum recompilation attempts before fallback to eager mode (default: 128).\nSafety limit to prevent infinite compilation loops.\n\nOnly increase if you see 'hit config.recompile_limit' warnings and have bounded shape variations.": "回退 eager 模式前的最大重编译次数（默认 128）。\n防止无限编译循环的安全上限。\n\n仅在看到 hit config.recompile_limit 警告且形状变化有限时增大。"
         },
         "outputs": {
             "TORCH_COMPILE_ARGS": "Torch编译配置"
-        }
+        },
+        "description": "配置 SeedVR2 torch.compile 加速：DiT 提速约 20-40%、VAE 提速约 15-25%，以更长的首次编译时间换取更快的推理。连接到 DiT 和/或 VAE 模型加载器使用。"
     }
 }
