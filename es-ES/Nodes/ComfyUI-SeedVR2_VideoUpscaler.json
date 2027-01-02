@@ -4,7 +4,19 @@
         "inputs": {
             "image": "Imagen de entrada",
             "dit": "Configuración del modelo DiT",
-            "vae": "Configuración del modelo VAE"
+            "vae": "Configuración del modelo VAE",
+            "seed": "Semilla aleatoria",
+            "resolution": "Resolución de destino",
+            "max_resolution": "Resolución máxima",
+            "batch_size": "Frames por lote",
+            "uniform_batch_size": "Rellenar último lote",
+            "color_correction": "Corrección de color",
+            "temporal_overlap": "Frames superpuestos entre lotes",
+            "prepend_frames": "Nº de fotogramas antepuestos",
+            "input_noise_scale": "Intensidad del ruido de entrada",
+            "latent_noise_scale": "Intensidad del ruido del espacio latente",
+            "offload_device": "Dispositivo donde se almacenan los tensores intermedios",
+            "enable_debug": "Registro de depuración"
         },
         "widgets": {
             "seed": "Semilla aleatoria",
@@ -18,16 +30,39 @@
             "input_noise_scale": "Factor de ruido de entrada",
             "latent_noise_scale": "Coeficiente de ruido Latent",
             "offload_device": "Dispositivo de descarga de tensores intermedios",
-            "enable_debug": "Activar depuración"
+            "enable_debug": "Activar depuración",
+            "Input video frames as image batch.\nAccepts both RGB (3-channel) and RGBA (4-channel) formats.\nOutput format will match input format.": "Fotogramas de vídeo como lote de imágenes de entrada.\nAdmite formatos RGB (3 canales) y RGBA (4 canales).\nEl formato de salida coincide con el de entrada.",
+            "DiT model configuration from SeedVR2 (Down)Load DiT Model node": "Configuración del modelo DiT procedente del nodo de carga del modelo SeedVR2 DiT",
+            "VAE model configuration from SeedVR2 (Down)Load VAE Model node": "Configuración del modelo VAE procedente del nodo de carga del modelo SeedVR2 VAE",
+            "Random seed for reproducible generation (default: 42).\nSame seed with same inputs produces identical output.": "Semilla aleatoria para una generación reproducible (42 por defecto).\nLa misma semilla con las mismas entradas produce exactamente la misma salida.",
+            "Target resolution for the shortest edge in pixels (default: 1080).\nAutomatically maintains aspect ratio of input.\nEven values required for optimal processing.": "Resolución objetivo del lado más corto (píxeles, 1080 por defecto).\nMantiene automáticamente la relación de aspecto de la entrada.\nDebe ser un número par para un procesamiento óptimo.",
+            "Maximum resolution limit for any dimension (default: 0, no limit).\nIf any edge exceeds this after applying resolution,\nboth dimensions are scaled down proportionally.\nUseful to prevent excessive VRAM usage on extreme aspect ratios.": "Límite de resolución para cualquiera de las dimensiones (por defecto 0, sin límite).\nSi al escalar por resolución algún lado supera este valor,\nambas dimensiones se reducen proporcionalmente.\nEvita un consumo excesivo de VRAM con relaciones de aspecto extremas.",
+            "Number of frames processed together per batch (default: 5).\nMust follow pattern 4n+1: 1, 5, 9, 13, 17, 21, ...\n\n• Higher values: Better temporal consistency and faster processing\n• Lower values: Reduced VRAM usage\n\nIdeally match to shot length for best quality.": "Número de fotogramas procesados juntos por lote (5 por defecto).\nDebe cumplir la regla 4n+1: 1, 5, 9, 13, 17, 21...\n\n• Más alto: mejor coherencia temporal y procesamiento más rápido\n• Más bajo: menor uso de VRAM\n\nLo ideal es ajustarlo a la duración del plano para la mejor calidad.",
+            "Pad final batch to match batch_size (default: False).\nPrevents temporal artifacts caused by small final batch.\nAdd extra compute but recommended for optimal quality.": "Rellena el último lote hasta el tamaño batch_size (desactivado por defecto).\nEvita que un último lote demasiado pequeño provoque artefactos temporales.\nAñade una pequeña cantidad de cálculo, pero se recomienda activarlo para obtener la mejor calidad.",
+            "Corrects color shifts in upscaled output to match original input (default: lab).\nThe upscaling process may alter colors; this applies color grading to restore them.\n\n• lab: Perceptual color matching with detail preservation (recommended)\n• wavelet: Frequency-based natural colors, preserves fine details\n• wavelet_adaptive: Wavelet base with targeted saturation correction\n• hsv: Hue-conditional saturation matching\n• adain: Statistical style transfer approach\n• none: No color correction applied": "Corrige la desviación de color de la salida escalada para que coincida con la entrada original (por defecto lab).\nEl escalado puede alterar los colores; esta opción los recupera mediante gradación.\n\n• lab: coincidencia de color perceptiva que preserva el detalle (recomendado)\n• wavelet: color natural basado en frecuencia, conserva los detalles finos\n• wavelet_adaptive: sobre la base wavelet, aplica una corrección de saturación dirigida\n• hsv: iguala la saturación condicionada por el tono\n• adain: mediante transferencia de estilo estadística\n• none: sin corrección de color",
+            "Overlapping frames between consecutive batches (default: 0, disabled).\nImproves temporal consistency across batch boundaries through blending.\nValues 1-4 work well for most content.": "Número de fotogramas solapados entre lotes contiguos (0 por defecto, desactivado).\nMezclar los fotogramas solapados mejora la coherencia temporal en las uniones entre lotes.\nPara la mayoría de los contenidos va bien de 1 a 4.",
+            "Number of frames to prepend (reversed from start) before processing (default: 0).\nHelps reduce artifacts at video beginning.\nPrepended frames are automatically removed from final output.": "Número de fotogramas que se antepone al principio antes del procesamiento (tomados en orden inverso desde el primer fotograma; por defecto 0).\nAyuda a reducir los artefactos al inicio del vídeo.\nLos fotogramas antepuestos se eliminan automáticamente de la salida final.",
+            "Input noise injection scale (default: 0.0, disabled).\nAdds controlled variation to input images before encoding.\nRange: 0.0 (no noise) to 1.0 (maximum noise).\nCan help with certain types of artifacts.": "Intensidad de inyección de ruido en la entrada (predeterminado 0.0, desactivada).\nAñade variación controlada a la imagen de entrada antes de codificar.\nRango de 0.0 (sin ruido) a 1.0 (ruido máximo).\nAyuda con ciertos tipos de artefactos.",
+            "Latent space noise injection scale (default: 0.0, disabled).\nAdds controlled variation during the diffusion process.\nRange: 0.0 (no noise) to 1.0 (maximum noise).\nCan soften details if input_noise_scale doesn't help.": "Intensidad de la inyección de ruido en el espacio latente (predeterminado 0.0, desactivado).\nAñade variación controlada durante la difusión.\nRango de 0.0 (sin ruido) a 1.0 (ruido máximo).\nSi input_noise_scale no tiene efecto, pruebe esta opción para suavizar el detalle.",
+            "Device for storing intermediate tensors between processing phases (default: cpu).\n• 'none': Keep all tensors on inference device (fastest but highest VRAM usage)\n• 'cpu': Offload to system RAM (recommended for long videos, slower transfers)\n• 'cuda:X': Offload to another GPU (good balance if available, faster than CPU)": "Dispositivo donde se guardan los tensores intermedios entre etapas de procesamiento (por defecto cpu).\n• none: todo se mantiene en el dispositivo de inferencia (lo más rápido, pero con el mayor uso de VRAM)\n• cpu: se vuelca a la memoria del sistema (recomendado para vídeos largos, transferencia más lenta)\n• cuda:X: se vuelca a otra GPU (si está disponible, buen equilibrio entre velocidad y VRAM)",
+            "Enable detailed debug logging (default: False).\nShows memory usage, timing information, and processing details.\nUseful for troubleshooting errors and performance issues.": "Activa el registro detallado de depuración (desactivado de forma predeterminada).\nMuestra el uso de VRAM, el tiempo empleado y los detalles del procesamiento.\nÚtil para diagnosticar errores y problemas de rendimiento."
         },
         "outputs": {
             "IMAGE": "Imagen de salida superresoluida"
-        }
+        },
+        "description": "Nodo principal de superresolución SeedVR2: procesa los fotogramas del vídeo con modelos DiT y VAE mediante mejora por difusión. Admite formatos RGB/RGBA, coherencia temporal entre fotogramas y corrección de color."
     },
     "SeedVR2LoadDiTModel": {
         "title": "SeedVR2 Cargar modelo DiT",
         "inputs": {
-            "torch_compile_args": "Parámetros de compilación Torch"
+            "torch_compile_args": "Parámetros de compilación Torch",
+            "model": "Modelo DiT",
+            "device": "Dispositivo de inferencia",
+            "blocks_to_swap": "Nº de bloques a intercambiar",
+            "swap_io_components": "Transferir capas de embedding",
+            "offload_device": "Dispositivo de descarga en reposo",
+            "cache_model": "Conservar la caché de modelos",
+            "attention_mode": "Backend de atención"
         },
         "widgets": {
             "model": "Selección de modelo",
@@ -36,16 +71,36 @@
             "swap_io_components": "Intercambiar componentes de E/S",
             "offload_device": "Dispositivo de descarga",
             "cache_model": "Modelo en caché",
-            "attention_mode": "Modo de atención"
+            "attention_mode": "Modo de atención",
+            "DiT (Diffusion Transformer) model for video upscaling.\nModels automatically download on first use.\nAdditional models can be added to the ComfyUI models folder.": "Modelo DiT (transformador de difusión) para superresolución de vídeo.\nSe descarga automáticamente al primer uso.\nPuedes poner más modelos en el directorio de modelos de ComfyUI.",
+            "GPU device for DiT model inference (upscaling phase)": "Dispositivo GPU usado para la inferencia del modelo DiT (fase de escalado)",
+            "Number of transformer blocks to swap between devices for VRAM optimization.\n• 0: Disabled (default)\n• 3B model: 0-32 blocks\n• 7B model: 0-36 blocks\n\nRequires offload_device to be set and different from device.\nNot available on macOS (unified memory architecture).": "Número de bloques transformer que se intercambian entre dispositivos para optimizar la VRAM.\n• 0: desactivado (predeterminado)\n• Modelos 3B: 0-32 bloques\n• Modelos 7B: 0-36 bloques\n\nRequiere que offload_device esté definido y sea distinto de device.\nNo disponible en macOS (arquitectura de memoria unificada).",
+            "Offload input/output embeddings and normalization layers to reduce VRAM.\nRequires offload_device to be set and different from device.\nNot available on macOS (unified memory architecture).": "Traslada las capas de embeddings de entrada/salida y las capas de normalización para reducir la VRAM.\nRequiere que offload_device esté definido y sea distinto de device.\nNo disponible en macOS (arquitectura de memoria unificada).",
+            "Device to offload DiT model when not actively processing.\n• 'none': Keep model on inference device (default, fastest)\n• 'cpu': Offload to system RAM (reduces VRAM usage)\n• 'cuda:X': Offload to another GPU (good balance if available)\n\nRequired for BlockSwap (blocks_to_swap or swap_io_components).": "Dispositivo de volcado del modelo DiT cuando está inactivo.\n• none: se mantiene en el dispositivo de inferencia (por defecto, el más rápido)\n• cpu: se vuelca a la memoria del sistema (reduce el uso de VRAM)\n• cuda:X: se vuelca a otra GPU (si está disponible, más equilibrado)\n\nImprescindible para BlockSwap (blocks_to_swap o swap_io_components).",
+            "Keep DiT model loaded on offload_device between workflow runs.\nUseful for batch processing to avoid repeated loading.\nRequires offload_device to be set.": "Mantiene el modelo DiT en el dispositivo de volcado entre ejecuciones del flujo de trabajo.\nEvita recargas repetidas al procesar por lotes.\nRequiere que offload_device esté configurado.",
+            "Attention computation backend:\n• sdpa: PyTorch scaled_dot_product_attention (default, stable, always available)\n• flash_attn_2: Flash Attention 2 (Ampere+, requires flash-attn package)\n• flash_attn_3: Flash Attention 3 (Hopper+, requires flash-attn with FA3 support)\n• sageattn_2: SageAttention 2 (requires sageattention package)\n• sageattn_3: SageAttention 3 (Blackwell/RTX 50xx only, requires sageattn3 package)\n\nSDPA is recommended - stable and works everywhere.\nFlash Attention and SageAttention provide speedup through optimized CUDA kernels on compatible GPUs.": "Backend de cálculo de atención:\n• sdpa: PyTorch scaled_dot_product_attention (predeterminado, estable, siempre disponible)\n• flash_attn_2: Flash Attention 2 (Ampere o superior, requiere el paquete flash-attn)\n• flash_attn_3: Flash Attention 3 (Hopper o superior, requiere un flash-attn compatible con FA3)\n• sageattn_2: SageAttention 2 (requiere el paquete sageattention)\n• sageattn_3: SageAttention 3 (solo Blackwell/RTX serie 50, requiere el paquete sageattn3)\n\nSe recomienda SDPA: estable y disponible en cualquier entorno.\nFlash Attention y SageAttention aceleran en GPUs compatibles mediante kernels CUDA optimizados.",
+            "Optional torch.compile optimization settings from SeedVR2 Torch Compile Settings node.\nProvides 20-40% speedup with compatible PyTorch 2.0+ and Triton installation.": "Configuración opcional de optimización con torch.compile procedente del nodo de ajustes SeedVR2 Torch Compile.\nCon PyTorch 2.0+ y Triton puede acelerar entre un 20% y un 40%."
         },
         "outputs": {
             "SEEDVR2_DIT": "Configuración del modelo DiT"
-        }
+        },
+        "description": "Carga y configura el modelo SeedVR2 DiT (Transformer de difusión) para superresolución de vídeo. Admite la optimización de VRAM BlockSwap (equipos con poca VRAM), caché de modelos (procesamiento por lotes) y reparto entre varias GPU."
     },
     "SeedVR2LoadVAEModel": {
         "title": "SeedVR2 Cargar modelo VAE",
         "inputs": {
-            "torch_compile_args": "Parámetros de compilación Torch"
+            "torch_compile_args": "Parámetros de compilación Torch",
+            "model": "Modelo VAE",
+            "device": "Dispositivo de inferencia",
+            "encode_tiled": "Codificación por bloques",
+            "encode_tile_size": "Tamaño de fragmento de codificación",
+            "encode_tile_overlap": "Solapamiento de fragmento de codificación",
+            "decode_tiled": "Decodificación por teselas",
+            "decode_tile_size": "Tamaño de fragmento de decodificación",
+            "decode_tile_overlap": "Solapamiento de fragmento de decodificación",
+            "tile_debug": "Visualización de depuración del teselado",
+            "offload_device": "Dispositivo de descarga en reposo",
+            "cache_model": "Conservar la caché de modelos"
         },
         "widgets": {
             "model": "Selección de modelo",
@@ -58,11 +113,24 @@
             "decode_tile_overlap": "Solapamiento de fragmento de decodificación",
             "tile_debug": "Modo de depuración de teselas",
             "offload_device": "Dispositivo de descarga",
-            "cache_model": "Modelo en caché"
+            "cache_model": "Modelo en caché",
+            "VAE (Variational Autoencoder) model for encoding/decoding.\nModels automatically download on first use.\nAdditional models can be added to the ComfyUI models folder.": "Modelo VAE (autoencoder variacional) para codificar y decodificar.\nSe descarga automáticamente al primer uso.\nPuedes poner más modelos en el directorio de modelos de ComfyUI.",
+            "GPU device for VAE model inference (encoding/decoding phases)": "Dispositivo GPU que el modelo VAE usa para la inferencia (fases de codificación/decodificación)",
+            "Enable tiled encoding to reduce VRAM usage during the encoding phase": "Activa la codificación por bloques para reducir el uso de VRAM en la fase de codificación",
+            "Encoding tile size in pixels (default: 1024).\nApplied to both height and width.\nLower values reduce VRAM usage but may increase processing time.\nOnly used when encode_tiled is enabled.": "Tamaño de los bloques de codificación (píxeles, por defecto 1024).\nSe aplica a la vez al alto y al ancho.\nValores menores usan menos VRAM, pero el tiempo de procesamiento puede aumentar.\nSolo tiene efecto cuando encode_tiled está activado.",
+            "Pixel overlap between encoding tiles (default: 128).\nReduces visible seams between tiles through blending.\nHigher values improve quality but slow processing.\nOnly used when encode_tiled is enabled.": "Solapamiento de píxeles entre bloques de codificación (por defecto 128).\nReduce las uniones visibles entre bloques mezclándolas.\nCuanto mayor es el valor, mejor calidad pero más lento.\nSolo tiene efecto cuando encode_tiled está activado.",
+            "Enable tiled decoding to reduce VRAM usage during the decoding phase": "Activa la decodificación por bloques para reducir el uso de VRAM en la fase de decodificación",
+            "Decoding tile size in pixels (default: 1024).\nApplied to both height and width.\nLower values reduce VRAM usage but may increase processing time.\nOnly used when decode_tiled is enabled.": "Tamaño de los bloques de decodificación (píxeles, 1024 por defecto).\nSe aplica a la vez al alto y al ancho.\nValores más bajos ocupan menos memoria de vídeo, pero el tiempo de procesamiento puede aumentar.\nSolo tiene efecto si decode_tiled está activado.",
+            "Pixel overlap between decoding tiles (default: 128).\nReduces visible seams between tiles through blending.\nHigher values improve quality but slow processing.\nOnly used when decode_tiled is enabled.": "Solapamiento de píxeles entre los bloques de decodificación (128 por defecto).\nReduce las juntas visibles entre bloques mezclándolos.\nValores más altos dan más calidad pero un procesamiento más lento.\nSolo tiene efecto si decode_tiled está activado.",
+            "Tile debug visualization mode:\n• 'false': No visualization overlay (default)\n• 'encode': Show encoding tile boundaries\n• 'decode': Show decoding tile boundaries\n\nOnly works when respective tiling is enabled.": "Modo de visualización de depuración del teselado:\n• false: no muestra la superposición de visualización (predeterminado)\n• encode: muestra los límites de las teselas de codificación\n• decode: muestra los límites de las teselas de decodificación\n\nSolo tiene efecto cuando el modo de teselado correspondiente está activado.",
+            "Device to offload VAE model when not actively processing.\n• 'none': Keep model on inference device (default, fastest)\n• 'cpu': Offload to system RAM (reduces VRAM usage)\n• 'cuda:X': Offload to another GPU (good balance if available)": "Dispositivo de descarga del modelo VAE cuando está inactivo.\n• none: se mantiene en el dispositivo de inferencia (predeterminado, el más rápido)\n• cpu: se descarga a la memoria del sistema (reduce el uso de VRAM)\n• cuda:X: se descarga a otra GPU (si está disponible, más equilibrado)",
+            "Keep VAE model loaded on offload_device between workflow runs.\nUseful for batch processing to avoid repeated loading.\nRequires offload_device to be set.": "Mantiene el modelo VAE en el dispositivo de volcado entre ejecuciones del flujo de trabajo.\nEvita recargas repetidas al procesar por lotes.\nRequiere que offload_device esté configurado.",
+            "Optional torch.compile optimization settings from SeedVR2 Torch Compile Settings node.\nProvides 15-25% speedup with compatible PyTorch 2.0+ and Triton installation.": "Configuración opcional de optimización con torch.compile procedente del nodo de ajustes SeedVR2 Torch Compile.\nCon PyTorch 2.0+ y Triton puede acelerar entre un 15% y un 25%."
         },
         "outputs": {
             "SEEDVR2_VAE": "Configuración del modelo VAE"
-        }
+        },
+        "description": "Carga y configura el VAE (autoencoder variacional) de SeedVR2 para codificar y decodificar entre fotogramas de vídeo y espacio latente. Admite procesamiento por bloques (alta resolución con poca VRAM), caché de modelos y reparto entre varias GPU."
     },
     "SeedVR2TorchCompileSettings": {
         "title": "SeedVR2 Ajustes de compilación de Torch",
@@ -72,10 +140,25 @@
             "fullgraph": "Compilación de grafo completo",
             "dynamic": "Formas dinámicas",
             "dynamo_cache_size_limit": "Límite de tamaño de caché",
-            "dynamo_recompile_limit": "Límite de recompilaciones"
+            "dynamo_recompile_limit": "Límite de recompilaciones",
+            "Compilation backend:\n• inductor: Full optimization with Triton kernel generation and fusion (recommended)\n• cudagraphs: Lightweight wrapper using CUDA graphs, no kernel optimization": "Backend de compilación:\n• inductor: optimización completa, genera y fusiona kernels de Triton (recomendado)\n• cudagraphs: envoltorio ligero que usa gráficas CUDA, sin optimizar kernels",
+            "Optimization level (compilation time vs runtime performance):\n• default: Fast compilation with good speedup (recommended for development)\n• reduce-overhead: Lower overhead, optimized for smaller models\n• max-autotune: Slowest compilation, best runtime performance (recommended for production)\n• max-autotune-no-cudagraphs: Like max-autotune but without CUDA graphs": "Nivel de optimización (equilibrio entre tiempo de compilación y rendimiento en ejecución):\n• default: compila rápido y acelera bastante (recomendado para desarrollar)\n• reduce-overhead: menor sobrecarga, adecuado para modelos pequeños\n• max-autotune: compila más despacio y máximo rendimiento en ejecución (recomendado para producción)\n• max-autotune-no-cudagraphs: igual que max-autotune pero sin CUDA graphs",
+            "Compile entire model as single graph without breaks.\n• False: Allow graph breaks for better compatibility (default)\n• True: Enforce no breaks for maximum optimization (may fail with dynamic shapes)": "Compila todo el modelo como un único grafo de computación, sin cortar por el medio.\n• False: permite cortar el grafo para mejorar la compatibilidad (por defecto)\n• True: fuerza no cortar para maximizar la optimización (las formas dinámicas pueden fallar)",
+            "Handle varying input shapes without recompilation.\n• False: Specialize for exact input shapes (default)\n• True: Create dynamic kernels that adapt to shape variations\n\nEnable when processing different resolutions or batch sizes.": "Gestiona formas de entrada cambiantes sin recompilar.\n• False: especializa el núcleo para la forma de entrada exacta (por defecto)\n• True: genera núcleos dinámicos que se adaptan a cambios de forma\n\nActívalo al procesar distintas resoluciones o tamaños de lote.",
+            "Maximum cached compiled versions per function (default: 64).\nControls how many shape variations to compile before stopping.\n\n• Increase: When processing many different input shapes (more memory usage)\n• Decrease: When recompilation cost outweighs benefits (faster fallback to eager)": "Máximo de versiones compiladas cacheadas por función (64 por defecto).\nControla cuántas variaciones de forma se compilan antes de detenerse.\n\n• Aumentar: cuando se procesan muchas formas de entrada distintas (ocupa más memoria)\n• Reducir: cuando recompilar cuesta más de lo que aporta (vuelve antes a eager)",
+            "Maximum recompilation attempts before fallback to eager mode (default: 128).\nSafety limit to prevent infinite compilation loops.\n\nOnly increase if you see 'hit config.recompile_limit' warnings and have bounded shape variations.": "Número máximo de recompilaciones antes de recurrir al modo eager (predeterminado: 128).\nEs un límite de seguridad para evitar bucles de compilación infinitos.\n\nAuméntalo solo si aparece el aviso hit config.recompile_limit y los cambios de forma son limitados."
         },
         "outputs": {
             "TORCH_COMPILE_ARGS": "Configuración de compilación de Torch"
-        }
+        },
+        "inputs": {
+            "backend": "Backend de compilación",
+            "mode": "Modo de optimización",
+            "fullgraph": "Grafo de cálculo completo",
+            "dynamic": "Formas dinámicas",
+            "dynamo_cache_size_limit": "Límite de la caché de compilación",
+            "dynamo_recompile_limit": "Límite de recompilación"
+        },
+        "description": "Configura la aceleración con torch.compile de SeedVR2: el DiT gana ~20-40% de velocidad y la VAE ~15-25%, a cambio de una primera compilación más larga. Úsalo conectado al cargador de modelos DiT y/o VAE."
     }
 }

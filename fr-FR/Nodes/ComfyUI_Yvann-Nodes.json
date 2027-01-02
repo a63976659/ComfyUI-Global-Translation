@@ -1,0 +1,258 @@
+{
+    "Load Audio Separation Model": {
+        "title": "Charger le modèle de séparation audio",
+        "inputs": {
+            "model": "Modèle"
+        },
+        "widgets": {
+            "Audio separation model: Hybrid Demucs (fast, accurate) or Open-Unmix (alternative)": "Modèle de séparation audio : Hybrid Demucs (rapide, précis) ou Open-Unmix (alternative)"
+        },
+        "outputs": {
+            "AUDIO_SEPARATION_MODEL": "Modèle de séparation audio",
+            "audio_sep_model": "Modèle de séparation audio"
+        },
+        "description": "Charge le modèle de séparation audio pour extraire batterie, voix, basse et autres composantes. S'il est absent en local, il est téléchargé automatiquement dans ComfyUI/models/audio_separation_model/. Choix entre HybridDemucs (le plus précis, le plus rapide et léger) et OpenUnmix (modèle alternatif). La sortie audio_sep_model doit être connectée au nœud d'analyse audio ou de mixage audio."
+    },
+    "Audio Analysis": {
+        "title": "Analyse audio",
+        "inputs": {
+            "audio_sep_model": "Modèle de séparation audio",
+            "batch_size": "Taille du lot",
+            "fps": "Fréquence d'images",
+            "audio": "Signal audio",
+            "analysis_mode": "Mode d'analyse",
+            "threshold": "Seuil",
+            "multiply": "Facteur d'agrandissement"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "Modèle chargé issu du nœud « Charger le modèle de séparation audio »",
+            "Number of frames to generate audio weights for": "Nombre d'images utilisées pour la pondération de l'audio généré",
+            "Frames per second for audio weight calculation": "Fréquence d'images pour le calcul des poids audio",
+            "Input audio file to analyze": "Fichier audio d'entrée à analyser",
+            "Audio component to analyze: Drums, Vocals, Bass, Others, or Full Audio": "Composants audio à analyser : batterie, voix, basse, autre ou piste complète",
+            "Minimum weight value to pass through (0-1)": "Valeur de poids minimale autorisée à passer (0-1)",
+            "Amplification factor applied to weights before normalization": "Facteur d'amplification appliqué aux poids avant normalisation"
+        },
+        "outputs": {
+            "AUDIO": "Signal audio",
+            "FLOATS": "Liste de nombres à virgule",
+            "IMAGE": "Image (graphique)",
+            "processed_audio": "Audio traité",
+            "original_audio": "Audio d'origine",
+            "audio_weights": "Poids audio",
+            "graph_audio": "Graphique audio"
+        },
+        "description": "Analyse l'audio pour produire des poids de réaction et un graphique de visualisation. Permet d'extraire de l'audio des éléments précis comme la batterie, la voix ou la basse. Entrées requises : audio_sep_model issu du nœud de chargement du modèle de séparation audio, fichier audio, batch_size (nombre d'images) et fps (images par seconde). analysis_mode choisit l'élément audio à analyser. Le paramètre threshold définit la valeur de poids minimale autorisée à passer (0,0 à 1,0) ; multiply amplifie les poids avant la normalisation. Sorties : audio_weights (liste des poids de réaction), processed_audio (élément séparé), original_audio (entrée inchangée) et graph_audio (graphique de visualisation)."
+    },
+    "Audio Peaks Detection": {
+        "title": "Détection de pics audio",
+        "inputs": {
+            "audio_weights": "Poids audio",
+            "peaks_threshold": "Seuil des pics",
+            "min_peaks_distance": "Espacement minimal entre pics"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis node": "Poids audio issus du nœud « Analyse audio »",
+            "Minimum height for peak detection (0-1)": "Hauteur minimale de détection de crête (0-1)",
+            "Minimum frames between peaks (removes close unwanted peaks)": "Nombre minimal d'images entre crêtes (supprime les crêtes inutiles trop proches)"
+        },
+        "outputs": {
+            "FLOATS": "Liste de nombres à virgule",
+            "STRING": "Texte",
+            "INT": "INT",
+            "IMAGE": "Image (graphique)",
+            "peaks_weights": "Pondération de crête",
+            "peaks_alternate_weights": "Poids de pic de secours",
+            "peaks_index": "Index d'images des crêtes",
+            "peaks_count": "Nombre de crêtes",
+            "graph_peaks": "Graphe des crêtes"
+        },
+        "description": "Détecte les pics dans les poids audio à partir d'un seuil et d'une distance minimale entre pics. Ce nœud identifie les événements audio saillants, pour déclencher des changements visuels ou des actions. Le paramètre peaks_threshold contrôle la hauteur minimale requise pour la détection des pics (0.0 à 1.0), et min_peaks_distance définit le nombre minimal d'images entre pics adjacents, aidant à supprimer des pics trop proches indésirables près des grands pics. Les sorties incluent peaks_weights (liste binaire, 1 pour les pics, 0 ailleurs), peaks_alternate_weights (motif alterné), peaks_index (numéros d'images séparés par des virgules), peaks_count (total des pics détectés) et graph_peaks (superposition visualisant les pics détectés)."
+    },
+    "Audio IPAdapter Transitions": {
+        "title": "Transition Audio IPAdapter",
+        "inputs": {
+            "images": "Image (graphique)",
+            "peaks_weights": "peaks_weights",
+            "transition_mode": "Mode de transition",
+            "transition_length": "Longueur de transition",
+            "min_IPA_weight": "Poids IPAdapter minimal",
+            "max_IPA_weight": "Poids IPAdapter maximal"
+        },
+        "widgets": {
+            "Batch of images for transitions (loops if fewer than peaks)": "Lot d'images pour la transition (mis en boucle s'il est inférieur au nombre de pics)",
+            "Peak weights from Audio Peaks Detection node": "Poids de pics issus du nœud « Détection de pics audio »",
+            "Blending curve between images": "Courbe de mélange entre les images",
+            "Number of frames for each transition blend": "Frames mélangées par transition",
+            "Minimum IPAdapter weight per frame": "Poids IPAdapter minimal par frame",
+            "Maximum IPAdapter weight per frame": "Poids IPAdapter maximal par frame"
+        },
+        "outputs": {
+            "IMAGE": "Image (graphique)",
+            "FLOAT": "Flottant",
+            "image_1": "Image 1",
+            "weights": "Poids",
+            "image_2": "Image 2",
+            "weights_invert": "Inverser les poids",
+            "graph_transition": "Graphique des transitions"
+        },
+        "description": "Contrôle la transition d'images IPAdapter synchronisée sur les crêtes audio. Utilise peaks_weights, issus de la détection de crêtes audio, pour changer d'image sur chaque crête détectée. Sort les images et les poids de mélange pour les deux nœuds de lot IPAdapter. L'entrée images accepte un lot d'images et boucle si elles sont moins nombreuses que les crêtes. transition_mode (linear, ease_in_out, ease_in, ease_out) choisit la courbe de mélange, transition_length définit le nombre d'images occupées par le fondu. min_IPA_weight et max_IPA_weight bornent la plage de poids IPAdapter de chaque image. Raccordez image_1 et weights au premier lot IPAdapter, image_2 et weights_invert au second, pour obtenir des transitions fluides réagissant à l'audio."
+    },
+    "Audio Prompt Schedule": {
+        "title": "Planificateur de prompts audio",
+        "inputs": {
+            "peaks_index": "Index de crête",
+            "prompts": "Prompt (texte)"
+        },
+        "widgets": {
+            "Comma-separated frame indices from Audio Peaks Detection": "Indices de frame séparés par des virgules, issus du nœud « Détection de pics audio »",
+            "One prompt per line, loops if fewer prompts than peaks": "Une invite par ligne, en boucle s'il y en a moins que de pics"
+        },
+        "outputs": {
+            "STRING": "Texte",
+            "prompt_schedule": "Planification de prompts"
+        },
+        "description": "Associe les prompts à peaks_index et produit un format de planification compatible avec les nœuds de planification de prompts par lot. peaks_index vient de la détection de crêtes audio (numéros d'images séparés par des virgules) ; prompts est une chaîne multiligne, un prompt différent par ligne. S'il y a moins de prompts que de crêtes, ils sont réutilisés en boucle. Laissez une ligne vide entre chaque prompt pour garantir le format. La sortie prompt_schedule mappe chaque index d'image de crête vers son prompt, directement branchable sur la planification de prompts par lot de planificateurs comme Fizz Nodes."
+    },
+    "Edit Audio Weights": {
+        "title": "Poids de l'édition audio",
+        "inputs": {
+            "any_audio_weights": "Poids audio arbitrary",
+            "smooth": "Lissage",
+            "min_range": "Plage minimale",
+            "max_range": "Plage maximale"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis or Audio Peaks Detection": "Poids audio issus des nœuds « Analyse audio » ou « Détection de pics audio »",
+            "Smoothing factor (0=none, 1=max smoothing)": "Coefficient de lissage (0 = pas de lissage, 1 = lissage maximal)",
+            "Minimum output value after rescaling": "Valeur de sortie minimale après redimensionnement",
+            "Maximum output value after rescaling": "Valeur de sortie maximale après redimensionnement"
+        },
+        "outputs": {
+            "FLOAT": "Flottant",
+            "IMAGE": "Image (graphique)",
+            "process_weights": "Poids après traitement",
+            "graph_audio": "Graphique audio"
+        },
+        "description": "Lisse et re-redimensionne les pondérations audio pour piloter l'animation. Connectez la sortie au Multival (Float List) d'AnimateDiff-Evolved pour planifier le mouvement par l'audio, ou à Latent Keyframe From List pour planifier l'application ControlNet. Le paramètre smooth (0.0 à 1.0) règle le coefficient de lissage, plus la valeur est haute plus les transitions sont douces. min_range et max_range définissent les bornes minimale et maximale des pondérations redimensionnées ; le multival d'AnimateDiff donne son meilleur effet entre 0.9 et 1.3. Les sorties incluent process_weights (pondérations audio lissées et redimensionnées, branchables sur AD multival) et graph_audio (graphe visualisé des pondérations traitées)."
+    },
+    "Audio Remixer": {
+        "title": "Mixeur audio",
+        "inputs": {
+            "audio_sep_model": "Modèle de séparation audio",
+            "audio": "Signal audio",
+            "drums_volume": "Volume des percussions",
+            "vocals_volume": "Volume de la voix",
+            "bass_volume": "Volume de la basse",
+            "others_volume": "Autre volume"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "Modèle chargé issu du nœud « Charger le modèle de séparation audio »",
+            "Input audio file to remix": "Fichier audio d'entrée à mixer",
+            "Drums volume adjustment (-10=mute, 0=original, 10=boost)": "Ajustement du volume des percussions (-10 = muet, 0 = original, 10 = renforcé)",
+            "Vocals volume adjustment (-10=mute, 0=original, 10=boost)": "Réglage du volume de la voix (-10 = silence, 0 = d'origine, 10 = renforcé)",
+            "Bass volume adjustment (-10=mute, 0=original, 10=boost)": "Ajustement du volume de la basse (-10 = coupée, 0 = original, 10 = renforcé)",
+            "Other instruments volume (-10=mute, 0=original, 10=boost)": "Ajustement du volume des autres instruments (-10 = mute, 0 = d'origine, 10 = renforcé)"
+        },
+        "outputs": {
+            "AUDIO": "Signal audio",
+            "merged_audio": "Fusion audio"
+        },
+        "description": "Modifiez l'audio d'entrée en ajustant le volume des batteries, basses, voix ou autres composantes. Nécessite audio_sep_model issu du chargeur de modèles de séparation audio et un fichier audio d'entrée. Les paramètres de volume (drums_volume, vocals_volume, bass_volume, others_volume) règlent chaque composante de -10.0 (muet) à 10.0 (boost), 0.0 restant le volume d'origine. merged_audio sort toutes les pistes séparées remixées aux volumes réglés."
+    },
+    "Repeat Image To Count": {
+        "title": "Nombre de répétitions de l'image",
+        "inputs": {
+            "image": "Image (graphique)",
+            "count": "Quantité"
+        },
+        "widgets": {
+            "Batch of images to repeat": "Lot d'images à répéter",
+            "Number of output images (cycles if count > batch size)": "Nombre d'images en sortie (boucle si le nombre dépasse le lot)"
+        },
+        "outputs": {
+            "IMAGE": "Image (graphique)",
+            "images": "Image (graphique)"
+        },
+        "description": "Répète le lot d'images jusqu'à atteindre le nombre spécifié. Si ce nombre dépasse celui des images d'entrée, le nœud boucle sur les images jusqu'à atteindre la cible. Reçoit un lot d'images et le nombre souhaité (minimum 1). La sortie est un lot d'images correspondant exactement au nombre demandé, utile pour synchroniser un lot d'images avec le nombre d'images audio ou d'autres opérations sur les lots."
+    },
+    "Invert Floats": {
+        "title": "Inversion de flottant",
+        "inputs": {
+            "floats": "Flottant"
+        },
+        "widgets": {
+            "List of float values to invert relative to range midpoint": "Liste de valeurs flottantes inversées autour du point médian de la plage"
+        },
+        "outputs": {
+            "FLOATS": "Liste de nombres à virgule",
+            "inverted_floats": "Inverser la valeur flottante"
+        },
+        "description": "Inverse chaque valeur d'une liste de flottants par rapport au point médian de la plage. Prend une série de flottants et les retourne autour du point médian entre le minimum et le maximum de la liste. Par exemple, sur une plage de 0.0 à 1.0, 0.3 devient 0.7. Utile pour inverser des poids audio ou d'autres animations basées sur des flottants. La sortie inverted_floats contient la liste des flottants inversés."
+    },
+    "Floats Visualizer": {
+        "title": "Visualisation de flottant",
+        "inputs": {
+            "floats": "Flottant",
+            "title": "Titre",
+            "x_label": "Étiquette de l'axe X",
+            "y_label": "Étiquette de l'axe Y",
+            "floats_optional1": "Deuxième groupe de valeurs flottantes",
+            "floats_optional2": "Troisième série de valeurs flottantes"
+        },
+        "widgets": {
+            "Primary list of floats to visualize": "Liste principale de valeurs flottantes à visualiser",
+            "Title displayed at top of graph": "Titre affiché en haut du graphique",
+            "Label for the horizontal axis": "Étiquette de l'axe horizontal",
+            "Label for the vertical axis": "Étiquette de l'axe vertical",
+            "Second list of floats to compare (green dashed)": "Deuxième série de valeurs flottantes à comparer (tirets verts)",
+            "Third list of floats to compare (red dash-dot)": "Troisième série de valeurs flottantes à comparer (point-tiret rouge)"
+        },
+        "outputs": {
+            "IMAGE": "Image (graphique)",
+            "visual_graph": "Graphique de visualisation"
+        },
+        "description": "Génère un graphique à partir d'une ou plusieurs listes de valeurs à virgule flottante, pour comparer des données. Particulièrement adapté pour comparer des poids audio différents ou analyser des données flottantes. Saisissez la liste principale de flottants, puis ajoutez éventuellement floats_optional1 et floats_optional2 pour la comparaison (jusqu'à 3 groupes). Personnalisez le graphique avec les paramètres title, x_label et y_label. Chaque série est tracée avec une couleur et un style de trait différents pour les distinguer facilement. La sortie visual_graph est une image montrant toutes les listes de flottants tracées ensemble."
+    },
+    "Mask To Float": {
+        "title": "Masque en nombre flottant",
+        "inputs": {
+            "mask": "Masque"
+        },
+        "widgets": {
+            "Batch of masks to convert to mean float values": "Lot de masques à convertir en valeur flottante moyenne"
+        },
+        "outputs": {
+            "FLOATS": "Liste de nombres à virgule",
+            "floats": "Valeur du flottant"
+        },
+        "description": "Convertit un lot de masques en liste de valeurs flottantes. Chaque masque du lot devient une valeur flottante unique, calculée comme moyenne de toutes ses valeurs de pixels. Accepte un masque unique ou un lot de masques. Entrez le masque (unique ou lot) ; la sortie floats est une liste d'un flottant par masque, représentant l'intensité moyenne de chacun. Sert à convertir des données de masque en pondérations pour l'animation ou d'autres opérations flottantes."
+    },
+    "Floats To Weights Strategy": {
+        "title": "Flottant vers stratégie de poids",
+        "inputs": {
+            "floats": "Flottant"
+        },
+        "widgets": {
+            "List of floats to convert to IPAdapter weights strategy": "Liste de valeurs flottantes à convertir en stratégie de poids IPAdapter"
+        },
+        "outputs": {
+            "WEIGHTS_STRATEGY": "Stratégie de poids"
+        },
+        "description": "Convertit une liste de valeurs flottantes au format de stratégie de pondération IPAdapter. Ce nœud met la liste flottante en forme de dictionnaire compatible avec les nœuds IPAdapter Weights From Strategy ou Prompt Schedule From Weights Strategy. Entrez une liste de flottants ; la sortie WEIGHTS_STRATEGY est un dictionnaire bien formé contenant pondérations, informations temporelles, nombre d'images et réglages de méthode requis par les nœuds de flux IPAdapter. Permet d'utiliser des pondérations flottantes personnalisées dans les systèmes IPAdapter."
+    },
+    "Float to Int": {
+        "title": "Flottant vers entier",
+        "inputs": {
+            "floats": "Flottant"
+        },
+        "widgets": {
+            "List of floats to round to nearest integers": "Liste de valeurs flottantes à arrondir à l'entier"
+        },
+        "outputs": {
+            "INTS": "Liste d'entiers",
+            "ints": "Valeur entière"
+        },
+        "description": "Convertit une liste de flottants en entiers par arrondi standard. Prend toute liste de flottants et sort une liste d'entiers de même longueur (type INTS), chaque valeur étant arrondie à l'entier le plus proche (0.5 vers le haut). Sert à transformer des poids continus en index ou compteurs entiers discrets pour les actions par image."
+    }
+}

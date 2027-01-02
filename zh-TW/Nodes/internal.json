@@ -12256,7 +12256,9 @@
             "context_overlap": "上下文重疊",
             "fuse_method": "融合方法",
             "freenoise": "自由噪音",
-            "split_conds_to_windows": "將條件分割為上下文視窗"
+            "split_conds_to_windows": "將條件分割為上下文視窗",
+            "sequential_steps": "順序步驟",
+            "carry_frames": "攜帶影格"
         },
         "outputs": {
             "MODEL": "模型"
@@ -13428,5 +13430,64 @@
             "mesh": "網格模型"
         },
         "description": "在輸入網格的座標系中，從取樣後的 SDF 擷取表面（Surface Nets）。"
+    },
+    "ConditioningEmpty": {
+        "title": "空條件",
+        "outputs": {
+            "CONDITIONING": "條件"
+        },
+        "description": "不含提示詞的條件，適用於不使用提示詞的模型。無需文字編碼器。"
+    },
+    "ForecastCache": {
+        "title": "預測快取",
+        "inputs": {
+            "model": "模型",
+            "The model to add Forecast Cache to.": "要新增預測快取的模型。"
+        },
+        "widgets": {
+            "reuse_threshold": "重用閾值",
+            "Accumulated predicted change before a step is computed again; higher is faster and less faithful.": "允許在重新計算一步之前累積的預測變化量；數值越高速度越快，但還原度越低。",
+            "start_percent": "起始百分比",
+            "Steps before this are always computed. The forecast also needs three computed steps to build on.": "在此之前的步數一律會進行計算。預測還需要至少三個已計算的步數作為基礎。",
+            "end_percent": "結束百分比",
+            "Steps from this on are always computed; forecasting the last steps costs fine detail.": "從此步數開始一律會進行計算；對最後幾步進行預測會損失精細細節。",
+            "max_skip": "最大跳過步數",
+            "Most steps forecast in a row. Extrapolating past two steps smears moving parts of a video; still images tolerate more.": "連續預測的最多步數。外推超過兩步會使影片中的運動部分變得模糊；靜態圖像可以容忍更多步。"
+        },
+        "outputs": {
+            "MODEL": "模型",
+            "The model with Forecast Cache.": "已加入預測快取的模型。"
+        },
+        "description": "當自上次計算步驟以來的預測變化維持在閾值以下時，跳過模型呼叫，並根據最後幾次實際計算的呼叫結果進行預測。"
+    },
+    "KandinskyImageSRScheduler": {
+        "title": "Kandinsky ImageSR 調度器",
+        "widgets": {
+            "scale": "縮放比例",
+            "The factor the image was upscaled by, 4 for anything larger. Values between 1, 2 and 4 interpolate between the reference levels.": "圖像被放大的倍數，超過 4 時一律以 4 處理。介於 1、2 與 4 之間的數值會在各參考層級之間插值。",
+            "creativity": "創造力",
+            "Higher generates more new detail. Fractional values interpolate between the reference levels.": "數值越高，生成的新細節越多。小數值會在各參考層級之間插值。"
+        },
+        "outputs": {
+            "SIGMAS": "雜訊層級（Sigmas）"
+        },
+        "description": "用於 Kandinsky ImageSR 的 Sigmas，該模型透過單步 Euler 取樣。創造力用於設定起始 sigma。依縮放比例以雙三次插值放大影像，將其分割為 1024x1024 或更大、重疊 25% 的圖塊，使用 FLUX.1 VAE 編碼，再以相同的重疊區域合併解碼後的圖塊。圖塊越大效果略好，但佔用更多記憶體。"
+    },
+    "YuE2EncodeAceMusicFlashAudioCodes": {
+        "title": "YuE2 編碼 ACE Music Flash 音訊碼",
+        "inputs": {
+            "CLIP from the YuE2 checkpoint.": "來自 YuE2 檢查點的 CLIP。",
+            "conditioning": "條件",
+            "Conditioning from ACE Music Flash Generate Music.": "來自「ACE Music Flash 生成音樂」的條件。"
+        },
+        "widgets": {
+            "style": "風格",
+            "lyrics": "歌詞"
+        },
+        "outputs": {
+            "CONDITIONING": "條件",
+            "seconds": "秒數"
+        },
+        "description": "使用 YuE2 文字編碼器對 ACE Music Flash 生成音樂輸出的音訊碼進行編碼。將秒數連接到空 YuE2 Latent 音訊。"
     }
 }

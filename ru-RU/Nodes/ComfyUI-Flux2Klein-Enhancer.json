@@ -5,7 +5,14 @@
             "model": "Модель",
             "positive": "Позитивное условие",
             "latent_image": "Latent-изображение",
-            "negative": "Обратное условие"
+            "negative": "Обратное условие",
+            "steps": "Количество шагов",
+            "seed": "Зерно",
+            "denoise": "Шумоподавление",
+            "base_shift": "Базовый сдвиг",
+            "max_shift": "Максимальный сдвиг",
+            "cfg_scale": "Масштаб CFG",
+            "guidance_embed": "Направляющие эмбеддинги"
         },
         "widgets": {
             "steps": "Количество шагов",
@@ -14,30 +21,61 @@
             "base_shift": "Базовое смещение",
             "max_shift": "Максимальное смещение",
             "cfg_scale": "Масштаб CFG",
-            "guidance_embed": "Направляющие эмбеддинги"
+            "guidance_embed": "Направляющие эмбеддинги",
+            "Denoising steps. Distilled: 4. Base: 25-50.": "Шаги удаления шума. Дистиллированные модели: 4 шага. Базовые модели: 25-50 шагов.",
+            "1.0 = full denoise from pure noise. Lower values blend noise into the input latent for img2img.": "1.0 = полное шумоподавление из чистого шума. Меньшие значения подмешивают шум к входному Latent для режима изображение в изображение.",
+            "Schedule shift at minimum resolution.": "Сдвиг планировщика при минимальном разрешении.",
+            "Schedule shift at maximum resolution.": "Сдвиг планировщика при максимальном разрешении.",
+            "Classifier-free guidance scale. 1.0 = disabled (distilled default). Base model uses ~4.0. Requires negative conditioning.": "Коэффициент направляющей без классификатора. 1.0 = отключена (по умолчанию для дистиллированных моделей). Для базовой модели около 4.0. Требует негативное условие.",
+            "Embedded guidance value. Only active if the loaded model has a guidance embedding layer. Klein 9B models do not — this will be ignored for them.": "Встраиваемое значение guidance. Действует только если у загруженной модели есть слой эмбеддинга guidance. У моделей Klein 9B его нет — для них значение игнорируется."
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "LATENT": "Латентное пространство"
+        }
     },
     "Flux2KleinColorAnchor": {
         "title": "Якорь цвета Flux2Klein",
         "inputs": {
             "model": "Модель",
-            "conditioning": "Управление условиями"
+            "conditioning": "Управление условиями",
+            "strength": "Интенсивность",
+            "ramp_curve": "Кривая наклона",
+            "ref_index": "Индекс ссылки",
+            "channel_weights": "Веса каналов",
+            "debug": "Отладка"
         },
         "widgets": {
             "strength": "Интенсивность",
             "ramp_curve": "Кривая градиента",
             "ref_index": "Индекс ссылки",
             "channel_weights": "Веса каналов",
-            "debug": "Режим отладки"
+            "debug": "Режим отладки",
+            "Maximum correction strength. 0.3-0.6 is a good starting range. Too high and you override the model's color decisions entirely.": "Макс. сила коррекции. 0.3-0.6 — хорошая стартовая область. Слишком высокая полностью перекроет цветовые решения модели.",
+            "Controls the shape of the correction ramp. Formula: progress^(1/curve). 1.0 = linear. >1 = fast start, tapers off  (e.g. sqrt for curve=2). <1 = slow start, aggressive late  (e.g. squared for curve=0.5). For few-step schedules (4-8 steps) values of 2-4 work well because they reach useful strength quickly.": "Управляет формой ramp-коррекции. Формула: progress^(1/curve). 1.0 = линейно. >1 = быстрый старт, затем спад (при curve=2 — квадратный корень). <1 = медленный старт, затем агрессивно (при curve=0.5 — квадрат). Для коротких графиков (4–8 шагов) лучше значения 2–4: они быстро выходят на полезную интенсивность.",
+            "Which reference latent to anchor colors from.": "От какого опорного Latent брать якорь цвета.",
+            "uniform": "Равномерно",
+            "by_variance": "По дисперсии"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Модель"
+        }
     },
     "Flux2KleinEnhancer": {
         "title": "Усилитель Flux2Klein",
         "inputs": {
             "conditioning": "Управление условиями",
-            "device": "Устройство выполнения"
+            "device": "Устройство выполнения",
+            "active_scale": "Масштаб активации",
+            "per_token_whiten": "Побелка по токенам",
+            "norm_equalize": "Балансировка нормы",
+            "early_layer_scale": "Масштаб ранних слоёв",
+            "mid_layer_scale": "Масштаб средних слоёв",
+            "late_layer_scale": "Масштаб поздних слоёв",
+            "preserve_original": "Сохранить оригинал",
+            "active_end_override": "Переопределение завершения активности",
+            "debug": "Отладка"
         },
         "widgets": {
             "active_scale": "Масштаб активной области",
@@ -48,15 +86,35 @@
             "late_layer_scale": "Коэффициент масштабирования поздних слоёв",
             "preserve_original": "Сохранить исходные данные",
             "active_end_override": "Переопределение точки конца активности",
-            "debug": "Режим отладки"
+            "debug": "Режим отладки",
+            "Multiplier on every active-token embedding. 1.0 = unchanged. The model was trained on Qwen3's natural distribution; values far from 1.0 push it off-distribution.": "Множитель для каждого эмбеддинга активного токена. 1.0 = без изменений. Модель обучена на естественном распределении Qwen3; значения, далёкие от 1.0, выводят её из распределения.",
+            "Amplifies per-token deviation from the sequence mean: (x - mean)*(1+w) + mean. >0 widens spread, <0 compresses. Was called 'contrast' in v1.": "Усиливает отклонение токенов от среднего по последовательности: (x - mean)*(1+w) + mean. >0 расширяет разброс, <0 сжимает. В версии v1 называлось «контрастность».",
+            "Blend each token toward the per-sequence mean L2 norm. Flattens magnitude variance — fights Qwen3's natural emphasis. 0 = no effect.": "Смешивает каждый токен со средним по последовательности, нормируя по L2. Выравнивает дисперсию амплитуд — противодействие естественным акцентам Qwen3. 0 = без эффекта.",
+            "Klein-specific. Scale the first Qwen3 layer slice (low-level / structural features). Klein conditioning stacks 3 layers along the embed dim; this targets the first.": "Только для Klein: масштабирование среза первого слоя Qwen3 (низкоуровневые и структурные признаки). Условие Klein складывает в столб 3 слоя по размеру вложений; параметр относится к первому слою.",
+            "Klein-specific. Scale the middle Qwen3 layer slice (intermediate semantic features).": "Только для Klein: масштабирование среза среднего слоя Qwen3 (семантические признаки среднего уровня).",
+            "Klein-specific. Scale the last Qwen3 layer slice (high-level / abstract semantic features).": "Только для Klein: масштабирование среза последнего слоя Qwen3 (высокоуровневые и абстрактные семантические признаки).",
+            "Linear blend back the unmodified active region. 0.0 = full enhancement, 1.0 = no change.": "Линейно подмешивает обратно неизменённые активные области. 0.0 = полное усиление, 1.0 = без изменений.",
+            "Override the active-region end. 0 = auto-detect from attention_mask, falls back to full sequence length if mask missing.": "Переопределение конца активной области. 0 = автоопределение по attention_mask; при отсутствии маски — вся длина последовательности.",
+            "auto": "Авто"
         },
-        "description": "Выполняет чистые скалярные/побелочные операции над активной областью условия Klein и предоставляет специфичное для Klein слоистое масштабирование Qwen3."
+        "description": "Выполняет чистые скалярные/побелочные операции над активной областью условия Klein и предоставляет специфичное для Klein слоистое масштабирование Qwen3.",
+        "outputs": {
+            "CONDITIONING": "Условие"
+        }
     },
     "Flux2KleinDetailController": {
         "title": "Контроллер деталей Flux2Klein",
         "inputs": {
             "conditioning": "Управление условиями",
-            "device": "Устройство выполнения"
+            "device": "Устройство выполнения",
+            "front_mult": "Множитель первой части",
+            "mid_mult": "Множитель средней части",
+            "end_mult": "Множитель поздней части",
+            "emphasis_start": "Начало акцента",
+            "emphasis_end": "Конец акцента",
+            "emphasis_mult": "Множитель акцента",
+            "preserve_original": "Сохранить оригинал",
+            "debug": "Отладка"
         },
         "widgets": {
             "front_mult": "Множитель раздела передней части",
@@ -66,82 +124,148 @@
             "emphasis_end": "Позиция окончания акцента",
             "emphasis_mult": "Множитель акцента",
             "preserve_original": "Сохранить исходные данные",
-            "debug": "Режим отладки"
+            "debug": "Режим отладки",
+            "Multiplier for the FRONT section. With Sectioned Encoder upstream this is the actual front token range; otherwise it's the first 25% of active tokens (arbitrary).": "Множитель первой части. При сегментном энкодере выше это фактический диапазон токенов первой части; иначе — первые 25% активных токенов (произвольно).",
+            "Multiplier for the MID section.": "Множитель средней части.",
+            "Multiplier for the END section.": "Множитель поздней части.",
+            "Custom emphasis range start (token index).": "Начало пользовательского диапазона акцента (индекс токена).",
+            "Custom emphasis range end (0 = disabled).": "Конец пользовательского диапазона акцента (0 = отключено).",
+            "Multiplier applied inside [emphasis_start, emphasis_end).": "Множитель, применяемый внутри [emphasis_start, emphasis_end).",
+            "Linear blend back the unmodified active region. 0 = full effect.": "Линейно подмешивает обратно неизменённые активные области. 0 = полный эффект.",
+            "auto": "Авто"
         },
-        "description": "Регулятор множителя сегментированных эмбеддингов.\n\nРеальный режим (рекомендуется): работает вместе с сегментированным энкодером. Энкодер создаёт диапазоны токенов сегментов как метаданные управления условием (`meta[\"klein_sections\"]`); этот узел масштабирует активные эмбеддинги в соответствующих диапазонах согласно коэффициентам, заданным пользователем.\n\nРежим совместимости (старый / не рекомендуется): если метаданные сегментов отсутствуют, узел автоматически делит активную область в фиксированном соотношении 25%/50%/25%. Границы деления произвольны — у токенов Qwen3 нет фиксированной позиционной семантики — в этом режиме версия v1 узла практически не даёт эффекта. Режим сохранён для совместимости со старыми воркфлоу; рекомендуется перейти на сегментированный энкодер, чтобы получить осмысленное масштабирование с учётом сегментов."
+        "description": "Регулятор множителя сегментированных эмбеддингов.\n\nРеальный режим (рекомендуется): работает вместе с сегментированным энкодером. Энкодер создаёт диапазоны токенов сегментов как метаданные управления условием (`meta[\"klein_sections\"]`); этот узел масштабирует активные эмбеддинги в соответствующих диапазонах согласно коэффициентам, заданным пользователем.\n\nРежим совместимости (старый / не рекомендуется): если метаданные сегментов отсутствуют, узел автоматически делит активную область в фиксированном соотношении 25%/50%/25%. Границы деления произвольны — у токенов Qwen3 нет фиксированной позиционной семантики — в этом режиме версия v1 узла практически не даёт эффекта. Режим сохранён для совместимости со старыми воркфлоу; рекомендуется перейти на сегментированный энкодер, чтобы получить осмысленное масштабирование с учётом сегментов.",
+        "outputs": {
+            "CONDITIONING": "Условие"
+        }
     },
     "Flux2KleinMaskRefController": {
         "title": "Контроллер ссылочной маски Flux2Klein",
         "inputs": {
             "conditioning": "Управление условиями",
-            "mask": "Маска"
+            "mask": "Маска",
+            "strength": "Интенсивность",
+            "invert_mask": "Инвертировать маску",
+            "feather": "Растушёвка",
+            "reference_index": "Индекс ссылки",
+            "debug": "Отладка"
         },
         "widgets": {
             "strength": "Интенсивность",
             "invert_mask": "Инвертировать маску",
             "feather": "Размывание маски",
             "reference_index": "Индекс ссылки",
-            "debug": "Режим отладки"
+            "debug": "Режим отладки",
+            "Attenuation strength in the BLACK regions of the mask. 1.0 = black regions multiplied by 0 (full attenuation). 0.5 = black regions kept at 50% of ref strength. 0.0 = mask ignored, ref passes through everywhere.": "Сила затухания в чёрных областях маски. 1.0 = чёрные области умножаются на 0 (полное затухание). 0.5 = чёрные области сохраняют 50% опорной интенсивности. 0.0 = маска игнорируется, опора проходит полностью.",
+            "Flip black/white. Enable if you painted the area you want attenuated rather than preserved.": "Инвертировать чёрное и белое. Включите, если рисуемые области нужно ослабить, а не сохранить.",
+            "Gaussian blur radius (in latent pixels) on mask edges. 0 = hard edges.": "Радиус гауссова размытия края маски (пиксели Latent). 0 = жёсткий край.",
+            "Which reference latent to attenuate when multiple are connected (0 = first).": "Опорный Latent, ослабляемый при подключении нескольких опорных (0 = первый)."
         },
-        "description": "Пространственное затухание ссылочных Latent с использованием нарисованной маски.\n\nСсылочный Latent умножается на по-пиксельный скаляр, сгенерированный маской. Latent управления условием изменяется прямо на месте (заменяется meta['reference_Latents'])."
+        "description": "Пространственное затухание ссылочных Latent с использованием нарисованной маски.\n\nСсылочный Latent умножается на по-пиксельный скаляр, сгенерированный маской. Latent управления условием изменяется прямо на месте (заменяется meta['reference_Latents']).",
+        "outputs": {
+            "CONDITIONING": "Условие"
+        }
     },
     "Flux2KleinRefLatentController": {
         "title": "Контроллер ссылочных Latent Flux2Klein",
         "inputs": {
             "model": "Модель",
-            "conditioning": "Управление условиями"
+            "conditioning": "Управление условиями",
+            "strength": "Интенсивность",
+            "reference_index": "Индекс ссылки",
+            "spatial_fade": "Пространственное затухание",
+            "spatial_fade_strength": "Интенсивность пространственного затухания",
+            "debug": "Отладка"
         },
         "widgets": {
             "strength": "Интенсивность",
             "reference_index": "Индекс ссылки",
             "spatial_fade": "Пространственное затухание",
             "spatial_fade_strength": "Интенсивность пространственного затухания",
-            "debug": "Режим отладки"
+            "debug": "Режим отладки",
+            "none": "Нет",
+            "center_out": "От центра наружу",
+            "edges_out": "От краёв наружу",
+            "top_down": "Сверху вниз",
+            "left_right": "слева направо"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Модель",
+            "CONDITIONING": "Условие"
+        }
     },
     "Flux2KleinTextRefBalance": {
         "title": "Балансир текста и ссылок Flux2Klein",
         "inputs": {
             "model": "Модель",
-            "conditioning": "Управление условиями"
+            "conditioning": "Управление условиями",
+            "balance": "Сбалансированный",
+            "debug": "Отладка"
         },
         "widgets": {
             "balance": "Коэффициент балансировки",
             "debug": "Режим отладки"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Модель",
+            "CONDITIONING": "Условие"
+        }
     },
     "Flux2KleinRefLatentWeight": {
         "title": "Регулятор весов ссылочных Latent Flux2Klein",
         "inputs": {
-            "model": "Модель"
+            "model": "Модель",
+            "reference_index": "Индекс ссылки",
+            "weight": "Вес"
         },
         "widgets": {
             "reference_index": "Индекс ссылки",
             "weight": "Вес"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Модель"
+        }
     },
     "Flux2KleinTextEnhancer": {
         "title": "Усилитель текста Flux2Klein",
         "inputs": {
-            "conditioning": "Управление условиями"
+            "conditioning": "Управление условиями",
+            "magnitude": "Амплитуда",
+            "contrast": "Контраст",
+            "normalize_strength": "Интенсивность нормализации",
+            "skip_bos": "Пропустить токен BOS",
+            "debug": "Отладка"
         },
         "widgets": {
             "magnitude": "Глобальная амплитуда",
             "contrast": "Контраст",
             "normalize_strength": "Интенсивность нормализации",
             "skip_bos": "Пропуск начального токена",
-            "debug": "Режим отладки"
+            "debug": "Режим отладки",
+            "Scale text embeddings. <1=weaker prompt, >1=stronger": "Масштаб эмбеддинга текста. <1 = промпт слабее, >1 = промпт сильнее",
+            "Token differentiation. >0=sharper, <0=blended": "Различимость токенов. >0 = резче, <0 = слитнее",
+            "Equalize token magnitudes": "Балансировать амплитуду токенов",
+            "Skip token 0 (BOS token with huge norm)": "Пропустить token с индексом 0 (BOS token, огромная норма)"
         },
-        "description": "Изменение токенов управления текстовым условием.\n\nПорядок операций:\n1. Нормализация: выравнивание амплитуды токенов\n2. Контраст: усиление/ослабление различий между токенами\n3. Амплитуда: глобальное масштабирование"
+        "description": "Изменение токенов управления текстовым условием.\n\nПорядок операций:\n1. Нормализация: выравнивание амплитуды токенов\n2. Контраст: усиление/ослабление различий между токенами\n3. Амплитуда: глобальное масштабирование",
+        "outputs": {
+            "CONDITIONING": "Условие"
+        }
     },
     "Flux2KleinSectionedEncoder": {
         "title": "Сегментированный энкодер Flux2Klein",
         "inputs": {
             "clip": "Клип",
-            "separator": "Разделитель"
+            "separator": "Разделитель",
+            "front_text": "Текст первой части",
+            "mid_text": "Текст средней части",
+            "end_text": "Текст поздней части",
+            "combined_prompt": "Объединить промпты",
+            "show_preview": "Показывать предпросмотр",
+            "debug": "Отладка"
         },
         "widgets": {
             "front_text": "Текст передней части",
@@ -149,7 +273,16 @@
             "end_text": "Текст задней части",
             "combined_prompt": "Объединённый промпт",
             "show_preview": "Показывать предпросмотр",
-            "debug": "Режим отладки"
+            "debug": "Режим отладки",
+            "FRONT section text.": "Текст первой части.",
+            "MID section text.": "Текст средней части.",
+            "END section text.": "Текст поздней части.",
+            "Optional. Single prompt with [FRONT]/[MID]/[END] markers — overrides the three text boxes when non-empty and contains markers.": "Необязательно. Один промпт с метками [FRONT]/[MID]/[END] — если непустой и содержит метки, перекрывает три текстовых поля.",
+            "How to join sections in the final prompt sent to Klein.": "Как соединять части в итоговом промпте, отправляемом Klein.",
+            "comma": "Запятая",
+            "period": "Точка",
+            "space": "Пробел",
+            "newline": "Перенос строки"
         },
         "outputs": {
             "conditioning": "Управление условиями",
@@ -163,22 +296,52 @@
     "IdentityFeatureTransfer": {
         "title": "Перенос идентичности",
         "inputs": {
-            "model": "Модель"
+            "model": "Модель",
+            "strength": "Интенсивность",
+            "start_block": "Начальный блок",
+            "end_block": "Конечный блок",
+            "mode": "Режим",
+            "top_k_percent": "Процент Top-K"
         },
         "widgets": {
             "strength": "Интенсивность",
             "start_block": "Начальный блок",
             "end_block": "Конечный блок",
             "mode": "Режим",
-            "top_k_percent": "Процент Top K"
+            "top_k_percent": "Процент Top K",
+            "Requires ReferenceLatent connected. The reference must be in the image stream.": "Требуется подключение ReferenceLatent. Референс должен находиться в потоке изображений.",
+            "Per-block blend factor. Fires at every active block so the effect is cumulative. Start at 0.10 to 0.20.": "Коэффициент смешивания на блок. Срабатывает на каждом активированном блоке, эффект накапливается. Начинайте с 0.10-0.20.",
+            "First block index to apply. 0 = earliest. Index is shared across double and single blocks (resets when single blocks begin).": "Индекс первого применяемого блока. 0 = самый ранний. Нумерация общая для двойных и одинарных блоков (сбрасывается при переходе к одинарным).",
+            "Last block index to apply. Covers 8 double blocks (0-7) then 24 single blocks (index resets 0-23). Higher values extend coverage into later single blocks.": "Индекс последнего применяемого блока. Охватывает 8 двойных блоков (0-7), затем 24 одинарных (нумерация сбрасывается на 0-23). Более высокие значения распространяются на более поздние одинарные блоки.",
+            "cosine_pull": "Косинусное подтягивание",
+            "topk_replace": "Замена Top-K",
+            "mean_transfer": "Mean shift",
+            "topk_replace mode only. Fraction of generation tokens to affect. 0.25 = top 25%% most similar.": "Только режим topk_replace. Доля затронутых генерируемых токенов. 0.25 = самые похожие первые 25%."
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Модель"
+        }
     },
     "IdentityFeatureTransferAdvanced": {
         "title": "Перенос идентичности (расширенный)",
         "inputs": {
             "model": "Модель",
-            "subject_mask": "Маска объекта"
+            "subject_mask": "Маска объекта",
+            "reference_index": "Индекс ссылки",
+            "mode": "Режим",
+            "top_k_percent": "Процент Top-K",
+            "double_enable": "Включить два блока",
+            "double_strength": "Интенсивность двойного блока",
+            "double_start": "Начало двойного блока",
+            "double_end": "Конец двойного блока",
+            "single_enable": "Включить один блок",
+            "single_strength": "Интенсивность одиночного блока",
+            "single_start": "Начало одиночного блока",
+            "single_end": "Конец одиночного блока",
+            "block_schedule": "Планирование блоков",
+            "sim_floor": "Нижний порог сходства",
+            "mask_threshold": "Порог маски"
         },
         "widgets": {
             "reference_index": "Индекс ссылки",
@@ -194,15 +357,51 @@
             "single_end": "Конец одинарного переноса",
             "block_schedule": "Планирование блоков",
             "sim_floor": "Нижний порог сходства",
-            "mask_threshold": "Порог маски"
+            "mask_threshold": "Порог маски",
+            "Requires ReferenceLatent connected. The reference must be in the image stream.": "Требуется подключение ReferenceLatent. Референс должен находиться в потоке изображений.",
+            "Which reference image to draw features from when multiple are connected (0 = first).": "Опорное изображение, из которого извлекаются признаки при подключении нескольких опорных (0 = первое).",
+            "cosine_pull": "Косинусное подтягивание",
+            "topk_replace": "Замена Top-K",
+            "mean_transfer": "Mean shift",
+            "topk_replace mode only. Fraction of generation tokens to affect.": "Только режим topk_replace. Доля затронутых генерируемых токенов.",
+            "Apply transfer on double blocks (0-7). These shape pose, color, and identity early in the network.": "Применяет перенос на двойных блоках (0-7). Они формируют позу, цвета и идентичность в ранней части сети.",
+            "Per-block blend factor for double blocks. Cumulative across blocks. Raise for stronger identity guidance, especially when the reference contains multiple subjects.": "Коэффициент смешивания на блок для двойного блока. Накопление между блоками. Повышайте для более сильного направляния идентичности, особенно когда референс содержит несколько субъектов.",
+            "First double block to apply on (0-7).": "Первый применяемый двойной блок (0-7).",
+            "Last double block to apply on (0-7).": "Последний применяемый двойной блок (0-7).",
+            "Apply transfer on single blocks (0-23). These refine style and texture later in the network.": "Применяет перенос на одинарных блоках (0-23). Они уточняют стиль и текстуры в поздней части сети.",
+            "Per-block blend factor for single blocks. Cumulative across blocks.": "Коэффициент смешивания на блок для одиночного блока. Накопление между блоками.",
+            "First single block to apply on (0-23).": "Первый применяемый одинарный блок (0-23).",
+            "Last single block to apply on (0-23).": "Последний применяемый одинарный блок (0-23).",
+            "flat": "Плоско",
+            "ramp_down": "Убывание",
+            "ramp_up": "Возрастание",
+            "peak_mid": "Средний пик",
+            "Strength curve across the active block range. flat = constant. ramp_down = stronger on early blocks. ramp_up = stronger on later blocks. peak_mid = strongest in the middle.": "Кривая интенсивности в пределах активных блоков. Плоская = постоянная. Убывающая = сильнее в ранних блоках. Возрастающая = сильнее в поздних блоках. Пик посередине = сильнее всего в середине.",
+            "Cosine similarity threshold gating which reference-to-generation matches contribute. Low (~0.05) = wide pull, tight identity lock, suited to subtle edits like outfit swaps. High = sparse pull, more freedom for broader edits.": "Порог косинусного сходства, определяющий, какие совпадения «референс → генерация» участвуют. Низкий (~0.05) = широкое подтягивание, жёсткая фиксация идентичности, подходит для тонких правок вроде замены одежды. Высокий = редкое подтягивание, более свободные масштабные правки.",
+            "Used only when subject_mask is connected. Reference tokens whose pooled mask value falls below this are excluded from the pull. 0.5 keeps boundary tokens; raise toward 1.0 to shrink the effective mask inward.": "Используется только при подключённом subject_mask. Референсные токены со значением пулинга маски ниже этого исключаются из вытягивания. 0.5 сохраняет граничные токены; увеличьте до 1.0, чтобы эффективная маска сужалась внутрь.",
+            "Optional subject mask for the reference image. When connected, the cosine pull samples only from masked-in reference tokens, leaving everything else out of the transfer. The conditioning latent is not modified, so the model still sees the full reference. Mask aspect must match the encoded reference aspect.": "Необязательная маска субъекта референсного изображения. При подключении косинусовое притяжение берёт референсные токены только внутри маски, остальные исключаются из переноса. Условный Latent не изменяется, поэтому модель по-прежнему видит полный референс. Пропорции маски должны совпадать с пропорциями закодированного референса."
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Модель"
+        }
     },
     "IdentityFeatureTransferV3": {
         "title": "Перенос идентичности V3",
         "inputs": {
             "model": "Модель",
-            "subject_mask": "Маска объекта"
+            "subject_mask": "Маска объекта",
+            "preset": "Пресеты",
+            "reference_index": "Индекс ссылки",
+            "double_schedule": "Расписание двойного блока",
+            "single_schedule": "Расписание одиночного блока",
+            "double_sim": "Сходство двойного блока",
+            "single_sim": "Сходство одиночного блока",
+            "commit_margin": "Запас фиксации",
+            "commit_confirm": "Подтверждение фиксации",
+            "commit_anchor": "Якорь фиксации",
+            "mask_threshold": "Порог маски",
+            "debug": "Отладка"
         },
         "widgets": {
             "preset": "Пресеты",
@@ -215,9 +414,29 @@
             "commit_confirm": "Подтверждение фиксации",
             "commit_anchor": "Якорь фиксации",
             "mask_threshold": "Порог маски",
-            "debug": "Режим отладки"
+            "debug": "Режим отладки",
+            "Connect this after your checkpoint model. ReferenceLatent must also be connected in the conditioning path.": "Подключается после модели контрольной точки. ReferenceLatent обязателен и в тракте условий.",
+            "Pick how strongly the reference should hold. Any preset except custom ignores the manual settings below.": "Выберите интенсивность сохранения референса. Любой пресет, кроме custom, игнорирует ручные параметры ниже.",
+            "MIDUM_LOCK": "Умеренная фиксация",
+            "HARD_LOCK": "Сильная фиксация",
+            "SOFT_LOCK": "Слабая фиксация",
+            "custom": "Пользовательский",
+            "Which reference image to use. 0 means the first reference.": "Используемое референсное изображение. 0 — первый референс.",
+            "Custom preset only. Double block schedule.": "Только собственная предустановка. Двухблочное планирование.",
+            "Custom preset only. Single block schedule.": "Только собственная предустановка. Одноблочное планирование.",
+            "Custom preset only. Higher means fewer double-block matches are allowed.": "Только собственная предустановка. Чем выше, тем меньше разрешённых двухблочных совпадений.",
+            "Custom preset only. Higher means fewer single-block matches are allowed.": "Только собственная предустановка. Чем выше, тем меньше разрешённых одноблочных совпадений.",
+            "Custom preset only. Higher means the match has to be more obvious before it locks.": "Только собственная предустановка. Чем выше, тем очевиднее должно быть совпадение перед фиксацией.",
+            "Custom preset only. How many times the same match must repeat before it locks.": "Только собственная предустановка. Сколько раз должно повториться одинаковое совпадение, чтобы сработала фиксация.",
+            "Custom preset only. How much pull remains after a token has locked.": "Только собственная предустановка. Остаток подтягивания после фиксации токенов.",
+            "Used only when a mask is connected. Lower keeps more edge tokens. Higher keeps only the strongest mask area.": "Используется только при подключённой маске. Меньше сохраняет больше краевых токенов. Больше оставляет только сильнейшие области маски.",
+            "Print the active preset and schedules to the console.": "Печатает активный пресет и расписание в консоль.",
+            "Optional mask for the reference image. Use it when the reference has more than one subject.": "Необязательная маска референсного изображения. Применяется, когда референс содержит несколько субъектов."
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Модель"
+        }
     },
     "IdentityFeatureTransferFinal": {
         "title": "Финальный перенос идентичности",
@@ -230,7 +449,19 @@
             "subject_mask_5": "Маска объекта 5",
             "subject_mask_6": "Маска объекта 6",
             "subject_mask_7": "Маска объекта 7",
-            "subject_mask_8": "Маска объекта 8"
+            "subject_mask_8": "Маска объекта 8",
+            "preset": "Пресеты",
+            "enabled": "Включено",
+            "reference_index": "Индекс ссылки",
+            "reference_indices": "Список индексов ссылок",
+            "similarity_floor": "Нижний порог сходства",
+            "softmax_temperature": "Температура Softmax",
+            "mask_threshold": "Порог маски",
+            "double_blocks": "Двойной блок",
+            "single_blocks": "Одиночный блок",
+            "debug": "Отладка",
+            "mask_behavior": "Поведение маски",
+            "sigmas": "Расписание Sigma"
         },
         "widgets": {
             "preset": "Пресеты",
@@ -243,23 +474,48 @@
             "double_blocks": "Диапазон двойных модулей",
             "single_blocks": "Диапазон одинарных модулей",
             "total_sampling_steps": "Общее число шагов сэмплирования",
-            "debug": "Режим отладки"
+            "debug": "Режим отладки",
+            "HARD_LOCK": "Сильная фиксация",
+            "MID_LOCK": "Средняя фиксация",
+            "SOFT_LOCK": "Слабая фиксация",
+            "custom": "Пользовательский",
+            "focus_only": "Только фокус",
+            "zero_unmasked_tokens": "Обнулить не замаскированные токены",
+            "focus_only preserves the original masking behavior: the mask limits this node's reference bank while Klein still sees the complete reference. zero_unmasked_tokens blocks each wired reference's unmasked tokens as attention sources in every block. References without a wired mask remain complete and unchanged.": "«Только фокус» сохраняет исходное поведение маски: маска ограничивает библиотеку референсов этого узла, а Klein по-прежнему видит полный референс. «Обнуление немаскированных токенов» в каждом блоке блокирует немаскированные токены каждого подключённого референса как источник внимания. Референсы без подключённой маски остаются полностью неизменными.",
+            "Optional sampler sigma schedule. When connected, the existing block strengths decay per sampling step by delta_sigma_0 / delta_sigma_step.": "Необязательное sigma-расписание сэмплера. При подключении существующая интенсивность блоков затухает на каждый шаг сэмплирования как delta_sigma_0 / delta_sigma_step."
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Модель"
+        }
     },
     "IdentityGuidance": {
         "title": "Направление по идентичности",
         "inputs": {
             "model": "Модель",
-            "identity_latent": "Latent идентичности"
+            "identity_latent": "Latent идентичности",
+            "strength": "Интенсивность",
+            "start_percent": "Начальный процент",
+            "end_percent": "Процент окончания",
+            "mode": "Режим"
         },
         "widgets": {
             "strength": "Интенсивность",
             "start_percent": "Начальный процент действия",
             "end_percent": "Процент окончания действия",
-            "mode": "Режим"
+            "mode": "Режим",
+            "VAE-encoded reference image at full resolution.": "Кодирование опорного изображения через VAE в полном разрешении.",
+            "How hard to pull toward the reference each step. 0.3 = move 30% of the distance.": "Сила притяжения к референсу на каждый шаг. 0.3 = 30% пройденного расстояния.",
+            "When to start correcting. 0.0 = beginning of denoising.": "Когда начать коррекцию. 0.0 = начало шумоподавления.",
+            "When to stop correcting. 0.8 = last 20% runs freely for texture refinement.": "Когда прекратить коррекцию. 0.8 = последние 20% работают свободно для доработки текстуры.",
+            "adaptive": "Адаптивный",
+            "direct": "Прямой",
+            "channel_match": "Совпадение каналов"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Модель"
+        }
     },
     "Flux2KleinMultiReferenceLatent": {
         "title": "Обработка нескольких ссылочных Latent Flux2 Klein",

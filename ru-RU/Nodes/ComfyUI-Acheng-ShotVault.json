@@ -1,0 +1,350 @@
+{
+    "ShotVaultPlan": {
+        "title": "Планирование раскадровки ShotVault (визуальное планирование планов / раскладка аудиодорожек)",
+        "widgets": {
+            "project_name": "Имя проекта",
+            "common_prompt": "Общий промпт",
+            "script_text": "Текст сценария",
+            "megapixels": "Мегапиксели",
+            "fps": "Частота кадров",
+            "stage3_json_text": "Текст JSON этапа 3",
+            "audio_per_shot_dir": "Каталог аудио по планам",
+            "snap_cuts_to_beat": "Притянуть точки склейки к такту",
+            "seed_video_path": "Путь к видео случайного зерна",
+            "seed_trim_end_sec": "Число секунд обрезки конца видео случайного зерна",
+            "assets_root_dir": "Корневая папка материалов",
+            "auto_split_turnaround": "Автоматически разделять планы-развороты",
+            "director_plan_json": "JSON плана режиссёра"
+        },
+        "inputs": {
+            "script_format": "Формат сценария",
+            "aspect_ratio": "Соотношение сторон",
+            "duration_mode": "Режим управления длительностью",
+            "context_frames": "Число кадров контекста",
+            "audio_drive_mode": "Режим управления по аудио",
+            "master_audio_in": "Вход основного аудио",
+            "vae": "VAE",
+            "audio_vae": "Аудио VAE"
+        },
+        "outputs": {
+            "SHOT_PIPE": "Конвейер раскадровки",
+            "shot_pipe": "Конвейер раскадровки",
+            "INT": "Целое число",
+            "total_shots": "Общее число планов",
+            "STRING": "Строка",
+            "plan_summary_json": "JSON сводки плана"
+        },
+        "description": "[N1] Разбирает раскадровку, привязывает поплановое аудио BFS или основное аудио MV, загружает план 0 и строит индекс материалов."
+    },
+    "ShotVaultLoad": {
+        "title": "Загрузка ShotVault (выбор отрывка / двойной хвост и мультимодальная загрузка)",
+        "inputs": {
+            "shot_pipe": "Конвейер раскадровки",
+            "start_mode": "Начальный режим",
+            "continue_from": "Источник продолжения",
+            "seed_mode": "Режим случайного зерна",
+            "reuse_seed_images": "Повторно использовать изображения случайного зерна",
+            "reuse_seed_audio": "Повторно использовать аудио случайного зерна"
+        },
+        "widgets": {
+            "shot_numbers": "Номера планов",
+            "shot_seed": "Случайное зерно плана",
+            "seed_text": "Текст случайного зерна",
+            "av_sync_lead_sec": "Опережение синхронизации аудио/видео (с)",
+            "parent_take_override": "Переопределение родительской версии",
+            "keep_downstream_on_reroll": "Сохранять нижний поток при пересоздании"
+        },
+        "outputs": {
+            "SHOT_PIPE": "Конвейер раскадровки",
+            "shot_pipe": "Конвейер раскадровки",
+            "IMAGE": "Изображение",
+            "prev_clean_images": "Чистые изображения предыдущего сегмента",
+            "BOOLEAN": "Логическое значение",
+            "is_drama_mode": "Признак режима сюжета",
+            "STRING": "Строка",
+            "prompt": "Промпт",
+            "INT": "Целое число",
+            "width": "Ширина",
+            "height": "Высота",
+            "target_frames": "Целевое число кадров",
+            "seed": "Случайное зерно",
+            "asset_ref_1": "Ссылка на материал 1",
+            "asset_ref_2": "Ссылка на материал 2"
+        },
+        "description": "[N2] Компактный загрузчик с 10 выходами: таймкод, чистый хвост, переключатель режима сюжета, промпт, холст, случайное зерно и разделённые материалы."
+    },
+    "ShotVaultLoopDispatch": {
+        "title": "Циклическое распределение ShotVault (внешнее распределение по циклам / уровни 22·39 / 9 изображений)",
+        "inputs": {
+            "shot_pipe": "Конвейер раскадровки",
+            "index_base": "Начальное основание индекса",
+            "seed_mode": "Режим случайного зерна",
+            "loop_carry": "Перенос цикла"
+        },
+        "widgets": {
+            "segment_index": "Индекс сегмента",
+            "honor_director_retry_lock": "Соблюдать блокировку повторов режиссёра",
+            "base_seed": "Базовое случайное зерно",
+            "seed_text": "Текст случайного зерна"
+        },
+        "outputs": {
+            "SHOT_PIPE": "Конвейер раскадровки",
+            "shot_pipe": "Конвейер раскадровки",
+            "INT": "Целое число",
+            "total_segments": "Общее число фрагментов",
+            "current_segment": "Текущий фрагмент",
+            "STRING": "Строка",
+            "prompt": "Промпт",
+            "width": "Ширина",
+            "height": "Высота",
+            "target_frames": "Целевое число кадров",
+            "keep_frames": "Число сохраняемых кадров",
+            "BOOLEAN": "Логическое значение",
+            "is_drama_mode": "Признак режима сюжета",
+            "is_continuation": "Признак продолжения",
+            "overlap_frames": "Количество перекрывающихся кадров",
+            "trim_head_frames": "Число обрезаемых кадров в начале",
+            "taper_tail_frames": "Число кадров затухания хвоста",
+            "taper_ramp_frames": "Число переходных кадров затухания",
+            "audio_guide_frames": "Число гидирующих кадров аудио",
+            "audio_feather_ticks": "Деления растушёвки аудио",
+            "seed": "Случайное зерно",
+            "IMAGE": "Изображение",
+            "ref_image_1": "Референсное изображение 1",
+            "ref_image_2": "Референсное изображение 2",
+            "ref_image_3": "Референсное изображение 3",
+            "ref_image_4": "Референсное изображение 4",
+            "ref_image_5": "Референсное изображение 5",
+            "ref_image_6": "Референсное изображение 6",
+            "ref_image_7": "Референсное изображение 7",
+            "ref_image_8": "Референсное изображение 8",
+            "ref_image_9": "Референсное изображение 9",
+            "prev_clean_images": "Чистые изображения предыдущего сегмента"
+        },
+        "description": "[N2D] Распределитель одного фрагмента, не зависящий от цикла: выдаёт параметры уровня и 9 референсных изображений."
+    },
+    "ShotVaultH3Conditioning": {
+        "title": "Кодирование условий ShotVault H3 (мультимодальное кодирование по референсам раскадровки)",
+        "inputs": {
+            "clip": "CLIP",
+            "shot_pipe": "Конвейер раскадровки",
+            "ref_image_size": "Размер референсного изображения",
+            "vae": "VAE",
+            "audio_vae": "Аудио VAE",
+            "extra_ref_image_1": "Дополнительное референсное изображение 1",
+            "extra_ref_image_2": "Дополнительное референсное изображение 2",
+            "extra_ref_video_1": "Дополнительное референсное видео 1",
+            "extra_ref_video_audio_1": "Дополнительное аудио референсного видео 1",
+            "extra_ref_audio_1": "Дополнительное референсное аудио 1"
+        },
+        "outputs": {
+            "CONDITIONING": "Условие",
+            "positive": "Положительное условие",
+            "LATENT": "Latent",
+            "latent": "Latent",
+            "STRING": "Строка",
+            "active_ref_map": "Текущая карта референсов"
+        },
+        "description": "[N2B] Динамический мультимодальный кодировщик H3 по каждому плану, связывает метки `<Picture i> / <Video значение κ> / <Audio j>` в интерфейсе режиссёра."
+    },
+    "ShotVaultWindowGuider": {
+        "title": "Оконный гидратор ShotVault (гидрирование окон без деградации)",
+        "inputs": {
+            "model": "Модель",
+            "positive": "Положительное условие",
+            "latent": "Latent",
+            "pass_stage": "Этап обработки",
+            "window_mode": "Режим окна",
+            "continuation_frames": "Число кадров продолжения",
+            "vae": "VAE",
+            "audio_vae": "Аудио VAE",
+            "tapered_prev_images": "Изображения предыдущего сегмента с затуханием",
+            "prev_audio": "Аудио предыдущего сегмента",
+            "prev_tail_latent": "Latent хвоста предыдущего сегмента",
+            "shot_audio_guide": "Аудиогид по планам",
+            "shot_pipe": "Конвейер раскадровки",
+            "negative": "Отрицательное условие"
+        },
+        "widgets": {
+            "window_frames": "Число кадров окна",
+            "window_overlap": "Перекрытие окон",
+            "keyframe_until_sigma": "Значение σ отсечки ключевых кадров",
+            "audio_feather_ticks": "Деления растушёвки аудио",
+            "rebase_2nd_pass_audio": "Сбросить базу аудио второго прохода",
+            "lock_target_audio": "Зафиксировать целевое аудио",
+            "cfg": "CFG"
+        },
+        "outputs": {
+            "GUIDER": "Гидратор",
+            "guider": "Гидратор",
+            "LATENT": "Latent",
+            "latent": "Latent"
+        },
+        "description": "[N3] Совместное в пределах шага закрепление X0 через ContextWindows + асимметричное гидрирование первого и второго прохода + высвобождение по σ."
+    },
+    "ShotVaultSeamTrim": {
+        "title": "Отделка швов ShotVault (интеллектуальная фиксация цвета по ΔE / микро-мост RIFE)",
+        "inputs": {
+            "images": "Изображение",
+            "color_match_mode": "Режим сопоставления цвета",
+            "audio": "Аудио",
+            "reference_clean_tail": "Опорный чистый хвост",
+            "source_bg_frames": "Исходные фоновые кадры",
+            "shot_pipe": "Конвейер раскадровки",
+            "rife_bridge_mode": "Режим моста RIFE"
+        },
+        "widgets": {
+            "trim_head_frames": "Число обрезаемых кадров в начале",
+            "keep_frames": "Число сохраняемых кадров",
+            "seam_frames": "Число кадров шва",
+            "strength_curve": "Кривая интенсивности",
+            "bridge_max_frames": "Максимум кадров моста",
+            "color_deadzone_de": "Мёртвая зона цвета ΔE",
+            "global_lock_strength": "Глобальная сила фиксации",
+            "jump_spike_threshold": "Порог пика скачка"
+        },
+        "outputs": {
+            "IMAGE": "Изображение",
+            "images": "Изображение",
+            "AUDIO": "Аудио",
+            "audio": "Аудио"
+        },
+        "description": "[N4] Выровненный по порту 0 оператор `изображение -> изображение`: обрезает перекрытия и хвост, фиксирует цвет и сглаживает скачки мостом RIFE."
+    },
+    "ShotVaultSave": {
+        "title": "Сохранение ShotVault (изолированный архив по двум дорожкам)",
+        "inputs": {
+            "final_images": "Итоговые изображения",
+            "shot_pipe": "Конвейер раскадровки",
+            "codec": "Кодек",
+            "final_audio": "Итоговое аудио",
+            "clean_images": "Чистые изображения",
+            "sampled_latent": "Latent после сэмплирования",
+            "delivery_audio_override": "Переопределение передаваемого аудио"
+        },
+        "widgets": {
+            "auto_queue_next": "Автоматически ставить следующий план в очередь",
+            "crf": "CRF"
+        },
+        "outputs": {
+            "IMAGE": "Изображение",
+            "final_images": "Итоговые изображения",
+            "AUDIO": "Аудио",
+            "audio": "Аудио",
+            "SHOT_PIPE": "Конвейер раскадровки",
+            "updated_pipe": "Обновлённый конвейер",
+            "STRING": "Строка",
+            "take_id": "ID версии",
+            "video_path": "Путь к видео",
+            "VIDEO": "Видео",
+            "video": "Видео"
+        },
+        "description": "[N5] Архивирует отдельно апскейлнутый MP4 и неувеличенный чистый `.h3ctx` + хвостовой Latent; ставит следующий план в начало очереди."
+    },
+    "ShotVaultAssemble": {
+        "title": "Финальная сборка ShotVault (сборка в один проход PCM)",
+        "widgets": {
+            "project_name": "Имя проекта",
+            "audio_crossfade_ms": "Длительность перекрёстного затухания аудио, мс",
+            "post_mux_offset_ms": "Смещение после мультиплексирования, мс",
+            "prepend_seed_video": "Добавить видео случайного зерна в начало",
+            "export_fcpxml": "Экспорт FCPXML"
+        },
+        "inputs": {
+            "stale_policy": "Политика устаревания",
+            "audio_source_policy": "Политика источника аудио",
+            "shot_pipe": "Конвейер раскадровки",
+            "master_audio_override": "Переопределение основного аудио"
+        },
+        "outputs": {
+            "STRING": "Строка",
+            "master_path": "Путь к мастер-файлу",
+            "fcpxml_path": "Путь FCPXML",
+            "report_json": "JSON отчёта",
+            "VIDEO": "Видео",
+            "master_video": "Мастер-видео"
+        },
+        "description": "[N6] Принудительно применяет gate устаревшей родословной (STALE) (или автоматически откладывает во время выполнения) и экспортирует мастер в один проход PCM + `.fcpxml`."
+    },
+    "AchengSeamBridge": {
+        "title": "Acheng — мост через шов · восстановление шва",
+        "inputs": {
+            "images": "Изображение",
+            "Current segment after overlap removal, or a joined image batch.": "Текущий фрагмент после удаления перекрытия либо уже склеенный пакет изображений.",
+            "mode": "Режим",
+            "previous_tail": "Хвост предыдущего сегмента",
+            "Last few delivered frames of the previous segment. Leave empty on the first segment.": "Несколько последних переданных кадров предыдущего фрагмента. Для первого фрагмента оставьте пустым.",
+            "audio": "Аудио",
+            "Optional passthrough. You can also keep audio wired directly to the encoder.": "Необязательная сквозная передача. Аудио можно подключить напрямую к кодировщику.",
+            "auto_bridge_backend": "Автобэкенд моста",
+            "rife_checkpoint": "Чекпойнт RIFE"
+        },
+        "widgets": {
+            "join_frame": "Кадр склейки",
+            "0 = use previous_tail. Positive = index of first B frame in images (zero-based).": "0 = использовать хвост предыдущего сегмента. Положительное значение = индекс первого «насыщенность»-кадра в наборе изображений (отсчёт от 0).",
+            "max_bridge_frames": "Максимум мостовых кадров",
+            "release_frames": "Число высвобождаемых кадров",
+            "sensitivity_ratio": "Коэффициент чувствительности",
+            "protect_hard_cuts": "Защитить жёсткие склейки",
+            "repair_white_head": "Исправить белые кадры в начале",
+            "is_continuation": "Признак продолжения",
+            "Wire the loop continuation flag here to skip the first segment and intentional cuts.": "Подключите сюда флаг продолжения цикла, чтобы пропустить первый фрагмент и намеренно заданные точки склейки.",
+            "auto_align_color": "Автовыравнивание цвета"
+        },
+        "outputs": {
+            "IMAGE": "Изображение",
+            "images": "Изображение",
+            "AUDIO": "Аудио",
+            "audio_unchanged": "Аудио без изменений",
+            "STRING": "Строка",
+            "diagnostics": "Диагностические данные"
+        },
+        "description": "Исправляет известную стыковку изображений с помощью двойного gate защиты жёстких склеек FuzzPuppy eI, нежёсткого выравнивания eS с плотным LK и учётом краёв или моста rife422lite ONNX. Тайминги не меняются."
+    },
+    "AchengFuzzPuppyClipMerge": {
+        "title": "Acheng FuzzPuppy — слияние фрагментов · бесшовное слияние видео",
+        "inputs": {
+            "video_a": "Видео — оттенок",
+            "First clip (or accumulated video ending with previous segment).": "Первый фрагмент (или накопленное видео, оканчивающееся на предыдущем фрагменте).",
+            "video_b": "Видео — насыщенность",
+            "Second clip to seamlessly merge after video_a.": "Второй фрагмент для бесшовного слияния после «Видео — оттенок».",
+            "mode": "Режим",
+            "rife: FuzzPuppy symmetric 3/5/7f rife422lite bridge; auto_align: FuzzPuppy eS dense LK + edge diffusion + 0.8s quintic release; cut: lossless hard cut.": "rife: симметричный мост rife422lite FuzzPuppy на 3/5/7 кадров; автокоррекция: плотный LK FuzzPuppy eS + диффузия краёв + квиническое высвобождение 0,8 с; переключение: жёсткая склейка без потерь.",
+            "rife_bridge_frames": "Число мостовых кадров RIFE",
+            "Symmetric bridge frame count across seam (FuzzPuppy default = 5).": "Симметричное число мостовых кадров по обе стороны шва (по умолчанию FuzzPuppy = 5).",
+            "rife_backend": "Бэкенд RIFE",
+            "auto prefers local FuzzPuppy rife422lite_fp32.onnx on GPU, falling back to ComfyUI RIFE.": "В автоматическом режиме сначала используется локальный на GPU FuzzPuppy rife422lite_fp32.onnx; при недоступности — откат на ComfyUI RIFE.",
+            "codec": "Кодек",
+            "Codec for the merged seam chunk (auto matches ComfyUI CreateVideo H.264 signature).": "Кодек для слитого фрагмента шва (авто соответствует подписи H.264 узла ComfyUI CreateVideo).",
+            "retry_policy": "Политика повторов",
+            "off = run selected mode once; once_ladder = if seam QC warns, test 1 bounded orthogonal fallback round and pick lowest defect.": "Необязательный конвейер библиотеки планов. Синхронизирует переключатели, варианты и параметры восстановления каждой камеры с консолью режиссёра плана библиотеки планов, чтобы предпросмотр и склеенное видео всегда полностью совпадали.",
+            "ui_lang": "Язык интерфейса",
+            "Preferred language for summary field in diagnostics JSON (both summary_zh and summary_en are always included).": "Предпочитаемый язык поля сводки в JSON диагностики (summary_zh и summary_en включаются всегда).",
+            "shot_pipe": "Конвейер раскадровки",
+            "Optional ShotVault pipe. Syncs per-shot repair toggle/choice/params with ShotVault Plan Director Console so preview and merged video stay 100% consistent.": "Необязательный конвейер ShotVault. Синхронизирует переключатели, выбор и параметры восстановления по каждому плану с консолью режиссёра плана ShotVault, чтобы предпросмотр и слитое видео полностью совпадали."
+        },
+        "widgets": {
+            "preserve_duration": "Сохранить длительность",
+            "False = exact FuzzPuppy trim+4f overlap+30ms audio crossfade. True = zero frame_delta for strict external-audio MV sync.": "False = точная обрезка FuzzPuppy + перекрытие 4 кадров + перекрёстное затухание аудио 30 мс. True = нулевое смещение кадров при синхронизации со внешним аудио MV.",
+            "max_search_sec": "Максимум секунд поиска",
+            "Seam search window at A tail & B head in seconds (FuzzPuppy default = 0.5s).": "Окно поиска шва на хвосте отрезка «оттенок» и голове отрезка «насыщенность», в секундах (по умолчанию FuzzPuppy = 0,5 с).",
+            "structure_threshold": "Порог структуры",
+            "FuzzPuppy eI max structureError gate (default 0.38). Higher = more permissive.": "Максимальный порог gate по structureError для FuzzPuppy eI (по умолчанию 0,38). Чем выше значение, тем мягче проверка.",
+            "coverage_threshold": "Порог покрытия",
+            "FuzzPuppy eI min bidirectional block-match coverage gate (default 0.08).": "Минимальный порог gate по покрытию двунаправленного блочного сопоставления для FuzzPuppy eI (по умолчанию 0,08).",
+            "release_seconds": "Число секунд высвобождения",
+            "Release duration in seconds for auto_align quintic easing (FuzzPuppy default = 0.8s).": "Длительность высвобождения квинического easing для auto_align, в секундах (по умолчанию FuzzPuppy = 0,8 с).",
+            "is_continuation": "Признак продолжения",
+            "Wire ShotVault continuation flag here. False = instant zero-reencode lossless hard cut.": "Подключите сюда флаг продолжения ShotVault. False = мгновенная жёсткая склейка без потерь и без перекодирования.",
+            "enable_repair": "Включить восстановление",
+            "Global repair switch. Default False = lossless original concat unless a shot is explicitly enabled in ShotVault Plan Director Console.": "Глобальный переключатель восстановления. По умолчанию False: исходный материал склеивается без потерь, пока план явно не включён в консоли режиссёра плана ShotVault."
+        },
+        "outputs": {
+            "VIDEO": "Видео",
+            "video": "Видео",
+            "STRING": "Строка",
+            "diagnostics": "Диагностические данные"
+        },
+        "description": "Портует слияние фрагментов Acheng FuzzPuppy 1:1 на видеопоток ComfyUI: двойной gate защиты жёстких склеек eI (structureError<0,38 и flowCoverage>0,08), плотный LK eS с тремя временны́ми метками + диффузия с учётом краёв за 64 итерации + квиническое высвобождение за 0,8 с, симметричный мост rife422lite ONNX на 3/5/7 кадров и перекрёстное затухание аудио 30 мс."
+    }
+}

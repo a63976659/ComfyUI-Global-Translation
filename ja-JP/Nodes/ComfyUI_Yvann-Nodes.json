@@ -1,0 +1,258 @@
+{
+    "Load Audio Separation Model": {
+        "title": "音声分離モデルを読み込み",
+        "inputs": {
+            "model": "モデル"
+        },
+        "widgets": {
+            "Audio separation model: Hybrid Demucs (fast, accurate) or Open-Unmix (alternative)": "音声分離モデル：Hybrid Demucs（高速・高精度）または Open-Unmix（代替）"
+        },
+        "outputs": {
+            "AUDIO_SEPARATION_MODEL": "音声分離モデル",
+            "audio_sep_model": "音声分離モデル"
+        },
+        "description": "ドラム、ボーカル、ベースなど音源成分を抽出するための音声分離モデルを読み込みます。ローカルに無いモデルは ComfyUI/models/audio_separation_model/ へ自動ダウンロードされます。HybridDemucs（最高精度・最速・軽量）と OpenUnmix（代替モデル）から選択可能。出力 audio_sep_model は音声分析または音声ミキサーノードに接続してください。"
+    },
+    "Audio Analysis": {
+        "title": "音声分析",
+        "inputs": {
+            "audio_sep_model": "音声分離モデル",
+            "batch_size": "バッチサイズ",
+            "fps": "フレームレート",
+            "audio": "音声",
+            "analysis_mode": "分析モード",
+            "threshold": "閾値",
+            "multiply": "アップスケール倍率"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "「音声分離モデルを読み込み」ノードから読み込まれたモデル",
+            "Number of frames to generate audio weights for": "音声重み付けに使用するフレーム数",
+            "Frames per second for audio weight calculation": "音声重み計算のフレームレート",
+            "Input audio file to analyze": "分析する入力音声ファイル",
+            "Audio component to analyze: Drums, Vocals, Bass, Others, or Full Audio": "分析する音声構成要素：ドラム、ボーカル、ベース、その他、またはオーディオ全体",
+            "Minimum weight value to pass through (0-1)": "通過を許可する最小重み（0-1）",
+            "Amplification factor applied to weights before normalization": "正規化前に重みへ適用する増幅度"
+        },
+        "outputs": {
+            "AUDIO": "音声",
+            "FLOATS": "浮動小数点数リスト",
+            "IMAGE": "画像",
+            "processed_audio": "処理後の音声",
+            "original_audio": "元音声",
+            "audio_weights": "音声重み",
+            "graph_audio": "音声チャート"
+        },
+        "description": "音声を分析してリアクション重みと可視化グラフを生成します。音声からドラム・ボーカル・ベースなどの特定成分を抽出できます。入力には音声分離モデル読み込みノード由来の audio_sep_model、音声ファイル、batch_size（フレーム数）、fps（毎秒フレーム数）が必要です。analysis_mode で分析する音声成分を選択します。threshold パラメータは通過を許可する最小重み（0.0 から 1.0）を設定し、multiply は正規化前に重みを増幅します。出力には audio_weights（リアクション重みリスト）、processed_audio（分離された成分）、original_audio（未変更の入力）、graph_audio（可視化グラフ）が含まれます。"
+    },
+    "Audio Peaks Detection": {
+        "title": "音声ピーク検出",
+        "inputs": {
+            "audio_weights": "音声重み",
+            "peaks_threshold": "ピークしきい値",
+            "min_peaks_distance": "ピーク間の最小距離"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis node": "「音声分析」ノードからの音声重み",
+            "Minimum height for peak detection (0-1)": "ピーク検出の最小高さ（0-1）",
+            "Minimum frames between peaks (removes close unwanted peaks)": "ピーク間の最小フレーム数（近すぎて無用なピークを除去）"
+        },
+        "outputs": {
+            "FLOATS": "浮動小数点数リスト",
+            "STRING": "テキスト",
+            "INT": "INT",
+            "IMAGE": "画像",
+            "peaks_weights": "ピーク重み",
+            "peaks_alternate_weights": "代替ピークウェイト",
+            "peaks_index": "ピークフレームインデックス",
+            "peaks_count": "ピーク数",
+            "graph_peaks": "ピークチャート"
+        },
+        "description": "しきい値とピーク間最小距離に基づき音声ウェイト内のピークを検出します。このノードは顕著な音声イベントを識別し、視覚変化やアクションのトリガーに使用します。peaks_threshold パラメータはピーク検出に必要な最小高さ（0.0 から 1.0）を制御し、min_peaks_distance は隣接ピーク間の最小フレーム数を設定して、大きなピーク付近の不要な近接ピークを除去します。出力には peaks_weights（2値リスト、ピークが 1、他は 0）、peaks_alternate_weights（交互パターン）、peaks_index（カンマ区切りのフレーム番号）、peaks_count（検出したピーク総数）、graph_peaks（検出したピークを表示する可視化オーバーレイ）が含まれます。"
+    },
+    "Audio IPAdapter Transitions": {
+        "title": "Audio IPAdapter トランジション",
+        "inputs": {
+            "images": "画像",
+            "peaks_weights": "peaks_weights",
+            "transition_mode": "トランジションモード",
+            "transition_length": "トランジション長",
+            "min_IPA_weight": "最小 IPAdapter 重み",
+            "max_IPA_weight": "最大 IPAdapter 重み"
+        },
+        "widgets": {
+            "Batch of images for transitions (loops if fewer than peaks)": "遷移用の画像バッチ（ピーク数より少ない場合はループ）",
+            "Peak weights from Audio Peaks Detection node": "「音声ピーク検出」ノードからのピーク重み",
+            "Blending curve between images": "画像間のブレンドカーブ",
+            "Number of frames for each transition blend": "遷移ごとに混合するフレーム数",
+            "Minimum IPAdapter weight per frame": "各フレームの IPAdapter 重みの最小値",
+            "Maximum IPAdapter weight per frame": "各フレームの IPAdapter 重みの最大値"
+        },
+        "outputs": {
+            "IMAGE": "画像",
+            "FLOAT": "浮動小数点数",
+            "image_1": "画像 1",
+            "weights": "重み",
+            "image_2": "画像 2",
+            "weights_invert": "重みの反転",
+            "graph_transition": "トランジションチャート"
+        },
+        "description": "音声ピークに同期した IPAdapter の画像遷移を制御します。音声ピーク検出の peaks_weights を使い、検出されたピークで画像を切り替えます。2 つの IPAdapter バッチノード用に画像とブレンド重みを出力します。images 入力は画像 batch を受け付け、画像数がピーク数より少ない場合は循環して使用します。transition_mode（linear、ease_in_out、ease_in、ease_out）でブレンドカーブを選択し、transition_length でブレンドが占めるフレーム数を定義します。min_IPA_weight と max_IPA_weight で各フレームの IPAdapter 重み範囲を制御します。image_1 と weights を 1 つ目の IPAdapter バッチへ、image_2 と weights_invert を 2 つ目へ接続すれば、滑らかな音声リアクティブ遷移が実現します。"
+    },
+    "Audio Prompt Schedule": {
+        "title": "音声プロンプト計画",
+        "inputs": {
+            "peaks_index": "ピークインデックス",
+            "prompts": "プロンプト"
+        },
+        "widgets": {
+            "Comma-separated frame indices from Audio Peaks Detection": "「音声ピーク検出」ノードからの、カンマ区切りのフレームインデックス",
+            "One prompt per line, loops if fewer prompts than peaks": "1 行に 1 つプロンプト、ピーク数より少ない場合はループ"
+        },
+        "outputs": {
+            "STRING": "テキスト",
+            "prompt_schedule": "プロンプトスケジュール"
+        },
+        "description": "プロンプトを peaks_index と関連付け、バッチプロンプトスケジュールノードと互換のスケジュール形式を生成します。入力 peaks_index は音声ピーク検出由来（カンマ区切りのフレーム番号）、prompts は1行1プロンプトの複数行文字列です。プロンプト数がピーク数より少ない場合は循環して使用されます。各プロンプト間には空行を1つ入れて形式を正してください。出力 prompt_schedule は各ピークフレームインデックスを対応するプロンプトへマッピングし、Fizz Nodes などのスケジューラーのバッチプロンプトスケジュールへ直接接続できます。"
+    },
+    "Edit Audio Weights": {
+        "title": "編集音声の重み",
+        "inputs": {
+            "any_audio_weights": "任意音声ウェイト",
+            "smooth": "スムージング",
+            "min_range": "最小範囲",
+            "max_range": "最大範囲"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis or Audio Peaks Detection": "「音声分析」または「音声ピーク検出」ノードからの音声重み",
+            "Smoothing factor (0=none, 1=max smoothing)": "平滑係数（0=平滑化なし、1=最大）",
+            "Minimum output value after rescaling": "スケーリング後の最小出力値",
+            "Maximum output value after rescaling": "スケーリング後の最大出力値"
+        },
+        "outputs": {
+            "FLOAT": "浮動小数点数",
+            "IMAGE": "画像",
+            "process_weights": "処理後のウェイト",
+            "graph_audio": "音声チャート"
+        },
+        "description": "オーディオ重みを平滑化・再スケーリングしてアニメーションを制御します。出力を AnimateDiff-Evolved の Multival (Float List) に接続すると音声でモーションをスケジュールでき、Latent Keyframe From List に接続すると ControlNet 適用をスケジュールできます。smooth パラメータ（0.0〜1.0）は平滑係数を制御し、値が大きいほど遷移が滑らかになります。min_range と max_range はスケーリング後の重みの最小値・最大値を定義し、AnimateDiff の multival は 0.9〜1.3 が最適です。出力には process_weights（平滑化・スケーリング済みのオーディオ重み、AD の multival へ直接接続可）と graph_audio（処理後重みの可視化グラフ）を含みます。"
+    },
+    "Audio Remixer": {
+        "title": "音声ミキサー",
+        "inputs": {
+            "audio_sep_model": "音声分離モデル",
+            "audio": "音声",
+            "drums_volume": "ドラム音量",
+            "vocals_volume": "ボーカル音量",
+            "bass_volume": "ベース音量",
+            "others_volume": "その他音量"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "「音声分離モデルを読み込み」ノードから読み込まれたモデル",
+            "Input audio file to remix": "ミックスする入力音声ファイル",
+            "Drums volume adjustment (-10=mute, 0=original, 10=boost)": "ドラム音量調整（-10=ミュート、0=そのまま、10=強調）",
+            "Vocals volume adjustment (-10=mute, 0=original, 10=boost)": "ボーカル音量調整（-10=無音、0=元のまま、10=強調）",
+            "Bass volume adjustment (-10=mute, 0=original, 10=boost)": "ベース音量調整（-10 = ミュート、0 = 元、10 = 強調）",
+            "Other instruments volume (-10=mute, 0=original, 10=boost)": "その他楽器の音量調整（-10 = 無音、0 = 元、10 = 強調）"
+        },
+        "outputs": {
+            "AUDIO": "音声",
+            "merged_audio": "音声の統合"
+        },
+        "description": "ドラムス、ベース、ボーカルなど音声成分の強度を調整して入力音声を変更します。音声分離モデルの読み込み由来の audio_sep_model と音声入力ファイルが必要です。音量パラメータ（drums_volume、vocals_volume、bass_volume、others_volume）で各成分の強度を調整します。-10.0（ミュート）から 10.0（強調）の範囲で、0.0 が元の音量です。出力 merged_audio は、分離トラックすべてを設定した音量で補正・混合した合成結果です。"
+    },
+    "Repeat Image To Count": {
+        "title": "画像リピートカウント",
+        "inputs": {
+            "image": "画像",
+            "count": "数"
+        },
+        "widgets": {
+            "Batch of images to repeat": "重複させる画像バッチ",
+            "Number of output images (cycles if count > batch size)": "出力画像数（数がバッチより大きい場合はループ）"
+        },
+        "outputs": {
+            "IMAGE": "画像",
+            "images": "画像"
+        },
+        "description": "指定数に達するまで画像バッチを繰り返します。数が入力画像数より大きい場合、目標に達するまで画像を循環使用します。画像バッチを入力し希望数を指定（最小 1）。出力は指定数に正確に一致する画像バッチで、画像バッチを音声フレーム数や他のバッチ操作に同期させる際に使用できます。"
+    },
+    "Invert Floats": {
+        "title": "Float 値反転",
+        "inputs": {
+            "floats": "浮動小数点数"
+        },
+        "widgets": {
+            "List of float values to invert relative to range midpoint": "範囲の中点に対して反転した浮動小数値リスト"
+        },
+        "outputs": {
+            "FLOATS": "浮動小数点数リスト",
+            "inverted_floats": "浮動小数点値を反転"
+        },
+        "description": "範囲の中点に対して浮動小数値リストの各値を反転します。浮動小数値のグループを受け取り、リストの最小値と最大値の中点を中心に反転します。例：範囲が 0.0〜1.0 なら 0.3 は 0.7 になります。音声重みやその他の浮動小数ベースのアニメーションの反転に使用できます。出力 inverted_floats が反転後の浮動小数値リストです。"
+    },
+    "Floats Visualizer": {
+        "title": "Float 値の可視化",
+        "inputs": {
+            "floats": "浮動小数点数",
+            "title": "タイトル",
+            "x_label": "X 軸ラベル",
+            "y_label": "Y 軸ラベル",
+            "floats_optional1": "2 番目のグループの浮動小数点値",
+            "floats_optional2": "3 番目のグループの浮動小数点値"
+        },
+        "widgets": {
+            "Primary list of floats to visualize": "可視化する主浮動小数値リスト",
+            "Title displayed at top of graph": "チャート上部に表示されるタイトル",
+            "Label for the horizontal axis": "横軸ラベル",
+            "Label for the vertical axis": "縦軸ラベル",
+            "Second list of floats to compare (green dashed)": "比較用の 2 番目の浮動小数値グループ（緑の破線）",
+            "Third list of floats to compare (red dash-dot)": "比較用の 3 番目の浮動小数値グループ（赤の一点鎖線）"
+        },
+        "outputs": {
+            "IMAGE": "画像",
+            "visual_graph": "可視化チャート"
+        },
+        "description": "1 つ以上の float 値リストからデータ比較用の可視化チャートを生成します。異なる音声重みの比較や float データの分析に最適。主 float 値リストを入力し、floats_optional1 と floats_optional2 を追加して比較できます（最大 3 組）。title、x_label、y_label でチャートをカスタマイズします。各データ群は異なる色と線種で描かれ区別しやすいです。出力 visual_graph はすべての float リストを一緒に描画した画像です。"
+    },
+    "Mask To Float": {
+        "title": "マスクを浮動小数点に変換",
+        "inputs": {
+            "mask": "マスク"
+        },
+        "widgets": {
+            "Batch of masks to convert to mean float values": "平均浮動小数値へ変換するマスクバッチ"
+        },
+        "outputs": {
+            "FLOATS": "浮動小数点数リスト",
+            "floats": "浮動小数点数値"
+        },
+        "description": "マスクバッチを浮動小数値リストへ変換します。バッチ内の各マスクは全ピクセル値の平均を計算して単一の浮動小数値になります。単一マスクまたはマスクバッチに対応します。マスク（単一またはバッチ）を入力すると、floats として各マスクの平均強度を表す浮動小数値のリストが出力されます。マスクデータを、動画や他の浮動小数演算に必要な重みへ変換できます。"
+    },
+    "Floats To Weights Strategy": {
+        "title": "Float 値→重み付け戦略",
+        "inputs": {
+            "floats": "浮動小数点数"
+        },
+        "widgets": {
+            "List of floats to convert to IPAdapter weights strategy": "IPAdapter ウェイトポリシーへ変換する浮動小数値リスト"
+        },
+        "outputs": {
+            "WEIGHTS_STRATEGY": "重み戦略"
+        },
+        "description": "浮動小数値リストを IPAdapter 重み戦略形式へ変換します。本ノードは浮動小数リストを、IPAdapter Weights From Strategy や Prompt Schedule From Weights Strategy ノードと互換の辞書構造へ整形します。浮動小数リストを入力すると、WEIGHTS_STRATEGY として、IPAdapter フローノードが必要とする重み、タイミング情報、フレーム数、メソッド設定を含む正しい形式の辞書を出力します。IPAdapter システムでカスタムの浮動小数重みを使用できます。"
+    },
+    "Float to Int": {
+        "title": "浮動小数点数を整数に変換",
+        "inputs": {
+            "floats": "浮動小数点数"
+        },
+        "widgets": {
+            "List of floats to round to nearest integers": "整数へ丸める浮動小数値リスト"
+        },
+        "outputs": {
+            "INTS": "整数リスト",
+            "ints": "整数値"
+        },
+        "description": "四捨五入で浮動小数値リストを整数に変換します。任意の浮動小数リストを入力すると、要素数同じ整数リスト（INTS 型）を出力します。各浮動小数値は標準的な四捨五入（0.5 は切り上げ）で丸められます。連続的な重み値を、フレーム単位の操作に必要な離散整数インデックスやカウントへ変換するのに使えます。"
+    }
+}

@@ -1,0 +1,545 @@
+{
+    "CS_MOSS_Audio_Transcribe": {
+        "title": "MOSS 음성을 자막으로 변환",
+        "description": "공식 MOSS 모델을 다운로드해 실행하고 표준 오디오 입력을 전사하여 SRT 자막 텍스트를 반환합니다.",
+        "inputs": {
+            "audio": "오디오",
+            "language": "전사 언어",
+            "max_chars_per_line": "줄당 최대 문자 수",
+            "auto_unload_model": "전사 후 모델 언로드"
+        },
+        "widgets": {
+            "Standard ComfyUI AUDIO input.": "표준 ComfyUI AUDIO 오디오 입력.",
+            "Unload MOSS weights after each transcription.": "전사마다 MOSS 가중치를 언로드해 VRAM을 해제합니다."
+        },
+        "outputs": {
+            "SRT": "SRT 자막"
+        }
+    },
+    "CS_Color_Grade": {
+        "title": "영화 색보정",
+        "description": "RGB 화이트밸런스, AFX/Nuke 스타일 컬러 그레이딩 제어, RGB 채널 제어, PCHIP 곡선.",
+        "inputs": {
+            "image": "이미지",
+            "lut": "LUT 파일",
+            "white_point": "화이트 포인트",
+            "color_temperature": "색온도",
+            "tint": "톤",
+            "offset": "오프셋",
+            "multiply": "곱셈 양",
+            "gamma": "감마",
+            "brightness": "밝기",
+            "contrast": "대비",
+            "saturation": "채도",
+            "rgb_offset": "RGB 오프셋",
+            "rgb_multiply": "RGB 승수",
+            "rgb_gamma": "RGB 감마",
+            "curves": "커브",
+            "lut_strength": "LUT 강도",
+            "wait_for_input_cache": "캐시 후 실행 일시정지",
+            "mask": "효과 마스크"
+        },
+        "widgets": {
+            "Standard ComfyUI IMAGE. RGBA inputs ignore the fourth channel.": "표준 ComfyUI IMAGE 이미지 입력, RGBA 입력은 4채널을 무시합니다.",
+            "Optional .cube LUT from ComfyUI/models/luts; applied after the built-in curves.": "선택적 .cube LUT 파일(ComfyUI/models/luts 디렉터리). 내장 곡선 이후에 적용됩니다.",
+            "sRGB HEX white point converted to linear Rec.709 and normalized by channel mean.": "sRGB HEX 백점(white point), 선형 Rec.709로 변환 후 채널 평균으로 정규화.",
+            "Versioned JSON control points for RGB, R, G, and B PCHIP curves.": "RGB, R, G, B 네 개의 PCHIP 곡선에 대한 버전 관리 JSON 제어점.",
+            "Blend between the image before the external LUT (0) and the full LUT result (1).": "외부 LUT 적용 전 이미지 (0)와 완전한 LUT 결과 (1) 사이에서 블렌드합니다.",
+            "Interrupt execution when this node is reached after caching its input.": "입력 캐시 후 이 노드까지 실행되면 실행을 중단합니다.",
+            "Optional effect mask; black keeps the source and white applies the grade.": "선택적 효과 마스크; 검정은 원본 유지, 흰색은 색보정 적용."
+        },
+        "outputs": {
+            "IMAGE": "이미지"
+        }
+    },
+    "CS_Color_Match": {
+        "title": "색상 매칭",
+        "description": "IMAGE 배치를 단일 참조 이미지의 색감 스타일에 맞추되 원본의 명도, 대비, 채도, 디테일을 보존합니다.",
+        "inputs": {
+            "image": "소스 이미지 배치",
+            "reference_image": "참조 이미지",
+            "method": "색상 전이 방법",
+            "color_space": "컬러 공간",
+            "match_strength": "일치 강도",
+            "preserve_luminance": "명도 보존",
+            "preserve_contrast": "대비 보존",
+            "preserve_saturation": "포화도 보존",
+            "hue_strength": "색조 강도",
+            "chroma_strength": "채도 강도",
+            "wait_for_input_cache": "캐시 후 실행 일시정지"
+        },
+        "widgets": {
+            "Source IMAGE batch; a batch is processed in its original frame order.": "소스 IMAGE 배치, 원본 프레임 순서로 처리합니다.",
+            "Reference IMAGE; only the first image is used.": "참고 IMAGE, 첫 번째 이미지만 사용.",
+            "Global color transfer method.": "전역 색 이동 방식입니다.",
+            "Color space used for statistics and transfer.": "통계 및 전달용 색공간.",
+            "Overall interpolation from the source to the matched lightness, hue, and chroma target.": "소스에서 보정 후의 밝기·색인·채도 타깃까지의 전체 보간입니다.",
+            "0 to 1, where 1 keeps source perceptual lightness.": "0~1, 1이면 원본 이미지의 지각 명도를 완전히 보존.",
+            "0 to 1, where 1 restores source luminance contrast.": "0~1, 1이면 원본 이미지의 밝기 대비를 완전히 복원.",
+            "0 to 1, where 1 keeps source chroma.": "0~1, 1이면 원본 이미지의 채도를 완전히 보존.",
+            "Cache both connected input chains, then interrupt this execution for Match Preview.": "양쪽의 연결된 입력 체인을 캐시한 뒤 이번 실행을 중단해 매칭 미리보기에 사용합니다."
+        },
+        "outputs": {
+            "IMAGE": "이미지"
+        }
+    },
+    "CS_Compare_Any": {
+        "title": "범용 비교 미리보기",
+        "description": "같은 유형의 ComfyUI 값 둘을 비교해 동기 미디어와 텍스트 차이 미리보기를 제공합니다.",
+        "inputs": {
+            "source_a": "비교 값 A",
+            "source_b": "비교 값 B",
+            "view_port_layout": "뷰포트 레이아웃"
+        },
+        "widgets": {
+            "First value to compare.": "첫 번째 비교 값.",
+            "Second value to compare.": "두 번째 비교 값.",
+            "Show only the comparison viewport, or arrange the source and comparison viewports horizontally or vertically.": "비교 뷰만 표시하거나 소스와 비교 뷰를 가로/세로로 배열합니다."
+        }
+    },
+    "CS_Image_Composite": {
+        "title": "이미지 합성",
+        "description": "배경 IMAGE 배치 위에 레이어 IMAGE를 합성하며, GPU 가속 변환과 LayerStyle 블렌드 모드를 사용합니다.",
+        "inputs": {
+            "background_image": "배경 이미지",
+            "layer_image": "레이어 이미지",
+            "x": "레이어 중심 X",
+            "y": "레이어 중심 Y",
+            "scale_x": "가로 스케일",
+            "scale_y": "세로 스케일",
+            "sync_scale": "동기화 스케일",
+            "rotation": "회전 각도",
+            "opacity": "불투명도",
+            "blend_mode": "블렌드 모드",
+            "wait_for_input_cache": "캐시 후 실행 일시정지",
+            "layer_mask": "레이어 마스크"
+        },
+        "widgets": {
+            "Background IMAGE batch and output canvas.": "배경 IMAGE 배치이며 출력 캔버스도 겸합니다.",
+            "Layer IMAGE; a single frame broadcasts to the background batch.": "레이어 IMAGE, 단일 프레임은 배경 배치로 브로드캐스트됩니다.",
+            "Layer center X, normalized to the background canvas.": "레이어 중심 X, 배경 캔버스 기준으로 정규화.",
+            "Layer center Y, normalized to the background canvas.": "레이어 중심 Y, 배경 캔버스 기준으로 정규화.",
+            "Layer horizontal scale relative to letterbox-fit size.": "레이어 가로 스케일, 레터박스 맞춤 크기 기준.",
+            "Layer vertical scale relative to letterbox-fit size.": "레이어 세로 스케일, 레터박스 맞춤 크기 기준.",
+            "Keep Scale X and Scale Y linked.": "가로·세로 배율을 연동하여 유지합니다.",
+            "Layer rotation in degrees.": "레이어 회전 각도(도).",
+            "Layer opacity, fixed for the complete batch.": "레이어 불투명도, 배치 전체에 걸쳐 고정.",
+            "LayerStyle ImageBlendAdvance V2 blend mode; fixed for the complete batch.": "LayerStyle ImageBlendAdvance V2의 블렌드 모드로, 배치 전체에 고정됩니다.",
+            "Cache both image inputs and interrupt execution so Edit Timeline can inspect generated tensors.": "양쪽 이미지 입력을 캐시하고 실행을 중단해, 편집 타임라인에서 생성된 텐서를 확인할 수 있게 합니다.",
+            "Layer coverage mask: white (1) is visible and black (0) is hidden.": "레이어 오버레이 마스크: 흰색 (1)은 표시, 검은색 (0)은 숨김."
+        },
+        "outputs": {
+            "image": "이미지",
+            "composit_mask": "합성 마스크"
+        }
+    },
+    "CS_Mask_Grow": {
+        "title": "마스크 확장/축소",
+        "description": "정밀 Euclidean 마스크 확장/수축이며, VRAM이 부족하면 비디오를 자동으로 분할 처리합니다.",
+        "inputs": {
+            "mask": "마스크",
+            "grow": "확장 픽셀",
+            "preserve_soft_edges": "부드러운 가장자리 보존"
+        },
+        "widgets": {
+            "Standard ComfyUI MASK tensor; video frames are processed as a batch.": "표준 ComfyUI MASK 텐서, 비디오 프레임은 배치 단위로 처리합니다.",
+            "Positive values grow outward; negative values shrink inward, in pixels.": "양수는 바깥쪽으로 확장, 음수는 안쪽으로 축소, 단위는 픽셀.",
+            "Keep grayscale alpha transitions. When disabled, input is binarized at gray value 128 before processing.": "회색조 알파 전환을 보존합니다. 끄면 입력을 회색 128로 이진화한 뒤 처리합니다."
+        },
+        "outputs": {
+            "MASK": "마스크"
+        }
+    },
+    "CS_MatAnyone2": {
+        "title": "MatAnyone2 비디오 매트 추출",
+        "description": "일치하는 IMAGE와 거친 MASK 시퀀스로 1인 또는 합동 alpha 키잉을 생성합니다.",
+        "inputs": {
+            "image": "비디오 프레임",
+            "mask": "굵은 마스크",
+            "max_megapixels": "최대 메가픽셀",
+            "anchor_frames": "앵커 프레임",
+            "anchor_min_spacing": "앵커 최소 간격",
+            "anchor_hysteresis": "앵커 히스테리시스",
+            "anchor_limit": "앵커 상한",
+            "overlap": "겹치는 프레임",
+            "analysis_stride": "분석 스텝",
+            "anchor_sensitivity": "앵커 민감도",
+            "mask_threshold": "마스크 임계값",
+            "seed_morphology": "시드 형태 변환",
+            "warmup": "예열 프레임",
+            "memory_interval": "기억 간격",
+            "memory_frames": "기억 프레임 수",
+            "use_long_term": "장기 기억 활성화",
+            "device": "연산 장치",
+            "model_file": "모델 파일",
+            "auto_unload_model": "완료 후 모델 언로드",
+            "wait_for_input_cache": "캐시 후 실행 일시정지"
+        },
+        "widgets": {
+            "Video frames as a ComfyUI IMAGE batch.": "ComfyUI IMAGE 배치로서의 비디오 프레임.",
+            "Matched per-frame coarse masks from SAM3 or another segmenter.": "SAM3 또는 기타 세그먼터의 프레임별 거친 마스크.",
+            "JSON list or comma-separated local frame numbers.": "JSON 목록 또는 쉼표로 구분된 로컬 프레임 번호.",
+            "Negative erodes; positive dilates anchor masks.": "음수는 앵커 마스크를 침식, 양수는 팽창시킵니다."
+        },
+        "outputs": {
+            "MASK": "마스크",
+            "info": "정보"
+        }
+    },
+    "CS_Preview_Any": {
+        "title": "범용 미리보기",
+        "description": "지원되는 미디어를 미리보고 모든 ComfyUI 값을 검사합니다. Latent 값은 메타데이터만 표시합니다.",
+        "inputs": {
+            "source": "임의 입력"
+        },
+        "widgets": {
+            "Any ComfyUI value, including OUTPUT_IS_LIST values.": "OUTPUT_IS_LIST 값을 포함한 임의의 ComfyUI 값입니다."
+        },
+        "outputs": {
+            "output": "미리보기 출력"
+        }
+    },
+    "CS_ProPainterX_Inpaint": {
+        "title": "ProPainterX 비디오 인페인팅",
+        "description": "ProPainterX로 비디오에서 마스크로 표시된 영역을 지운 뒤 소스 프레임에 붙입니다. 추론은 소스 크기에서 실행되고, 단일 배치는 VRAM이 허락하는 프레임 수까지 덮으며, 긴 클립은 겹치는 배치로 나눠 처리하고 크로스 페이드로 잇습니다.",
+        "inputs": {
+            "image": "비디오 프레임",
+            "mask": "영역 마스크 제거",
+            "device": "연산 장치",
+            "subvideo_length": "하위 클립 길이",
+            "neighbor_length": "인접 프레임 수",
+            "ref_stride": "참고 프레임 간격",
+            "mask_dilation": "마스크 팽창",
+            "force_unload_model": "완료 후 모델 언로드",
+            "batch_overlap": "배치 중복 프레임"
+        },
+        "widgets": {
+            "Video frames as a ComfyUI IMAGE batch.": "ComfyUI IMAGE 배치로서의 비디오 프레임.",
+            "Matched per-frame masks marking what to remove; one shared mask broadcasts to every frame.": "제거 영역을 표시하는 프레임별 마스크; 단일 마스크는 모든 프레임에 브로드캐스트됩니다.",
+            "Frames the transformer stage reasons over at once. This is what sets peak VRAM, and the node lowers it automatically when memory is tight.": "Transformer 단계에서 한 번에 추론하는 프레임 수로, VRAM 최고 사용량을 결정합니다. VRAM이 부족하면 노드가 자동으로 낮춥니다.",
+            "ProPainterX's own dilation of the removal region.": "ProPainterX가 제거 영역에 자체 적용하는 팽창.",
+            "Release the models when this run ends so other nodes can take the VRAM back.": "이 라운드가 끝나면 모델을 해제해 다른 노드가 VRAM을 되찾게 합니다.",
+            "Frames two consecutive passes share; they are cross-faded to hide the seam.": "인접 배치 두 개가 공유하는 프레임 수. 크로스페이드로 이음을 숨긴다."
+        },
+        "outputs": {
+            "IMAGE": "이미지"
+        }
+    },
+    "CS_Spatial_Stabilize": {
+        "title": "공간 안정화 크롭",
+        "description": "마스크로 지정된 피사체 IMAGE 배치 안에서 중앙에 두고 같은 면적으로 스케일한 뒤, 지정 배수 정렬된 크롭과 역변환 데이터를 반환합니다.",
+        "inputs": {
+            "image": "소스 비디오 프레임",
+            "mask": "마스크 배치",
+            "multiple": "크기 배수",
+            "crop_margin_percent": "잘라내기 여백 비율",
+            "average_frames": "이동 평균 창",
+            "mask_blur_sigma": "마스크 블러 시그마"
+        },
+        "widgets": {
+            "Source video frames as a standard ComfyUI IMAGE batch.": "소스 비디오 프레임을 표준 ComfyUI IMAGE 배치로 출력합니다.",
+            "Corresponding MASK batch. Frames beyond the IMAGE batch are discarded; missing frames are treated as empty masks.": "MASK 배치에 해당합니다. IMAGE 배치 개수를 넘는 프레임은 버려지고, 없는 프레임은 빈 마스크로 처리합니다.",
+            "Crop width and height are rounded upward to this multiple.": "잘라내기 가로/세로를 이 배수로 올림.",
+            "Extra margin on each side as a percentage of the maximum stabilized BBox; one multiple per side is always added first.": "각 측의 추가 여백, 최대 안정 BBox의 백분율 기준; 각 측에는 항상 배수 하나가 먼저 더해집니다.",
+            "Centred moving-average window applied to the interpolated X, Y, and Scale values while the first and last frames remain locked; 1 disables smoothing.": "보간된 X, Y, Scale에 중심 이동 평균 창을 적용하며 첫/마지막 프레임은 고정; 1은 평활화 해제.",
+            "Gaussian sigma applied only before the > 0.5 BBox threshold. This suppresses isolated mask pixels; 0 disables pre-blur.": ">0.5 BBox 임계값 앞에 적용하는 가우스 Sigma만. 고립된 마스크 픽셀을 억제; 0이면 사전 블러 끔."
+        },
+        "outputs": {
+            "IMAGE": "이미지",
+            "STABLE_DATA": "안정 데이터",
+            "MASK": "마스크"
+        }
+    },
+    "CS_Spatial_Restore": {
+        "title": "공간 안정화 복원",
+        "description": "CS 공간 안정 크롭의 변환 데이터를 사용해, 처리된 로컬 IMAGE 배치를 원본 소스 프레임으로 합성합니다.",
+        "inputs": {
+            "source_image": "소스 이미지 배치",
+            "stabilized_image": "처리된 이미지",
+            "stable_data": "안정 데이터",
+            "soft_border": "소프트 엣지 폭",
+            "mask": "지역 마스크"
+        },
+        "widgets": {
+            "The same source IMAGE batch connected to CS Spatial Stabilize.": "CS 공간 안정 크롭과 연결된 동일한 소스 IMAGE 배치.",
+            "Processed local IMAGE batch with unchanged crop size and frame count.": "잘라내기 크기와 프레임 수가 유지된 처리 후의 부분 IMAGE 배치.",
+            "Transform data produced by the matching CS Spatial Stabilize execution.": "CS 공간 안정화 크롭 실행이 만든 변환 데이터에 해당합니다.",
+            "Feather width measured in stabilized crop pixels. Used only when no mask is connected.": "마스크가 연결되지 않았을 때만 쓰는, 안정적인 크롭 픽셀 기준의 Feather 너비입니다.",
+            "Optional local MASK batch corresponding to stabilized_image. When connected, it controls the restored composite and Soft Border is ignored.": "처리된 이미지와 대응하는 선택적 영역 MASK 배치. 연결되면 복원 합성을 이것이 제어하며 소프트 엣지 너비는 무시됩니다."
+        },
+        "outputs": {
+            "IMAGE": "이미지"
+        }
+    },
+    "CS_VFX_Beauty": {
+        "title": "VFX 피부 보정 및 뷰티",
+        "description": "Beauty 스킨 스무딩 파이프라인의 Torch 이식판.",
+        "inputs": {
+            "image": "전경 이미지",
+            "colour": "피부색 샘플링",
+            "weights": "HSV 가중치",
+            "blur_m": "마스크 블러",
+            "sigma": "블러 시그마",
+            "threshold": "임계값",
+            "r_spots_blend": "반점 혼합",
+            "r_h_blend": "색조 블렌드",
+            "strength": "피부 매끈함 강도",
+            "blur_h": "색조 블러",
+            "blur_s": "채도 블러",
+            "o_amount": "불투명도 조정",
+            "sat_amount": "채도 조정",
+            "hue_amount": "색조 조정",
+            "wait_for_input_cache": "캐시 후 실행 일시정지",
+            "mask": "피부색 마스크"
+        },
+        "widgets": {
+            "Original foreground image.": "원본 전경 이미지.",
+            "Use auto for clip skin-colour estimation, or enter a #RRGGBB value to bypass automatic estimation.": "auto는 피부톤을 자동 추정하며, #RRGGBB 값을 입력하면 자동 추정을 우회합니다.",
+            "HSV keying weights vec3.": "HSV 키 가중치 vec3입니다.",
+            "Interrupt execution when this node is reached after caching its input.": "입력 캐시 후 이 노드까지 실행되면 실행을 중단합니다.",
+            "Optional skin mask. When connected, it is used automatically for the beauty region and colour estimation.": "선택적 피부톤 마스크. 연결하면 스킨케어 영역과 피부톤 추정에 자동 사용됩니다."
+        },
+        "outputs": {
+            "IMAGE": "이미지",
+            "MASK": "마스크"
+        }
+    },
+    "CS_Load_Video": {
+        "title": "비디오 로드",
+        "description": "업로드한 영상을 ComfyUI IMAGE 배치로 로드합니다. 편집 타임라인으로 프레임 범위, 출력 크기, 프레임 레이트를 선택하며 원본 가로세로비를 유지합니다.",
+        "inputs": {
+            "video": "비디오 파일",
+            "multiple": "크기 배수",
+            "start_frame": "시작 프레임",
+            "end_frame": "종료 프레임",
+            "width": "출력 너비",
+            "height": "출력 높이",
+            "fps": "프레임 레이트"
+        },
+        "widgets": {
+            "Video file in the ComfyUI input directory.": "ComfyUI input 디렉터리의 비디오 파일입니다.",
+            "Round output dimensions to the nearest multiple.": "출력 크기를 올림하여 가장 가까운 배수로 맞춥니다.",
+            "Inclusive first frame. Edit Timeline is the preferred control.": "첫 프레임 포함. 편집 타임라인이 우선적인 제어 방법입니다.",
+            "Inclusive last frame. -1 uses the final source frame.": "마지막 프레임 포함. -1은 원본 비디오의 마지막 프레임을 사용합니다.",
+            "Output width. 0 keeps the source width.": "출력 너비입니다. 0이면 원본 너비를 유지합니다.",
+            "Output height. 0 keeps the source height.": "출력 높이입니다. 0이면 원본 높이를 유지합니다.",
+            "Output frame rate. 0 keeps the source frame rate.": "출력 프레임 레이트입니다. 0이면 원본 프레임 레이트를 유지합니다."
+        },
+        "outputs": {
+            "VIDEO": "비디오",
+            "IMAGE": "이미지",
+            "frame_count": "프레임 수",
+            "audio": "오디오",
+            "video_info": "비디오 정보",
+            "fps": "프레임 레이트"
+        }
+    },
+    "CS_Save_Video": {
+        "title": "비디오 저장",
+        "description": "VIDEO·IMAGE 또는 MASK 입력을 저장하며, 선택적 메타데이터 스위치와 명시적 H.264 비트레이트를 지원합니다.",
+        "inputs": {
+            "fps": "프레임 레이트",
+            "filename_prefix": "파일명 접두사",
+            "format": "컨테이너 형식",
+            "codec": "비디오 코덱",
+            "save_metadata": "메타데이터 쓰기",
+            "video": "비디오 소스",
+            "image": "이미지 배치",
+            "mask": "마스크 배치",
+            "audio": "오디오"
+        },
+        "widgets": {
+            "Frame rate used when saving IMAGE or MASK input. VIDEO input keeps its embedded frame rate.": "IMAGE 또는 MASK 입력을 저장할 때 쓰는 프레임 레이트입니다. VIDEO 입력은 내장 프레임 레이트를 유지합니다.",
+            "Output filename prefix; date and node widget formatting are supported.": "출력 파일명 접두사입니다. 날짜와 노드 컨트롤 서식을 지원합니다.",
+            "The container format used for the output video.": "출력 비디오에 사용하는 컨테이너 형식입니다.",
+            "The video codec. H.264 is the default and exposes a target bitrate control.": "비디오 인코딩. 기본은 H.264이며 목표 비트레이트 제어를 제공합니다.",
+            "When enabled, write workflow and source metadata like the official Save Video node.": "활성화하면 공식 Save Video 노드처럼 워크플로우와 출처 메타데이터를 기록합니다.",
+            "Primary video source. When connected, image, mask, audio, and FPS are ignored.": "메인 비디오 소스. 연결하면 image, mask, audio, FPS를 모두 무시합니다.",
+            "Optional IMAGE batch used when video is not connected.": "video가 연결되지 않았을 때의 선택적 IMAGE 배치.",
+            "Optional MASK batch converted to grayscale video when video and image are not connected.": "video와 image가 모두 연결되지 않았을 때 선택적으로 쓰는 MASK 배치, grayscale 비디오로 변환.",
+            "Optional audio used with image or mask input when video is not connected.": "video가 연결되지 않았을 때 image 또는 mask 입력과 함께 쓰는 선택적 오디오."
+        },
+        "outputs": {
+            "video": "비디오"
+        }
+    },
+    "CS_Video_Segment_SAM3": {
+        "title": "SAM3 비디오 분할",
+        "description": "임의의 비디오 프레임에 시맨틱, 마스크, 바운딩 박스, 양수/음수 포인트 프롬프트를 정의한 뒤 양옆으로 전파합니다.",
+        "inputs": {
+            "model": "SAM3 모델",
+            "anchor_frame": "앵커 프레임",
+            "propagation_direction": "전파 방향",
+            "max_objects": "최대 객체 수",
+            "wait_for_input_cache": "캐시 후 실행 일시정지",
+            "images": "비디오 프레임",
+            "video_input": "비디오 입력",
+            "prompt_data": "셀렉터 프롬프트"
+        },
+        "widgets": {
+            "Official ComfyUI SAM3/SAM3.1 model.": "공식 ComfyUI SAM3/SAM3.1 모델.",
+            "Frame where the selector prompt is defined.": "셀렉터 프롬프트의 프레임을 정의합니다.",
+            "Propagate toward both sides of the anchor or only one side.": "앵커 양쪽으로 전파할지 한쪽만 전파할지.",
+            "Maximum SAM3.1 multiplex object slots.": "SAM3.1 재사용 오브젝트 슬롯 상한.",
+            "Interrupt execution when this node is reached after caching its input.": "입력 캐시 후 이 노드까지 실행되면 실행을 중단합니다.",
+            "Video frames as an IMAGE batch. Connect CS Load Video for Selector input.": "IMAGE 배치의 비디오 프레임입니다. 선택기 입력에는 CS 비디오 로드를 연결하세요.",
+            "Optional VIDEO input from CS Load Video.": "CS 비디오 로드에서 오는 선택 VIDEO 입력.",
+            "Selector multi-object semantic, mask, bbox, and point prompts.": "셀렉터의 다중 객체 시맨틱, 마스크, 경계 상자, 점 프롬프트를 선택합니다."
+        },
+        "outputs": {
+            "MASK": "마스크",
+            "anchor_mask": "앵커 프레임 마스크",
+            "video_info": "비디오 정보"
+        }
+    },
+    "CS_SeC_ModelLoader": {
+        "title": "SeC 모델 로더",
+        "description": "비디오 분할용 SeC 단일 파일 가중치를 로드합니다.",
+        "inputs": {
+            "model_file": "모델 파일",
+            "device": "연산 장치",
+            "use_flash_attn": "FlashAttention 활성화",
+            "allow_mask_overlap": "마스크 겹침 허용"
+        },
+        "widgets": {
+            "SeC single-file weights found in ComfyUI/models/sams/SeC-4B.": "ComfyUI/models/sams/SeC-4B에 있는 SeC 단일 파일 가중치입니다."
+        },
+        "outputs": {
+            "SEC_MODEL": "SEC 모델"
+        }
+    },
+    "CS_Video_Segment_SeC": {
+        "title": "SeC 비디오 분할",
+        "description": "SeC 모델로 비디오에서 분할 트래킹을 수행하며 앵커 프레임과 양방향 전파를 지원합니다.",
+        "inputs": {
+            "model": "SEC 모델",
+            "anchor_frame": "앵커 프레임",
+            "tracking_direction": "추적 방향",
+            "max_frames_to_track": "최대 추적 프레임 수",
+            "mllm_memory_size": "MLLM 메모리 항목 수",
+            "offload_video_to_cpu": "비디오를 CPU로 이관",
+            "auto_unload_model": "완료 후 모델 언로드",
+            "wait_for_input_cache": "캐시 후 실행 일시정지",
+            "images": "비디오 프레임",
+            "video_input": "비디오 입력",
+            "prompt_data": "셀렉터 프롬프트"
+        },
+        "widgets": {
+            "Loaded SeC-4B model.": "로드한 SeC-4B 모델입니다.",
+            "Interrupt execution when this node is reached after caching its input.": "입력 캐시 후 이 노드까지 실행되면 실행을 중단합니다.",
+            "Video frames as an IMAGE batch.": "IMAGE 배치의 비디오 프레임입니다.",
+            "Optional VIDEO input.": "선택적 VIDEO 입력.",
+            "Selector multi-object mask, bbox, and point prompts.": "셀렉터의 다중 객체 마스크, 경계 상자, 점 프롬프트를 선택합니다."
+        },
+        "outputs": {
+            "MASK": "마스크",
+            "anchor_mask": "앵커 프레임 마스크",
+            "video_info": "비디오 정보"
+        }
+    },
+    "CS_Video_Subtitle": {
+        "title": "비디오 자막 굽기",
+        "description": "표준 ComfyUI 비디오에 편집 가능한 SRT 자막 트랙을 굽습니다.",
+        "inputs": {
+            "video": "비디오 소스",
+            "preview_in": "미리보기 인 지점",
+            "preview_out": "미리보기 아웃 지점",
+            "font": "글꼴",
+            "font_size": "글자 크기",
+            "primary_color": "주 색",
+            "secondary_color": "보조 색상",
+            "gradient": "그라디언트 채우기",
+            "text_align": "텍스트 정렬",
+            "italic": "이탤릭",
+            "letter_spacing": "문자 간격",
+            "position_x": "위치 X",
+            "position_y": "위치 Y",
+            "outline_size": "스트로크 너비",
+            "outline_color": "외곽선 색상",
+            "shadow_size": "그림자 너비",
+            "shadow_color": "그림자 색상",
+            "wait_for_input_cache": "캐시 후 실행 일시정지",
+            "srt": "SRT 자막",
+            "edited_srt": "편집 후 자막"
+        },
+        "widgets": {
+            "Connect any compatible VIDEO output.": "호환되는 임의의 VIDEO 출력을 연결하세요.",
+            "Interrupt execution when this node is reached after caching its input.": "입력 캐시 후 이 노드까지 실행되면 실행을 중단합니다.",
+            "Optional STRING input containing valid SRT cues. When connected, this input takes priority over edited_srt.": "유효한 SRT 자막을 담은 선택적 STRING 입력. 연결되면 edited_srt보다 우선합니다.",
+            "Persisted SRT text edited in Edit Timeline. Used when the optional srt input is not connected.": "편집 타임라인에서 편집해 저장한 SRT 텍스트입니다. srt 입력이 연결되지 않았을 때 사용합니다."
+        },
+        "outputs": {
+            "video": "비디오",
+            "SRT": "SRT 자막"
+        }
+    },
+    "CS_Video_Timeline_Edit": {
+        "title": "비디오 타임라인 편집",
+        "description": "비디오 2개·오디오 2개 트랙에서 비디오를 편집합니다. 타임라인 JSON은 노드가 저장하며, 미리보기에는 저해상도 프록시를 쓰고 실행 시 선택한 입/출지점 범위를 렌더링합니다. 입력은 고정 프레임율이어야 합니다.",
+        "inputs": {
+            "video": "비디오 소스",
+            "width": "캔버스 너비",
+            "height": "캔버스 높이",
+            "multiple": "크기 배수",
+            "fit_mode": "맞춤 방식",
+            "fill_color": "패딩 색상",
+            "in_frame": "인 포인트 프레임",
+            "out_frame": "아웃 포인트 프레임",
+            "shot_detect_threshold": "샷 감지 임계값",
+            "shot_detect_min_scene_sec": "최소 컷 길이",
+            "wait_for_input_cache": "캐시 후 실행 일시정지",
+            "timeline_json": "타임라인 JSON"
+        },
+        "widgets": {
+            "Connect any standard ComfyUI VIDEO.": "표준 ComfyUI VIDEO를 아무거나 연결하세요.",
+            "Output canvas width; -1 uses the input source width. Positive values are rounded up to the selected multiple.": "출력 캔버스 너비; -1이면 입력 원본 너비를 사용합니다. 양수는 선택한 배수로 올림합니다.",
+            "Output canvas height; -1 uses the input source height. Positive values are rounded up to the selected multiple.": "출력 캔버스 높이입니다; -1이면 입력 원본 높이를 사용합니다. 양수는 선택한 배수로 올림합니다.",
+            "Round each output side up to this integer multiple.": "각 출력 변을 이 정수 배수로 올림합니다.",
+            "Fit each clip to the output canvas.": "각 세그먼트가 출력 캔버스에 맞춰지는 방식.",
+            "Hex color for letterbox bars and empty timeline regions.": "레터박스 검은 테두리와 타임라인 빈 영역의 16진수 색입니다.",
+            "Timeline In frame; also trims final output.": "타임라인 인 지점 프레임, 최종 출력도 함께 크롭.",
+            "Timeline Out frame (exclusive); -1 uses the timeline end.": "타임라인 아웃 지점 프레임 (불포함); -1은 타임라인 끝을 사용합니다.",
+            "Shot detection threshold.": "샷 감지 임계값.",
+            "Minimum shot duration used by automatic detection.": "자동 탐지에 쓸 최소 컷 길이입니다.",
+            "Build the timeline preview cache and pause execution.": "타임라인 미리보기 캐시를 빌드하고 실행을 일시 중지합니다.",
+            "Persisted timeline JSON written by Edit Timeline.": "편집 타임라인이 쓰고 저장하는 타임라인 JSON입니다."
+        },
+        "outputs": {
+            "VIDEO": "비디오",
+            "IMAGE": "이미지",
+            "frame_count": "프레임 수",
+            "audio": "오디오",
+            "video_info": "비디오 정보",
+            "fps": "프레임 레이트"
+        }
+    },
+    "CS_VideoMaMa": {
+        "title": "VideoMaMa 비디오 크로마키",
+        "description": "VideoMaMa로 프레임별 거친 이진 마스크를 부드러운 비디오 매트닝으로 변환합니다. 추론은 마스크 경계 상자 안에서 축소한 작업 크기로 실행되고, 단일 배치는 VRAM이 허락하는 프레임 수까지 덮으며, 배치 사이는 짧은 이음새로 연결합니다. 출력은 입력의 프레임 수, 순서, 해상도를 유지합니다.",
+        "inputs": {
+            "device": "연산 장치",
+            "seed": "랜덤 시드",
+            "image": "비디오 프레임",
+            "mask": "굵은 마스크",
+            "batch_overlap": "배치 중복 프레임",
+            "max_resolution": "최대 해상도",
+            "motion_bucket_id": "모션 강도",
+            "cpu_offload": "CPU 스왑",
+            "force_unload_model": "완료 후 모델 언로드"
+        },
+        "widgets": {
+            "auto follows whatever device ComfyUI is currently using.": "auto는 ComfyUI가 현재 사용하는 장치를 따릅니다.",
+            "Drives both the UNet noise and the VAE posterior sample, so the same seed reproduces a clip bit for bit. The global RNG is snapshotted and restored, so other nodes in the workflow are unaffected.": "UNet 노이즈와 VAE 후처리 샘플링을 동시에 구동해 같은 시드면 클립을 비트 단위로 재현할 수 있습니다. 전역 RNG는 스냅샷 후 복원되므로 워크플로우의 다른 노드에 영향이 없습니다.",
+            "Video frames as a ComfyUI IMAGE batch.": "ComfyUI IMAGE 배치로서의 비디오 프레임.",
+            "Matched per-frame coarse masks; one shared mask broadcasts to every frame. Binarised at 0.5, so feathered edges are discarded.": "프레임별 거친 마스크; 단일 마스크는 모든 프레임에 브로드캐스트됩니다. 0.5 기준으로 이진화하므로 페더된 가장자리는 버려집니다.",
+            "Frames two consecutive passes share. They are re-predicted from the previous pass's soft alpha, then cross-faded; 2 is enough because of that feedback. 0 disables both and leaves visible seams. Capped at half the pass length: a wider seam re-predicts more than half of every pass, which costs more than it buys.": "인접 배치 두 개가 공유하는 프레임 수. 앞선 배치의 소프트 alpha를 바탕으로 재예측한 뒤 크로스페이드. 이 피드백 덕에 2면 충분. 0이면 둘 다 꺼지고 이음이 눈에 보임. 상한은 배치 길이의 절반: 더 넓은 이음은 각 배치가 절반 이상을 재예측하게 되어 손해.",
+            "Cap on the longest side of the region actually fed to the model. This is the main speed control, since pixel count decides how many frames fit in one pass. Output always returns to the source resolution.": "실제로 모델 영역에 넣는 가장 긴 변의 상한. 이것이 주요 속도 제어이며, 픽셀 수가 배치당 프레임 수를 결정합니다. 출력은 항상 원본 해상도로 돌아갑니다.",
+            "SVD motion conditioning, not the clip's real motion. Lower (50-100) = subtle, higher (150-200) = dynamic. Leave at 127 unless edges flicker.": "SVD 모션 조건, 클립의 실제 움직임이 아닙니다. 낮음(50-100)=완만함, 높음(150-200)=다이내믹. 가장자리 깜빡임이 없는 한 127을 유지하세요.",
+            "Keep weights in RAM and move them per stage. Saves VRAM but costs a transfer per pass, a poor trade once a clip needs many passes.": "가중치를 메모리에 보관하고 단계별로 이동. VRAM은 아끼지만 배치마다 전송이 한 번 추가됩니다; 클립에 여러 배치가 필요하면 오히려 손해입니다.",
+            "Release the models when this run ends so other nodes can take the VRAM back. ComfyUI does not track these diffusers modules by itself.": "이 라운드가 끝나면 모델을 해제해 다른 노드가 VRAM을 되찾게 합니다. ComfyUI 자체는 이러한 diffusers 모듈을 추적하지 않습니다."
+        },
+        "outputs": {
+            "MASK": "마스크"
+        }
+    }
+}

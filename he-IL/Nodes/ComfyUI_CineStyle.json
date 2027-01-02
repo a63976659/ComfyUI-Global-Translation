@@ -1,0 +1,545 @@
+{
+    "CS_MOSS_Audio_Transcribe": {
+        "title": "דיבור לכתוביות של MOSS",
+        "description": "מוריד ומריץ את המודל הרשמי של MOSS לתמלול קלט אודיו סטנדרטי, ומחזיר טקסט כתוביות SRT.",
+        "inputs": {
+            "audio": "אודיו",
+            "language": "שפת תמלול",
+            "max_chars_per_line": "מספר תווים מרבי בשורה",
+            "auto_unload_model": "שחרר את המודל לאחר התמלול"
+        },
+        "widgets": {
+            "Standard ComfyUI AUDIO input.": "קלט אודיו AUDIO סטנדרטי של ComfyUI.",
+            "Unload MOSS weights after each transcription.": "משחרר את משקולות MOSS אחרי כל תמלול כדי לפנות VRAM."
+        },
+        "outputs": {
+            "SRT": "כתוביות SRT"
+        }
+    },
+    "CS_Color_Grade": {
+        "title": "תיקון צבע קולנועי",
+        "description": "איזון לבן RGB, פקדי צביעה בסגנון AFX/Nuke, שליטה בערוצי RGB ועקומות PCHIP.",
+        "inputs": {
+            "image": "תמונה",
+            "lut": "קובץ LUT",
+            "white_point": "נקודה לבנה",
+            "color_temperature": "טמפרטורת צבע",
+            "tint": "גוון",
+            "offset": "היסט",
+            "multiply": "כמות הכפלה",
+            "gamma": "גאמה",
+            "brightness": "בהירות",
+            "contrast": "ניגודיות",
+            "saturation": "רוויה",
+            "rgb_offset": "היסט RGB",
+            "rgb_multiply": "כפל RGB",
+            "rgb_gamma": "גמא RGB",
+            "curves": "עקומה",
+            "lut_strength": "עוצמת LUT",
+            "wait_for_input_cache": "השהיית הביצוע לאחר השמירה במטמון",
+            "mask": "מסיכת אפקט"
+        },
+        "widgets": {
+            "Standard ComfyUI IMAGE. RGBA inputs ignore the fourth channel.": "קלט תמונה IMAGE סטנדרטי של ComfyUI; בקלט RGBA הערוץ הרביעי מתעלם.",
+            "Optional .cube LUT from ComfyUI/models/luts; applied after the built-in curves.": "קובץ .cube LUT אופציונלי (בתיקיית ComfyUI/models/luts), שחל אחרי העקומה המובנית.",
+            "sRGB HEX white point converted to linear Rec.709 and normalized by channel mean.": "נקודת הלבן של sRGB HEX, מומרת ל־Rec.709 ליניארי ומנורמלת לפי ממוצע הערוצים.",
+            "Versioned JSON control points for RGB, R, G, and B PCHIP curves.": "נקודות בקרה ב-JSON מגירסאות של ארבע עקומות PCHIP: RGB, R, G ו-B.",
+            "Blend between the image before the external LUT (0) and the full LUT result (1).": "ערבוב בין התמונה שלפני ה־LUT החיצוני (0) לתוצאת ה־LUT המלאה (1).",
+            "Interrupt execution when this node is reached after caching its input.": "שומר את הקלט במטמון ועוצר את הרצת הביצוע כשהיא מגיעה לצומת זה.",
+            "Optional effect mask; black keeps the source and white applies the grade.": "מסיכת אפקט אופציונלית; שחור שומר על המקור, לבן מחיל את עיצוב הצבע."
+        },
+        "outputs": {
+            "IMAGE": "תמונה"
+        }
+    },
+    "CS_Color_Match": {
+        "title": "התאמת צבע",
+        "description": "מתאים אצוות IMAGE לסגנון הצבע של תמונת ייחוס בודדת, תוך שמירה על הירות (luminance), הניגוד, הרוויה והפרטים של התמונות המקוריות.",
+        "inputs": {
+            "image": "אצוות תמונת מקור",
+            "reference_image": "תמונת ייחוס",
+            "method": "שיטת העברת צבע",
+            "color_space": "מרחב צבע",
+            "match_strength": "עוצמת ההתאמה",
+            "preserve_luminance": "שימור ערכי הבהירות",
+            "preserve_contrast": "שימור קונטרסט",
+            "preserve_saturation": "שימור רוויה",
+            "hue_strength": "עוצמת הגוון",
+            "chroma_strength": "עוצמת כרומיננס",
+            "wait_for_input_cache": "השהיית הביצוע לאחר השמירה במטמון"
+        },
+        "widgets": {
+            "Source IMAGE batch; a batch is processed in its original frame order.": "אצוות IMAGE מקור, מעובדת בסדר הפריימים המקורי.",
+            "Reference IMAGE; only the first image is used.": "תמונת IMAGE להפניה, משתמש רק בתמונה הראשונה.",
+            "Global color transfer method.": "שיטת העברת צבע גלובלית.",
+            "Color space used for statistics and transfer.": "מרחב הצבע שמשמש לסטטיסטיקות ולהעברה.",
+            "Overall interpolation from the source to the matched lightness, hue, and chroma target.": "האינטרפולציה הכוללת מהמקור אל יעדי הבהירות, הגוון והכרומיות שהותאמו.",
+            "0 to 1, where 1 keeps source perceptual lightness.": "0 עד 1, כאשר 1 = שימור מלא של הבהירות התפיסתית של תמונת המקור.",
+            "0 to 1, where 1 restores source luminance contrast.": "0 עד 1, כאשר 1 = שחזור מלא של ניגוד הבהירות של המקור.",
+            "0 to 1, where 1 keeps source chroma.": "0 עד 1, כאשר 1 = שימור מלא של כרומינת תמונת המקור.",
+            "Cache both connected input chains, then interrupt this execution for Match Preview.": "שומר במטמון את שרשראות הקלט המחוברות משני הצדדים, ואז מפסיק את הביצוע הנוכחי לשימוש בתצוגת ההתאמה."
+        },
+        "outputs": {
+            "IMAGE": "תמונה"
+        }
+    },
+    "CS_Compare_Any": {
+        "title": "תצוגת השוואה אוניברסלית",
+        "description": "משווה שני ערכי ComfyUI מאותו סוג ומספק תצוגת פרשי media ותעתיק סינכרונית.",
+        "inputs": {
+            "source_a": "ערך השוואה A",
+            "source_b": "ערך השוואה B",
+            "view_port_layout": "פריסת אזור התצוגה"
+        },
+        "widgets": {
+            "First value to compare.": "ערך ההשוואה הראשון.",
+            "Second value to compare.": "ערך ההשוואה השני.",
+            "Show only the comparison viewport, or arrange the source and comparison viewports horizontally or vertically.": "מציג את אשף ההשוואה בלבד, או מסדר את המקור ואת אשף ההשוואה אופקית/אנכית."
+        }
+    },
+    "CS_Image_Composite": {
+        "title": "הרכבת תמונה",
+        "description": "הרכבת שכבת IMAGE על אצוות IMAGE הרקע, עם טרנספורמציות מואצות GPU ושילוב מצבי LayerStyle.",
+        "inputs": {
+            "background_image": "תמונת רקע",
+            "layer_image": "תמונת שכבה",
+            "x": "מרכז X של השכבה",
+            "y": "מרכז Y של השכבה",
+            "scale_x": "שינוי קנה מידה אופקי",
+            "scale_y": "שינוי קנה מידה אנכי",
+            "sync_scale": "סנכרון קנה מידה",
+            "rotation": "זווית סיבוב",
+            "opacity": "אטימות",
+            "blend_mode": "מצב ערבוב",
+            "wait_for_input_cache": "השהיית הביצוע לאחר השמירה במטמון",
+            "layer_mask": "מסיכת שכבה"
+        },
+        "widgets": {
+            "Background IMAGE batch and output canvas.": "אצוות IMAGE של הרקע, שמשמשת גם כקנבס הפלט.",
+            "Layer IMAGE; a single frame broadcasts to the background batch.": "שכבת IMAGE, פרים בודד ישודר לאצוות הרקע.",
+            "Layer center X, normalized to the background canvas.": "מרכז X של השכבה, מנורמל לפי קנבס הרקע.",
+            "Layer center Y, normalized to the background canvas.": "מרכז Y של השכבה, מנורמל לפי קנבס הרקע.",
+            "Layer horizontal scale relative to letterbox-fit size.": "קנה מידה אופקי של השכבה, ביחס לגודל התאמת המכתב.",
+            "Layer vertical scale relative to letterbox-fit size.": "קנה מידה אנכי של השכבה, ביחס לגודל התאמת המכתב.",
+            "Keep Scale X and Scale Y linked.": "שמירה על צימוד בין זום אופקי לאנכי.",
+            "Layer rotation in degrees.": "זווית סיבוב השכבה (מעלות).",
+            "Layer opacity, fixed for the complete batch.": "אטימות השכבה, קבועה לכל האצווה.",
+            "LayerStyle ImageBlendAdvance V2 blend mode; fixed for the complete batch.": "מצב הערבוב של LayerStyle ImageBlendAdvance V2, קבוע לכל האצווה.",
+            "Cache both image inputs and interrupt execution so Edit Timeline can inspect generated tensors.": "שומר במטמון את קלטי התמונה משני הצדדים ומפסיק את הביצוע כדי שעורך ציר הזמן יבדוק את הטנזורים שנוצרו.",
+            "Layer coverage mask: white (1) is visible and black (0) is hidden.": "מסיכת כיסוי של השכבה: לבן (1) גלוי, שחור (0) מוסתר."
+        },
+        "outputs": {
+            "image": "תמונה",
+            "composit_mask": "מסיכה מרוכבת"
+        }
+    },
+    "CS_Mask_Grow": {
+        "title": "הרחבה וכיווץ המסיכה",
+        "description": "הרחבה/כיווץ מסיכה אוקלידית מדויקת, עיבוד וידאו באצוות אוטומטית כאשר ה־VRAM מוגבל.",
+        "inputs": {
+            "mask": "מסיכה",
+            "grow": "פיקסלים להרחבה",
+            "preserve_soft_edges": "שימור קצוות רכים"
+        },
+        "widgets": {
+            "Standard ComfyUI MASK tensor; video frames are processed as a batch.": "טנזור MASK סטנדרטי של ComfyUI; פריימי וידאו מעובדים באצוות.",
+            "Positive values grow outward; negative values shrink inward, in pixels.": "ערך חיובי מתרחח החוצה, שלילי מתכווץ פנימה, ביחידות פיקסל.",
+            "Keep grayscale alpha transitions. When disabled, input is binarized at gray value 128 before processing.": "שימור מעברי alpha בגווני אפור. כאשר כבוי, הקלט הופך לדו-ערכי תחילה לפי אפור 128 לפני העיבוד."
+        },
+        "outputs": {
+            "MASK": "מסיכה"
+        }
+    },
+    "CS_MatAnyone2": {
+        "title": "חיתוך וידאו MatAnyone2",
+        "description": "מייצר keying אלפא ליחיד או לקבוצה מתמונת IMAGE ומרצף גס של MASK.",
+        "inputs": {
+            "image": "פריימי וידאו",
+            "mask": "מסיכה גסה",
+            "max_megapixels": "מגה-פיקסלים מרבי",
+            "anchor_frames": "פריים עוגן",
+            "anchor_min_spacing": "מרווח מינימלי בין עוגנים",
+            "anchor_hysteresis": "היסטרזיס של העוגן",
+            "anchor_limit": "מגבלה עליונה של עוגנים",
+            "overlap": "פריימי חפיפה",
+            "analysis_stride": "גודל צעד הניתוח",
+            "anchor_sensitivity": "רגישות העוגן",
+            "mask_threshold": "סף מסכה",
+            "seed_morphology": "גרעין מורפולוגי",
+            "warmup": "פריים חימום",
+            "memory_interval": "מרווח הזיכרון",
+            "memory_frames": "מספר פריימים בזיכרון",
+            "use_long_term": "אפשר זיכרון ארוך טווח",
+            "device": "התקן חישוב",
+            "model_file": "קובץ מודל",
+            "auto_unload_model": "פריקת הדגם לאחר השלמה",
+            "wait_for_input_cache": "השהיית הביצוע לאחר השמירה במטמון"
+        },
+        "widgets": {
+            "Video frames as a ComfyUI IMAGE batch.": "פריימי וידאו כאצוות IMAGE של ComfyUI.",
+            "Matched per-frame coarse masks from SAM3 or another segmenter.": "מסיכות גסות פר־פריים מ־SAM3 או ממפרידים אחרים.",
+            "JSON list or comma-separated local frame numbers.": "רשימת JSON או מספרי פריימים חלקיים מופרדים בפסיקים.",
+            "Negative erodes; positive dilates anchor masks.": "ערך שלילי משחיק את מסיכת העוגן, ערך חיובי מנפח אותה."
+        },
+        "outputs": {
+            "MASK": "מסיכה",
+            "info": "מידע"
+        }
+    },
+    "CS_Preview_Any": {
+        "title": "תצוגה מקדימה אוניברסלית",
+        "description": "מציג תצוגה מקדימה של מדיה נתמכת ובדוק כל ערך של ComfyUI; ערכי מרחב לטנטי מציגים מטא-נתונים בלבד.",
+        "inputs": {
+            "source": "קלט כלשהו"
+        },
+        "widgets": {
+            "Any ComfyUI value, including OUTPUT_IS_LIST values.": "כל ערך ComfyUI, כולל ערכי OUTPUT_IS_LIST."
+        },
+        "outputs": {
+            "output": "פלט תצוגה מקדימה"
+        }
+    },
+    "CS_ProPainterX_Inpaint": {
+        "title": "תיקון וידאו ProPainterX",
+        "description": "מחיקת האזורים המסומנים במסיכה מהווידאו באמצעות ProPainterX והדבקה חזרה על פריימי המקור. ההסקה רצה בגודל המקור, אצווה אחת מכסה את מספר הפריימים שה-VRAM מאפשר, וקטעים ארוכים מעובדים באצוות חופפות שמחוברות בערבול צולב.",
+        "inputs": {
+            "image": "פריימי וידאו",
+            "mask": "מסיכת אזור להסרה",
+            "device": "התקן חישוב",
+            "subvideo_length": "אורך תת-קטע",
+            "neighbor_length": "מספר פריימי הסביבה הקרובה",
+            "ref_stride": "מרווח פריימי ההפניה",
+            "mask_dilation": "הרחבת מסיכה",
+            "force_unload_model": "פריקת הדגם לאחר השלמה",
+            "batch_overlap": "פריימים חופפים בין אצוות"
+        },
+        "widgets": {
+            "Video frames as a ComfyUI IMAGE batch.": "פריימי וידאו כאצוות IMAGE של ComfyUI.",
+            "Matched per-frame masks marking what to remove; one shared mask broadcasts to every frame.": "מסיכה פר־פריים של אזור ההסרה; מסיכה אחת משודרת לכל הפריימים.",
+            "Frames the transformer stage reasons over at once. This is what sets peak VRAM, and the node lowers it automatically when memory is tight.": "מספר הפריימים להסקה אחת בשלב ה-Transformer קובע את שיא ה-VRAM; בעומס VRAM הצומת מוריד אות אוטומטית.",
+            "ProPainterX's own dilation of the removal region.": "הרחבת אזור ההסרה על ידי ProPainterX עצמו.",
+            "Release the models when this run ends so other nodes can take the VRAM back.": "שחרור המודל בתום הסיבוב כדי שאר הצמתים יקבלו חזרה VRAM.",
+            "Frames two consecutive passes share; they are cross-faded to hide the seam.": "מספר הפריימים המשותפים לשתי אצוות סמוכות, כשהתפר מוסתר בהצלבה מדורגת."
+        },
+        "outputs": {
+            "IMAGE": "תמונה"
+        }
+    },
+    "CS_Spatial_Stabilize": {
+        "title": "חיתוך ייצוב מרחבי",
+        "description": "ממקד את גוף המסיכה בתוך אצוות IMAGE ומשנה גודל בשטח שווה, מחזיר חיתוך מיושר לכפולה קבועה ונתוני טרנספורם הפיכים.",
+        "inputs": {
+            "image": "פריימי וידאו מקור",
+            "mask": "אצוות מסכות",
+            "multiple": "כפולת מידה",
+            "crop_margin_percent": "אחוז שולי החיתוך",
+            "average_frames": "חלון ממוצע נע",
+            "mask_blur_sigma": "sigma של טשטוש המסיכה"
+        },
+        "widgets": {
+            "Source video frames as a standard ComfyUI IMAGE batch.": "פריימי הווידאו המקור כאצוות IMAGE סטנדרטית של ComfyUI.",
+            "Corresponding MASK batch. Frames beyond the IMAGE batch are discarded; missing frames are treated as empty masks.": "האצווה המתאימה של MASK. פרימים שחורגים מאצוות ה-IMAGE מושלכים; פרימים חסרים מטופלים כמסיכה ריקה.",
+            "Crop width and height are rounded upward to this multiple.": "העגלת רוחב וגובה החיתוך כלפי מעלה לכפולה של מספר זה.",
+            "Extra margin on each side as a percentage of the maximum stabilized BBox; one multiple per side is always added first.": "מרווח נוסף מכל צד, באחוזים מה־BBox היציב הגדול ביותר; מכל צד תמיד מתווסף תחילה כפולה שלמה.",
+            "Centred moving-average window applied to the interpolated X, Y, and Scale values while the first and last frames remain locked; 1 disables smoothing.": "מחיל חלון ממוצע נע ממורכז על X, Y ו-Scale אחרי האינטרפולציה, כשהפרימים הראשון והאחרון ננעלים; 1 = החלקה כבויה.",
+            "Gaussian sigma applied only before the > 0.5 BBox threshold. This suppresses isolated mask pixels; 0 disables pre-blur.": "Sigma גאוסי החל רק לפני סף ה-BBox של ‎>0.5, לדיכוי פיקסלי מסיכה מבודדים; 0 = טשש מקדים כבוי."
+        },
+        "outputs": {
+            "IMAGE": "תמונה",
+            "STABLE_DATA": "ייצוב הנתונים",
+            "MASK": "מסיכה"
+        }
+    },
+    "CS_Spatial_Restore": {
+        "title": "שחזור ייצוב מרחבי",
+        "description": "משתמש בנתוני הטרנספורם של החיתוך היציב ממרחב CS ומלכד אצוות IMAGE מקומית שעברה עבודה חזרה לתוך הפריים המקורי.",
+        "inputs": {
+            "source_image": "אצוות תמונת מקור",
+            "stabilized_image": "תמונה מעובדת",
+            "stable_data": "ייצוב הנתונים",
+            "soft_border": "רוחב שפה רכה",
+            "mask": "מסיכה מקומית"
+        },
+        "widgets": {
+            "The same source IMAGE batch connected to CS Spatial Stabilize.": "אותה אצוות IMAGE מקורית המחוברת לחיתוך המייצב במרחב CS.",
+            "Processed local IMAGE batch with unchanged crop size and frame count.": "אצוות IMAGE מקומית מעובדת שגודל החיתוך ומספר הפריימים בה ללא שינוי.",
+            "Transform data produced by the matching CS Spatial Stabilize execution.": "הנתונים המתאימים לטרנספורם שנוצר על ידי חיתוך יציב מיוצב במרחב CS.",
+            "Feather width measured in stabilized crop pixels. Used only when no mask is connected.": "רוחב ריכוך ביחידות פיקסל יציבות, משמש רק כאשר אין מסכה מחוברת.",
+            "Optional local MASK batch corresponding to stabilized_image. When connected, it controls the restored composite and Soft Border is ignored.": "אצוות MASK אזורית אופציונלית התואמת את התמונה המעובדת. כשמחוברת היא שולטת בהרכבת השחזור, ורוחב השול הרך אינו בשימוש."
+        },
+        "outputs": {
+            "IMAGE": "תמונה"
+        }
+    },
+    "CS_VFX_Beauty": {
+        "title": "VFX החלקת עור ויופי",
+        "description": "ההעתקה ל-Torch של צינור ה-Beauty לליטוש עור.",
+        "inputs": {
+            "image": "תמונת קדמה",
+            "colour": "דגימת גוון עור",
+            "weights": "משקל HSV",
+            "blur_m": "טשטוש מסיכה",
+            "sigma": "סיגמא של הטישוא",
+            "threshold": "סף",
+            "r_spots_blend": "מיזוג כתמים",
+            "r_h_blend": "מיזוג גוונים",
+            "strength": "עוצמת החלקת עור",
+            "blur_h": "טשטוש גוון",
+            "blur_s": "טשטוש רווייה",
+            "o_amount": "כוונון אטימות",
+            "sat_amount": "התאמת רוויה",
+            "hue_amount": "כוונון גוון",
+            "wait_for_input_cache": "השהיית הביצוע לאחר השמירה במטמון",
+            "mask": "מסיכת גוון עור"
+        },
+        "widgets": {
+            "Original foreground image.": "תמונת הקדמה המקורית.",
+            "Use auto for clip skin-colour estimation, or enter a #RRGGBB value to bypass automatic estimation.": "auto מבצע הערכה אוטומטית של גוון העור, או הזינו ערך #RRGGBB כדי לעקוף את ההערכה האוטומטית.",
+            "HSV keying weights vec3.": "משקל keying של HSV מסוג vec3.",
+            "Interrupt execution when this node is reached after caching its input.": "שומר את הקלט במטמון ועוצר את הרצת הביצוע כשהיא מגיעה לצומת זה.",
+            "Optional skin mask. When connected, it is used automatically for the beauty region and colour estimation.": "מסיכת גוון עור אופציונלית. לאחר חיבור משמשת אוטומטית לאזורי יופי העור ולהערכת גוון העור."
+        },
+        "outputs": {
+            "IMAGE": "תמונה",
+            "MASK": "מסיכה"
+        }
+    },
+    "CS_Load_Video": {
+        "title": "טעינת וידאו",
+        "description": "טוען וידאו שהועלה כאצוות IMAGE של ComfyUI. בחרו טווח פריימים, גודל פלט וקצב פריימים בעורך ציר הזמן, בשמירה על יחס המקור.",
+        "inputs": {
+            "video": "קובץ וידאו",
+            "multiple": "כפולת מידה",
+            "start_frame": "פריים התחלתי",
+            "end_frame": "פריים סופי",
+            "width": "רוחב פלט",
+            "height": "גובה פלט",
+            "fps": "קצב פריימים"
+        },
+        "widgets": {
+            "Video file in the ComfyUI input directory.": "קובץ וידאו בתיקיית input של ComfyUI.",
+            "Round output dimensions to the nearest multiple.": "גודל הפלט מעוגל למעלה לכפולה הקרובה.",
+            "Inclusive first frame. Edit Timeline is the preferred control.": "כולל את הפריים הראשון. עריכת ציר הזמן היא אמצעי הבקרה המועדף.",
+            "Inclusive last frame. -1 uses the final source frame.": "כולל את הפריים האחרון. -1 משתמש בפריים האחרון של סרטון המקור.",
+            "Output width. 0 keeps the source width.": "רוחב הפלט. 0 שומר על רוחב המקור.",
+            "Output height. 0 keeps the source height.": "גובה הפלט. 0 שומר על גובה המקור.",
+            "Output frame rate. 0 keeps the source frame rate.": "קצב הפריימים של הפלט. 0 שומר על קצב המקור."
+        },
+        "outputs": {
+            "VIDEO": "וידאו",
+            "IMAGE": "תמונה",
+            "frame_count": "מספר פריימים",
+            "audio": "אודיו",
+            "video_info": "פרטי וידאו",
+            "fps": "קצב פריימים"
+        }
+    },
+    "CS_Save_Video": {
+        "title": "שמירת וידאו",
+        "description": "שומר VIDEO, IMAGE או MASK, עם מתגי מטא-דאטה רשותיים וקצב סיביות H.264 מפורש.",
+        "inputs": {
+            "fps": "קצב פריימים",
+            "filename_prefix": "קידומת שם קובץ",
+            "format": "פורמט מכולה",
+            "codec": "קידוד וידאו",
+            "save_metadata": "כתיבת מטא־נתונים",
+            "video": "מקור הווידאו",
+            "image": "אצוות תמונות",
+            "mask": "אצוות מסכות",
+            "audio": "אודיו"
+        },
+        "widgets": {
+            "Frame rate used when saving IMAGE or MASK input. VIDEO input keeps its embedded frame rate.": "קצב הפריימים שישמש בשמירת IMAGE או MASK. קלט VIDEO שומר על קצב הפריימים המוטמע בו.",
+            "Output filename prefix; date and node widget formatting are supported.": "קידומת שם הקובץ בפלט, תומכת בעיצוב באמצעות תאריך ובקרי צמתים.",
+            "The container format used for the output video.": "פורמט המכולה שמשמש את וידאו הפלט.",
+            "The video codec. H.264 is the default and exposes a target bitrate control.": "קידוד הווידאו. ברירת המחדל H.264, עם בקרת קצב סיביות יעד.",
+            "When enabled, write workflow and source metadata like the official Save Video node.": "כשמאופשר כותב מטא-נתוני תהליך עבודה ומקור כמו צומת Save Video הרשמי.",
+            "Primary video source. When connected, image, mask, audio, and FPS are ignored.": "מקור הווידאו הראשי. לאחר חיבור, ה-image, ה-mask, ה-audio וה-FPS כולם בהזנחה.",
+            "Optional IMAGE batch used when video is not connected.": "אצוות IMAGE רשות כאשר video אינו מחובר.",
+            "Optional MASK batch converted to grayscale video when video and image are not connected.": "אצוות MASK רשות כאשר video ו־image אינם מחוברים, מומרת לוידאו לגווני אפור.",
+            "Optional audio used with image or mask input when video is not connected.": "אודיו רשות המשמש יחד עם image או mask כאשר video אינו מחובר."
+        },
+        "outputs": {
+            "video": "וידאו"
+        }
+    },
+    "CS_Video_Segment_SAM3": {
+        "title": "פיצול וידאו SAM3",
+        "description": "הגדרת סמנטיקה, מסיכות, מסגרות גבול ונקודות הנחיה חיוביות/שליליות על פריים וידאו כלשהו, ואז הפצה לשני הכיוונים.",
+        "inputs": {
+            "model": "מודל SAM3",
+            "anchor_frame": "פריים עוגן",
+            "propagation_direction": "כיוון ההתפשטות",
+            "max_objects": "מספר אובייקטים מרבי",
+            "wait_for_input_cache": "השהיית הביצוע לאחר השמירה במטמון",
+            "images": "פריימי וידאו",
+            "video_input": "כניסת וידאו",
+            "prompt_data": "רמז הבורר"
+        },
+        "widgets": {
+            "Official ComfyUI SAM3/SAM3.1 model.": "דגם SAM3/SAM3.1 רשמי של ComfyUI.",
+            "Frame where the selector prompt is defined.": "מגדיר את הפרימים של רמז הבורר.",
+            "Propagate toward both sides of the anchor or only one side.": "הפצה לשני עברי העוגן או הפצה לצד אחד בלבד.",
+            "Maximum SAM3.1 multiplex object slots.": "תקרת חריצי אובייקטים לשימוש חוזר ב-SAM3.1.",
+            "Interrupt execution when this node is reached after caching its input.": "שומר את הקלט במטמון ועוצר את הרצת הביצוע כשהיא מגיעה לצומת זה.",
+            "Video frames as an IMAGE batch. Connect CS Load Video for Selector input.": "אצוות פריימי וידאו של IMAGE. לכניסת הבורר חבר טעינת וידאו של CS.",
+            "Optional VIDEO input from CS Load Video.": "קלט VIDEO אופציונלי מצומת טעינת הווידאו CS.",
+            "Selector multi-object semantic, mask, bbox, and point prompts.": "הבורר תומך בסמנטיקה רב-עצמית, מסיכות, תיבות תוחמות ורמזי נקודה."
+        },
+        "outputs": {
+            "MASK": "מסיכה",
+            "anchor_mask": "מסיכת פריים עוגן",
+            "video_info": "פרטי וידאו"
+        }
+    },
+    "CS_SeC_ModelLoader": {
+        "title": "טוען מודל SeC",
+        "description": "טעינת משקלי SeC בקובץ יחיד לטובת סגמנטציית וידאו.",
+        "inputs": {
+            "model_file": "קובץ מודל",
+            "device": "התקן חישוב",
+            "use_flash_attn": "אפשר FlashAttention",
+            "allow_mask_overlap": "אפשרות חפיפת מסיכות"
+        },
+        "widgets": {
+            "SeC single-file weights found in ComfyUI/models/sams/SeC-4B.": "משקלות של קובץ יחיד SeC-4B השוכן ב-ComfyUI/models/sams/SeC-4B."
+        },
+        "outputs": {
+            "SEC_MODEL": "מודל SEC"
+        }
+    },
+    "CS_Video_Segment_SeC": {
+        "title": "פיצול וידאו SeC",
+        "description": "מעקב פלחים בסרטון עם מודל SeC, כולל תמיכה בפריימי עוגה והפצה דו-כיוונית.",
+        "inputs": {
+            "model": "מודל SEC",
+            "anchor_frame": "פריים עוגן",
+            "tracking_direction": "כיוון מעקב",
+            "max_frames_to_track": "מקסימום פריימים למעקב",
+            "mllm_memory_size": "מספר רשומות הזיכרון של MLLM",
+            "offload_video_to_cpu": "העברת הווידאו ל-CPU",
+            "auto_unload_model": "פריקת הדגם לאחר השלמה",
+            "wait_for_input_cache": "השהיית הביצוע לאחר השמירה במטמון",
+            "images": "פריימי וידאו",
+            "video_input": "כניסת וידאו",
+            "prompt_data": "רמז הבורר"
+        },
+        "widgets": {
+            "Loaded SeC-4B model.": "מודל SeC-4B שנטען.",
+            "Interrupt execution when this node is reached after caching its input.": "שומר את הקלט במטמון ועוצר את הרצת הביצוע כשהיא מגיעה לצומת זה.",
+            "Video frames as an IMAGE batch.": "אצוות פריימי וידאו של IMAGE.",
+            "Optional VIDEO input.": "קלט VIDEO אופציונלי.",
+            "Selector multi-object mask, bbox, and point prompts.": "הבורר תומך במסיכות רב-עצם, תיבות תוחמות ורמזי נקודה."
+        },
+        "outputs": {
+            "MASK": "מסיכה",
+            "anchor_mask": "מסיכת פריים עוגן",
+            "video_info": "פרטי וידאו"
+        }
+    },
+    "CS_Video_Subtitle": {
+        "title": "צריבת כתוביות לתוך הווידאו",
+        "description": "צריבת מסלול כתוביות SRT הניתן לעריכה על וידאו ComfyUI רגיל.",
+        "inputs": {
+            "video": "מקור הווידאו",
+            "preview_in": "נקודת כניסה בתצוגה מקדימה",
+            "preview_out": "נקודת יציאה בתצוגה מקדימה",
+            "font": "גופן",
+            "font_size": "גודל גופן",
+            "primary_color": "צבע ראשי",
+            "secondary_color": "צבע משני",
+            "gradient": "מילוי הדרדר",
+            "text_align": "יישור טקסט",
+            "italic": "נטוי",
+            "letter_spacing": "מרווח אותיות",
+            "position_x": "מיקום X",
+            "position_y": "מיקום Y",
+            "outline_size": "רוחב קו מתאר",
+            "outline_color": "צבע קו מתאר",
+            "shadow_size": "רוחב הצל",
+            "shadow_color": "צבע הצל",
+            "wait_for_input_cache": "השהיית הביצוע לאחר השמירה במטמון",
+            "srt": "כתוביות SRT",
+            "edited_srt": "כתוביות לאחר עריכה"
+        },
+        "widgets": {
+            "Connect any compatible VIDEO output.": "חיבור כל פלט VIDEO תואם.",
+            "Interrupt execution when this node is reached after caching its input.": "שומר את הקלט במטמון ועוצר את הרצת הביצוע כשהיא מגיעה לצומת זה.",
+            "Optional STRING input containing valid SRT cues. When connected, this input takes priority over edited_srt.": "קלט STRING אופציונלי עם כתוביות SRT תקפות. כשמחובר הוא גובר על edited_srt.",
+            "Persisted SRT text edited in Edit Timeline. Used when the optional srt input is not connected.": "טקסט ה־SRT שנערך ונשמר בעורך ציר הזמן. משמש כאשר כניסת ה־srt אינה מחוברת."
+        },
+        "outputs": {
+            "video": "וידאו",
+            "SRT": "כתוביות SRT"
+        }
+    },
+    "CS_Video_Timeline_Edit": {
+        "title": "עריכת ציר הזמן של הווידאו",
+        "description": "עריכת וידאו על שני וידאו ושני פסי קול. הצומת שומר את JSON ציר הזמן; התצוגה המקדימה משתמשת בסוכן ברזולוציה נמוכה, והריצה מרנדרת את טווח נקודות הכניסה/יציאה הנבחר. הקלט חייב להיות בקצב פריימים קבוע.",
+        "inputs": {
+            "video": "מקור הווידאו",
+            "width": "רוחב קנבס",
+            "height": "גובה קנבס",
+            "multiple": "כפולת מידה",
+            "fit_mode": "שיטת ההתאמה",
+            "fill_color": "צבע מילוי",
+            "in_frame": "פריים נקודת כניסה",
+            "out_frame": "פריים נקודת יציאה",
+            "shot_detect_threshold": "סף זיהוי שוטים",
+            "shot_detect_min_scene_sec": "משך שוט מינימלי",
+            "wait_for_input_cache": "השהיית הביצוע לאחר השמירה במטמון",
+            "timeline_json": "ציר זמן JSON"
+        },
+        "widgets": {
+            "Connect any standard ComfyUI VIDEO.": "חיבור כל VIDEO סטנדרטי של ComfyUI.",
+            "Output canvas width; -1 uses the input source width. Positive values are rounded up to the selected multiple.": "רוחב הקנבס בפלט; -1 משתמש ברוחב מקור הקלט. ערכים חיוביים מעוגלים למעלה לכפולה הנבחרת.",
+            "Output canvas height; -1 uses the input source height. Positive values are rounded up to the selected multiple.": "גובה הקנבס בפלט; -1 משתמש בגובה מקור הקלט. ערכים חיוביים מעוגלים למעלה לכפולה הנבחרת.",
+            "Round each output side up to this integer multiple.": "כל צד של הפלט מעוגל כלפי מעלה לכפולה שלמה של מספר זה.",
+            "Fit each clip to the output canvas.": "אופן ההתאמה של כל מקטע לקנבס הפלט.",
+            "Hex color for letterbox bars and empty timeline regions.": "צבע ההקס של פסי המארז השחורים ושל אזורי הריק בציר הזמן.",
+            "Timeline In frame; also trims final output.": "פריים נכנס בציר הזמן, גם חותך את הפלט הסופי.",
+            "Timeline Out frame (exclusive); -1 uses the timeline end.": "פריים יוצא בציר הזמן (לא כלול); -1 משתמש בסוף ציר הזמן.",
+            "Shot detection threshold.": "סף זיהוי שוטים.",
+            "Minimum shot duration used by automatic detection.": "משך הצילום המינימלי שמשמש לזיהוי האוטומטי.",
+            "Build the timeline preview cache and pause execution.": "בונה מטמון תצוגה מקדימה של ציר הזמן ומשהה את הביצוע.",
+            "Persisted timeline JSON written by Edit Timeline.": "ציר הזמן JSON שכותב ושומר עורך ציר הזמן."
+        },
+        "outputs": {
+            "VIDEO": "וידאו",
+            "IMAGE": "תמונה",
+            "frame_count": "מספר פריימים",
+            "audio": "אודיו",
+            "video_info": "פרטי וידאו",
+            "fps": "קצב פריימים"
+        }
+    },
+    "CS_VideoMaMa": {
+        "title": "חיתוך רקע מוידאו VideoMaMa",
+        "description": "הפיכת מסכות בינאריות גסות פר-פריים למטלת וידאו רכה עם VideoMaMa. ההסקה רצה בגודל עבודה מוקטן בתוך תיבת הגבול של המסיכה, אצווה אחת מכסה את מספר הפריימים שה-VRAM מאפשר, ובין האצוות נוצרים תפרי חיבור קצרים. הפלט שומר על מספר הפריימים, על הסדר ועל הרזולוציה של הקלט.",
+        "inputs": {
+            "device": "התקן חישוב",
+            "seed": "זרע אקראי",
+            "image": "פריימי וידאו",
+            "mask": "מסיכה גסה",
+            "batch_overlap": "פריימים חופפים בין אצוות",
+            "max_resolution": "רזולוציה מרבית",
+            "motion_bucket_id": "עוצמת תנועה",
+            "cpu_offload": "העברה ל-CPU",
+            "force_unload_model": "פריקת הדגם לאחר השלמה"
+        },
+        "widgets": {
+            "auto follows whatever device ComfyUI is currently using.": "auto עוקב אחרי ההתקן ש-ComfyUI משתמשת בו כעת.",
+            "Drives both the UNet noise and the VAE posterior sample, so the same seed reproduces a clip bit for bit. The global RNG is snapshotted and restored, so other nodes in the workflow are unaffected.": "מניע בו זמנית את רעש ה-UNet ואת דגימת הפוסטריור של ה-VAE; אותו גרעין משחזר קטע ביט אחר ביט. ה-RNG הגלובלי מצולם ומשוחזר, בלי השפעה על צמתים אחרים בתהליך העבודה.",
+            "Video frames as a ComfyUI IMAGE batch.": "פריימי וידאו כאצוות IMAGE של ComfyUI.",
+            "Matched per-frame coarse masks; one shared mask broadcasts to every frame. Binarised at 0.5, so feathered edges are discarded.": "מסיכה גסה פר-פריים; מסיכה אחת משודרת לכל פריים. הופכה לבינארית ב-0.5, וקולמוס בקצוות נזרק.",
+            "Frames two consecutive passes share. They are re-predicted from the previous pass's soft alpha, then cross-faded; 2 is enough because of that feedback. 0 disables both and leaves visible seams. Capped at half the pass length: a wider seam re-predicts more than half of every pass, which costs more than it buys.": "מספר הפריימים המשותפים לשתי אצוות סמוכות. הן מנבאות מחדש על בסיס אלפא רכה של האצווה הקודמת, ואז מוצלבות בהדרגה; בגלל המשוב הזה מספיק 2. ב-0 שני המנגנונים כבויים ונשאר תפר גלוי. התקרה היא חצי מאורך האצווה: תפרים רחבים יגרמו לכל אצווה לנבא מחדש יותר ממחציתה — הפסד בלי רווח.",
+            "Cap on the longest side of the region actually fed to the model. This is the main speed control, since pixel count decides how many frames fit in one pass. Output always returns to the source resolution.": "התקרה של הצלע הארוכה ביותר באזור שנכנס בפועל לדגם. זו בקרת המהירות העיקרית; מספר הפיקסלים קובע כמה פרימים נכנסים לאצווה. הפלט תמיד חוזר לרזולוציית המקור.",
+            "SVD motion conditioning, not the clip's real motion. Lower (50-100) = subtle, higher (150-200) = dynamic. Leave at 127 unless edges flicker.": "תנאי התנועה של SVD, לא התנועה האמיתית של הקטע. נמוך (50-100) = רגוע, גבוה (150-200) = דינמי. שמרו על 127, אלא אם כן מופיע הבהוב בקצוות.",
+            "Keep weights in RAM and move them per stage. Saves VRAM but costs a transfer per pass, a poor trade once a clip needs many passes.": "המשקלות נשמרות בזיכרון ומועברות לפי שלב. חוסך VRAM אבל מוסיף העברה לכל אצווה; לא משתלם כשקטע דורש הרבה אצוות.",
+            "Release the models when this run ends so other nodes can take the VRAM back. ComfyUI does not track these diffusers modules by itself.": "שחרור המודל בתום הסיבוב כדי שאר הצמתים יקבלו חזרה VRAM. ComfyUI עצמו לא עוקב אחרי מודולי ה־diffusers האלה."
+        },
+        "outputs": {
+            "MASK": "מסיכה"
+        }
+    }
+}

@@ -1,0 +1,644 @@
+{
+    "OnnxDetectionModelLoaderV2": {
+        "title": "Chargeur de modèle de détection ONNX (V2)",
+        "inputs": {
+            "vitpose_model": "Modèle ViTPose",
+            "yolo_model": "Modèle YOLO",
+            "onnx_device": "Périphérique d'exécution ONNX"
+        },
+        "widgets": {
+            "ViTPose ONNX file (human wholebody, e.g. vitpose_h_wholebody_model.onnx). Place in ComfyUI/models/detection/. .onnx is always listed here even if ComfyUI hides it elsewhere.": "Fichier ONNX ViTPose (modèle corps entier, par exemple vitpose_h_wholebody_model.onnx). À placer dans ComfyUI/models/detection/. Il sera toujours listé ici, même si ComfyUI masque .onnx ailleurs.",
+            "YOLO person-detector ONNX file (e.g. yolov10m.onnx — NOT a pose model). Place in ComfyUI/models/detection/. .onnx always listed.": "Fichier ONNX de détection de piétons YOLO (par exemple yolov10m.onnx — pas un modèle de pose). À placer dans ComfyUI/models/detection/ ; les .onnx sont toujours listés.",
+            "Execution provider for ONNX Runtime. CUDA is much faster; CPU is the safe fallback.": "Fournisseur d'exécution ONNX Runtime. CUDA est bien plus rapide ; CPU sert de repli sûr."
+        },
+        "outputs": {
+            "model": "Modèle de pose"
+        },
+        "description": "Charge les modèles de détection ONNX ViTPose + YOLO pour le prétraitement Wan 2.2 Animate. Placez les fichiers dans ComfyUI/models/detection/. Produit le faisceau POSEMODEL."
+    },
+    "PoseAndFaceDetectionV2": {
+        "title": "Détection de pose et de visage (V2)",
+        "inputs": {
+            "width": "Largeur du canevas",
+            "height": "Hauteur du canevas",
+            "detection_threshold": "Seuil de confiance de détection",
+            "pose_threshold": "Seuil des points clés",
+            "use_clahe": "Activer CLAHE",
+            "clahe_clip_limit": "Plafond de contraste CLAHE",
+            "clahe_grid_size": "Taille de la grille CLAHE",
+            "detect_gamma": "Gamma de détection",
+            "detect_white_balance": "Détecter la balance des blancs",
+            "detect_denoise": "Détecter la réduction de bruit",
+            "detect_sharpen": "Détecter l'accentuation",
+            "detect_saturation": "Détecter la saturation",
+            "use_blur_for_pose": "Flou avant détection",
+            "blur_radius": "Rayon de flou",
+            "blur_sigma": "Écart-type du flou",
+            "use_face_smoothing": "Lissage du cadre de visage",
+            "face_smoothing_strength": "Intensité de lissage",
+            "use_constant_face_box": "Taille fixe du cadre de visage",
+            "face_crop_scale": "Facteur d'agrandissement du cadre de visage",
+            "face_box_size_px": "Côté du cadre de visage (pixels)",
+            "use_iris_smoothing": "Lissage de l'iris",
+            "iris_smoothing_strength": "Intensité du lissage de l'iris",
+            "iris_smoothing_method": "Méthode de lissage de l'iris",
+            "iris_one_euro_min_cutoff": "Fréquence de coupure One-Euro de l'iris",
+            "iris_one_euro_beta": "Iris One-Euro Beta",
+            "gaze_lock_eyes": "Verrouillage du regard des deux yeux",
+            "gaze_lock_strength": "Force de verrouillage du regard",
+            "use_mediapipe_face": "Utiliser le visage MediaPipe",
+            "use_blendshape_gaze": "Utiliser le regard par blendshape",
+            "gaze_one_euro_min_cutoff": "Fréquence de coupure One-Euro du regard",
+            "gaze_one_euro_beta": "Regard One-Euro Beta",
+            "gaze_max_yaw_deg": "Lacet maximal du regard",
+            "gaze_max_pitch_deg": "Tangage maximal du regard",
+            "crop_mode": "Mode de recadrage",
+            "frame0_cx": "Ancre X de la première image",
+            "frame0_cy": "Ancre Y de la première image",
+            "frame0_size": "Taille de recadrage de la première image",
+            "keyframes_json": "JSON d'écrasement d'images clés",
+            "smoothing_method": "Méthode de lissage",
+            "crop_one_euro_min_cutoff": "Fréquence de coupure One-Euro du recadrage",
+            "crop_one_euro_beta": "Recadrage One-Euro Beta",
+            "crop_gaussian_window": "Fenêtre gaussienne du recadrage",
+            "crop_safety_margin": "Marge de sécurité du recadrage",
+            "crop_size_one_euro_beta": "Taille de recadrage One-Euro Beta",
+            "crop_containment_check": "Contrôle d'inclusion du recadrage",
+            "crop_containment_tolerance": "Tolérance de l'inclusion de vérification (pixels)",
+            "auto_smoothing_method": "Méthode de lissage du mode automatique",
+            "preserve_face_aspect": "Conserver le ratio largeur/hauteur du visage",
+            "force_eyes_open": "Forcer l'ouverture des yeux",
+            "eye_open_mode": "Mode yeux ouverts",
+            "eye_open_blink_ear": "Seuil EAR du clignement",
+            "eye_align_mode": "Mode d'alignement des yeux",
+            "eye_y_fraction": "Proportion verticale des yeux",
+            "face_cfg_scale": "Coefficient CFG de visage",
+            "gaze_engine": "Moteur d'estimation du regard",
+            "gaze_kalman_meas_std_deg": "Bruit de mesure de Kalman (degrés)",
+            "gaze_kalman_process_std": "Bruit de processus de Kalman",
+            "gaze_fps": "Fréquence d'images du filtre de Kalman du regard",
+            "gaze_calibration_frame": "Image d'étalonnage du regard",
+            "apply_gaze_to_face_image": "Appliquer le regard à l'image du visage",
+            "au_amplify": "Gain des unités d'expression",
+            "au_amplify_neutral_frame": "Image de référence neutre de l'expression",
+            "export_expression_coeffs": "Exporter les coefficients d'expression",
+            "face_resize_filter": "Filtre de mise à l'échelle des visages",
+            "face_sr": "Super-résolution de visage",
+            "face_sr_stabilise": "Stabilisation temporelle de la super-résolution",
+            "use_flux": "Activer la redirection FLUX"
+        },
+        "widgets": {
+            "From ONNX Detection Model Loader (V2).": "Issu du chargeur de modèle de détection ONNX (V2).",
+            "Video frames as an IMAGE batch (B,H,W,C float [0,1]).": "Images vidéo, en lot IMAGE (B,H,W,C flottants [0,1]).",
+            "Target canvas width (px) used for retarget math. Match your Wan 2.2 latent size.": "Largeur de canevas cible pour rediriger le calcul (pixels). Doit correspondre à la taille de votre espace latent Wan 2.2.",
+            "Target canvas height (px). Match your Wan 2.2 latent size.": "Hauteur de canevas cible (pixels). Doit correspondre à la taille de votre espace latent Wan 2.2.",
+            "YOLO confidence threshold. Lower = more permissive person detection.": "Seuil de confiance YOLO. Plus il est bas, plus la détection de piétons est permissive.",
+            "Per-keypoint score threshold. Below this a keypoint is treated as missing.": "Seuil de score par point clé. En dessous, le point clé est considéré comme manquant.",
+            "Apply CLAHE contrast enhancement for pose detection.": "Applique l'amélioration de contraste CLAHE à la détection de pose.",
+            "CLAHE contrast-limit. Higher = stronger local contrast, which helps a flat/hazy or backlit shot but starts amplifying grain. 2.0 is the long-standing default; try 3-4 for genuinely flat footage. Only used when use_clahe is on.": "Plafond de contraste CLAHE. Plus il est élevé, plus le contraste local est fort ; utile pour les plans plats, voilés ou contre-jour, mais il commence à amplifier le bruit. 2,0 est le réglage par défaut de longue date ; pour un contenu vraiment plat, essayez 3-4. Ne s'applique que si use_clahe est activé.",
+            "CLAHE tile grid (NxN). Smaller = more global/gentler; larger = more aggressively local, which can rescue a face lost in shadow but may introduce tile seams. Only used when use_clahe is on.": "Grille CLAHE (NxN). Plus petite = plus globale et plus douce ; plus grande = plus locale et plus agressive, elle peut sauver des visages dans les ombres mais peut créer des coutures de blocs. Ne s'applique que si use_clahe est activé.",
+            "Gamma applied to the DETECTOR's input only. >1 lifts shadows (a face crushed into darkness becomes detectable), <1 pulls down blown highlights. Applied BEFORE CLAHE so there is signal in range for CLAHE to equalise. 1.0 = off.": "Gamma appliqué uniquement à l'entrée du détecteur. >1 éclaircit les ombres (un visage écrasé au noir redevient détectable), <1 rabat les hautes lumières brûlées. Appliqué avant CLAHE pour lui fournir un signal à équilibrer. 1.0 = désactivé.",
+            "Grey-world white balance on the DETECTOR's input only. Equalises the per-channel means to remove a colour cast (tungsten, underwater, heavy LUT). Skin tone drifting off-neutral is a common cause of low face-detection confidence. Runs first, so CLAHE is not amplifying a cast.": "Balance des blancs gray-world appliquée uniquement à l'entrée du détecteur. Égalise la moyenne de chaque canal pour supprimer les dominantes (éclairage tungstène, sous l'eau, LUT marquée). Un teint éloigné du neutre est une cause fréquente de faible confiance en détection de visage. S'exécute en premier, CLAHE n'amplifie aucune dominante.",
+            "Edge-preserving (bilateral) denoise on the DETECTOR's input only. For grainy/high-ISO or heavily compressed footage where noise costs keypoint precision. Bilateral rather than blur so ViTPose keeps the edges it localises from. Runs before sharpen so noise is never sharpened. 0 = off.": "Débruitage conservant les contours (bilatéral) appliqué uniquement à l'entrée du détecteur. Indiqué pour le bruit haute sensibilité ISO ou les rushes très compressés, où le bruit coûte de la précision aux points clés. Bilatéral plutôt que flou afin que ViTPose conserve les contours dont dépend son repérage. S'exécute avant l'accentuation, le bruit n'est jamais accentué. 0 = désactivé.",
+            "Unsharp-mask amount on the DETECTOR's input only. Recovers landmark precision on soft/out-of-focus or upscaled footage. Runs after denoise. Overdoing it creates halos that pull landmarks toward edges — 0.3-0.6 is usually plenty. 0 = off.": "Quantité d'accentuation (USM) appliquée uniquement à l'entrée du détecteur. Retrouve de la précision sur les points clés pour des rushes mous, flous ou agrandis. S'exécute après le débruitage. L'excès crée des halos qui attirent les points clés vers les bords — 0.3-0.6 suffisent d'habitude. 0 = désactivé.",
+            "Chroma scale on the DETECTOR's input only. Slightly boosting saturation can separate skin from a similarly-lit background; dropping toward 0 makes detection effectively luma-only, which occasionally helps on heavily colour-graded footage. 1.0 = off.": "Mise à l'échelle de chroma appliquée uniquement à l'entrée du détecteur. Une saturation légèrement relevée sépare la peau d'un arrière-plan de luminosité semblable ; la ramener près de 0 rend la détection purement luminance, ce qui aide parfois sur des rushes fortement étalonnés. 1.0 = désactivé.",
+            "Apply Gaussian blur internally for YOLO and ViTPose BEFORE detection. Bug-fix (default was True): this softens the exact edges/fine detail ViTPose needs for keypoint precision, producing a visibly blurrier preview and a less accurate skeleton for every user until they discovered and disabled it. Only enable this for genuinely noisy/grainy source footage.": "Applique un flou gaussien aux entrées de YOLO et ViTPose avant la détection. Correction de bug (l'ancien défaut était True) : cela ramollit les détails de contours dont ViTPose a besoin pour placer précisément les points, rendant l'aperçu visiblement flou et le squelette imprécis. À activer seulement pour les sources vraiment très bruitées.",
+            "Gaussian blur kernel radius applied to the face mask edge to soften the boundary. Higher = wider feather. Kernel size = radius*2+1 px.": "Rayon du noyau de flou gaussien sur les bords du masque de visage, pour adoucir la limite. Plus il est élevé, plus la plume est large. Taille du noyau = rayon*2+1 pixels.",
+            "Gaussian blur sigma (standard deviation) for the face mask feather. Higher sigma = softer falloff. Tune together with blur_radius.": "Écart-type gaussien de la plume du masque de visage. Plus sigma est grand, plus la transition est douce. À régler avec le rayon de flou.",
+            "Smooth face bounding box center over time.": "Lisse le centre des boîtes de visage sur la timeline.",
+            "Higher = more smoothing": "Plus élevé = lissage plus fort",
+            "Keep a constant pixel size face crop; position adapts.": "Conserver les recadrages de visage à taille de pixels constante ; position adaptative.",
+            "AREA expansion of the face box, passed straight to get_face_bboxes. 1.3 is the value Wan2.2's own process_pipepline.py uses at both call sites, so 1.3 = reference-exact. LOWER (1.1-1.2) crops tighter, which puts MORE pixels on the face after the 512 resize and is the single most effective knob for micro-expression detail; too low and a head turn can clip the jaw/ear. HIGHER gives more headroom and safety at the cost of face resolution. Applies to every crop_mode.": "Facteur d'agrandissement de la surface du cadre de visage, transmis directement à get_face_bboxes. 1.3 est la valeur utilisée aux deux points d'appel du script officiel Wan2.2 process_pipepline.py ; 1.3 = conformité exacte avec la référence. Baisser (1.1-1.2) cadre plus serré et laisse plus de pixels de visage après la mise à l'échelle à 512 : c'est le réglage unique le plus efficace pour les détails de micro-expressions ; trop bas, une tête tournée perd la mâchoire ou les oreilles. Augmenter ménage plus d'espace au-dessus de la tête et de marge de sécurité, au prix de la résolution du visage. S'applique à tous les modes de recadrage.",
+            "Side of the constant-size face crop, in SOURCE pixels, for crop_mode=auto (with use_constant_face_box) and jitterless.\n\n0 = AUTO (recommended): the side is derived from the median DETECTED face box across the clip, then held constant for every frame. You get the reference pipeline's face-tight framing - the face FILLS the tile - while the size still never breathes, which is the whole point of these modes.\n\nA fixed value is an ABSOLUTE pixel size and is almost always wrong unless you know your footage: the old 512 default clamps to min(width,height), so on an 832x480 clip it cut a 480px window around a ~125px face. The face then filled about a quarter of the tile and the rest was background, throwing away roughly 3/4 of the resolution a micro-expression needs and making the subject look off to one side. Set a fixed value only to lock a specific framing across separate renders.": "Côté (en pixels source) du recadrage de visage à taille constante, utilisé par crop_mode=auto (avec use_constant_face_box) et jitterless. 0 = automatique (recommandé) : le côté vient de la médiane des boîtes de visage détectées sur tout le média, puis reste constant à chaque image. Une valeur fixe est une taille absolue en pixels, presque toujours mauvaise si l'on ne connaît pas le média.",
+            "Temporally smooth iris pixel positions across frames. Reduces per-frame jitter that Wan 2.2 Animate's face encoder picks up and reproduces as wobbly gaze.": "Lisse les positions en pixels des iris sur la timeline. Réduit le tremblement image par image (regard vacillant) que l'encodeur de visage Wan 2.2 Animate perçoit et reproduit.",
+            "EMA mix weight when iris_smoothing_method='ema'. Higher = more smoothing, more lag. Ignored for one_euro / none.": "Poids de mélange quand iris_smoothing_method='ema'. Plus la valeur est élevée, plus le lissage est fort et plus la latence augmente. Sans effet pour one_euro / none.",
+            "Iris pixel-position smoother. one_euro = adaptive low-pass (Casiez 2012, recommended). ema = legacy first-order; tweak via iris_smoothing_strength. none = raw per-frame positions.": "Lisseur de position des pixels de l'iris. one_euro = passe-bas adaptatif (Casiez 2012, recommandé). ema = filtre du premier ordre classique ; réglé par iris_smoothing_strength. none = positions brutes image par image.",
+            "One-euro min cutoff (Hz) for iris pixel coords. Lower = stronger jitter rejection on near-static eyes (small saccades preserved).": "Fréquence de coupure minimale One-euro (Hz) des coordonnées pixels de l'iris. Plus basse = meilleure suppression du tremblement d'un œil presque immobile (préserve les micro-saccades).",
+            "One-euro speed coefficient for iris pixel coords. Higher = filter relaxes faster on quick eye movements; lower = stronger steady-state smoothing.": "Coefficient de vitesse One-euro des coordonnées pixels de l'iris. Plus élevé = le filtre se relâche plus vite face aux mouvements oculaires rapides ; plus bas = lissage stationnaire plus fort.",
+            "Couple left & right eye gaze so they always look in the SAME direction. Both eyes' yaw/pitch are blended toward their per-frame average. Single most effective fix for the 'eyes pointing different directions' artefact in Wan 2.2 Animate output.": "Force le regard des deux yeux vers la même direction en permanence. Le lacet/tangage des deux yeux est mélangé vers une moyenne calculée image par image. C'est la mesure unique la plus efficace contre le problème « les deux yeux regardent ailleurs » des sorties de Wan 2.2 Animate.",
+            "How strongly to pull each eye toward the shared average. 0 = independent (legacy). 1 = perfectly conjugate (both eyes always parallel). 0.7 keeps a touch of natural convergence/divergence.": "Force avec laquelle chaque œil est attiré vers la moyenne commune. 0 = yeux indépendants (ancien comportement). 1 = entièrement conjugués (les deux yeux toujours parallèles). 0.7 garde un peu de convergence et de divergence naturelles.",
+            "Use MediaPipe FaceMesh (478 pts incl. iris/lips) to override face landmarks. Falls back to ViTPose pupil voting if MediaPipe is missing or fails on a frame.": "Utilise MediaPipe FaceMesh (478 points, iris/lèvres inclus) pour les points facial. Si MediaPipe manque ou échoue sur une image, retour au vote de pupilles ViTPose.",
+            "Use MediaPipe FaceLandmarker (Tasks API) blend shapes for production-grade per-eye yaw/pitch in radians. Head-pose-corrected by training. Auto-downloads face_landmarker.task (~3MB) on first run. Falls back to legacy 2D iris-offset gaze if disabled or unavailable.": "Utilise les Blendshapes de MediaPipe FaceLandmarker (API Tasks) pour obtenir des lacets/tilts par œil de qualité production (en radians), avec correction de posture de tête à l'entraînement. Le premier téléchargement automatique de face_landmarker.task (~3 Mo). Désactivé ou indisponible, retour au déplacement d'iris 2D classique.",
+            "One-euro filter base cutoff frequency (Hz). Lower = more aggressive jitter rejection at the cost of slight lag. 1.7 is a good default for 24-30 fps gaze.": "Fréquence de coupure de base (Hz) du filtre One-euro. Plus elle est basse, plus le tremblement est atténué à l'arrêt.",
+            "One-euro filter speed coefficient. Higher = filter relaxes faster on quick saccades, preserving responsiveness; lower = stronger smoothing during fast moves.": "Coefficient de vitesse du filtre One-euro. Plus il est élevé, plus le filtre se relâche vite lors des mouvements rapides, en conservant la sensation de vitesse.",
+            "Saturation yaw angle in degrees that corresponds to blend shape value 1.0. 30° covers the comfortable physiological range; raise for more dramatic eye motion.": "Angle de lacet de saturation (en degrés) correspondant à une valeur Blendshape de 1.0. 30° couvre la plage naturelle des mouvements des yeux tête immobile.",
+            "Saturation pitch angle in degrees that corresponds to blend shape value 1.0. 25° covers the comfortable physiological range.": "Angle de tangage de saturation (en degrés) correspondant à une valeur Blendshape de 1.0. 25° couvre la plage naturelle des mouvements verticaux des yeux.",
+            "How the face crop box is built. Five modes - the ones that measured well and the ones you asked to keep.\n\ndefault = the REFERENCE behaviour, byte for byte with Wan2.2's own process_pipepline.py: per-frame face-tight box, no smoothing of anything. Measured 1.09px of face wander inside the 512 tile and 100% face-fill. This is the safe choice and the one to A/B against.\n\nexpression_lock = the reference box with the centre taken RAW per frame and only the box SIZE stabilised, so the tile stops breathing. Measured 1.18px wander, 100% fill - statistically the same as default, with a steadier tile size.\n\njitterless = locked constant-size crop, Mocha-style planar hold. Steadiest tile SIZE of all, at the cost of face-fill when the subject moves toward or away from camera.\n\nauto = legacy motion-adaptive smoothing with an optional constant-size box. The most forgiving on very jittery handheld, the least faithful on subtle expression.action = for DANCE / fast body action with a moving camera. Constant-size box on a HOLD-THEN-JUMP path: the crop sits perfectly still through jitter and through a fast limb move, then relocates in one discrete jump once the subject has genuinely travelled. It never tracks continuously, which is what makes it different from jitterless - jitterless one-euro-filters the CENTRE, and on a sustained pan that filter lags the whole way (the same mechanism that got reference_smooth retired at 26-61px of drift). Cost: the box must be LARGER than the face to have room to hold, so face-fill is lower than default by construction - measured 57% vs default 100% on a synthetic dance+pan rig, with 6 jumps over 96 frames instead of 96. Use it when a steady tile matters more than maximum face pixels; use default when the camera is locked off.\n\nRETIRED: central_face and reference_smooth. Both still RUN if a saved workflow selects them, but they are no longer offered - central_face crops eyebrow-to-mouth only, which starves an already small face, and reference_smooth filters the crop CENTRE, which lets the face drift inside the tile (measured 26-61px on a pan) and spends Wan-Animate's 20-number face budget on rigid motion instead of expression.\n\nNOTE: the mode matters far less than the face RESOLUTION. If your face box is under ~160px the tile is mostly invented pixels and no mode fixes that - wire a full-res plate to hires_images.": "Façon dont la boîte de recadrage du visage est construite. Cinq modes — celles qui fonctionnent bien en pratique et celles de secours.",
+            "Frame 0 anchor center X in pixels. -1 = use detected face center on frame 0. Used only when crop_mode=jitterless.": "X du centre de l'ancre de l'image 0 (pixels). -1 = utilise le centre du visage détecté sur l'image 0. Utilisé seulement par les modes de recadrage concernés.",
+            "Frame 0 anchor center Y in pixels. -1 = use detected face center on frame 0.": "Y du centre de l'ancre de l'image 0 (pixels). -1 = utilise le centre du visage détecté sur l'image 0.",
+            "Locked square crop size in pixels (used for the entire clip). 0 = fall back to face_box_size_px.": "Côté du recadrage carré verrouillé (pixels), utilisé pour tout le média. 0 = retour à face_box_size_px.",
+            "JSON list of per-frame overrides: [{\"frame\":N, \"cx\":X, \"cy\":Y, \"size\":S?}, ...]. Frames between key-frames are linearly interpolated. size is optional; if omitted the locked size is kept.": "Liste JSON de forçages par image : [{\"frame\":N, \"cx\":X, \"cy\":Y, \"size\":S?}, ...]. Les images listées utilisent les valeurs données, les autres suivent le cours normal.",
+            "Center-trajectory filter. one_euro = jitterless adaptive low-pass (recommended). ema = legacy motion-adaptive EMA. gaussian = fixed-window 1D blur. none = raw.": "Filtrage de la trajectoire centrale. one_euro = passe-bas adaptatif sans jitter (recommandé). ema = filtrage classique ; gaussian = flou gaussien temporel ; none = désactivé.",
+            "One-euro min cutoff (Hz) for crop center. Lower = stronger jitter rejection.": "Fréquence de coupure minimale One-euro (Hz) du centre de recadrage. Plus basse = meilleure suppression du tremblement.",
+            "One-euro speed coefficient for crop center. Higher = filter relaxes faster on quick motion.": "Coefficient de vitesse One-euro du centre de recadrage. Plus élevé = relâchement plus rapide face aux mouvements rapides.",
+            "Window size (odd) for the Gaussian temporal blur of the crop center.": "Taille de la fenêtre (impair) du flou gaussien temporel appliqué au centre de recadrage.",
+            "Inflate the crop by this factor before smoothing so filter lag, yaw-foreshortened detections and expression-driven bbox growth cannot clip the face. 1.0 = no margin (old behaviour). Applies to both 'auto' and 'jitterless'. If crop_containment_check reports corrections on more than a handful of frames, raise this toward 1.15-1.20 rather than fighting it downstream.": "Agrandit le recadrage de ce facteur avant le lissage, pour laisser de la place au retard du filtre et aux changements de boîte de détection dus au lacet.",
+            "One-euro beta for the crop SIZE trajectory, separate from crop_one_euro_beta (which is the CENTER's). Position wants heavy damping to kill detector jitter; scale wants to follow real zoom/approach or the crop under-sizes mid-move. Only used when the size is allowed to vary (crop_mode='auto', or jitterless with explicit key-frame sizes) — a locked jitterless size ignores it by definition.": "One-euro Beta de la trajectoire de taille de recadrage, indépendant de crop_one_euro_beta (qui concerne la position).",
+            "HARD per-frame guarantee that the actual detected face bbox ends up inside the final crop. After smoothing, any frame whose face escapes the crop is corrected. In 'jitterless' the correction SHIFTS the crop (the exact-size lock is preserved); growing would silently break the lock, so a face genuinely larger than the locked size is reported in the log instead — that means face_box_size_px / crop_safety_margin is too small for the shot. In 'auto' the crop may grow. Correction counts are logged.": "Garantit image par image que la boîte du visage réellement détecté tombe dans le recadrage final. En cas d'infraction, agrandit vers l'extérieur selon la tolérance.",
+            "Extra pixels of slack required around the detected face bbox when crop_containment_check tests containment.": "Quant crop_containment_check est activé, marge de pixels supplémentaire requise autour du cadre du visage.",
+            "Which filter crop_mode='auto' uses. 'legacy_ema' keeps auto's original bespoke EMA byte-for-byte (the default, so existing workflows are untouched); the others route auto through the same shared filters jitterless uses, honouring crop_one_euro_* / crop_gaussian_window. Ignored unless crop_mode='auto'.": "Filtrage utilisé par crop_mode='auto'. 'legacy_ema' conserve le comportement EMA dédié d'origine de auto.",
+            "OFF (default) = square crop, which is what Kijai's WanVideoWrapper needs: WanVideoAnimateEmbeds re-resizes anything that is not already 512x512 with common_upscale(..., 'center'), and that CENTER-CROPS to square first, so a non-square tile would have its top and bottom cut off. This node always emits 512x512 so the wrapper passes it straight through. ON = build the crop at the per-frame face-box aspect before the 512 resize. EXPERIMENTAL and NOT what the reference does: Wan2.2's process_pipepline.py simply does get_face_bboxes -> frames[y1:y2, x1:x2] -> cv2.resize(512,512) per frame, with no aspect tracking, no locked size and no smoothing. For the reference behaviour exactly, use crop_mode='default'.": "Désactivé (par défaut) = recadrage carré, requis par le WanVideoWrapper de Kijai : WanVideoAnimateEmbeds attend des blocs de visage carrés.",
+            "Force closed/blinking eyes open. 0 = off (default). 1 = fully open to a natural EAR of ~0.30; intermediate values blend.\n\nThis REACHES THE MODEL because it pairs with DrawViTPoseV2's apply_pose_edits_to_face warp: Wan-Animate's face conditioning is 100%% pixel-driven (landmarks only place the crop, the LIA motion encoder reads raw crop pixels), so this node writes opened-eye LANDMARKS and DrawViTPoseV2 warps the actual crop PIXELS to match — using each frame's own crop as the source, so identity, head pose, mouth and lighting are preserved and only the eye aperture changes. Wire face_images/face_images_512 -> DrawViTPoseV2.face_images and leave apply_pose_edits_to_face='warp' (the default) or this does nothing visible.\n\nOnly ever opens, never closes; eye corners stay fixed so the warp stays local.": "Forcer l'ouverture des yeux fermés ou clignant. 0 = désactivé (par défaut). 1 = ouverture complète jusqu'à un EAR naturel d'environ 0.25.",
+            "Which frames force_eyes_open targets. 'blinks_only' = only frames whose measured Eye-Aspect-Ratio falls below eye_open_blink_ear (keeps natural performance, removes blinks). 'all_frames' = whole-shot override, for when the subject squints throughout.": "Images sur lesquelles force_eyes_open s'applique. 'blinks_only' = traite uniquement les images dont le rapport œil mesuré est sous le seuil ; 'all_frames' = ajuste toutes les images uniformément.",
+            "Eye-Aspect-Ratio below which a frame counts as a blink for eye_open_mode='blinks_only'. A natural open eye is ~0.28-0.35, a full blink ~0.05-0.15. Raise toward 0.22 to also catch heavy-lidded frames.": "Avec eye_open_mode='blinks_only', les images dont le rapport hauteur/largeur de l'œil est inférieur à cette valeur sont considérées comme des clignements. Environ 0.18-0.22 est la plage courante des clignements.",
+            "Wan-Animate paper recommendation #1: 'eye_upper_third' vertically shifts the face crop so eyes land at the upper third of the 512x512 face encoder input. The encoder reads holistic face appearance, so consistent eye placement directly improves gaze fidelity. 'default' keeps legacy bbox center.": "Recommandation n°1 de l'article Wan-Animate : 'eye_upper_third' déplace verticalement le recadrage du visage pour situer les yeux au premier tiers, améliorant la similarité des expressions transmises.",
+            "Target eye row as a fraction of crop height (0.30 = upper third). Only used when eye_align_mode = 'eye_upper_third'.": "Proportion de la ligne des yeux cible dans la hauteur du recadrage (0.30 = premier tiers). Actif uniquement quand eye_align_mode l'utilise.",
+            "Wan-Animate paper Sec. 4.3 names CFG on the face-conditioning branch as one lever for finer expression control, BUT Kijai's ComfyUI-WanVideoWrapper has no separate face-CFG input to wire this into — wiring it nowhere is a dead passthrough. The wrapper instead exposes a STRONGER, more direct lever for exactly this purpose (spec 2.2: 'a raw face-adapter block-scale... changes contribution before guidance math rather than after'): WanVideoAnimateEmbeds.face_strength (default 1.0, try 1.5-2.5 for stronger expression adherence). Use that widget on your WanVideoAnimateEmbeds node instead. This FLOAT output is kept for any sampler that DOES expose a genuine face-CFG input and for forward-compat; 1.0 = no-op.": "La section 4.3 de l'article Wan-Animate cite le CFG de la branche de conditionnement du visage comme l'un des leviers pour affiner les détails d'expression.",
+            "Per-eye gaze yaw/pitch engine. DEFAULT is now l2cs_gaze360 (GPU/CUDA, auto-downloads ~100MB once) so gaze runs on the GPU; blendshape_* are the CPU-only fallbacks.\n\n* iris_geometric (NEW, deterministic): MEASURES the MediaPipe iris centre inside the eye aperture (corner-to-corner, lid-to-lid) instead of estimating gaze with a NN — no per-person appearance bias, per-eye output, blink-gated, composed with the solvePnP head pose + Kalman like blendshape_head_corrected. Best fidelity for animation retargeting (the character's eyeballs copy the performer's iris positions). Pure CPU math, no downloads.\n* blendshape_head_corrected (DEFAULT, recommended): MediaPipe ARKit blend shapes + solvePnP head pose + Kalman temporal smoother. Eye-in-head rotation is composed with the head rotation so the rendered arrow tracks rotated heads. Pure numpy + cv2, no downloads.\n* blendshape_only: legacy May-2026 shipped behavior; eye-in-head only, no head composition.\n* l2cs_gaze360: L2CS-Net (MIT) ResNet50 trained on Gaze360. ~10.4° MAE but robust to extreme poses (recommended for Wan-Animate character scenes). One-time ~100MB weight download to ComfyUI/models/gaze/.\n* l2cs_mpiigaze: L2CS-Net MPIIGaze variant. ~3.9° MAE but calibrated only for near-portrait subjects.\n* pose_normalized_resnet50: Highest-accuracy path. Pipeline = solvePnP head pose -> analytical pose-normalized 224x224 face warp (head roll removed, camera distance fixed at 600 mm) -> ResNet50+Linear(2048,2) gaze regressor -> de-rotate output back to camera frame. Major accuracy gain on tilted / off-axis heads. The normalization warp is a clean-room implementation of the 2018 ETRA paper's published equations and ships with this pack (Apache-2.0). The ResNet50 checkpoint is NOT bundled — place a community-released gaze-trained ResNet50 weight file at <ComfyUI>/models/gaze/pose_normalized_resnet50.pth.tar to enable this engine. Note: those community checkpoints are typically released under CC BY-NC-SA 4.0 (non-commercial); you are responsible for confirming the licence of any weights you install matches your use case. If the file is missing the node automatically falls back to l2cs_gaze360.\n* ethxgaze: ETH-XGaze ResNet-50 (ECCV 2020, ~2.5° in-the-wild MAE). Post-processes iris_data using pose-normalised 224x224 face crops + the official gaze_network. Requires (a) the third_party/ETH-XGaze/ repo cloned for face_model.txt + model.py and (b) checkpoint `epoch_24_ckpt.pth.tar` placed in `ComfyUI/models/ethxgaze/`. On any missing prerequisite the engine silently keeps the previous engine's output.": "Moteur de lacet/tangage du regard par œil. Le défaut est désormais l2cs_gaze360 (GPU/CUDA, télécharge automatiquement environ 100MB de poids).",
+            "Kalman measurement noise (degrees). Higher = trust the model less and lean on the velocity model more — smoother. Used by blendshape_head_corrected and l2cs_* engines.": "Bruit de mesure de Kalman (degrés). Plus il est élevé, moins le modèle est cru et plus le modèle de vitesse prime.",
+            "Kalman process noise (rad/s). Roughly the expected saccade velocity scale. Higher = filter reacts faster to genuine motion but jitters more.": "Bruit de processus de Kalman (rad/s). Correspond environ à l'ordre de grandeur de la vitesse de balayage attendue. Plus il est élevé, plus le filtre réagit vite aux changements rapides.",
+            "Video fps used by the Kalman dt. Set to match your source clip; affects velocity coupling, not absolute angles.": "Fréquence d'images vidéo utilisée pour dt du filtre de Kalman. Réglez-la comme la source ; cela influence le couplage de vitesse.",
+            "W7-G2 per-shot gaze calibration (iris_geometric engine only). Set this to a frame index where the subject looks STRAIGHT AT THE CAMERA; the measured eye-in-head angles on that frame become the zero reference for the whole shot, removing per-person eye-shape bias (the last few degrees of error no model can fix). -1 = off.": "Calibration du regard par plan (moteur iris_geometric uniquement, W7-G2). Définissez l'index de l'image où le sujet regarde directement l'objectif.",
+            "Move real iris pixels in the face crop to match the computed gaze.\n\nDEFAULT IS OFF, deliberately. This is a Delaunay warp of the actual OUTPUT pixels and it is only as good as the gaze estimate driving it. If the estimate is wrong it DAMAGES face_images rather than helping. Turn it on only after checking the gaze arrows are correct on your footage AND you actually want to override the performer's own eyes.\n\nNote gaze reaches Wan-Animate ONLY through these pixels - the pose conditioning image is a body skeleton with five coarse head dots and no iris. With this off, the gaze in face_images is whatever the camera saw, which is normally what you want.": "Déplace les vrais pixels d'iris de ce recadrage du visage pour les aligner sur le regard calculé. Désactivé par défaut, à activer explicitement.",
+            "Wan-Animate spec 2.3: the face encoder compresses to a small fixed-capacity motion-basis vector, so a genuinely subtle real microexpression can sit near the compression noise floor. This pushes each frame's detected face landmarks a bit FURTHER along the direction they already moved from the neutral reference frame (au_amplify_neutral_frame) — amplifying REAL, DETECTED motion so more of it survives compression; it never synthesizes anything that wasn't already measured. 1.0 = off (default). 1.15-1.3 is the range the paper's own architecture analysis suggests; values are capped at 1.5 since the correction is only a 2D (eye-line roll+scale) head-pose approximation, not a full 3D one — the discrepancy grows with head yaw/pitch, so keep this modest for non-frontal shots. Delivered via the same Delaunay real-pixel warp as 'warp' gaze mode; gated by the same blur/quality check; on any per-frame failure that frame is left unamplified.": "Spécification Wan-Animate 2.3 : l'encodeur de visage comprime les expressions dans des vecteurs de base de mouvement à faible capacité. Ce coefficient amplifie les écarts des coefficients d'expression pour rendre les micro-expressions plus visibles.",
+            "Frame index to use as the NEUTRAL reference for au_amplify — pick a frame where the subject's expression is relaxed/neutral (Wan-Animate spec 2.4: an already-tense or asymmetric reference eats into the same motion-basis budget the target microexpression needs). Ignored when au_amplify=1.0.": "Index de l'image servant de référence neutre pour au_amplify — choisissez une image où le sujet a le visage neutre.",
+            "Wan-Animate spec 3.1 (closed-loop critic, foundation): export the 'expression_coeffs_json' output — per-frame ARKit-52 blendshapes measured from this run's iris_data. Off by default (no extra cost when unused). Run this node once on the source driving video and once on the Wan-Animate generated output, then wire the source run's expression_coeffs_json into DrawViTPoseV2.reference_expression_coeffs_json for a per-AU fidelity report.": "Spécification Wan-Animate 3.1 (évaluation en boucle fermée, élément de base) : exporter la sortie expression_coeffs_json.",
+            "Resampling filter for the face crop -> 512 resize. Nuke's filter set, same names, so a compositor can reason about it with the vocabulary they already use.\n\nMEASURED on the real 46px-face case, resizing 46 -> 512 -> 64 and comparing against 46 -> 64 direct (lower error = less information mangled, overshoot = ringing):\n  cubic     err 0.00297   overshoot 0.0000\n  mitchell  err 0.00311   overshoot 0.0000   <- DEFAULT\n  keys      err 0.00329   overshoot 0.0000\n  lanczos4  err 0.00715   overshoot 0.0001\n  rifman    err 0.01007   overshoot 0.0312\n  sinc4     err 0.02274   overshoot 0.0804\nThe previous hardcoded cv2 LANCZOS4 measured 0.00721 - about 2.4x worse than mitchell.\n\nWHY: a filter rings when its kernel goes NEGATIVE, overshooting at hard edges. That overshoot is invented structure the 20-number face encoder cannot tell from real texture, and it is why a crop taken to 512 and sampled back down does not match the original sampled down directly - the ringing does not cancel.\n\ncubic / parzen / notch / impulse cannot ring (no negative lobes). mitchell has small negative lobes and measured zero overshoot here - Mitchell and Netravali's own paper concludes B=C=1/3 is the best blur-versus-ringing compromise, which is why it is the default. keys / simon / rifman / lanczos / sinc are progressively sharper and ring progressively harder.\n\nDOWNSIZING: prefer mitchell, or parzen if the plate is noisy - ringing survives into the latent as hard fringes, and softness does not.": "Filtre de rééchantillonnage pour la mise à l'échelle à 512 du visage recadré. Reprend la collection de filtres de Nuke, sous les mêmes noms, pour faciliter la compréhension des compositeurs.",
+            "Super-resolve the face crop BEFORE it is resized to the 512x512 the encoder needs.\n\nWhy it exists: the tile is always 512, but the region it is cut from is whatever the plate gives. A 46px face box means an ELEVEN-times upscale, so almost everything the model reads is invented by a resize filter. HeadsUp! (arXiv:2510.09924) discards training faces under 64px interocular (~160px face box) as too small to learn from - the node logs where your shot sits.\n\nnone = plain resize (previous behaviour).\nlanczos = deterministic baseline. Invents nothing, so if a real SR model does not beat this on your footage, that model is only adding hallucination and cost.\ncomfy_upscale = any ESRGAN-family model in ComfyUI/models/upscale_models, named in face_sr_model.\n\nSR runs on the NATIVE crop, before the 512 resize. Order matters: Lanczos is a windowed sinc with negative lobes, so it rings on hard edges; running SR after that would just sharpen the ringing. It is also why a crop taken to 512 and sampled back down does not match the original sampled down directly - the ringing does not cancel.\n\nPREFER hires_images if you have a full-res plate. Real pixels always beat invented ones.": "Super-résolution des recadrages de visage avant leur mise à l'échelle vers le 512x512 requis par l'encodeur.",
+            "How hard to stabilise SR detail over time. Per-frame SR hallucinates independently, so texture BOILS - and boiling is exactly the high-frequency per-frame noise Wan-Animate's 20-number motion code cannot tell from real motion. Hallo2 (arXiv:2410.07718) finds SR only helps expression fidelity when paired with temporal alignment.\n\nOnly the DETAIL layer is filtered; the base is left alone so real motion is never smeared.\n\nMeasured on a moving subject: 0.5 -> flicker -37% with 101% of real motion preserved; 0.7 -> -49% / 87%; 1.0 -> -58% / 75%. 0.5 is the last value that costs nothing in motion. Raise it only if a shot still boils.": "Force de stabilisation temporelle des détails de super-résolution. Une SR appliquée image par image hallucine indépendamment sur chaque image, ce qui fait scintiller les textures ; cette option rapproche les détails d'une moyenne temporelle.",
+            "OPTIONAL, and the single biggest quality lever in this node.\n\nWire your FULL-RESOLUTION plate here (the EXR/source sequence). Detection still runs at the working resolution because that is what ViTPose wants and it is fast, but the face TILE is cut from this hi-res source instead.\n\nWhy it matters more than any crop_mode: on an 832x480 plate a face box measures about 46px, and that tile is upscaled ELEVEN times to reach the 512x512 the encoder needs - 99.2% of what the model reads is invented, and an eyeball at that scale is roughly 4 pixels across. There is no iris in 4 pixels. Every crop_mode was cropping the same starved image, which is why none of them fixed eye direction or micro-expression detail.\n\nSame framing, real pixels: 46px becomes 106px from a 1080p plate, 212px from 4K.\n\nIgnored (with a warning) if it is not larger than the working plate.": "Facultatif, c'est aussi le principal levier de qualité de ce nœud. Fournissez des médias en pleine résolution pour le recadrage des visages, au lieu d'images à la résolution de l'espace latent.",
+            "Optional reference image of the TARGET character. When connected, the detected driver pose is RETARGETED onto this reference's body proportions and position (the same retarget V1 had): the reference's pose is detected, then get_retarget_pose maps the driver's motion onto it. Leave unconnected for straight detection (no retarget).": "Image de référence optionnelle du personnage cible. Une fois connectée, la posture motrice détectée est redirigée vers le personnage cible.",
+            "Enhanced retargeting via FLUX.1-Kontext-dev (Wan 2.2 Animate's third retarget mode). When ON with retarget_image connected, FLUX normalizes the reference AND the first template frame to a standard front-facing pose BEFORE retargeting, so retargeting starts from a neutral instead of carrying a 3/4-profile or head-tilt into the output. Recommended ONLY when the reference character is NOT front-facing; for a front-facing reference, basic retarget (use_flux off) is enough. Needs the FLUX.1-Kontext-dev model — set flux_kontext_path. The authors' caveat: FLUX.1-Kontext-dev has limited capability, consistency is not guaranteed; check the intermediate edited frames.": "Retour de redirection via l'amélioration FLUX.1-Kontext-dev (troisième mode de redirection de Wan 2.2 Animate). Activé une fois branché."
+        },
+        "outputs": {
+            "pose_data": "Données de pose",
+            "face_images": "Images de visages",
+            "key_frame_body_points": "Points corporels des images clés",
+            "bboxes": "Liste de boîtes englobantes",
+            "face_bboxes": "Boîte englobante du visage",
+            "iris_data": "Données de l'iris",
+            "debug_image": "Image de débogage",
+            "right_pupil_xy": "Coordonnées de la pupille droite",
+            "left_pupil_xy": "Coordonnées de la pupille gauche",
+            "lip_openness_ratio": "Ratio d'ouverture des lèvres",
+            "restore_info": "Informations de restauration",
+            "face_cfg_scale": "Coefficient CFG de visage",
+            "face_images_512": "Image de visage 512",
+            "expression_coeffs_json": "JSON des coefficients d'expression"
+        },
+        "description": "Exécute la détection piétonne YOLO + points clés 2D ViTPose + (facultatif) MediaPipe FaceMesh sur le tenseur vidéo."
+    },
+    "DrawViTPoseV2": {
+        "title": "Dessiner la pose ViT (V2)",
+        "inputs": {
+            "width": "Largeur du canevas",
+            "height": "Hauteur du canevas",
+            "retarget_padding": "Marge de recentrage",
+            "body_stick_width": "Épaisseur de trait du squelette corporel",
+            "hand_stick_width": "Épaisseur du squelette des mains",
+            "draw_head": "Dessiner la tête",
+            "pose_draw_threshold": "Seuil de points clés à dessiner",
+            "draw_iris": "Dessiner l'iris",
+            "draw_gaze": "Dessiner les flèches de regard",
+            "iris_radius": "Rayon de la pupille",
+            "gaze_arrow_len": "Longueur de la flèche du regard",
+            "iris_min_confidence": "Borne inférieure de confiance de l'iris",
+            "iris_color": "Couleur des pupilles",
+            "face_cfg_scale": "Coefficient CFG de visage",
+            "enforce_512_face": "Forcer la taille 512 des visages",
+            "segment_length": "Images par segment",
+            "top_k_aus": "Nombre des pires unités d'expression",
+            "apply_pose_edits_to_face": "Appliquer l'édition de pose au visage"
+        },
+        "widgets": {
+            "From Pose and Face Detection (V2).": "Issu de Détection des poses et des visages (V2).",
+            "Render canvas width (px). Match the sampler latent size.": "Largeur du canevas de rendu (pixels). À faire correspondre à la taille de l'espace latent d'échantillonnage.",
+            "Render canvas height (px). Match the sampler latent size.": "Hauteur du canevas de rendu (pixels). À faire correspondre à la taille de l'espace latent d'échantillonnage.",
+            "Padding (px) added around the body bbox when retargeting. Larger = more headroom for big motions.": "Marge ajoutée autour de la boîte englobante du corps lors du recentrage (pixels). Plus la valeur est grande, plus il y a de place pour les mouvements amples.",
+            "Body skeleton stick width in px. -1 = auto from canvas size.": "Épaisseur de trait du squelette corporel (pixels). -1 = automatique selon la taille du canevas.",
+            "Hand skeleton stick width in px. -1 = auto.": "Épaisseur du tracé du squelette des mains (pixels). -1 = automatique.",
+            "Draw the head/face skeleton (eyes, nose, ears).": "Dessine le squelette de la tête/du visage (yeux, nez, oreilles).",
+            "Per-keypoint score threshold for drawing.": "Seuil de score du point clé unique pour le dessin.",
+            "Draw iris/pupil markers from MediaPipe iris_data.": "Dessine les marqueurs d'iris/de pupilles à partir des iris_data de MediaPipe.",
+            "Draw gaze direction arrows from iris_data.": "Dessine les flèches de direction du regard depuis iris_data.",
+            "Pupil circle radius in pixels.": "Rayon du cercle de la pupille (pixels).",
+            "Length of gaze direction arrow in pixels.": "Longueur de la flèche de direction du regard (pixels).",
+            "Skip iris frames whose detection confidence is below this.": "Les frames d'iris dont la confiance de détection est inférieure à cette valeur sont ignorées et non dessinées.",
+            "Color of the drawn pupil; magenta gives strongest sampler signal.": "Couleur de dessin de la pupille ; le magenta donne au détecteur le signal le plus fort.",
+            "OPTIONAL face crop IMAGE batch (typically the face_images_512 output of PoseAndFaceDetectionV2). When wired, the node validates frame-count parity with the pose batch, optionally force-resizes to 512x512, and forwards it on the 'face_video' output so a single DrawViTPoseV2 can feed the Wan-Animate sampler's pose+face inputs in one place.": "Lot IMAGE de visages recadrés facultatif (en général la sortie face_images_512 de Pose and Face Detection V2).",
+            "Passthrough face CFG scale, CONNECTION-ONLY (forceInput) so there is exactly one source of truth: PoseAndFaceDetectionV2.face_cfg_scale. It used to be a second independently-editable widget with the same default, so you could set 2.0 upstream, leave 1.0 here, and get no warning that they had diverged. Unconnected = 1.0 (no-op), which matches the old default. NOTE: Kijai's ComfyUI-WanVideoWrapper has no face-CFG input to wire this into today — for real control over expression adherence use WanVideoAnimateEmbeds.face_strength (spec 2.2's stronger, more direct block-scale lever) instead.": "Transmet le coefficient CFG du visage, uniquement pour le câblage (forceInput), afin de garantir un nombre de connexions cohérent.",
+            "If True and 'face_images' is provided at a non-512 size, force-resize each frame to 512x512 (bilinear) before forwarding. Default True so the encoder always sees the trained input shape.": "Forcer la mise à l'échelle de chaque visage à 512 quand cette option est activée et que face_images n'est pas en 512.",
+            "Frames per segment for the critic's worst-segment breakdown — match WanVideoAnimateEmbeds.frame_window_size (default 77) so segments line up with Wan-Animate's own splice boundaries (spec 2.5/3.5). Only used when reference_expression_coeffs_json is wired.": "Images par segment pour la statistique des pires segments de la revue — alignée sur les segments de WanVideoSampler.",
+            "How many worst-tracked AUs the critic reports, worst-first. Only used when reference_expression_coeffs_json is wired.": "Nombre d'unités d'expression parmi les pires que la revue signale en premier.",
+            "Expression-edit DELIVERY (2026-07-24). When pose_data carries edited face landmarks (WanFaceController3DV2 expression dials / dragged landmarks) AND face_images is wired, 'warp' moves the ACTUAL face-crop pixels from the original landmark positions to the edited ones (same Delaunay piecewise-affine engine as FC3D's preview), so the Wan-Animate face encoder sees the edit. Without this, landmark edits only change the drawn skeleton — the photographic face crop stays neutral and the sampler follows the crop, i.e. your expression edits silently do nothing. No-op when landmarks are unedited (zero cost), so the default stays 'warp'.": "Méthode d'application de l'édition des expressions (2026-07-24). Lorsque pose_data contient des points faciaux édités, 'warp' intègre définitivement les éditions dans la vidéo du visage."
+        },
+        "outputs": {
+            "pose_images": "Images de pose",
+            "face_video": "Vidéo de visages",
+            "face_cfg_scale": "Coefficient CFG de visage",
+            "critic_report_json": "JSON du rapport de revue",
+            "worst_aus_csv": "CSV des pires unités d'expression",
+            "overall_mae": "MAE global"
+        },
+        "description": "Rend le squelette détecté, les points clés du visage, les iris-pupilles et les flèches de regard sur une toile propre à la résolution latente cible de Wan 2.2. Sort une batch d'images de posture et une vidéo de visage."
+    },
+    "EARBlinkDetectorC2C": {
+        "title": "Détecteur de clignement d'yeux EAR (C2C)",
+        "inputs": {
+            "pose_data": "Données de pose",
+            "threshold": "Seuil de clignement",
+            "min_consecutive_frames": "Nombre minimal d'images consécutives",
+            "fps": "Fréquence d'images",
+            "smooth_window": "Fenêtre de lissage"
+        },
+        "outputs": {
+            "blink_report_json": "JSON du rapport de clignement",
+            "ear_series_json": "Séquence JSON EAR",
+            "blink_count": "Nombre de clignements",
+            "blink_rate_hz": "Fréquence de clignements (Hz)"
+        },
+        "description": "Détecte les images de clignement à partir des contours oculaires déjà produits par Détection de pose et de visage (V2), sans modèle supplémentaire. Utilise le rapport hauteur/largeur de l'œil (EAR) : le rapport s'effondre quand les paupières se ferment. Un clignement exige que les deux yeux restent sous le seuil pendant plusieurs images consécutives, afin qu'une erreur sur une seule image ne compte pas comme un clignement. Utilisez-le pour que la performance redirigée cligne là où l'acteur cligne."
+    },
+    "SaccadeClassifierC2C": {
+        "title": "Classificateur de saccades (C2C)",
+        "inputs": {
+            "pose_data": "Données de pose",
+            "fps": "Fréquence d'images",
+            "velocity_threshold_deg_s": "Seuil de vitesse (deg/s)",
+            "min_consecutive_frames": "Nombre minimal d'images consécutives",
+            "one_euro_min_cutoff": "Fréquence de coupure One-Euro",
+            "one_euro_beta": "Coefficient de vitesse Beta One-Euro"
+        },
+        "outputs": {
+            "saccade_report_json": "Rapport de saccades JSON",
+            "velocity_series_json": "JSON de séquence de vitesse",
+            "saccade_count": "Nombre de saccades",
+            "saccade_rate_hz": "Fréquence de saccades (Hz)"
+        },
+        "description": "Frames où l'œil « bat » plutôt que de dériver. Les saccades sont des sauts rapides entre deux fixations ; la valeur par défaut de 300 degrés/s est une limite physiologique classique, pas un chiffre avancé au hasard. Elle compte beaucoup lors de la réorientation : les saccades doivent être reproduites comme des sauts ; les lisser donne l'impression d'un regard sédaté."
+    },
+    "PupilDilationTrackerC2C": {
+        "title": "Traceur de dilatation pupillaire (C2C)",
+        "inputs": {
+            "pose_data": "Données de pose",
+            "normaliser": "Référence de normalisation",
+            "event_threshold": "Seuil d'événement",
+            "min_consecutive_frames": "Nombre minimal d'images consécutives",
+            "smooth_window": "Fenêtre de lissage",
+            "fps": "Fréquence d'images",
+            "face_bboxes": "Boîte englobante du visage"
+        },
+        "outputs": {
+            "dilation_report_json": "JSON du rapport d'échelle",
+            "radius_series_json": "Séquence de rayons JSON",
+            "mean_normalized": "Moyenne normalisée",
+            "stddev_normalized": "Écart-type normalisé"
+        },
+        "description": "Suit la dilatation des pupilles image par image, normalisée par une mesure oculaire indépendante de la distance. La taille brute des pupilles en pixels n'a guère de sens seule — elle augmente dès que le sujet s'approche de l'objectif — on la divise donc par une largeur d'œil invariante. Utile pour les nœuds d'émotion, ou les plans où la lumière change."
+    },
+    "WanIrisControlNetV2": {
+        "title": "ControlNet du regard de l'iris (V2)",
+        "inputs": {
+            "iris_data_json": "JSON des données de l'iris",
+            "image_width": "Largeur de l'image",
+            "image_height": "Hauteur de l'image",
+            "render_style": "Style de rendu",
+            "iris_radius_px": "Rayon de l'iris (pixels)",
+            "arrow_scale_px": "Échelle des flèches (pixels)",
+            "heatmap_sigma_px": "Carte thermique Sigma (pixels)",
+            "background": "Arrière-plan",
+            "face_bboxes": "Boîte englobante du visage",
+            "reference_image": "Image de référence",
+            "overlay_alpha": "Transparence de superposition"
+        },
+        "widgets": {
+            "Pixels of arrow per radian of gaze.": "Pixels de flèche par radian de regard",
+            "If given, use its (H,W,B) and overlay onto it at low alpha.": "S'il est connecté, utilise ses dimensions (H,W,B) et superpose avec une faible opacité."
+        },
+        "outputs": {
+            "control_image": "Image de contrôle",
+            "iris_mask": "Masque de l'iris",
+            "info": "Informations"
+        },
+        "description": "Rend les images de condition ControlNet d'iris/de regard depuis le JSON iris_data : masques oculaires, disques d'iris, flèches de regard, heatmap de cible du regard."
+    },
+    "WanSHLightingTransferV2": {
+        "title": "Transfert d'éclairage par harmoniques sphériques (V2)",
+        "inputs": {
+            "source_image": "Image source",
+            "source_normal": "Normales source",
+            "operation": "Opération",
+            "rotate_yaw_deg": "Rotation de lacet (degrés)",
+            "intensity": "Intensité",
+            "target_image": "Image cible",
+            "target_normal": "Normale cible",
+            "target_albedo": "Albédo cible"
+        },
+        "outputs": {
+            "relit_image": "Images rééclairées",
+            "sh_coeffs_json": "JSON des coefficients d'harmoniques sphériques",
+            "shading_map": "Carte de luminance",
+            "source_albedo": "Albédo source",
+            "target_image": "Image cible",
+            "target_normal": "Normale cible",
+            "target_albedo": "Albédo cible"
+        },
+        "description": "Ajustement d'éclairage par harmoniques sphériques (L=2, 9 bases, par canal RVB), avec recadrage lumineux vers la cible en option. Formules de Basri-Jacobs/Ramamoorthi."
+    },
+    "WanQualityScorerJitterV2": {
+        "title": "Score de qualité et dithering (V2)",
+        "inputs": {
+            "pose_data_json": "JSON des données de pose",
+            "image_diagonal_px": "Diagonale de l'image (pixels)",
+            "confidence_threshold": "Seuil de confiance",
+            "max_velocity_px": "Vitesse maximale (pixels)",
+            "expression_window": "Fenêtre d'expression",
+            "bad_velocity_thr_px": "Seuil de vitesse des images défectueuses (pixels)",
+            "bad_visibility_thr": "Seuil de visibilité des images défectueuses",
+            "expression_coeffs_json": "JSON des coefficients d'expression"
+        },
+        "widgets": {
+            "WIRE THIS, do not type it. Per-frame keypoints from a detector - PoseAndFaceDetectionV2's pose output, serialised. An empty box here means the wire is missing, not that a value is wanted. Right-click to convert it to an input socket.": "Reliez-le depuis le nœud amont, ne le saisissez pas à la main. Points clés par image issus du détecteur — JSON sérialisé de la sortie pose de Détection de pose et de visage (V2).",
+            "Used to normalise pixel velocities.": "Pour normaliser la vitesse des pixels.",
+            "Body kp px velocity that would yield score 0.": "Vitesse en pixels à laquelle un point clé corporel obtient un score de 0."
+        },
+        "outputs": {
+            "metrics_json": "Métriques JSON",
+            "quality_score": "Score de qualité",
+            "mean_body_velocity": "Vitesse moyenne du corps",
+            "mean_face_velocity": "Vitesse moyenne du visage",
+            "mean_expression_jitter": "Fluctuation moyenne des expressions",
+            "bad_frame_count": "Nombre d'images défectueuses"
+        },
+        "description": "Calcule les métriques de qualité et de tremblement image par image à partir de la pose et (éventuellement) du JSON d'expressions. Renvoie un score de qualité agrégé dans l'intervalle [0,1]."
+    },
+    "WanPoseFormatConvertV2": {
+        "title": "Conversion de format de pose (V2)",
+        "inputs": {
+            "pose_data": "Données de pose",
+            "target_format": "Format cible",
+            "use_metas": "Lire les données d'édition",
+            "emit_face": "Visage en sortie",
+            "emit_hands": "Main en sortie"
+        },
+        "widgets": {
+            "POSEDATA bundle from the V2 preprocessor (OpenPose-18 body).": "Bundle POSEDATA issu du préprocesseur V2 (corps OpenPose-18).",
+            "Destination skeleton topology. openpose_18 = passthrough.": "Topologie de squelette cible. openpose_18 = passage tel quel.",
+            "Whether to read from pose_metas (edited) or pose_metas_original.": "Lit pose_metas (édité) ou pose_metas_original."
+        },
+        "outputs": {
+            "pose_data": "Données de pose",
+            "pose_keypoint": "Points clés de la pose",
+            "info": "Informations"
+        },
+        "description": "Convertit les points clés du corps OpenPose-18 de POSEDATA vers d'autres formats de squelette (BODY-25, COCO-17 ou MediaPipe-33). Sort aussi un JSON POSE_KEYPOINT standard ComfyUI, directement branchable sur le préprocesseur OpenPose ControlNet."
+    },
+    "WanPoseDetectViTPoseV2": {
+        "title": "Détection de pose ViTPose (V2)",
+        "inputs": {
+            "images": "Image (graphique)",
+            "model": "Modèle de pose",
+            "detection_threshold": "Seuil de confiance de détection",
+            "pose_threshold": "Seuil des points clés",
+            "use_clahe": "Activer CLAHE",
+            "use_blur_for_pose": "Flou avant détection",
+            "blur_radius": "Rayon de flou",
+            "blur_sigma": "Écart-type du flou",
+            "rescale": "Facteur d'extension du recadrage",
+            "fallback_to_full_frame": "Repli sur l'image entière"
+        },
+        "widgets": {
+            "RGB image stack to detect poses on. Float [0,1], shape (B,H,W,3).": "Pile d'images RGB sur laquelle détecter la pose. Flottants [0,1], forme (B,H,W,3).",
+            "ViTPose+YOLO bundle from OnnxDetectionModelLoaderV2.": "Lot ViTPose+YOLO issu du chargeur de modèle de détection ONNX (V2).",
+            "YOLO person-detection confidence threshold.": "Seuil de confiance de la détection de piétons YOLO.",
+            "Per-keypoint confidence threshold; below this the keypoint's confidence is forced to 0.": "Seuil de confiance par point clé ; en dessous, la confiance du point est forcée à 0.",
+            "CLAHE contrast enhancement on the 256x192 pose crop. Matches the main preprocessor default.": "Applique une amélioration de contraste CLAHE aux recadrages de pose 256x192. Conforme aux valeurs par défaut du préprocesseur principal.",
+            "Apply a Gaussian blur to the images before YOLO+ViTPose (anti-aliases noisy frames).": "Applique un flou gaussien aux images avant YOLO+ViTPose (anticrénelage des images bruitées).",
+            "Bbox padding factor before crop for ViTPose. 1.25 = match the main preprocessor.": "Coefficient d'extension de la boîte englobante avant recadrage ViTPose. 1.25 = cohérent avec le préprocesseur principal.",
+            "If YOLO finds no person in a frame, run ViTPose on the entire frame instead of skipping it.": "Si YOLO ne trouve personne sur une image, lance ViTPose sur toute l'image au lieu de la passer."
+        },
+        "outputs": {
+            "pose_data": "Données de pose",
+            "info": "Informations"
+        },
+        "description": "Détection YOLO + ViTPose indépendante. Prend un lot IMAGE et un faisceau POSEMODEL (venant de OnnxDetectionModelLoaderV2) et produit un faisceau POSEDATA compatible avec l'éditeur V2 et les nœuds de conditionnement en aval. Sans découpe de visages ni pipeline de regard — uniquement des points clés."
+    },
+    "WanFaceController3DV2": {
+        "title": "Contrôleur de visage 3D (V2)",
+        "inputs": {
+            "pose_data": "Données de pose",
+            "images": "Image (graphique)",
+            "model": "Modèle de pose",
+            "detection_threshold": "Seuil de confiance de détection",
+            "pose_threshold": "Seuil des points clés",
+            "use_clahe": "Activer CLAHE",
+            "detect_rescale": "Facteur d'extension du recadrage",
+            "fallback_to_full_frame": "Repli sur l'image entière",
+            "reference_pose_data": "Données de pose de référence",
+            "fc3d_config_json": "JSON de configuration du contrôleur",
+            "landmark_overrides_json": "JSON d'écrasement des points clés",
+            "pose_overrides_json": "JSON de remplacement de pose",
+            "gaze_overrides_json": "JSON de remplacement du regard"
+        },
+        "widgets": {
+            "Pre-detected pose bundle (iBUG-68 face landmarks). OPTIONAL if you wire `images` + `model` to detect inside this node.": "Faisceau de poses pré-détectées (points faciaux iBUG-68). Si images + model sont connectés et la détection se fait dans ce nœud, laissez vide.",
+            "Video frames (B,H,W,3). Wire a video loader here to run ViTPose pose estimation INSIDE this node — no separate detector node needed.": "Images vidéo (B,H,W,3). Connectez un chargeur vidéo pour exécuter l'estimation de pose ViTPose à l'intérieur de ce nœud — aucun nœud de détection séparé n'est nécessaire.",
+            "ViTPose+YOLO bundle from 'ONNX Detection Model Loader (V2)'. Used for internal detection (when `images` is wired and `pose_data` is empty).": "Lot ViTPose+YOLO provenant de « Chargeur de modèle de détection ONNX (V2) ». Utilisé pour la détection interne (lorsque images est connecté et que pose_data est vide).",
+            "Internal detection: YOLO person-detection confidence threshold.": "Détection interne : seuil de confiance de la détection piétonne YOLO.",
+            "Internal detection: per-keypoint confidence threshold.": "Détection interne : seuil de confiance par point clé.",
+            "Internal detection: CLAHE contrast enhancement on the pose crop.": "Détection interne : renforcement du contraste CLAHE des recadrages de pose.",
+            "Internal detection: bbox padding factor before the ViTPose crop.": "Détection interne : coefficient d'agrandissement de la boîte englobante avant le recadrage ViTPose.",
+            "Internal detection: run ViTPose on the full frame when YOLO finds no person.": "Détection interne : exécuter ViTPose sur l'image entière quand YOLO ne trouve personne.",
+            "Optional single-frame POSEDATA used as a region-wise shape target.": "POSEDATA mono-image facultatif, comme cible de forme de partition.",
+            "Editor-owned JSON for expression/head/gaze/blend/preview params. Synced automatically by face_controller_3d.js.": "JSON détenu par l'éditeur : paramètres d'expression/tête/regard/mélange/aperçu. Synchronisé automatiquement par face_controller_3d.js.",
+            "JSON {\"frames\":{\"<idx>\":{\"<lm>\":[x_img_norm,y_img_norm]}}} from the in-canvas face viewer (image-normalised 0..1). Empty = no override.": "JSON produit par la visionneuse de visage dans le canevas (coordonnées normalisées 0..1 sur l'image). Vide = pas de remplacement.",
+            "JSON {\"frames\":{\"<idx>\":{\"<joint>\":[x_img_norm,y_img_norm]}}} from the in-canvas pose viewer (OpenPose-18).": "JSON produit par la visionneuse de posture dans le canevas (coordonnées d'articulations OpenPose-18).",
+            "JSON {\"frames\":{\"<idx>\":{\"l\":[yaw_rad,pitch_rad],\"r\":[yaw_rad,pitch_rad]}}} from the in-canvas gaze handles.": "JSON produit par la poignée de regard dans le canevas (lacet/tangage des yeux gauche/droite en radians)."
+        },
+        "outputs": {
+            "pose_data": "Données de pose",
+            "info": "Informations",
+            "coeff_time_series_json": "JSON de série temporelle de coefficients",
+            "preview_image": "Image d’aperçu",
+            "overlay_video": "Vidéo en superposition",
+            "keyframes_csv": "CSV d'images clés",
+            "pose_diff_json": "JSON des écarts de pose",
+            "lp_rotate_pitch": "LP Tangage",
+            "lp_rotate_yaw": "LP Lacet",
+            "lp_rotate_roll": "LP Roulis",
+            "lp_pupil_x": "LP Pupille X",
+            "lp_pupil_y": "LP Pupille Y"
+        },
+        "description": "Contrôleur de visage tout-en-un du pipeline de pose V2.\n\nCombine dans l'ordre quatre étapes indépendantes :\n (1) Mélange optionnel de formes de référence (bouche/sourcils/yeux/mâchoire).\n (2) 12 curseurs d'expression de type FACS (via expression_coeffs_json).\n (3) Rotation de la tête à 3 degrés de liberté (lacet/tangage/roulis) avec la carte de profondeur iBUG-68 normalisée.\n (4) Application du décalage du regard aux points clés de pupille/iris de iris_data.\n\nUne étape dont les contrôles restent aux valeurs par défaut est ignorée ; un seul nœud peut couvrir n'importe quel sous-ensemble.\n\nVoir la docstring du fichier source pour la structure de données."
+    },
+    "WanGazeETHXGazeV2": {
+        "title": "Estimation du regard ETH-XGaze (V2)",
+        "inputs": {
+            "pose_data": "Données de pose",
+            "images": "Image (graphique)",
+            "checkpoint": "Checkpoint (modèle)",
+            "checkpoint_path_override": "Remplacement du chemin du point de contrôle",
+            "device": "Appareil d'exécution",
+            "blend": "Intensité du mélange",
+            "batch_size": "Taille du lot"
+        },
+        "widgets": {
+            "POSEDATA bundle from the V2 preprocessor (with iBUG-68 keypoints_face).": "Bundle POSEDATA issu du préprocesseur V2 (avec keypoints_face iBUG-68).",
+            "Same RGB image stack the POSEDATA was computed from. Used for the 224x224 face normalisation.": "Même pile d'images RGB utilisée pour calculer POSEDATA. Sert à la normalisation des visages en 224x224.",
+            "ETH-XGaze pretrained weights. Auto-discovered from models/ethxgaze/ and third_party/ETH-XGaze/ckpt/.": "Poids pré-entraînés ETH-XGaze. Découverts automatiquement dans models/ethxgaze/ et third_party/ETH-XGaze/ckpt/.",
+            "Absolute path to override the dropdown selection. Empty = use the dropdown.": "Chemin absolu qui remplace le choix du menu déroulant. Vide = utiliser le choix du menu déroulant.",
+            "0 = keep original iris_data gaze, 1 = full ETH-XGaze. Useful to smooth-blend in the new model.": "0 = conserve le regard de iris_data d'origine, 1 = utilise entièrement ETH-XGaze. Permet de fondre en douceur un nouveau modèle.",
+            "Number of normalised face crops fed through gaze_network per forward pass.": "Nombre de recadrages de visage normalisés envoyés à gaze_network par passe vers l'avant."
+        },
+        "outputs": {
+            "pose_data": "Données de pose",
+            "info": "Informations"
+        },
+        "description": "Remplace les vecteurs de regard de pose_data['iris_data'] par les prédictions du modèle ETH-XGaze ResNet-50 (ECCV 2020). Nécessite le point de contrôle pré-entraîné epoch_24_ckpt.pth.tar placé dans ComfyUI/models/ethxgaze/."
+    },
+    "WanPose3DRefineNLFV2": {
+        "title": "Raffinage de pose 3D NLF (V2)",
+        "inputs": {
+            "pose_data": "Données de pose",
+            "images": "Image (graphique)",
+            "nlf_model": "Modèle NLF",
+            "device": "Appareil d'exécution",
+            "blend_strength": "Intensité du mélange",
+            "temporal_smoothing": "Lissage temporel",
+            "smoothing_min_cutoff": "Fréquence de coupure du lissage",
+            "smoothing_beta": "Bêta de lissage",
+            "occlusion_fill": "Comblement d'occlusion"
+        },
+        "widgets": {
+            "How strongly NLF's 3D body overrides ViTPose (1=full NLF).": "Intensité du recouvrement du corps 3D NLF sur ViTPose (1 = NLF intégral).",
+            "Where ViTPose confidence is low, trust NLF's 3D projection.": "Faire confiance à la projection 3D de NLF lorsque la confiance ViTPose est basse."
+        },
+        "outputs": {
+            "pose_data": "Données de pose",
+            "info": "Informations"
+        },
+        "description": "Affine les POSEDATA de ViTPose avec la posture 3D NLF (tremblement/occlusion/temporel) — prêt pour Wan-Animate."
+    },
+    "FacePoseDeltaCoreMEC": {
+        "title": "Édition incrémentale de pose faciale (MEC)",
+        "inputs": {
+            "keyframe_edits_json": "JSON d'édition d'images clés",
+            "anchor_mode": "Mode d'ancrage",
+            "left_eye_idx": "Index de l'œil gauche",
+            "right_eye_idx": "Indice de l'œil droit",
+            "landmarks": "Points clés",
+            "pose_data": "Données de pose",
+            "external_anchors_json": "JSON de points d'ancrage externes"
+        },
+        "widgets": {
+            "JSON describing one or more keyframe edits in anchor-relative space (1.0 unit = inter-ocular distance).": "JSON décrivant un ou plusieurs anchors par rapport à l'édition spatiale des images clés (1.0 unité = distance interpupillaire).",
+            "How to compute the per-frame face anchor. 'intereye' is robust under head turns; 'centroid' is a fallback for non-face landmark sets.": "Méthode de calcul des ancrages de visage, image par image. 'intereye' est robuste quand la tête tourne ; 'centroid' sert de repli quand les points manquent.",
+            "Landmark index of the outer eye corner on the image's left. -1 = by the face's point count: 36 for the iBUG-68 points of pose_data, 33 for MediaPipe FaceMesh.": "Index du point de contrôle du coin extérieur gauche de l'œil. -1 = déterminé automatiquement selon le nombre de points du visage (36 pour iBUG-68).",
+            "Landmark index of the outer eye corner on the image's right. -1 = by the face's point count: 45 for the iBUG-68 points of pose_data, 263 for MediaPipe FaceMesh.": "Index du point de contrôle du coin extérieur droit de l'œil. -1 = déterminé automatiquement selon le nombre de points du visage (45 pour iBUG-68).",
+            "Per-frame landmarks (T,N,2), e.g. FantasyPortrait's. A single frame (N,2) is promoted to T=1. Used when pose_data is not connected.": "Points clés par image (T,N,2), comme ceux de FantasyPortrait. Un (N,2) mono-image est promu en T=1. Utilisé quand pose_data est absent.",
+            "Pose and Face Detection (V2)'s pose data: the edit moves the face points of every frame (iBUG-68) and the edited pose data goes on to Draw ViT Pose (V2). Takes precedence over landmarks.": "Données de pose de Détection de pose et de visage (V2) : l'édition déplace les points du visage sur chaque image (iBUG-68).",
+            "Optional override for per-frame anchors. JSON: {\"centers\": [[cx,cy], ...], \"scales\": [s, ...]}. If present, replaces the computed intereye/centroid anchors.": "Forçage optionnel des ancrages par image. JSON : {\"centers\": [[cx,cy], ...], \"scales\": [s, ...]}. S'il est présent, il remplace le calcul interne des ancrages."
+        },
+        "outputs": {
+            "landmarks_modified": "Points clés modifiés",
+            "info_json": "Informations JSON",
+            "pose_data": "Données de pose"
+        },
+        "description": "Applique les incréments de points clés édités par l'utilisateur au flux image par image des points clés visage/posture, dans l'espace relatif à l'ancre, afin que l'édition suive le visage quand la tête bouge. Plusieurs images clés sont mélangées avec assouplissement."
+    },
+    "DepthPoseCannyCombinedV2": {
+        "title": "Composition Canny profondeur-pose (V2)",
+        "inputs": {
+            "images": "Image (graphique)",
+            "width": "Largeur du canevas",
+            "height": "Hauteur du canevas",
+            "enable_depth": "Activer la profondeur",
+            "enable_pose": "Activer la pose",
+            "enable_canny": "Activer Canny",
+            "canny_threshold1": "Seuil bas Canny",
+            "canny_threshold2": "Seuil haut Canny",
+            "canny_aperture": "Ouverture Canny",
+            "depth_colorize": "Coloration par profondeur",
+            "depth_invert": "Inverser la profondeur",
+            "pose_detection_threshold": "Seuil de confiance de détection",
+            "pose_draw_threshold": "Seuil de points clés à dessiner",
+            "combined_layout": "Disposition de composition",
+            "depth_backend": "Backend de profondeur",
+            "enable_normal": "Activer la normale",
+            "normal_strength": "Intensité des normales",
+            "blend_mode": "Mode de fusion",
+            "depth_weight": "Poids de la profondeur",
+            "pose_weight": "Poids de la pose",
+            "canny_weight": "Poids Canny",
+            "normal_weight": "Poids des normales",
+            "external_depth_map": "Carte de profondeur externe",
+            "damodel_v2": "Modèle DepthAnything V2",
+            "da3_model": "Modèle DepthAnything V3",
+            "depthcrafter_model": "Modèle DepthCrafter",
+            "depth_pro_model": "Modèle Depth-Pro",
+            "posemodel": "Modèle de pose",
+            "external_pose_map": "Image de pose externe",
+            "depthcrafter_steps": "Nombre d'étapes DepthCrafter",
+            "depthcrafter_guidance": "Coefficient de guidage DepthCrafter",
+            "depthcrafter_window": "Fenêtre temporelle DepthCrafter",
+            "depthcrafter_overlap": "Chevauchement de fenêtre DepthCrafter"
+        },
+        "widgets": {
+            "Input video frames (B,H,W,3) float32 [0,1].": "Images vidéo d'entrée (B,H,W,3) float32 [0,1].",
+            "Output canvas width.": "Largeur du canevas en sortie.",
+            "Output canvas height.": "Hauteur du canevas en sortie.",
+            "Run the depth pass. Requires at least ONE depth source wired.": "Exécute le canal profondeur. Au moins une source de profondeur doit être branchée.",
+            "Run the pose pass.": "Exécute le canal pose.",
+            "Run the canny pass.": "Exécute le canal Canny.",
+            "Canny lower hysteresis threshold.": "Seuil d'hystérésis bas de Canny.",
+            "Canny upper hysteresis threshold.": "Seuil d'hystérésis haut de Canny.",
+            "Sobel aperture for Canny (odd: 3/5/7).": "Ouverture Sobel de Canny (valeur impaire : 3/5/7).",
+            "If true, colorize grayscale depth with INFERNO colormap. Skipped when external_depth_map is already RGB.": "Une fois activé, colore la profondeur en niveaux de gris avec la carte INFERNO. Ignoré si external_depth_map est déjà en RVB.",
+            "Invert depth (1 - depth). Use when source produces 'far = bright' but you want 'near = bright' (typical ControlNet expectation).": "Inverse la profondeur (1 - profondeur). À utiliser quand la source produit loin = clair alors que vous voulez proche = clair (attente courante de ControlNet).",
+            "YOLO confidence threshold (only used when posemodel is wired).": "Seuil de confiance YOLO (utilisé uniquement quand posemodel est connecté).",
+            "Per-keypoint score threshold for drawing the skeleton.": "Seuil de score du point clé unique pour le squelette dessiné.",
+            "Layout for the combined output. grid_2x2 = depth | pose // canny | original.": "Disposition de la sortie composée. grid_2x2 = profondeur | pose // Canny | image originale.",
+            "Which depth backend to use. 'auto' tries: external_depth_map -> any wired loader -> built_in_midas. 'built_in_midas' makes the node fully self-contained (downloads MiDaS small via torch.hub on first use, ~80MB).": "'auto' essaie dans l'ordre : external_depth_map → chargeur déjà connecté → built_in_midas. 'built_in_midas' rend le nœud entièrement autonome (MiDaS small est téléchargé via torch.hub à la première utilisation, ~80 Mo).",
+            "Compute Sobel-from-depth NORMAL map. No model required (uses depth pass output).": "Calcule la carte de normales par la méthode de Sobel depuis la profondeur. Aucun modèle requis (utilise la sortie du canal de profondeur).",
+            "Scales the Sobel gradients before normalisation. Higher = stronger normal contrast.": "Mise à l'échelle du gradient de Sobel avant normalisation. Plus il est élevé, plus les normales sont contrastées.",
+            "How to combine depth+pose+canny+normal into blended_map. linear_dodge=additive (sharp), screen=highlight-safe, channel_split=Fun-Control (R=depth/G=canny/B=pose).": "Comment fusionner profondeur + pose + Canny + normales dans blended_map. linear_dodge = superposition (net), screen = sûr pour les hautes lumières, channel_split = Fun-Control (R = profondeur / G = Canny / B = pose).",
+            "Weight of depth in blended_map.": "Poids de la profondeur dans blended_map.",
+            "Weight of pose in blended_map.": "Poids de la pose dans blended_map.",
+            "Weight of canny in blended_map.": "Poids de Canny dans blended_map.",
+            "Weight of normal map in blended_map.": "Poids de la carte de normales dans blended_map.",
+            "Pre-computed depth IMAGE batch from ANY upstream node. Highest priority.": "Lot IMAGE de profondeur déjà calculée provenant de n'importe quel nœud en amont. Priorité la plus élevée.",
+            "DepthAnything V2 model bundle from kijai/ComfyUI-DepthAnythingV2 (DownloadAndLoadDepthAnythingV2Model). Models: ComfyUI/models/depthanything/.": "Lot de modèles DepthAnything V2 issu de kijai/ComfyUI-DepthAnythingV2 (DownloadAndLoadDepthAnythingV2Model). Modèles : ComfyUI/models/depthanything/.",
+            "DepthAnything V3 config bundle from PozzettiAndrea/ComfyUI-DepthAnythingV3. Use the V3 pack's Inference node and feed its IMAGE output into external_depth_map. Models: ComfyUI/models/depthanything3/.": "Lot de configuration DepthAnything V3 issu de PozzettiAndrea/ComfyUI-DepthAnythingV3. Utilisez le nœud Inference du paquet V3 et branchez sa sortie IMAGE sur external_depth_map. Modèles : ComfyUI/models/depthanything3/.",
+            "DepthCrafter bundle from akatz-ai/ComfyUI-DepthCrafter-Nodes. Temporally consistent video depth. Models: ComfyUI/models/depthcrafter/.": "Lot DepthCrafter issu de akatz-ai/ComfyUI-DepthCrafter-Nodes. Profondeur vidéo cohérente dans le temps. Modèles : ComfyUI/models/depthcrafter/.",
+            "Depth-Pro bundle from spacepxl/ComfyUI-Depth-Pro. Metric depth. Models: ComfyUI/models/depth/ml-depth-pro/.": "Lot Depth-Pro issu de spacepxl/ComfyUI-Depth-Pro. Profondeur métrique. Modèles : ComfyUI/models/depth/ml-depth-pro/.",
+            "From ONNX Detection Model Loader (V2) or animal-pose loader. Used if enable_pose=True AND no external_pose_map wired.": "Issu du chargeur de modèle de détection ONNX (V2) ou du chargeur de pose animale. Utilisé lorsque enable_pose=True et que external_pose_map n'est pas connecté.",
+            "Pre-rendered pose map from any upstream node (e.g. Fannovel16/comfyui_controlnet_aux DWPose / OpenPose / AnimalPose). Highest priority for pose.": "Carte de poses déjà calculée provenant de n'importe quel nœud en amont (par exemple DWPose / OpenPose / AnimalPose de Fannovel16/comfyui_controlnet_aux). Priorité la plus élevée parmi les sources de pose.",
+            "DepthCrafter only: diffusion inference steps.": "DepthCrafter uniquement : nombre d'étapes d'inférence de diffusion.",
+            "DepthCrafter only: classifier-free guidance.": "DepthCrafter uniquement : coefficient de guidage sans classifieur.",
+            "DepthCrafter only: temporal window size.": "DepthCrafter uniquement : taille de la fenêtre temporelle.",
+            "DepthCrafter only: window overlap.": "DepthCrafter uniquement : recouvrement des fenêtres."
+        },
+        "outputs": {
+            "depth_map": "Carte de profondeur",
+            "pose_map": "Schéma de pose",
+            "canny_map": "Carte Canny",
+            "normal_map": "Carte de normales",
+            "combined_map": "Image de disposition composée",
+            "blended_map": "Carte de mélange"
+        },
+        "description": "Préprocesseur ControlNet autonome : génère profondeur, pose, Canny, normales, aperçu de composition de mise en scène ainsi que carte de mélange pondéré.\n\nBackends de profondeur (réglés par depth_backend) :\n - auto : priorité à external_depth_map → chargeur branché → built_in_midas\n - external : exige une IMAGE external_depth_map branchée\n - built_in_midas : MiDaS small via torch.hub (télécharge environ 80 Mo dans le cache torch hub, aucun paquet de nœuds supplémentaire requis)\n - damodel_v2 : kijai/ComfyUI-DepthAnythingV2 (models/depthanything/)\n - da3 : PozzettiAndrea/ComfyUI-DepthAnythingV3 (models/depthanything3/) — délègue au paquet V3\n - depthcrafter : akatz-ai/ComfyUI-DepthCrafter-Nodes (models/depthcrafter/)\n - depth_pro : spacepxl/ComfyUI-Depth-Pro (models/depth/ml-depth-pro/)\n\nPriorité des sources de pose : external_pose_map > posemodel.\n\nCartes de normales : Sobel appliqué à la profondeur (RVB style Lambert). Aucun modèle supplémentaire requis.\n\nModes de mélange (fondés sur la recherche, Wikipedia/W3C Compositing 1.0) :\n - none : renvoie depth_map directement\n - weighted_avg : somme par canal normalisée par le poids total (équilibre perceptif)\n - screen : 1 - prod(1 - couche_i*w_i) (évite l'écrêtage des hautes lumières, adapté à l'empilement gradients profondeur+Canny)\n - linear_dodge : min(1, somme(couche_i*w_i)) (addition ; rehausse les arêtes ; préféré de la communauté Fooocus/SDXL controlnet pour pose+Canny)\n - max : max pixel par pixel des couches pondérées (conserve l'indice le plus fort par pixel)\n - multiply : prod(couche_i^w_i) (assombrit ; accentue les chevauchements)\n - overlay : courbe S combinant multiply/screen sur une base weighted_avg\n - channel_split : R=profondeur, G=Canny, B=pose (multi-condition packée style Fun-Control / IP-Adapter)\n\nSorties : depth_map, pose_map, canny_map, normal_map, combined_map (mise en scène), blended_map (selon blend_mode)."
+    },
+    "WanAnimateFaceQualityCheckV2": {
+        "title": "Contrôle de qualité de visage (V2)",
+        "inputs": {
+            "face_images": "Images de visages",
+            "blur_threshold": "Seuil de flou",
+            "min_eye_brightness": "Luminance minimale des yeux",
+            "auto_repair_bad_frames": "Réparer automatiquement les images défectueuses",
+            "repair_strategy": "Stratégie de réparation"
+        },
+        "widgets": {
+            "Per-frame 512x512 face crops (output of Pose and Face Detection V2).": "Recadrages de visage 512x512 image par image (sortie de Pose et Détection de visage V2).",
+            "Laplacian-variance threshold below which a frame is flagged as blurry. Typical sharp 512x512 frames score 100-1000; <50 indicates motion blur or out-of-focus.": "Seuil de variance laplacienne, en dessous duquel une image est marquée comme floue. Une image nette de 512x512 obtient généralement un score de 100-1000 ; <50 signale un flou de bougé ou de mise au point.",
+            "Minimum mean luma of the eye-region strip (rows 30%-55%). Below this, eyes are likely closed or the frame is too dark for the encoder to read gaze.": "Luminance moyenne minimale de la bande des yeux (lignes 30 %-55 %). En dessous, les yeux peuvent être fermés ou l'image trop sombre, et l'encodeur ne peut pas lire le regard.",
+            "If true, repair frames flagged as bad. If false, just report stats.": "Une fois activé, répare les images signalées comme défectueuses. Désactivé, ne fait que rapporter les statistiques.",
+            "copy_previous_good: replace with last good frame. unsharp_mask: deconvolve-style sharpening. skip: leave untouched but report.": "copy_previous_good : remplace par la dernière image valide. unsharp_mask : netteté de type déconvolution. skip : laisse inchangé et signale seulement."
+        },
+        "outputs": {
+            "face_images_repaired": "Image de visage après réparation",
+            "good_frame_ratio": "Proportion de bonnes images",
+            "report_json": "JSON du rapport"
+        },
+        "description": "Note chaque recadrage de visage selon (a) la netteté (variance de Laplace) et (b) la luminosité de la zone des yeux, avec la possibilité de réparer les mauvaises images en dupliquant la dernière bonne image ou par une simple accentuation. De mauvaises images de conditionnement du visage font dériver l'encodeur de visage Wan-Animate et produisent un regard mal orienté (section 4.3 de l'article). Placez-le entre la sortie face_images de Détection de pose et de visage (V2) et l'encodeur face-id aval."
+    }
+}

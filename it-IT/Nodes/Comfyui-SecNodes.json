@@ -1,0 +1,186 @@
+{
+    "SeC Model Loader": {
+        "title": "Caricatore modello SeC",
+        "widgets": {
+            "model_file": "File del modello",
+            "(No models found - see README for download instructions)": "(Modello non trovato - consulta le istruzioni di download nel README)",
+            "Select SeC model file. Each file has a native precision that will be used automatically.": "Seleziona il file del modello SeC. Ogni file ha una precisione nativa, usata automaticamente.",
+            "device": "Dispositivo",
+            "Device: auto (gpu0 if available, else CPU), cpu, gpu0/gpu1/etc (specific GPU)": "Dispositivo: auto (gpu0 se c'e' un GPU, altrimenti CPU), cpu, gpu0/gpu1 ecc. (GPU specifico)",
+            "auto": "Automatico",
+            "cpu": "CPU",
+            "use_flash_attn": "Usa Flash Attention",
+            "Enable Flash Attention 2 for faster inference. Automatically disabled for float32 precision.": "Abilita Flash Attention 2 per accelerare l'inferenza. Si disattiva automaticamente in precisione float32.",
+            "allow_mask_overlap": "Consenti sovrapposizione delle maschere",
+            "Allow tracked objects to overlap. Disable for strictly separate objects.": "Consente ai target tracciati di sovrapporsi. Se disabilitato, li separa rigorosamente."
+        },
+        "outputs": {
+            "model": "Modello"
+        }
+    },
+    "SeC Video Segmentation": {
+        "title": "Segmentazione video SeC",
+        "inputs": {
+            "model": "Modello",
+            "SeC model loaded from SeCModelLoader node": "Modello SeC caricato dal nodo SeCModelLoader",
+            "frames": "Fotogrammi video",
+            "Sequential video frames as IMAGE tensor batch": "Fotogrammi video sequenziali come batch di tensori IMAGE",
+            "bbox": "Riquadro di delimitazione",
+            "Bounding box as (x_min, y_min, x_max, y_max) or (x, y, width, height) tuple. Compatible with KJNodes Points Editor bbox output.": "Riquadro di delimitazione, come tupla (x_min, y_min, x_max, y_max) o (x, y, width, height). Compatibile con l'output bbox di KJNodes Points Editor.",
+            "input_mask": "Maschera di input",
+            "Binary mask for object initialization": "Maschera binaria per l'inizializzazione del target"
+        },
+        "widgets": {
+            "positive_points": "Coordinate click positive",
+            "Positive click coordinates as JSON: '[{\"x\": 63, \"y\": 782}]'": "Coordinate click positive (JSON): '[{\"x\": 63, \"y\": 782}]'",
+            "negative_points": "Coordinate click negative",
+            "Negative click coordinates as JSON: '[{\"x\": 100, \"y\": 200}]'": "Coordinate click negative (JSON): '[{\"x\": 100, \"y\": 200}]'",
+            "tracking_direction": "Direzione di tracciamento",
+            "Tracking direction from annotation frame": "Direzione del tracciamento a partire dal fotogramma annotato",
+            "forward": "Positivo",
+            "backward": "Inverti direzione",
+            "bidirectional": "Bidirezionale",
+            "annotation_frame_idx": "Indice del fotogramma annotato",
+            "Frame where initial prompt is applied": "Fotogrammi su cui applicare il prompt iniziale",
+            "object_id": "ID target",
+            "Unique ID for multi-object tracking": "ID univoco per il tracciamento multi-bersaglio",
+            "max_frames_to_track": "Numero massimo di fotogrammi tracciati",
+            "Advanced: Max frames to process (-1 for all)": "Avanzato: numero massimo di fotogrammi da elaborare (-1 = tutti)",
+            "mllm_memory_size": "Numero di frame di memoria MLLM",
+            "Number of keyframes for semantic understanding (no VRAM impact). Original paper used 7, we default to 12 for balance.": "Numero di keyframe per la comprensione semantica (non influisce sulla VRAM). L'articolo originale usa 7, default 12 per equilibrio.",
+            "offload_video_to_cpu": "Frame video spostati su CPU",
+            "Offload video frames to CPU (saves significant GPU memory, ~3% slower)": "Sposta i fotogrammi video sulla CPU (notevole risparmio di VRAM, circa il 3% più lento)",
+            "auto_unload_model": "Scarica automaticamente i modelli",
+            "Automatically unload model from memory after segmentation to free GPU and RAM. Model will auto-reload if needed for subsequent runs.": "Scarica automaticamente il modello dalla memoria al termine della segmentazione per liberare GPU e RAM. Verrà ricaricato da solo quando servirà nelle esecuzioni successive."
+        },
+        "outputs": {
+            "masks": "Maschera",
+            "object_ids": "Elenco ID target"
+        },
+        "description": "Segmentazione di oggetti video guidata da concetti basata su un grande modello visivo-linguistico. Fornisci suggerimenti visivi (punti/box di delimitazione/maschere) e SeC capisce automaticamente il concetto dell'obiettivo e lo traccia in modo stabile."
+    },
+    "Coordinate Plotter": {
+        "title": "Disegnatore di coordinate",
+        "inputs": {
+            "image": "Immagine",
+            "Optional image to plot on. If provided, overrides width/height.": "Immagine di base su cui disegnare, opzionale. Se fornita ignora le impostazioni larghezza/altezza."
+        },
+        "widgets": {
+            "coordinates": "Coordinate",
+            "JSON coordinates to plot: '[{\"x\": 100, \"y\": 200}]'": "Coordinate JSON da disegnare: '[{\"x\": 100, \"y\": 200}]'",
+            "point_shape": "Forma del punto",
+            "Shape to draw for each coordinate point": "Forma disegnata a ogni punto di coordinate",
+            "circle": "Cerchio",
+            "square": "Quadrato",
+            "triangle": "Triangolo",
+            "point_size": "Dimensione punto",
+            "Size of points in pixels": "Dimensione dei punti in pixel",
+            "point_color": "Colore punto",
+            "Point color as hex '#FF0000' or RGB '255,0,0'": "Colore dei punti, esadecimale '#FF0000' o RGB '255,0,0'",
+            "width": "Larghezza tela",
+            "Canvas width (ignored if image provided)": "Larghezza della tela (ignorata se viene fornita un'immagine)",
+            "height": "Altezza tela",
+            "Canvas height (ignored if image provided)": "Altezza della tela (ignorata se viene fornita un'immagine)"
+        },
+        "outputs": {
+            "image": "Immagine"
+        },
+        "description": "Visualizza punti di coordinate su un'immagine o su un canvas vuoto. Usato per l'anteprima delle posizioni scelte."
+    },
+    "CoordinatePlotter": {
+        "title": "Disegna coordinate",
+        "inputs": {
+            "coordinates": "Coordinate (JSON)",
+            "image": "Immagine",
+            "point_shape": "Forma del punto",
+            "point_size": "Dimensione punto",
+            "point_color": "Colore punto",
+            "width": "Larghezza tela",
+            "height": "Altezza tela",
+            "circle": "Cerchio",
+            "square": "Quadrato",
+            "triangle": "Triangolo"
+        },
+        "widgets": {
+            "JSON coordinates to plot: '[{\"x\": 100, \"y\": 200}]'": "Coordinate JSON da disegnare, formato: '[{\"x\": 100, \"y\": 200}]'",
+            "Optional image to plot on. If provided, overrides width/height.": "Immagine di base su cui disegnare, opzionale. Se fornita le impostazioni di larghezza/altezza vengono ignorate.",
+            "Shape to draw for each coordinate point": "Forma disegnata a ogni punto di coordinate",
+            "Size of points in pixels": "Dimensione dei punti (pixel)",
+            "Point color as hex '#FF0000' or RGB '255,0,0'": "Colore dei punti, esadecimale '#FF0000' o RGB '255,0,0'",
+            "Canvas width (ignored if image provided)": "Larghezza della tela (ignorata se viene fornita un'immagine)",
+            "Canvas height (ignored if image provided)": "Altezza della tela (ignorata se viene fornita un'immagine)"
+        },
+        "outputs": {
+            "IMAGE": "Immagine",
+            "image": "Immagine"
+        },
+        "description": "Disegna punti di coordinate su un'immagine o su un canvas vuoto, utile per l'anteprima delle posizioni scelte."
+    },
+    "SeCModelLoader": {
+        "title": "Caricatore modello SeC",
+        "inputs": {
+            "model_file": "File del modello",
+            "device": "Dispositivo di esecuzione",
+            "use_flash_attn": "Abilita Flash Attention",
+            "allow_mask_overlap": "Consenti sovrapposizione delle maschere",
+            "auto": "Automatico",
+            "cpu": "CPU",
+            "gpu0": "GPU0",
+            "(No models found - see README for download instructions)": "(Modello non trovato - per il metodo di download vedi il README)"
+        },
+        "widgets": {
+            "Select SeC model file. Each file has a native precision that will be used automatically.": "Seleziona il file del modello SeC. Ogni file porta con se' la propria precisione nativa, usata automaticamente.",
+            "Device: auto (gpu0 if available, else CPU), cpu, gpu0/gpu1/etc (specific GPU)": "Dispositivo: auto (gpu0 se c'e' un GPU, altrimenti usa la CPU), cpu, gpu0/gpu1 ecc. (GPU specifico)",
+            "Enable Flash Attention 2 for faster inference. Automatically disabled for float32 precision.": "Abilita Flash Attention 2 per velocizzare l'inferenza. Si disattiva automaticamente con precisione float32.",
+            "Allow tracked objects to overlap. Disable for strictly separate objects.": "Consente agli oggetti tracciati di sovrapporsi. Disattiva se è necessario separarli rigorosamente."
+        },
+        "outputs": {
+            "SEC_MODEL": "Modello SeC",
+            "model": "Modello"
+        },
+        "description": "Carica il modello di segmentazione video SeC."
+    },
+    "SeCVideoSegmentation": {
+        "title": "Segmentazione video SeC",
+        "inputs": {
+            "model": "Modello",
+            "frames": "Fotogrammi video",
+            "positive_points": "Punti di selezione positivi (JSON)",
+            "negative_points": "Punto selezionato negativo (JSON)",
+            "bbox": "Riquadro di delimitazione",
+            "input_mask": "Maschera iniziale",
+            "tracking_direction": "Direzione di tracciamento",
+            "annotation_frame_idx": "Numero d'ordine del fotogramma annotato",
+            "object_id": "ID oggetto",
+            "max_frames_to_track": "Numero massimo di fotogrammi tracciati",
+            "mllm_memory_size": "Numero di frame di memoria semantica",
+            "offload_video_to_cpu": "Frame video spostati su CPU",
+            "auto_unload_model": "Scarica automaticamente i modelli",
+            "forward": "Positivo",
+            "backward": "Inverti direzione",
+            "bidirectional": "Bidirezionale"
+        },
+        "widgets": {
+            "SeC model loaded from SeCModelLoader node": "Modello SeC caricato dal nodo del loader del modello SeC",
+            "Sequential video frames as IMAGE tensor batch": "Fotogrammi video consecutivi come batch di tensori IMAGE",
+            "Positive click coordinates as JSON: '[{\"x\": 63, \"y\": 782}]'": "Coordinate click positive JSON: '[{\"x\": 63, \"y\": 782}]'",
+            "Negative click coordinates as JSON: '[{\"x\": 100, \"y\": 200}]'": "Coordinate click negative JSON: '[{\"x\": 100, \"y\": 200}]'",
+            "Bounding box as (x_min, y_min, x_max, y_max) or (x, y, width, height) tuple. Compatible with KJNodes Points Editor bbox output.": "Riquadro di delimitazione, come tupla (x_min, y_min, x_max, y_max) o (x, y, width, height). Compatibile con l'output bbox di KJNodes Points Editor.",
+            "Binary mask for object initialization": "Maschera binaria per l'inizializzazione dell'oggetto",
+            "Tracking direction from annotation frame": "Direzione del tracciamento a partire dal fotogramma annotato",
+            "Frame where initial prompt is applied": "Fotogrammi su cui applicare il prompt iniziale",
+            "Unique ID for multi-object tracking": "ID univoco per il tracciamento multi-oggetto",
+            "Advanced: Max frames to process (-1 for all)": "Avanzato: numero massimo di fotogrammi da elaborare (-1 = tutti)",
+            "Number of keyframes for semantic understanding (no VRAM impact). Original paper used 7, we default to 12 for balance.": "Numero di keyframe usati per la comprensione semantica (senza occupare VRAM aggiuntiva). L'articolo originale usa 7; il default 12 bilancia l'efficacia.",
+            "Offload video frames to CPU (saves significant GPU memory, ~3% slower)": "Sposta i frame video sulla CPU (notevole risparmio di VRAM, velocità ridotta di circa il 3%)",
+            "Automatically unload model from memory after segmentation to free GPU and RAM. Model will auto-reload if needed for subsequent runs.": "Scarica automaticamente il modello dalla memoria al termine della segmentazione per liberare VRAM e RAM; verrà ricaricato da solo quando servirà nelle esecuzioni successive."
+        },
+        "outputs": {
+            "MASK": "Maschera",
+            "INT": "Numero di frame",
+            "masks": "Maschera",
+            "object_ids": "ID oggetto"
+        },
+        "description": "Segmentazione di oggetti video guidata da concetti: sfrutta i grandi modelli vision-linguaggio per estrarre concetti visivi; bastano prompt visivi (punti/riquadri/maschere) perche' SeC capisca il concetto dell'oggetto e lo tracci in modo stabile."
+    }
+}

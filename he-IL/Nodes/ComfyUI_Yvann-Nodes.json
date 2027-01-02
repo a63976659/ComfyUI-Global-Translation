@@ -1,0 +1,258 @@
+{
+    "Load Audio Separation Model": {
+        "title": "טעינת מודל הפרדת אודיו",
+        "inputs": {
+            "model": "מודל"
+        },
+        "widgets": {
+            "Audio separation model: Hybrid Demucs (fast, accurate) or Open-Unmix (alternative)": "מודל הפרדת אודיו: Hybrid Demucs (מהיר ומדויק) או Open-Unmix (חלופה)"
+        },
+        "outputs": {
+            "AUDIO_SEPARATION_MODEL": "מודל הפרדת אודיו",
+            "audio_sep_model": "מודל הפרדת אודיו"
+        },
+        "description": "טוען מודל הפרדת אודיו להפרדת תופים, שירה, בס ורכיבי אודיו נוספים. אם המודל אינו קיים מקומית הוא מורד אוטומטית ל-ComfyUI/models/audio_separation_model/. ניתן לבחור בין HybridDemucs (המדויק, המהיר והקל ביותר) לבין OpenUnmix (מודל חלופי). את הפלט audio_sep_model יש לחבר לצומת ניתוח אודיו או למערבל אודיו."
+    },
+    "Audio Analysis": {
+        "title": "ניתוח אודיו",
+        "inputs": {
+            "audio_sep_model": "מודל הפרדת אודיו",
+            "batch_size": "גודל אצווה",
+            "fps": "קצב פריימים",
+            "audio": "אודיו",
+            "analysis_mode": "מצב ניתוח",
+            "threshold": "סף",
+            "multiply": "יחס הגדלה"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "המודל שנטען מצומת \"טעינת מודל הפרדת אודיו\"",
+            "Number of frames to generate audio weights for": "מספר הפריימים של משקלי האודיו שנוצרו",
+            "Frames per second for audio weight calculation": "קצב הפריימים שמשמש לחישוב משקלי האודיו",
+            "Input audio file to analyze": "קובץ השמע הנכנס לניתוח",
+            "Audio component to analyze: Drums, Vocals, Bass, Others, or Full Audio": "רכיב השמע לניתוח: תופים, שירה, בס, אחר או השמע המלא",
+            "Minimum weight value to pass through (0-1)": "ערך המשקל המינימלי שמותר לעבור (0-1)",
+            "Amplification factor applied to weights before normalization": "מקדם הגברה שחל על המשקולות לפני הנרמול"
+        },
+        "outputs": {
+            "AUDIO": "אודיו",
+            "FLOATS": "רשימת מספרי צף",
+            "IMAGE": "תמונה",
+            "processed_audio": "האודיו המעובד",
+            "original_audio": "אודיו מקורי",
+            "audio_weights": "משקל אודיו",
+            "graph_audio": "תרשים אודיו"
+        },
+        "description": "מנתח את האודיו ליצירת משקלי תגובה וגרף הדמיה. ניתן לחלץ מהאודיו רכיבים ספציפיים כגון תופים, שירה או בס. הקלטים הנדרשים: audio_sep_model מצומת טעינת מודל הפרדת האודיו, קובץ אודיו, batch_size (מספר פריימים) ו־fps (פריימים לשנייה). בחר את רכיב האודיו לניתוח באמצעות analysis_mode. פרמטר threshold מגדיר את ערך המשקל המינימלי שמותר לעבור (0.0 עד 1.0), ו־multiply מגביר את המשקלים לפני הנרמול. הפלטים כוללים את audio_weights (רשימת משקלי תגובה), processed_audio (הרכיב שהופרד), original_audio (הקלט ללא שינוי) ו־graph_audio (גרף ההדמיה)."
+    },
+    "Audio Peaks Detection": {
+        "title": "זיהוי שיאי אודיו",
+        "inputs": {
+            "audio_weights": "משקל אודיו",
+            "peaks_threshold": "סף שיא",
+            "min_peaks_distance": "מרווח שיאים מינימלי"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis node": "משקל האודיו מצומת \"ניתוח אודיו\"",
+            "Minimum height for peak detection (0-1)": "גובה מינימלי לזיהוי שיא (0-1)",
+            "Minimum frames between peaks (removes close unwanted peaks)": "מספר הפריימים המינימלי בין שיאים (מסיר שיאים קרובים מדי חסרי תועלת)"
+        },
+        "outputs": {
+            "FLOATS": "רשימת מספרי צף",
+            "STRING": "טקסט",
+            "INT": "INT",
+            "IMAGE": "תמונה",
+            "peaks_weights": "משקל שיא",
+            "peaks_alternate_weights": "משקל שיא חלופי",
+            "peaks_index": "אינדקס פריים של השיא",
+            "peaks_count": "כמות שיאים",
+            "graph_peaks": "גרף שיאים"
+        },
+        "description": "זיהוי שיאים במשקולות האודיו לפי סף ומרחק מינימלי בין שיאים. הצומת מזהה אירועי אודיו בולטים המשמשים להפעלת שינויים חזותיים ופעולות. הפרמטר peaks_threshold שולט בגובה המינימלי הנדרש לזיהוי שיא (0.0 עד 1.0), ו־min_peaks_distance קובע את מספר הפריימים המינימלי בין שיאים סמוכים, ועוזר להסיר שיאים קרובים מדי לא רצויים ליד שיא גדול. הפלטים כוללים את peaks_weights (רשימה בינארית, 1 בשיאים ו־0 בשאר), peaks_alternate_weights (תבנית חלופית), peaks_index (מספרי פריימים מופרדים בפסיקים), peaks_count (סך כל השיאים שזוהו) ו־graph_peaks (הדמיה חוזרת המציגה את השיאים שזהו)."
+    },
+    "Audio IPAdapter Transitions": {
+        "title": "העתק IPAdapter לאודיו",
+        "inputs": {
+            "images": "תמונה",
+            "peaks_weights": "peaks_weights",
+            "transition_mode": "מצב מעבר",
+            "transition_length": "אורך המעבר",
+            "min_IPA_weight": "משקל IPAdapter מינימלי",
+            "max_IPA_weight": "משקל IPAdapter מרבי"
+        },
+        "widgets": {
+            "Batch of images for transitions (loops if fewer than peaks)": "אצוות התמונות שמשמשות למעבר (מחזור כאשר פחות מכמות השיאים)",
+            "Peak weights from Audio Peaks Detection node": "משקל השיאים מצומת \"זיהוי שיאים באודיו\"",
+            "Blending curve between images": "עקבת ערבוב בין התמונות",
+            "Number of frames for each transition blend": "מספר הפריימים שנתערבבים בכל מעבר",
+            "Minimum IPAdapter weight per frame": "משקל IPAdapter מינימלי לכל פריים",
+            "Maximum IPAdapter weight per frame": "משקל IPAdapter מרבי לכל פריים"
+        },
+        "outputs": {
+            "IMAGE": "תמונה",
+            "FLOAT": "מספר צף",
+            "image_1": "תמונה 1",
+            "weights": "משקל",
+            "image_2": "תמונה 2",
+            "weights_invert": "היפוך משקולות",
+            "graph_transition": "תרשים מעברים"
+        },
+        "description": "שולט במעברי תמונה של IPAdapter מסונכרנים עם שיאים של audio. משתמש ב-peaks_weights מזיהוי השיאים כדי להחליף תמונות בשיאים שזוהו. מוציא תמונות ומשקולות ערבוב עבור שני צומתי אצוות של IPAdapter. הקלט images מקבל אצוות תמונות, ואם מספר התמונות קטן ממספר השיאים הן חוזרות במחזוריות. הבחירה ב-transition_mode (linear, ease_in_out, ease_in, ease_out) שולטת בעקומת הערבוב, ו-transition_length מגדיר כמה פריימים הערבוב תופס. הפרמטרים min_IPA_weight ו-max_IPA_weight קובעים את טווח משקולות ה-IPAdapter לכל פריים. חבר את image_1 ו-weights לצומת האצוות הראשון של IPAdapter ואת image_2 ו-weights_invert לשני, ותקבל מעבר חלק המגיב ל-audio."
+    },
+    "Audio Prompt Schedule": {
+        "title": "תוכנית הפרומפטים של האודיו",
+        "inputs": {
+            "peaks_index": "אינדקס שיא",
+            "prompts": "פרומפט"
+        },
+        "widgets": {
+            "Comma-separated frame indices from Audio Peaks Detection": "אינדקסי פריימים מופרדים בפסיק מצומת \"זיהוי שיאים באודיו\"",
+            "One prompt per line, loops if fewer prompts than peaks": "שורה אחת לכל פרומפט, וסיבוב חוזר כשיש פחות מהשיאים"
+        },
+        "outputs": {
+            "STRING": "טקסט",
+            "prompt_schedule": "תזמור פרומפטים"
+        },
+        "description": "משייך את הפרומפט ל peaks_index ומייצר פורמט תזמון תואם לצומת תזמון פרומפטים באצווה. peaks_index מגיע משיאות שמע (מספרי פריימים מופרדים בפסיקים), ו prompts הוא מחרוזת רב־שלתית, שורה לכל פרומפט שונה. כשיש פחות פרומפטים משיאים הם משתמשים בהם שוב במחזור. הוסיפו שורה ריקה בין פרומפט לפרומפט כדי שהפורמט יהיה תקין. הפלט prompt_schedule ממפה כל אינדקס פריים שיא לפרומפט המתאים לו, ומתחבר ישירות לתזמון הפרומפטים באצווה של מתזמנים כמו Fizz Nodes."
+    },
+    "Edit Audio Weights": {
+        "title": "משקל עריכת אודיו",
+        "inputs": {
+            "any_audio_weights": "משקל אודיו כלשהו",
+            "smooth": "חלקות",
+            "min_range": "טווח מינימלי",
+            "max_range": "טווח מקסימלי"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis or Audio Peaks Detection": "משקל האודיו מצמת \"ניתוח אודיו\" או \"זיהוי שיאים באודיו\"",
+            "Smoothing factor (0=none, 1=max smoothing)": "מקדם החלקה (0 = בלי החלקה, 1 = החלקה מקסימלית)",
+            "Minimum output value after rescaling": "ערך פלט מינימלי לאחר קיטוש מחדש",
+            "Maximum output value after rescaling": "ערך פלט מרבי לאחר קיטוש מחדש"
+        },
+        "outputs": {
+            "FLOAT": "מספר צף",
+            "IMAGE": "תמונה",
+            "process_weights": "משקל לאחר עיבוד",
+            "graph_audio": "תרשים אודיו"
+        },
+        "description": "מחליק ומחדק את משקלות השמע לשליטה באנימציה. חברו את הפלט אל Multival (Float List) של AnimateDiff-Evolved כדי לתזמן תנועה מהשמע, או אל Latent Keyframe From List לתזמון יישום ControlNet. הפרמטר smooth (0.0 עד 1.0) שולט במקדם ההחלקה, וערך גבוה יותר נותן מעברים חלקים יותר. הפרמטרים min_range ו max_range מגדירים את מינימום ואת מקסימום המשקולות אחרי החדקות, ו־multival של AnimateDiff עובד הכי טוב בטווח 0.9 עד 1.3. הפלטים כוללים את process_weights (משקולות השמע המוחלקות והחדקות, מוכנות לחיבור ל AD multival) ואת graph_audio (גרף ויזואלי של המשקולות המעובדות)."
+    },
+    "Audio Remixer": {
+        "title": "מערבל אודיו",
+        "inputs": {
+            "audio_sep_model": "מודל הפרדת אודיו",
+            "audio": "אודיו",
+            "drums_volume": "עוצמת תופים",
+            "vocals_volume": "עוצמת השירה",
+            "bass_volume": "עוצמת בס",
+            "others_volume": "עוצמת קול אחרת"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "המודל שנטען מצומת \"טעינת מודל הפרדת אודיו\"",
+            "Input audio file to remix": "קובץ השמע הנכנס לערבוב (מיקס)",
+            "Drums volume adjustment (-10=mute, 0=original, 10=boost)": "כוונון עוצמת התופים (-10=השתקה, 0=מקורי, 10=הגבר)",
+            "Vocals volume adjustment (-10=mute, 0=original, 10=boost)": "כוונון עוצמת השירה (-10 = שקט, 0 = מקור, 10 = הגברה)",
+            "Bass volume adjustment (-10=mute, 0=original, 10=boost)": "כוונון עוצמת בס (-10 = השתקה, 0 = מקורי, 10 = הגברה)",
+            "Other instruments volume (-10=mute, 0=original, 10=boost)": "כוונון עוצמת שאר הכלים (-10=השתקה, 0=מקורי, 10=הגבר)"
+        },
+        "outputs": {
+            "AUDIO": "אודיו",
+            "merged_audio": "מיזוג אודיו"
+        },
+        "description": "משנה את השמע הנכנס על ידי כוונון עוצמת התופים, הבס, השירה או שאר המרכיבים. נדרשים audio_sep_model מטעינת מודל הפרדת השמע וקובץ השמע הנכנס. פרמטרי העוצמה drums_volume, vocals_volume, bass_volume, others_volume מכווננים כל מרכיב בטווח שבין ‎-10.0 (השתקה) ל-10.0 (הגברה), כאשר 0.0 היא העוצמה המקורית. הפלט merged_audio הוא התוצאה המעורבת של כל הרצועות שהופרדו אחרי כוונון העוצמות שנבחר."
+    },
+    "Repeat Image To Count": {
+        "title": "ספירת חזרות התמונה",
+        "inputs": {
+            "image": "תמונה",
+            "count": "כמות"
+        },
+        "widgets": {
+            "Batch of images to repeat": "אצוות התמונות לחזרה",
+            "Number of output images (cycles if count > batch size)": "מספר התמונות בפלט (מחזור כשהמספר גדול מהאצווה)"
+        },
+        "outputs": {
+            "IMAGE": "תמונה",
+            "images": "תמונה"
+        },
+        "description": "משכפל אצוות תמונות עד לכמות שצוינה. אם הכמות גדולה ממספר התמונות בקלט, הצומת מחזור את התמונות עד להגעה לכמות המבוקשת. מזין אצוות תמונות ומגדיר את הכמות הרצויה (מינימום 1). הפלט הוא אצוות תמונות שתואמת בדיוק לכמות שצוינה, ויכול לשמש לסנכרון אצוות התמונות עם מספר פריימים של אודיו או עם פעולות אצווה אחרות."
+    },
+    "Invert Floats": {
+        "title": "היפוך מספר צף",
+        "inputs": {
+            "floats": "מספר צף"
+        },
+        "widgets": {
+            "List of float values to invert relative to range midpoint": "רשימת ערכי צף הפוכים ביחס לאמצע הטווח"
+        },
+        "outputs": {
+            "FLOATS": "רשימת מספרי צף",
+            "inverted_floats": "היפוך ערך נקודה-צפה"
+        },
+        "description": "היפוך כל ערך ברשימת ערכי צף ביחס לאמצע הטווח. לוקח רשימת ערכי צף והופך סביב הנקודה האמצעית בין המינימום למקסימום ברשימה. למשל בטווח של 0.0 עד 1.0, ‏0.3 הופך ל-0.7. אפשר להשתמש כדי להפוך משקלי אודיו או אנימציות מבוססות-צף אחרות. הפלט inverted_floats הוא רשימת ערכי הצף ההפוכים."
+    },
+    "Floats Visualizer": {
+        "title": "המחשת מספר צף",
+        "inputs": {
+            "floats": "מספר צף",
+            "title": "כותרת",
+            "x_label": "תווית ציר X",
+            "y_label": "תווית ציר Y",
+            "floats_optional1": "ערך נקודה צפה של הקבוצה השנייה",
+            "floats_optional2": "קבוצת ערכי הצף השלישית"
+        },
+        "widgets": {
+            "Primary list of floats to visualize": "רשימת ערכי הנקודה הצפה העיקריים להדמיה",
+            "Title displayed at top of graph": "הכותרת המוצגת בראש הגרף",
+            "Label for the horizontal axis": "תווית ציר אופקי",
+            "Label for the vertical axis": "תווית הציר האנכי",
+            "Second list of floats to compare (green dashed)": "קבוצת ערכי צף שנייה להשוואה (קו מקווקו ירוק)",
+            "Third list of floats to compare (red dash-dot)": "קבוצת ערכי צף שלישית להשוואה (קו-נקודה אדום)"
+        },
+        "outputs": {
+            "IMAGE": "תמונה",
+            "visual_graph": "תרשים ממחיש"
+        },
+        "description": "מייצר גרף ויזואלי מרשימה של ערכים עשרוניים, אחד או יותר, לצורך השוואת נתונים. מתאים במיוחד להשוואת משקלי אודיו שונים או לניתוח נתונים עשרוניים. הזינו את רשימת הערכים הראשית, ואפשר להוסיף את floats_optional1 ו-floats_optional2 להשוואה (עד 3 קבוצות). כוונו אישית את הגרף בפרמטרים title, x_label ו-y_label. כל קבוצת נתונים מצוירת בצבע ובסגנון קו שונים כדי להקל על ההבחנה. הפלט visual_graph הוא תמונה שמציגה את כל רשימות הערכים העשרוניים מצוירות יחד."
+    },
+    "Mask To Float": {
+        "title": "מסיכה To מספר נקודה צפה",
+        "inputs": {
+            "mask": "מסיכה"
+        },
+        "widgets": {
+            "Batch of masks to convert to mean float values": "אצוות המסיכות להמרה לערך ממוצע בנקודה צפה"
+        },
+        "outputs": {
+            "FLOATS": "רשימת מספרי צף",
+            "floats": "ערך מספר צף"
+        },
+        "description": "הופך אצוות מסיכות לרשימת ערכי float. כל מסיכה באצווה הופכת לערך float בודד על ידי חישוב הממוצע של כל ערכי הפיקסלים שלה. תומך במסיכה בודדת או באצוות מסיכות. מזינים מסיכה (בודדת או אצווה), והפליט floats הוא רשימה עם ערך float אחד לכל מסיכה, המייצג את עוצמת הממוצעת של כל מסיכה. אפשר להשתמש כדי להפוך נתוני מסיכה למשקלות הנחוצות לאנימציה או לפעולות float אחרות."
+    },
+    "Floats To Weights Strategy": {
+        "title": "מספר צף לאסטרטגיית משקולות",
+        "inputs": {
+            "floats": "מספר צף"
+        },
+        "widgets": {
+            "List of floats to convert to IPAdapter weights strategy": "רשימת ערכי נקודה צפה להמרה לאסטרטגיית משקלי IPAdapter"
+        },
+        "outputs": {
+            "WEIGHTS_STRATEGY": "אסטרטגיית משקל"
+        },
+        "description": "הופך רשימת ערכי float לפורמט אסטרטגיית משקל IPAdapter. הצומת מעצב רשימת float למבנה מילון תואם לצמתים IPAdapter Weights From Strategy או Prompt Schedule From Weights Strategy. מזינים רשימת float, והפליט floats הוא WEIGHTS_STRATEGY כמילון מעוצב כראוי, עם משקלות, מידע תזמון, מספר פריימים והגדרות שיטה שצומת זרימת IPAdapter צריך. מאפשר להשתמש במשקלות float מותאמות אישית במערכת IPAdapter."
+    },
+    "Float to Int": {
+        "title": "המרת מספר צף למספר שלם",
+        "inputs": {
+            "floats": "מספר צף"
+        },
+        "widgets": {
+            "List of floats to round to nearest integers": "רשימת ערכי נקודה צפה לעיגול למספרים שלמים"
+        },
+        "outputs": {
+            "INTS": "רשימת שלמים",
+            "ints": "ערך שלם"
+        },
+        "description": "ממיר רשימת ערכים עשרוניים לשלמים בעזרת עיגול. הקלט היא רשימת עשרוניים כלשהי, והפלט רשימת שלמים באותו מספר איברים (סוג INTS). כל ערך מעוגל לפי כלל החצי-מעלה (0.5 עולה). משמש להמרת משקולות רציפות לאינדקסים או מונים שלמים בדידים הנדרשים לפעולות מבוססות-פריים."
+    }
+}

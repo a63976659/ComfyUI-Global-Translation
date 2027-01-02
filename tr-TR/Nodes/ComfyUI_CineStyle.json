@@ -1,0 +1,545 @@
+{
+    "CS_MOSS_Audio_Transcribe": {
+        "title": "MOSS sesten altyazı",
+        "description": "Standart ses girdisini yazıya dökmesi için resmi MOSS modelini indirip çalıştırır ve SRT altyazı metni döndürür.",
+        "inputs": {
+            "audio": "Ses",
+            "language": "Yazıya dökme dili",
+            "max_chars_per_line": "Satır başına maksimum karakter",
+            "auto_unload_model": "Yazıya dökümden sonra modeli bellekten at"
+        },
+        "widgets": {
+            "Standard ComfyUI AUDIO input.": "Standart ComfyUI AUDIO ses girişi.",
+            "Unload MOSS weights after each transcription.": "Her yazıya dökümden sonra MOSS ağırlıklarını VRAM boşaltmak için kaldır."
+        },
+        "outputs": {
+            "SRT": "SRT altyazısı"
+        }
+    },
+    "CS_Color_Grade": {
+        "title": "Film renk düzenleme",
+        "description": "RGB beyaz dengesi, AFX/Nuke tarzı renk düzeltme kontrolleri, RGB kanal kontrolleri ve PCHIP eğrileri.",
+        "inputs": {
+            "image": "Görsel",
+            "lut": "LUT Dosyası",
+            "white_point": "Beyaz nokta",
+            "color_temperature": "Renk sıcaklığı",
+            "tint": "Tonlama",
+            "offset": "Kaydırma",
+            "multiply": "Çarpan",
+            "gamma": "Gama",
+            "brightness": "Parlaklık",
+            "contrast": "Kontrast",
+            "saturation": "Doygunluk",
+            "rgb_offset": "RGB kayması",
+            "rgb_multiply": "RGB çarpanı",
+            "rgb_gamma": "RGB gama",
+            "curves": "Eğri",
+            "lut_strength": "LUT yoğunluğu",
+            "wait_for_input_cache": "Önbelleğe aldıktan sonra yürütmeyi duraklat",
+            "mask": "Efekt Maskesi"
+        },
+        "widgets": {
+            "Standard ComfyUI IMAGE. RGBA inputs ignore the fourth channel.": "Standart ComfyUI IMAGE görüntü girişi; RGBA girişinde dördüncü kanal yok sayılır.",
+            "Optional .cube LUT from ComfyUI/models/luts; applied after the built-in curves.": "İsteğe bağlı .cube LUT dosyası (ComfyUI/models/luts klasörü), yerleşik eğriden sonra uygulanır.",
+            "sRGB HEX white point converted to linear Rec.709 and normalized by channel mean.": "sRGB HEX beyaz noktası; doğrusal Rec.709'a dönüştürülür ve kanal ortalamasına göre normalize edilir.",
+            "Versioned JSON control points for RGB, R, G, and B PCHIP curves.": "RGB, R, G, B için dört PCHIP eğrisinin sürümlü JSON kontrol noktaları.",
+            "Blend between the image before the external LUT (0) and the full LUT result (1).": "Harici LUT öncesi görüntü (0) ile tam LUT sonucu (1) arasında karıştırır.",
+            "Interrupt execution when this node is reached after caching its input.": "Girdileri önbelleğe aldıktan sonra yürütme bu düğüme geldiğinde keser.",
+            "Optional effect mask; black keeps the source and white applies the grade.": "İsteğe bağlı efekt maskesi; siyah orijinali korur, beyaz renk düzeltmeyi uygular."
+        },
+        "outputs": {
+            "IMAGE": "Görsel"
+        }
+    },
+    "CS_Color_Match": {
+        "title": "Renk eşleştirme",
+        "description": "IMAGE topluluğunun renk stilini tek bir referans görsele uydurur, kaynak görsellerin parlaklığını, kontrastını, doygunluğunu ve detaylarını korur.",
+        "inputs": {
+            "image": "Kaynak görüntü yığını",
+            "reference_image": "Referans görsel",
+            "method": "Renk transfer yöntemi",
+            "color_space": "Renk uzayı",
+            "match_strength": "Eşleşme gücü",
+            "preserve_luminance": "Açıklığı koru",
+            "preserve_contrast": "Kontrastı koru",
+            "preserve_saturation": "Doygunluğu koru",
+            "hue_strength": "Ton şiddeti",
+            "chroma_strength": "Kroma şiddeti",
+            "wait_for_input_cache": "Önbelleğe aldıktan sonra yürütmeyi duraklat"
+        },
+        "widgets": {
+            "Source IMAGE batch; a batch is processed in its original frame order.": "Kaynak IMAGE yığını, orijinal kare sırasıyla işlenir.",
+            "Reference IMAGE; only the first image is used.": "Referans IMAGE; yalnızca ilk görüntüyü kullanır.",
+            "Global color transfer method.": "Genel renk transferi yöntemi.",
+            "Color space used for statistics and transfer.": "İstatistik ve aktarım için renk uzayı.",
+            "Overall interpolation from the source to the matched lightness, hue, and chroma target.": "Kaynaktan eşleşmiş parlaklık, ton ve doygunluk hedeflerine genel enterpolasyon.",
+            "0 to 1, where 1 keeps source perceptual lightness.": "0 ile 1 arası; 1 kaynak görüntünün algısal parlaklığını tamamen korur.",
+            "0 to 1, where 1 restores source luminance contrast.": "0 ile 1 arası; 1 kaynak görüntünün parlaklık kontrastını tamamen geri getirir.",
+            "0 to 1, where 1 keeps source chroma.": "0 ile 1 arası; 1 kaynak görüntünün kroma bilgisini tamamen korur.",
+            "Cache both connected input chains, then interrupt this execution for Match Preview.": "İki yandaki bağlı girdi zincirlerini önbelleğe alır, ardından eşleştirme önizlemesi için bu yürütmeyi keser."
+        },
+        "outputs": {
+            "IMAGE": "Görsel"
+        }
+    },
+    "CS_Compare_Any": {
+        "title": "Evrensel Karşılaştırma Önizlemesi",
+        "description": "Aynı türde iki ComfyUI değerini karşılaştırır; eşzamanlı medya ve metin farkı önizlemesi sunar.",
+        "inputs": {
+            "source_a": "Karşılaştırma Değeri A",
+            "source_b": "Karşılaştırma Değeri B",
+            "view_port_layout": "Görünüm alanı düzeni"
+        },
+        "widgets": {
+            "First value to compare.": "İlk karşılaştırma değeri.",
+            "Second value to compare.": "İkinci karşılaştırma değeri.",
+            "Show only the comparison viewport, or arrange the source and comparison viewports horizontally or vertically.": "Yalnızca karşılaştırma görünümünü gösterir, ya da kaynak ile karşılaştırmayı yatay/dikey dizer."
+        }
+    },
+    "CS_Image_Composite": {
+        "title": "Görsel Birleştirme",
+        "description": "Katman IMAGE'yi arka plan IMAGE yığını üzerinde birleştirir; GPU hızlandırmalı dönüşüm ve LayerStyle karışım modlarıyla.",
+        "inputs": {
+            "background_image": "Arka plan görseli",
+            "layer_image": "Katman Görseli",
+            "x": "Katman Merkezi X",
+            "y": "Katman Merkezi Y",
+            "scale_x": "Yatay ölçekleme",
+            "scale_y": "Dikey ölçekleme",
+            "sync_scale": "Senkron ölçekleme",
+            "rotation": "Dönme açısı",
+            "opacity": "Opaklık",
+            "blend_mode": "Karma modu",
+            "wait_for_input_cache": "Önbelleğe aldıktan sonra yürütmeyi duraklat",
+            "layer_mask": "Katman Maskesi"
+        },
+        "widgets": {
+            "Background IMAGE batch and output canvas.": "Arka plan IMAGE yığını, aynı zamanda çıktı tuvali olarak kullanılır.",
+            "Layer IMAGE; a single frame broadcasts to the background batch.": "Katman IMAGE; tek kare arka plan yığınına yayınlanır.",
+            "Layer center X, normalized to the background canvas.": "Katman merkezi X; arka plan tuvaline göre normalize edilmiş.",
+            "Layer center Y, normalized to the background canvas.": "Katman merkezi Y; arka plan tuvaline göre normalize edilmiş.",
+            "Layer horizontal scale relative to letterbox-fit size.": "Katmanın yatay ölçeği; letterbox uydurma boyutuna göre.",
+            "Layer vertical scale relative to letterbox-fit size.": "Katmanın dikey ölçeği; letterbox uydurma boyutuna göre.",
+            "Keep Scale X and Scale Y linked.": "Yatay ve dikey ölçeklemeyi bağlı tutar.",
+            "Layer rotation in degrees.": "Katmanın dönme açısı (derece).",
+            "Layer opacity, fixed for the complete batch.": "Katman opaklığı; tüm yığın için sabit.",
+            "LayerStyle ImageBlendAdvance V2 blend mode; fixed for the complete batch.": "LayerStyle ImageBlendAdvance V2 karıştırma modu, tüm yığın için sabittir.",
+            "Cache both image inputs and interrupt execution so Edit Timeline can inspect generated tensors.": "İki yandaki görüntü girdilerini önbelleğe alır ve yürütmeyi keser; üretim tensörlerini düzenleme zaman çizelgesinde kontrol etmek için.",
+            "Layer coverage mask: white (1) is visible and black (0) is hidden.": "Katman örtü maskesi: beyaz (1) görünür, siyah (0) gizli."
+        },
+        "outputs": {
+            "image": "Görsel",
+            "composit_mask": "Kompozit maske"
+        }
+    },
+    "CS_Mask_Grow": {
+        "title": "Maske genişletme/daraltma",
+        "description": "Kesin Öklid maske genişletme/darlama, VRAM kısıtlıysa videoyu otomatik olarak yığınlar.",
+        "inputs": {
+            "mask": "Maske",
+            "grow": "Genişletme pikseli",
+            "preserve_soft_edges": "Yumuşak kenarı koru"
+        },
+        "widgets": {
+            "Standard ComfyUI MASK tensor; video frames are processed as a batch.": "Standart ComfyUI MASK tensörü; video kareleri parti halinde işlenir.",
+            "Positive values grow outward; negative values shrink inward, in pixels.": "Pozitif dışa genişletir, negatif içe çektirir; piksel cinsinden.",
+            "Keep grayscale alpha transitions. When disabled, input is binarized at gray value 128 before processing.": "Gri tonlama alpha geçişlerini korur. Kapalıyken giriş önce gri 128 ile ikili değere çevrilip işlenir."
+        },
+        "outputs": {
+            "MASK": "Maske"
+        }
+    },
+    "CS_MatAnyone2": {
+        "title": "MatAnyone2 video arka plan ayıklama",
+        "description": "Eşleşen IMAGE ve kaba MASK dizilerinden tek kişilik veya ortak alpha mattes üretir.",
+        "inputs": {
+            "image": "Video karesi",
+            "mask": "Kalın maske",
+            "max_megapixels": "Maks. megapiksel",
+            "anchor_frames": "Çapa karesi",
+            "anchor_min_spacing": "Çapa minimum aralığı",
+            "anchor_hysteresis": "Çapa histerezisi",
+            "anchor_limit": "Çapa üst sınırı",
+            "overlap": "Örtüşen kareler",
+            "analysis_stride": "Analiz adım büyüklüğü",
+            "anchor_sensitivity": "Çapa duyarlılığı",
+            "mask_threshold": "Maske eşiği",
+            "seed_morphology": "Tohum morfolojisi",
+            "warmup": "Ön ısıtma kareleri",
+            "memory_interval": "Hatıra aralığı",
+            "memory_frames": "Hatıra kare sayısı",
+            "use_long_term": "Uzun dönemli belleği etkinleştir",
+            "device": "Hesaplama aygıtı",
+            "model_file": "Model dosyası",
+            "auto_unload_model": "Bittikten Sonra Modeli Kaldır",
+            "wait_for_input_cache": "Önbelleğe aldıktan sonra yürütmeyi duraklat"
+        },
+        "widgets": {
+            "Video frames as a ComfyUI IMAGE batch.": "Video kareleri, ComfyUI IMAGE yığını olarak.",
+            "Matched per-frame coarse masks from SAM3 or another segmenter.": "SAM3 veya başka bir segmentleyiciden kare bazında kaba maske.",
+            "JSON list or comma-separated local frame numbers.": "JSON listesi veya virgülle ayrılmış kısmi kare numaraları.",
+            "Negative erodes; positive dilates anchor masks.": "Negatif değerler çapa maskesini aşındırır, pozitif değerler genişletir."
+        },
+        "outputs": {
+            "MASK": "Maske",
+            "info": "Bilgi"
+        }
+    },
+    "CS_Preview_Any": {
+        "title": "Evrensel Önizleme",
+        "description": "Desteklenen medyayı önizler ve herhangi bir ComfyUI değerini denetler; Latent değerler yalnızca üst veriyi gösterir.",
+        "inputs": {
+            "source": "Herhangi bir girdi"
+        },
+        "widgets": {
+            "Any ComfyUI value, including OUTPUT_IS_LIST values.": "Herhangi ComfyUI değeri, OUTPUT_IS_LIST değerleri dahil."
+        },
+        "outputs": {
+            "output": "Önizleme çıkışı"
+        }
+    },
+    "CS_ProPainterX_Inpaint": {
+        "title": "ProPainterX Video onarımı",
+        "description": "ProPainterX ile videoda maskeyle işaretlenen bölgeleri siler ve kaynak karelere geri yapıştırır. Çıkarım kaynak boyutta çalışır; tek yığın VRAM'in izin verdiği kare sayısını kapsar, uzun klipler örtüşen yığınlarla işlenip çapraz geçişle birleştirilir.",
+        "inputs": {
+            "image": "Video karesi",
+            "mask": "Bölge maskesini kaldır",
+            "device": "Hesaplama aygıtı",
+            "subvideo_length": "Alt Klip Uzunluğu",
+            "neighbor_length": "Komşuluk kare sayısı",
+            "ref_stride": "Referans kare aralığı",
+            "mask_dilation": "Maske Genişletme",
+            "force_unload_model": "Bittikten Sonra Modeli Kaldır",
+            "batch_overlap": "Yığın örtüşen frame'leri"
+        },
+        "widgets": {
+            "Video frames as a ComfyUI IMAGE batch.": "Video kareleri, ComfyUI IMAGE yığını olarak.",
+            "Matched per-frame masks marking what to remove; one shared mask broadcasts to every frame.": "Kaldırma bölgesinin kare bazlı maskesi; tek maske her kareye yayılır.",
+            "Frames the transformer stage reasons over at once. This is what sets peak VRAM, and the node lowers it automatically when memory is tight.": "Transformer aşaması başına çıkarım kare sayısı, VRAM tepe değerini belirler; VRAM sıkışıksa düğüm otomatik olarak düşürür.",
+            "ProPainterX's own dilation of the removal region.": "ProPainterX'in kaldırılan bölgeye kendi genişletmesi.",
+            "Release the models when this run ends so other nodes can take the VRAM back.": "Tur sonunda model boşaltılsın, diğer düğümler VRAM'i geri alsın.",
+            "Frames two consecutive passes share; they are cross-faded to hide the seam.": "Komşu iki yığının paylaştığı, çapraz geçişle dikişi gizleyen kare sayısı."
+        },
+        "outputs": {
+            "IMAGE": "Görsel"
+        }
+    },
+    "CS_Spatial_Stabilize": {
+        "title": "Uzamsal stabilizasyon kırpma",
+        "description": "Maskelenen özneyi IMAGE topluluğunda ortalar ve eşit alanlı ölçekler; sabit kat hizalı kırpma ile geri alınabilir dönüşüm verisi döndürür.",
+        "inputs": {
+            "image": "Kaynak video karesi",
+            "mask": "Maske yığını",
+            "multiple": "Boyut katı",
+            "crop_margin_percent": "Kırpma payı yüzdesi",
+            "average_frames": "Hareketli ortalama penceresi",
+            "mask_blur_sigma": "Maske Sigma bulanıklığı"
+        },
+        "widgets": {
+            "Source video frames as a standard ComfyUI IMAGE batch.": "Kaynak video kareleri, standart ComfyUI IMAGE yığını olarak.",
+            "Corresponding MASK batch. Frames beyond the IMAGE batch are discarded; missing frames are treated as empty masks.": "MASK yığınına karşılık gelir. IMAGE yığınını aşan kareler atılır; eksik kareler boş maske olarak ele alınır.",
+            "Crop width and height are rounded upward to this multiple.": "Kırpma eni ve boyu bu katsayının yukarıya tam katına yuvarlanır.",
+            "Extra margin on each side as a percentage of the maximum stabilized BBox; one multiple per side is always added first.": "Yan başına ek kenar boşluğu, en kararlı BBox yüzdesi olarak; her yana önce her zaman bir kat eklenir.",
+            "Centred moving-average window applied to the interpolated X, Y, and Scale values while the first and last frames remain locked; 1 disables smoothing.": "Enterpole edilmiş X, Y ve Scale değerlerine merkezli hareketli ortalama penceresi uygular; ilk ve son kareler kilitli kalır; 1 pürüzsüzleştirmeyi kapatır.",
+            "Gaussian sigma applied only before the > 0.5 BBox threshold. This suppresses isolated mask pixels; 0 disables pre-blur.": "Yalnızca >0.5 BBox eşiğinden önce uygulanan gauss Sigma; münferit maske piksellerini bastırır; 0 ön bulanıklaştırmayı kapatır."
+        },
+        "outputs": {
+            "IMAGE": "Görsel",
+            "STABLE_DATA": "Kararlı veriler",
+            "MASK": "Maske"
+        }
+    },
+    "CS_Spatial_Restore": {
+        "title": "Uzamsal stabilizasyon geri yükleme",
+        "description": "CS uzayı sabit kırpma dönüşüm verisini kullanarak işlenmiş yerel IMAGE yığınını orijinal kaynak kareye geri birleştirir.",
+        "inputs": {
+            "source_image": "Kaynak görüntü yığını",
+            "stabilized_image": "İşlenmiş görsel",
+            "stable_data": "Kararlı veriler",
+            "soft_border": "Yumuşak kenar genişliği",
+            "mask": "Yerel maske"
+        },
+        "widgets": {
+            "The same source IMAGE batch connected to CS Spatial Stabilize.": "CS uzayı sabit kırpma ile aynı kaynağa bağlı IMAGE yığını.",
+            "Processed local IMAGE batch with unchanged crop size and frame count.": "Kırpma boyutu ve kare sayısı değişmeyen işlenmiş yerel IMAGE yığını.",
+            "Transform data produced by the matching CS Spatial Stabilize execution.": "CS uzayında stabil kırpma çalıştırmasının ürettiği dönüşüm verisine karşılık gelir.",
+            "Feather width measured in stabilized crop pixels. Used only when no mask is connected.": "Sabit kırpma pikseliyle ölçülen tüyleme genişliği; yalnızca maske bağlı değilken kullanılır.",
+            "Optional local MASK batch corresponding to stabilized_image. When connected, it controls the restored composite and Soft Border is ignored.": "İşlenmiş görüntülerle eşleşen isteğe bağlı bölgesel MASK yığını. Bağlandığında onarım kompozisyonunu o kontrol eder; yumuşak kenar genişliği yok sayılır."
+        },
+        "outputs": {
+            "IMAGE": "Görsel"
+        }
+    },
+    "CS_VFX_Beauty": {
+        "title": "VFX Pürüzsüz Cilt Güzelleştirme",
+        "description": "Beauty cilt yumuşatma hattının Torch portlaması.",
+        "inputs": {
+            "image": "Ön plan görseli",
+            "colour": "Ten rengi örnekleme",
+            "weights": "HSV Ağırlığı",
+            "blur_m": "Maske bulanıklığı",
+            "sigma": "Bulanıklık Sigma",
+            "threshold": "Eşik",
+            "r_spots_blend": "Leke Kaynaştırma",
+            "r_h_blend": "Ton kaynaştırma",
+            "strength": "Cilt yumuşatma şiddeti",
+            "blur_h": "Ton bulanıklığı",
+            "blur_s": "Doygun bulanıklık",
+            "o_amount": "Opaklık Ayarı",
+            "sat_amount": "Doygunluk ayarı",
+            "hue_amount": "Ton ayarı",
+            "wait_for_input_cache": "Önbelleğe aldıktan sonra yürütmeyi duraklat",
+            "mask": "Ten rengi maskesi"
+        },
+        "widgets": {
+            "Original foreground image.": "Orijinal ön plan görüntüsü.",
+            "Use auto for clip skin-colour estimation, or enter a #RRGGBB value to bypass automatic estimation.": "auto, ten rengini otomatik tahmin eder; otomatik tahmini atlamak için #RRGGBB değeri girin.",
+            "HSV keying weights vec3.": "HSV renk anahtarlama ağırlığı vec3.",
+            "Interrupt execution when this node is reached after caching its input.": "Girdileri önbelleğe aldıktan sonra yürütme bu düğüme geldiğinde keser.",
+            "Optional skin mask. When connected, it is used automatically for the beauty region and colour estimation.": "İsteğe bağlı ten maskesi. Bağlandığında cilt iyileştirme bölgesi ve ten rengi tahmini için otomatik kullanılır."
+        },
+        "outputs": {
+            "IMAGE": "Görsel",
+            "MASK": "Maske"
+        }
+    },
+    "CS_Load_Video": {
+        "title": "Video yükle",
+        "description": "Yüklenen videoyu ComfyUI IMAGE topluluğu olarak yükler. Düzenleme zaman çizelgesiyle kare aralığını, çıkış boyutunu ve kare hızını seçin, kaynak en-boy oranını koruyun.",
+        "inputs": {
+            "video": "Video dosyası",
+            "multiple": "Boyut katı",
+            "start_frame": "Başlangıç karesi",
+            "end_frame": "Bitiş karesi",
+            "width": "Çıkış genişliği",
+            "height": "Çıkış yüksekliği",
+            "fps": "Kare hızı"
+        },
+        "widgets": {
+            "Video file in the ComfyUI input directory.": "ComfyUI input dizinindeki video dosyası.",
+            "Round output dimensions to the nearest multiple.": "Çıkış boyutu, en yakın kata yukarı yuvarlanır.",
+            "Inclusive first frame. Edit Timeline is the preferred control.": "İlk kareyi içerir. Düzenlenen zaman çizelgesi tercih edilen kontrol yöntemidir.",
+            "Inclusive last frame. -1 uses the final source frame.": "Son kareyi içerir. -1 kaynak videonun son karesini kullanır.",
+            "Output width. 0 keeps the source width.": "Çıkış genişliği. 0 kaynak genişliğini korur.",
+            "Output height. 0 keeps the source height.": "Çıkış yüksekliği. 0 kaynak yüksekliğini korur.",
+            "Output frame rate. 0 keeps the source frame rate.": "Çıkış kare hızı. 0 kaynak kare hızını korur."
+        },
+        "outputs": {
+            "VIDEO": "Video (dosya)",
+            "IMAGE": "Görsel",
+            "frame_count": "Kare sayısı",
+            "audio": "Ses",
+            "video_info": "Video bilgisi",
+            "fps": "Kare hızı"
+        }
+    },
+    "CS_Save_Video": {
+        "title": "Video kaydet",
+        "description": "VIDEO, IMAGE veya MASK girişi kaydet; isteğe bağlı metadata anahtarı ve açık H.264 bit hızı.",
+        "inputs": {
+            "fps": "Kare hızı",
+            "filename_prefix": "Dosya adı ön eki",
+            "format": "Konteyner biçimi",
+            "codec": "Video Kodlaması",
+            "save_metadata": "Üstveriye yaz",
+            "video": "Video kaynağı",
+            "image": "Görüntü yığını",
+            "mask": "Maske yığını",
+            "audio": "Ses"
+        },
+        "widgets": {
+            "Frame rate used when saving IMAGE or MASK input. VIDEO input keeps its embedded frame rate.": "IMAGE veya MASK girişi kaydedilirken kullanılan kare hızı. VIDEO girişi gömülü kare hızını korur.",
+            "Output filename prefix; date and node widget formatting are supported.": "Çıkış dosya adı öneki; tarih ve düğüm kontrolleriyle biçimlendirmeyi destekler.",
+            "The container format used for the output video.": "Çıkış videosunun kullandığı konteyner biçimi.",
+            "The video codec. H.264 is the default and exposes a target bitrate control.": "Video kodlama. Varsayılan H.264 ve hedef bit hızı kontrolü sunar.",
+            "When enabled, write workflow and source metadata like the official Save Video node.": "Etkinken, resmî Save Video düğümü gibi iş akışı ve kaynak üst verisini yazar.",
+            "Primary video source. When connected, image, mask, audio, and FPS are ignored.": "Ana video kaynağı. Bağlanınca image, mask, audio ve FPS tümü yok sayılır.",
+            "Optional IMAGE batch used when video is not connected.": "video bağlı değilken isteğe bağlı IMAGE yığını.",
+            "Optional MASK batch converted to grayscale video when video and image are not connected.": "video ve image bağlı değilken isteğe bağlı MASK yığını; gri tonlamalı videoya dönüştürülür.",
+            "Optional audio used with image or mask input when video is not connected.": "video bağlı değilken image veya mask girdisiyle birlikte kullanılan isteğe bağlı ses."
+        },
+        "outputs": {
+            "video": "Video (dosya)"
+        }
+    },
+    "CS_Video_Segment_SAM3": {
+        "title": "SAM3 Video bölütleme",
+        "description": "Herhangi bir video karesinde anlamsal maskeleme, maske, sınır kutusu ve pozitif/negatif nokta istemleri tanımlar, sonra iki yana yayar.",
+        "inputs": {
+            "model": "SAM3 modeli",
+            "anchor_frame": "Çapa karesi",
+            "propagation_direction": "Yayılma yönü",
+            "max_objects": "Maks nesne sayısı",
+            "wait_for_input_cache": "Önbelleğe aldıktan sonra yürütmeyi duraklat",
+            "images": "Video karesi",
+            "video_input": "video girişi",
+            "prompt_data": "Seçici istemi"
+        },
+        "widgets": {
+            "Official ComfyUI SAM3/SAM3.1 model.": "Resmî ComfyUI SAM3/SAM3.1 modelleri.",
+            "Frame where the selector prompt is defined.": "Seçici istemin karelerini tanımlar.",
+            "Propagate toward both sides of the anchor or only one side.": "Çapa iki yandan yayılma veya yalnızca tek taraflı yayılma.",
+            "Maximum SAM3.1 multiplex object slots.": "SAM3.1 yeniden kullanım nesne yuvası üst sınırı.",
+            "Interrupt execution when this node is reached after caching its input.": "Girdileri önbelleğe aldıktan sonra yürütme bu düğüme geldiğinde keser.",
+            "Video frames as an IMAGE batch. Connect CS Load Video for Selector input.": "IMAGE yığınında video kareleri. Seçici girişine CS Yükle Video bağlayın.",
+            "Optional VIDEO input from CS Load Video.": "CS Video Yükleme'den isteğe bağlı VIDEO girişi.",
+            "Selector multi-object semantic, mask, bbox, and point prompts.": "Seçici çok nesneli semantiği, maskeyi, sınır kutusunu ve nokta istemlerini destekler."
+        },
+        "outputs": {
+            "MASK": "Maske",
+            "anchor_mask": "Çapa karesi maskesi",
+            "video_info": "Video bilgisi"
+        }
+    },
+    "CS_SeC_ModelLoader": {
+        "title": "SeC model yükleyici",
+        "description": "Video segmentasyonu için SeC tek dosya ağırlığını yükler.",
+        "inputs": {
+            "model_file": "Model dosyası",
+            "device": "Hesaplama aygıtı",
+            "use_flash_attn": "FlashAttention'ı etkinleştir",
+            "allow_mask_overlap": "Maskelerin binmesine izin ver"
+        },
+        "widgets": {
+            "SeC single-file weights found in ComfyUI/models/sams/SeC-4B.": "ComfyUI/models/sams/SeC-4B konumundaki SeC tek dosya ağırlıkları."
+        },
+        "outputs": {
+            "SEC_MODEL": "SEC modeli"
+        }
+    },
+    "CS_Video_Segment_SeC": {
+        "title": "SeC Video bölütleme",
+        "description": "SeC modeliyle videoda bölütleme takibi yapar; çapa kareleri ve çift yönlü yayılımı destekler.",
+        "inputs": {
+            "model": "SEC modeli",
+            "anchor_frame": "Çapa karesi",
+            "tracking_direction": "Takip yönü",
+            "max_frames_to_track": "Azami izleme karesi",
+            "mllm_memory_size": "MLLM bellek kaydı sayısı",
+            "offload_video_to_cpu": "Videoyu CPU'ya aktar",
+            "auto_unload_model": "Bittikten Sonra Modeli Kaldır",
+            "wait_for_input_cache": "Önbelleğe aldıktan sonra yürütmeyi duraklat",
+            "images": "Video karesi",
+            "video_input": "video girişi",
+            "prompt_data": "Seçici istemi"
+        },
+        "widgets": {
+            "Loaded SeC-4B model.": "Yüklenmiş SeC-4B modeli.",
+            "Interrupt execution when this node is reached after caching its input.": "Girdileri önbelleğe aldıktan sonra yürütme bu düğüme geldiğinde keser.",
+            "Video frames as an IMAGE batch.": "IMAGE yığınında video kareleri.",
+            "Optional VIDEO input.": "İsteğe bağlı VIDEO girişi.",
+            "Selector multi-object mask, bbox, and point prompts.": "Seçici çok nesneli maskeyi, sınır kutusunu ve nokta istemlerini destekler."
+        },
+        "outputs": {
+            "MASK": "Maske",
+            "anchor_mask": "Çapa karesi maskesi",
+            "video_info": "Video bilgisi"
+        }
+    },
+    "CS_Video_Subtitle": {
+        "title": "Video altyazı yakma",
+        "description": "Standart ComfyUI videosunun üstüne düzenlenebilir SRT altyazı parçasını işler.",
+        "inputs": {
+            "video": "Video kaynağı",
+            "preview_in": "Önizleme giriş noktası",
+            "preview_out": "Önizleme çıkış noktası",
+            "font": "Yazı tipi",
+            "font_size": "Yazı tipi boyutu",
+            "primary_color": "Ana Renk",
+            "secondary_color": "İkincil renk",
+            "gradient": "Gradyan dolgu",
+            "text_align": "Metin Hizalama",
+            "italic": "İtalik",
+            "letter_spacing": "Harf aralığı",
+            "position_x": "Konum X",
+            "position_y": "Konum Y",
+            "outline_size": "Kenarlık genişliği",
+            "outline_color": "Kenar rengi",
+            "shadow_size": "Gölge genişliği",
+            "shadow_color": "Gölge Rengi",
+            "wait_for_input_cache": "Önbelleğe aldıktan sonra yürütmeyi duraklat",
+            "srt": "SRT altyazısı",
+            "edited_srt": "Düzenlenmiş altyazı"
+        },
+        "widgets": {
+            "Connect any compatible VIDEO output.": "Uyumlu herhangi bir VIDEO çıkışına bağlayın.",
+            "Interrupt execution when this node is reached after caching its input.": "Girdileri önbelleğe aldıktan sonra yürütme bu düğüme geldiğinde keser.",
+            "Optional STRING input containing valid SRT cues. When connected, this input takes priority over edited_srt.": "Geçerli SRT altyazıları içeren isteğe bağlı STRING girişi. Bağlandığında edited_srt'ye önceliklidir.",
+            "Persisted SRT text edited in Edit Timeline. Used when the optional srt input is not connected.": "Düzenleme zaman çizelgesinde düzenlenip kaydedilen SRT metni. srt girdisi bağlı değilken kullanılır."
+        },
+        "outputs": {
+            "video": "Video (dosya)",
+            "SRT": "SRT altyazısı"
+        }
+    },
+    "CS_Video_Timeline_Edit": {
+        "title": "Video zaman çizelgesi düzenleme",
+        "description": "İki video ve iki ses parçası üzerinde video düzenler. Zaman çizelgesi JSON'u düğüm tarafından kaydedilir; önizleme düşük çözünürlüklü vekille yapılır, çalıştırma sırasında seçilen giriş/çıkış aralığı render edilir. Girdi sabit kare hızında olmalıdır.",
+        "inputs": {
+            "video": "Video kaynağı",
+            "width": "Tuval genişliği",
+            "height": "Tuval yüksekliği",
+            "multiple": "Boyut katı",
+            "fit_mode": "Uydurma yöntemi",
+            "fill_color": "Dolgu rengi",
+            "in_frame": "Giriş karesi",
+            "out_frame": "Çıkış karesi",
+            "shot_detect_threshold": "Sahne algılama eşiği",
+            "shot_detect_min_scene_sec": "Asgari çekim süresi",
+            "wait_for_input_cache": "Önbelleğe aldıktan sonra yürütmeyi duraklat",
+            "timeline_json": "Zaman çizelgesi JSON"
+        },
+        "widgets": {
+            "Connect any standard ComfyUI VIDEO.": "Herhangi bir standart ComfyUI VIDEO çıkışına bağlayın.",
+            "Output canvas width; -1 uses the input source width. Positive values are rounded up to the selected multiple.": "Çıkış tuval genişliği; -1 giriş kaynağının genişliğini kullanır. Pozitif değerler seçilen kata yukarı yuvarlanır.",
+            "Output canvas height; -1 uses the input source height. Positive values are rounded up to the selected multiple.": "Çıkış tuval yüksekliği; -1 giriş kaynağının yüksekliğini kullanır. Pozitif değerler seçilen kata yukarı yuvarlanır.",
+            "Round each output side up to this integer multiple.": "Çıktı kenarlarının her biri bu tam sayının katına yukarı yuvarlanır.",
+            "Fit each clip to the output canvas.": "Her klibin çıktı tuvaline uyarlanma biçimi.",
+            "Hex color for letterbox bars and empty timeline regions.": "Letterbox kenarları ve zaman çizelgesi boşluklarının onaltılık rengi.",
+            "Timeline In frame; also trims final output.": "Zaman çizelgesi giriş karesi, aynı zamanda son çıktıyı kırpar.",
+            "Timeline Out frame (exclusive); -1 uses the timeline end.": "Zaman çizelgesi çıkış karesi (hariç); -1 zaman çizelgesinin sonunu kullanır.",
+            "Shot detection threshold.": "Sahne algılama eşiği.",
+            "Minimum shot duration used by automatic detection.": "Otomatik algılamanın kullandığı en küçük plan süresi.",
+            "Build the timeline preview cache and pause execution.": "Zaman çizelgesi önizleme önbelleğini oluşturur ve yürütmeyi duraklatır.",
+            "Persisted timeline JSON written by Edit Timeline.": "Düzenleme zaman çizelgesinin yazıp kaydettiği zaman çizelgesi JSON'u."
+        },
+        "outputs": {
+            "VIDEO": "Video (dosya)",
+            "IMAGE": "Görsel",
+            "frame_count": "Kare sayısı",
+            "audio": "Ses",
+            "video_info": "Video bilgisi",
+            "fps": "Kare hızı"
+        }
+    },
+    "CS_VideoMaMa": {
+        "title": "VideoMaMa Video Arka Plan Kaldırma",
+        "description": "VideoMaMa ile kare kare kaba ikili maskeleri yumuşak video arka plan temizliğine dönüştürür. Çıkarım, maske sınır kutusu içinde küçültülmüş çalışma boyutunda çalışır; tek yığın VRAM'in izin verdiği kare sayısını kapsar, yığınlar kısa dikişlerle bağlanır. Çıktı, giriş kare sayısını, sırasını ve çözünürlüğünü korur.",
+        "inputs": {
+            "device": "Hesaplama aygıtı",
+            "seed": "Tohum",
+            "image": "Video karesi",
+            "mask": "Kalın maske",
+            "batch_overlap": "Yığın örtüşen frame'leri",
+            "max_resolution": "Maks çözünürlük",
+            "motion_bucket_id": "Hareket şiddeti",
+            "cpu_offload": "CPU'ya Aktarma",
+            "force_unload_model": "Bittikten Sonra Modeli Kaldır"
+        },
+        "widgets": {
+            "auto follows whatever device ComfyUI is currently using.": "auto, ComfyUI'nin şu anda kullandığı aygıtı izler.",
+            "Drives both the UNet noise and the VAE posterior sample, so the same seed reproduces a clip bit for bit. The global RNG is snapshotted and restored, so other nodes in the workflow are unaffected.": "UNet gürültüsünü ve VAE sonlu örnekleme işlemini birlikte sürür; aynı tohum klipti bit bit yeniden üretir. Genel RNG anlık görüntüsü alınıp geri yüklenir, iş akışındaki diğer düğümleri etkilemez.",
+            "Video frames as a ComfyUI IMAGE batch.": "Video kareleri, ComfyUI IMAGE yığını olarak.",
+            "Matched per-frame coarse masks; one shared mask broadcasts to every frame. Binarised at 0.5, so feathered edges are discarded.": "Kare kare kaba maske; tek maske her kareye yayılır. 0.5 eşiğiyle ikili hale getirilir, tüylemiş kenarlar kaybolur.",
+            "Frames two consecutive passes share. They are re-predicted from the previous pass's soft alpha, then cross-faded; 2 is enough because of that feedback. 0 disables both and leaves visible seams. Capped at half the pass length: a wider seam re-predicts more than half of every pass, which costs more than it buys.": "Komşu iki yığının paylaştığı kare sayısı. Kareler yumuşak alfa ile önceki yığın üzerinden yeniden tahmin edilip çapraz geçişle harmanlanır; bu geri besleme sayesinde 2 yeterlidir. 0 her ikisini de kapatır ve görünen dikiş bırakır. Üst sınır yığın uzunluğunun yarısıdır: daha geniş dikişler her yığının yarıdan fazlasını yeniden tahmin ettirir, değmez.",
+            "Cap on the longest side of the region actually fed to the model. This is the main speed control, since pixel count decides how many frames fit in one pass. Output always returns to the source resolution.": "Model bölgesine fiilen giren en uzun kenarın üst sınırı. Birincil hız kontrolü budur; piksel sayısı bir yığının kaç kare alacağını belirler. Çıktı her zaman kaynak çözünürlüğe döner.",
+            "SVD motion conditioning, not the clip's real motion. Lower (50-100) = subtle, higher (150-200) = dynamic. Leave at 127 unless edges flicker.": "SVD hareket koşullandırması, klibin gerçek hareketi değildir. Düşük (50-100) = sakin, yüksek (150-200) = dinamik. Kenar titremesi olmadıkça 127'de bırakın.",
+            "Keep weights in RAM and move them per stage. Saves VRAM but costs a transfer per pass, a poor trade once a clip needs many passes.": "Ağırlıklar bellekte tutulur ve aşama aşama taşınır. VRAM tasarrufu sağlar ama her yığında fazladan aktarım olur; çok yığın isteyen kliplerde değmez.",
+            "Release the models when this run ends so other nodes can take the VRAM back. ComfyUI does not track these diffusers modules by itself.": "Tur sonunda model boşaltılsın, diğer düğümler VRAM'i geri alsın. ComfyUI bu diffusers modüllerini kendi başına izlemez."
+        },
+        "outputs": {
+            "MASK": "Maske"
+        }
+    }
+}

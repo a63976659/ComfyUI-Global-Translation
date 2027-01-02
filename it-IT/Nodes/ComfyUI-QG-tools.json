@@ -1969,7 +1969,8 @@
             "color_match": "Metodo di corrispondenza dei colori"
         },
         "outputs": {
-            "image": "Immagine finale"
+            "image": "Immagine finale",
+            "diagnostics": "Diagnostica"
         }
     },
     "QG_ColorImage": {
@@ -2592,7 +2593,8 @@
             "sharpen_sigma": "Raggio di conservazione della nitidezza",
             "color_align": "Allineamento cromatico",
             "multi_gpu": "Elaborazione parallela su due GPU",
-            "timestep_override": "Sostituzione del passo temporale"
+            "timestep_override": "Sostituzione del passo temporale",
+            "kernels": "Backend del kernel di fusione"
         },
         "outputs": {
             "image": "Immagine"
@@ -2612,7 +2614,8 @@
             "feather": "Sfumatura",
             "overlap": "Sovrapposizione",
             "tile_batch": "Dimensione del batch di riquadri",
-            "timestep_override": "Sostituzione del passo temporale"
+            "timestep_override": "Sostituzione del passo temporale",
+            "kernels": "Backend del kernel di fusione"
         },
         "outputs": {
             "image": "Immagine"
@@ -2707,8 +2710,324 @@
             "preview": "Immagine di anteprima",
             "bboxes": "Riquadri in pixel",
             "mask": "Maschera",
-            "h3_prompt": "Testo del prompt principale"
+            "h3_prompt": "Testo del prompt principale",
+            "elements": "Elementi"
         },
         "description": "Trascina per disegnare riquadri sulla tela o sull'immagine di sfondo e aggiungi a ciascuno una descrizione o un testo da mostrare nell'immagine. Restituisce quattro elementi in un'unica operazione: immagine di anteprima, riquadri in pixel, maschera e testo del prompt principale. Include quattro formati per i modelli target (MiniMax H3 / FLUX3 / MOSS / Ideogram 4.6); la descrizione complessiva viene composta automaticamente dalle descrizioni dei riquadri. Compatibile sia con il frontend classico sia con Nodes 2.0."
+    },
+    "QG_TiledSquareUpscale": {
+        "title": "Ingrandimento a blocchi quadrati (risoluzione)",
+        "description": "Taglia l'immagine in blocchi quadrati tutti dello stesso lato (2048×2048 per impostazione predefinita): l'immagine finale resta in proporzione e i blocchi hanno forma costante; produce Blocchi/Cucitore/Immagine di paragone/Larghezza/Altezza/Report, da collegare direttamente alla ricomposizione dei blocchi.",
+        "inputs": {
+            "image": "Immagine",
+            "megapixels": "Megapixel di destinazione",
+            "upscale_model": "Modello super-resolution",
+            "tile_size": "Lato del blocco",
+            "overlap": "Pixel di sovrapposizione",
+            "multiple": "Divisore",
+            "max_growth": "Limite ridipintura"
+        },
+        "outputs": {
+            "tiles": "Blocchi",
+            "stitcher": "Cucitore",
+            "before": "Immagine di paragone",
+            "width": "Larghezza",
+            "height": "Altezza",
+            "report": "Report di analisi"
+        }
+    },
+    "QG_TileMerge": {
+        "title": "Ricomposizione dei blocchi (avanzato)",
+        "description": "Ricuce i blocchi ridipinti di QG in un'immagine finita, esponendo i parametri avanzati di fusione/correzione colore/registrazione/giunzione/riparazione bordi e producendo il Punteggio giunzione; l'ingresso Cucitore è obbligatorio.",
+        "inputs": {
+            "tiles": "Blocchi ridipinti",
+            "stitcher": "Cucitore",
+            "blend_mode": "Metodo di fusione",
+            "color_fit": "Metodo di correzione colore",
+            "color_strength": "Intensità correzione colore",
+            "blend_strength": "Intensità di fusione",
+            "final_wavelet": "Allineamento colore dell'intera immagine",
+            "align_mode": "Metodo di registrazione",
+            "max_align_shift": "Spostamento massimo di registrazione",
+            "seam_mode": "Modalità giunzione",
+            "blend_band": "Larghezza del degradé di giunzione",
+            "edge_fix": "Riparazione della banda scura sui bordi"
+        },
+        "outputs": {
+            "image": "Immagine finale",
+            "diagnostics": "Diagnostica",
+            "seam_score": "Punteggio giunzione"
+        }
+    },
+    "QG_TileSeamMetrics": {
+        "title": "Valutazione delle giunzioni",
+        "description": "Valutazione della qualità delle giunzioni senza riferimento: produce l'indice di giunzione (più basso è, meglio è) e il report; in alternativa collegalo a Cucitore per usare la griglia reale e a Immagine di riferimento per ottenere PSNR / MAE.",
+        "inputs": {
+            "image": "Immagine",
+            "reference": "Immagine di riferimento",
+            "tile_size": "Lato del singolo blocco",
+            "overlap": "Pixel di sovrapposizione",
+            "stitcher": "Cucitore"
+        },
+        "outputs": {
+            "score": "Punteggio giunzione",
+            "report": "Report di valutazione"
+        }
+    },
+    "QG_Text": {
+        "title": "Scheda di testo",
+        "description": "Casella di testo multiriga a scheda: prompt, sottotitoli o testi in comune escono così come sono in un'unica STRING; dal menu del tasto destro passi tra aspetto normale / testo grande.",
+        "inputs": {
+            "text": "Testo"
+        },
+        "outputs": {
+            "text": "Testo"
+        }
+    },
+    "QG_EditLock": {
+        "title": "Blocco delle modifiche",
+        "description": "Durante la modifica blocca le zone invariate: mentre il modello campiona confronta l'originale e rimette al suo posto ciò che non è cambiato; dopo la decodifica collega «Ripristino del blocco modifiche» per reincollare i pixel dell'immagine originale.",
+        "inputs": {
+            "model": "Modello",
+            "image": "Immagine",
+            "lock": "Blocca",
+            "tolerance": "Tolleranza",
+            "mask": "Maschera"
+        },
+        "outputs": {
+            "model": "Modello",
+            "edit_lock": "Blocco modifiche"
+        }
+    },
+    "QG_EditLockRestore": {
+        "title": "Ripristino del blocco modifiche",
+        "description": "Reincolla i pixel dell'originale nelle zone non modificate; usa il Blocco modifiche di «Blocco delle modifiche» dopo la decodifica e può rimuovere la dominante rosata dell'immagine intera.",
+        "inputs": {
+            "image": "Immagine",
+            "edit_lock": "Blocco modifiche",
+            "feather": "Sfumatura",
+            "remove_tint": "Rimuovi dominante colore"
+        },
+        "outputs": {
+            "image": "Immagine",
+            "edit_mask": "Maschera di modifica",
+            "report": "Report di analisi"
+        }
+    },
+    "QG_KeepDetail": {
+        "title": "Mantieni i dettagli",
+        "description": "Rriporta le micro-texture dell'originale (pelle, tessuti, grana) sull'immagine modificata: quest'ultima conserva forma, luce e colore e tornano indietro solo i dettagli più piccoli di Dimensione dettaglio. Le due immagini devono essere allineate; in modalità solo luminanza i colori restano invariati, in modalità colore + luminanza tornano indietro anche le tinte dei dettagli.",
+        "inputs": {
+            "image": "Immagine",
+            "detail_from": "Origine dei dettagli",
+            "detail_size": "Dimensione dettaglio",
+            "strength": "Intensità",
+            "color_detail": "Dettagli colore",
+            "edge_safe": "Proteggi i bordi",
+            "mask": "Maschera",
+            "preview": "Anteprima"
+        },
+        "outputs": {
+            "image": "Immagine"
+        }
+    },
+    "QG_CanvasSize": {
+        "title": "Dimensione tela",
+        "description": "Selettore di dimensione della tela: i pulsanti di proporzione scelgono la forma, la tela in tempo reale permette di trascinare lati e angoli del rettangolo, la scala dimensioni elenca le misure allineate alla griglia per la proporzione corrente e le aggancia a multipli adatti al VAE; con la proporzione bloccata i valori restano precisi e sulla griglia. Produce larghezza e altezza come INT e una LATENT vuota di quelle dimensioni, pronta da mandare direttamente nel campionatore; tipo di latent (16 canali per SD3 / Flux / Krea 2 / Qwen / Z-Image, 4 canali per SD1.5 / SDXL, 128 canali per Flux 2 Klein) e dimensione batch si impostano dall'ingranaggio del pannello.",
+        "inputs": {
+            "width": "Larghezza",
+            "height": "Altezza",
+            "batch_size": "Dimensione batch",
+            "workflow_sizes": "Dimensioni del workflow"
+        },
+        "outputs": {
+            "width": "Larghezza",
+            "height": "Altezza"
+        },
+        "ui": {
+            "Snap step": "Passo di aggancio",
+            "Grid for stage gestures and the size ladder. Typed values are never snapped.": "Griglia per i trascinamenti sul palco e per la scala dimensioni: i valori digitati a mano non vengono mai agganciati.",
+            "Chips keep current budget": "I pulsanti di proporzione mantengono il budget di pixel corrente",
+            "On: ratio chips keep your current megapixels. Off: a chip jumps to that ratio's ~1MP size.": "Attivo: i pulsanti di proporzione mantengono i megapixel correnti. Disattivo: il pulsante salta a una misura di circa 1 MP per quella proporzione.",
+            "Ratio chips": "Pulsanti di proporzione",
+            "Which ratios show as chips. Switch them on or off, or add your own, like 21:9.": "Scegli quali proporzioni mostrare come pulsanti; puoi personalizzarle, ad esempio 21:9.",
+            "Latent output": "Output Latent",
+            "Latent family": "Famiglia Latent",
+            "16ch: SD3, Flux 1, Krea 2, Qwen, Z-Image. 4ch: SD 1.5, SDXL. 128ch: Flux 2 Klein. Stored on this node.": "16ch: SD3 / Flux 1 / Krea 2 / Qwen / Z-Image; 4ch: SD 1.5 / SDXL; 128ch: Flux 2 Klein. Salvato su questo nodo.",
+            "Batch size": "Dimensione batch",
+            "Latents in the batch. Stored on this node.": "Quante Latent vuote generare ogni volta; viene salvato su questo nodo.",
+            "Panel": "Pannello",
+            "MP cost curves": "Curve a costo equivalente in megapixel",
+            "Equal-cost curves on the stage at 0.5 / 1 / 2 MP.": "Curve a costo equivalente sul palco a 0.5 / 1 / 2 MP.",
+            "Dot grid": "Griglia a punti",
+            "The stage's dotted texture.": "La trama a punti del palco.",
+            "custom": "Personalizzato",
+            "No on-grid sizes for this ratio at this snap — try a finer snap.": "Nessuna misura allineata alla griglia per questa proporzione con questo passo di aggancio: prova un passo più fine.",
+            "Workflow resolutions": "Dimensioni del workflow",
+            "One width × height per line. These quick picks are saved with this node.": "Una coppia «larghezza × altezza» per riga; queste misure rapide vengono salvate con il workflow.",
+            " Limit choices to this list": " Limita le scelte alle misure di questo elenco",
+            "Only listed sizes and their exact aspect ratios can be selected. Linked dimensions are checked when the workflow runs.": "Se attivo si possono scegliere solo le misure elencate e le loro proporzioni esatte; le dimensioni collegate vengono controllate all'esecuzione.",
+            "Cancel": "Annulla",
+            "Save sizes": "Salva misure",
+            "Add a resolution, or turn off the limit to allow any size.": "Aggiungi una misura oppure disattiva il limite per consentire qualsiasi dimensione.",
+            "Ticked ratios show as chips on every Canvas Size node. The flip button on the node turns any of them portrait.": "Le proporzioni selezionate compaiono su ogni nodo «Dimensione tela»; il pulsante di ribaltamento sul nodo le gira in verticale o in orizzontale.",
+            "Add a ratio, like 21:9": "Aggiungi una proporzione, ad esempio 21:9",
+            "New ratio": "Nuova proporzione",
+            "Add": "Aggiungi",
+            "Type a ratio as two whole numbers, like 21:9 or 5:4.": "Inserisci una proporzione formata da due numeri interi, ad esempio 21:9 o 5:4.",
+            "Reset to defaults": "Ripristina predefiniti",
+            "Save": "Salva",
+            "Keep at least one ratio switched on.": "Mantieni attiva almeno una proporzione selezionata.",
+            "Workflow ratios": "Proporzioni del workflow",
+            "square · chips portrait": "quadro · pulsanti in verticale",
+            "square · chips landscape": "quadro · pulsanti in orizzontale",
+            "portrait": "Verticale",
+            "landscape": "Orizzontale",
+            "Square canvas: the ratio chips land portrait. Click to switch.": "Tela quadrata: i pulsanti di proporzione vengono disposti in verticale. Clicca per cambiare.",
+            "Square canvas: the ratio chips land landscape. Click to switch.": "Tela quadrata: i pulsanti di proporzione vengono disposti in orizzontale. Clicca per cambiare.",
+            "Flip to landscape": "Gira in orizzontale",
+            "Flip to portrait": "Gira in verticale",
+            "Invalid list · edit in settings": "Elenco non valido · modifica nelle impostazioni",
+            "Linked size checked at run": "La misura collegata verrà controllata all'esecuzione",
+            "Workflow recommendations": "Consigliati dal workflow",
+            "Shape": "Forma",
+            "Toggle landscape or portrait": "Passa da orizzontale a verticale",
+            "Choose from the workflow's ratio and size buttons.": "Scegli dai pulsanti di proporzioni e misure del workflow.",
+            "Off the snap grid - gestures snap, typed values stay exact.": "Fuori dalla griglia di aggancio: i trascinamenti si agganciano, i valori digitati restano esatti.",
+            "Drag both (ratio locked) - Shift frees, Alt unsnaps, Esc cancels": "Trascina per ridimensionare in proporzione; Shift libera la proporzione, Alt disattiva l'aggancio, Esc annulla",
+            "Drag width - Alt unsnaps, Esc cancels": "Trascina la larghezza; Alt disattiva l'aggancio, Esc annulla",
+            "Drag height - Alt unsnaps, Esc cancels": "Trascina l'altezza; Alt disattiva l'aggancio, Esc annulla",
+            "Size & budget": "Dimensioni e budget",
+            "Swap width and height": "Scambia larghezza e altezza",
+            "Megapixels. Scrub or type a budget; the canvas keeps its ratio.": "Megapixel. Trascina o inserisci un budget: la tela mantiene la proporzione corrente.",
+            "Canvas Size settings": "Impostazioni Dimensione tela",
+            "This workflow": "Questo workflow",
+            "Edit list": "Modifica elenco",
+            "Sizes": "Scala dimensioni"
+        }
+    },
+    "QG_AlignImage": {
+        "title": "Allinea immagine",
+        "description": "Aggancia larghezza e altezza dell'immagine a un multiplo scelto (8, 16, 32 e via dicendo): la scala arrotonda al multiplo più vicino, il ritaglio taglia verso il basso, l'espansione riempie verso l'alto. Produce l'immagine più due INT di larghezza e altezza, da collegare direttamente a una Latent vuota o a un nodo di ridimensionamento.",
+        "inputs": {
+            "image": "Immagine",
+            "multiple": "Moltiplicatore",
+            "mode": "Modalità",
+            "crop_position": "Ancora",
+            "pad_position": "Ancora",
+            "pad_fill": "Riempimento",
+            "pad_color": "Colore"
+        },
+        "outputs": {
+            "image": "Immagine",
+            "width": "Larghezza",
+            "height": "Altezza"
+        },
+        "ui": {
+            "Crop": "Ritaglio",
+            "Pad": "Espansione bordi",
+            "Mode": "Modalità",
+            "Multiple": "Moltiplicatore",
+            "Anchor": "Ancora",
+            "Pad fill": "Riempimento",
+            "Pad color": "Colore",
+            "Edge": "Bordo",
+            "Color": "Colore pieno",
+            "center": "Centro",
+            "top": "In alto",
+            "bottom": "In basso",
+            "left": "A sinistra",
+            "right": "A destra"
+        }
+    },
+    "QG_IgnoreGroups": {
+        "title": "Ignora più gruppi",
+        "description": "Pannello di interruttori per i raggruppamenti della tela: elenca tutti i gruppi non vuoti del workflow corrente, un interruttore per riga; con un clic porti l'intero gruppo di nodi su «Ripristina», «Salta elaborazione (mode=4)» o «Disattiva (mode=2)», senza doverli selezionare uno per uno. Supporta tre modalità mutualmente esclusive: predefinita, sempre 1 attivo, massimo 1 attivo; dall'ingranaggio nella barra del titolo imposti il routing salta/disattiva, il filtro per parola chiave, la selezione rapida di gruppi specifici, l'ordinamento per posizione o per lettera iniziale, la dimensione dei componenti e il colore del testo; chiarezza e intensità dell'interfaccia seguono la palette QG. Se lo stato dei nodi cambia dall'esterno con Ctrl+B / Ctrl+M o con un'altra estensione, gli interruttori si risincronizzano da sé. Nessun ingresso e nessuna uscita; le impostazioni vengono salvate con l'archivio del workflow.",
+        "ui": {
+            "Settings": "Impostazioni",
+            "No matching non-empty groups": "Nessun gruppo non vuoto corrispondente: controlla le impostazioni del filtro",
+            "Ignore Groups Settings": "Impostazioni Ignora più gruppi",
+            "Route control": "Controllo routing",
+            "Bypass (ctrl+b)": "Salta elaborazione (ctrl+b)",
+            "Disable (ctrl+m)": "Disattiva (ctrl+m)",
+            "Keyword filter": "Filtro per parola chiave",
+            "Empty = no keyword limit": "Vuoto = nessuna parola chiave richiesta",
+            "Quick filter": "Filtro rapido",
+            "Select all": "Seleziona tutto",
+            "No matching groups": "Nessun gruppo corrispondente",
+            "Switch mode": "Cambia modalità",
+            "Default": "Predefinito",
+            "Always 1 on": "Sempre 1 attivo",
+            "At most 1 on": "Massimo 1 attivo",
+            "Sort order": "Ordinamento",
+            "By position": "Per posizione",
+            "By name": "Per lettera iniziale",
+            "UI scale": "Dimensione componenti UI",
+            "Text colour": "Modifica colore del testo"
+        }
+    },
+    "QG_TiledRedraw": {
+        "title": "Ridipintura a blocchi",
+        "description": "Inpainting a blocchi tutto-in-uno: suddivisione in blocchi → codifica, campionamento e decodifica per blocco → ricomposizione con dissolvenza ai bordi; dimensione di output invariata (nessun upscaling), con conservazione opzionale dei colori dell'originale; include uno stitcher collegabile alla valutazione delle cuciture.",
+        "inputs": {
+            "model": "Modello",
+            "positive": "Condizione positiva",
+            "negative": "Condizione negativa",
+            "image": "Immagine",
+            "tiles_x": "Numero di colonne (affiancamento per il lato lungo)",
+            "tiles_y": "Righe (tile lato alto)",
+            "overlap_rate": "Tasso di sovrapposizione",
+            "blend": "Sfumatura fusione (pixel)",
+            "steps": "numero totale di passaggi",
+            "sampler_name": "Campionatore",
+            "scheduler": "Pianificatore",
+            "start_at_step": "inizia al passo",
+            "end_at_step": "termina al passo",
+            "seed": "Seme casuale",
+            "multiple": "Allineamento dimensioni (multiplo)",
+            "keep_colors": "Conserva i colori originali"
+        },
+        "outputs": {
+            "image": "Immagine finale",
+            "stitcher": "Cucitore",
+            "report": "Report di analisi"
+        }
+    },
+    "QG_ConditionalResize": {
+        "title": "Ridimensiona condizione (solo riduzione)",
+        "description": "Impone un limite di dimensione sul lato scelto (lato maggiore o minore): se il lato supera il limite l'immagine viene scalata proporzionalmente fino ad esso, altrimenti viene restituita l'originale, identica pixel per pixel. Opzioni: scalare la MASK in sincronia, allineare per difetto ai multipli VAE, lasciapassare per tolleranza e larghezza/altezza in uscita. Rispetto a «Ridimensiona Immagine» il confronto è sempre sul lato scelto; rispetto a «Ridimensiona Immagine (Intervallo)» serve un solo valore di dimensione e l'interpolazione è opzionale.",
+        "inputs": {
+            "image": "Immagine",
+            "edge": "Lato del confronto",
+            "max_size": "Limite massimo di dimensione",
+            "upscale_method": "Filtro di ricampionamento",
+            "align_to": "Allineamento dimensioni",
+            "tolerance": "Tolleranza",
+            "mask": "Maschera"
+        },
+        "outputs": {
+            "image": "Immagine",
+            "mask": "Maschera",
+            "width": "Larghezza",
+            "height": "Altezza",
+            "scaled": "Ridimensionare",
+            "info": "Informazioni"
+        }
+    },
+    "QG_RetouchPrompt": {
+        "title": "Costruttore di istruzioni di ritocco",
+        "description": "Compone un'istruzione di fotoritocco stabile secondo lo schema «azione + oggetto + elenco da mantenere + note aggiuntive», con gli elementi da mantenere raccolti in un'etichetta su riga singola (equivalente di una card a selezione multipla); supporta l'output bilingue cinese/inglese e si collega direttamente prima di Qwen-Image-2.1 text encode, Ideogram o altri potenziatori di prompt. Include nove template: rimozione oggetti, cambio sfondo, cambio abbigliamento, ritocco leggero, restauro vecchie foto, modifica testo, correzione colore, rimozione filigrana, aumento nitidezza. Lo scenario «Modifica testo» prevede gli input testo originale e nuovo testo e genera da sé l'istruzione precisa «sostituisci X con Y».",
+        "inputs": {
+            "scene": "Scenario di ritocco",
+            "target": "Oggetto da modificare",
+            "text_from": "Testo originale",
+            "text_to": "Nuovo testo",
+            "keep": "Elemento conservato",
+            "extra": "Note aggiuntive",
+            "language": "Lingua di output"
+        },
+        "outputs": {
+            "prompt": "Istruzione di ritocco"
+        }
     }
 }

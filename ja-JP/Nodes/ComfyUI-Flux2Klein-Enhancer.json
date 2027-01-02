@@ -5,7 +5,14 @@
             "model": "モデル",
             "positive": "ポジティブ条件",
             "latent_image": "Latent画像",
-            "negative": "ネガティブ条件"
+            "negative": "ネガティブ条件",
+            "steps": "ステップ数",
+            "seed": "シード",
+            "denoise": "ノイズ除去",
+            "base_shift": "基本オフセット",
+            "max_shift": "最大シフト",
+            "cfg_scale": "CFGスケール",
+            "guidance_embed": "ガイダンス埋め込み"
         },
         "widgets": {
             "steps": "ステップ数",
@@ -14,30 +21,61 @@
             "base_shift": "基本オフセット",
             "max_shift": "最大オフセット",
             "cfg_scale": "CFGスケーリング係数",
-            "guidance_embed": "ガイダンス埋め込み"
+            "guidance_embed": "ガイダンス埋め込み",
+            "Denoising steps. Distilled: 4. Base: 25-50.": "ノイズ除去ステップ数。蒸留モデル：4 ステップ。ベースモデル：25-50 ステップ。",
+            "1.0 = full denoise from pure noise. Lower values blend noise into the input latent for img2img.": "1.0 = 純ノイズから完全にノイズ除去します。低い値は入力 Latent にノイズをブレンドして画像から画像生成を行います。",
+            "Schedule shift at minimum resolution.": "最小解像度でのスケジューリングオフセット。",
+            "Schedule shift at maximum resolution.": "最大解像度でのスケジューリングオフセット。",
+            "Classifier-free guidance scale. 1.0 = disabled (distilled default). Base model uses ~4.0. Requires negative conditioning.": "Classifier-Free Guidance の係数。1.0 = 無効（蒸留モデルの既定）。ベースモデルは約 4.0。ネガティブ条件が必要です。",
+            "Embedded guidance value. Only active if the loaded model has a guidance embedding layer. Klein 9B models do not — this will be ignored for them.": "ガイダンス値を埋め込みます。読み込んだモデルにガイダンス埋め込み層がある場合のみ有効です。Klein 9B モデルにはありません——それらでは無視されます。"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "LATENT": "潜在空間"
+        }
     },
     "Flux2KleinColorAnchor": {
         "title": "Flux2Klein カラーアンカー",
         "inputs": {
             "model": "モデル",
-            "conditioning": "条件付き"
+            "conditioning": "条件付き",
+            "strength": "強度",
+            "ramp_curve": "ランプカーブ",
+            "ref_index": "参照インデックス",
+            "channel_weights": "チャンネル重み",
+            "debug": "デバッグ"
         },
         "widgets": {
             "strength": "強度",
             "ramp_curve": "グラデーションカーブ",
             "ref_index": "参照インデックス",
             "channel_weights": "チャンネル重み",
-            "debug": "デバッグモード"
+            "debug": "デバッグモード",
+            "Maximum correction strength. 0.3-0.6 is a good starting range. Too high and you override the model's color decisions entirely.": "補正強度の上限。0.3-0.6 が開始に適します。高すぎるとモデルの色決定を完全に上書きします。",
+            "Controls the shape of the correction ramp. Formula: progress^(1/curve). 1.0 = linear. >1 = fast start, tapers off  (e.g. sqrt for curve=2). <1 = slow start, aggressive late  (e.g. squared for curve=0.5). For few-step schedules (4-8 steps) values of 2-4 work well because they reach useful strength quickly.": "補正ランプの形状を制御します。式：progress^(1/curve)。1.0 = リニア。>1 = 立ち上がりが速くその後減衰（curve=2 では平方根）。<1 = ゆっくり始まり後半に積極的（curve=0.5 では平方）。少ないステップ数のスケジュール（4〜8 ステップ）では、有用な強度へ急速に到達できるため 2〜4 が適しています。",
+            "Which reference latent to anchor colors from.": "色の固定基準とする参考 Latent。",
+            "uniform": "ユニフォーム",
+            "by_variance": "分散で"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "モデル"
+        }
     },
     "Flux2KleinEnhancer": {
         "title": "Flux2Klein エンハンサー",
         "inputs": {
             "conditioning": "条件付き",
-            "device": "実行デバイス"
+            "device": "実行デバイス",
+            "active_scale": "有効時スケール",
+            "per_token_whiten": "トークン単位ホワイトニング",
+            "norm_equalize": "ノルム均等化",
+            "early_layer_scale": "初期レイヤースケール",
+            "mid_layer_scale": "中間レイヤースケール",
+            "late_layer_scale": "後期レイヤーのスケール",
+            "preserve_original": "オリジナル保持",
+            "active_end_override": "アクティブ終了オーバーライド",
+            "debug": "デバッグ"
         },
         "widgets": {
             "active_scale": "アクティブ領域スケール",
@@ -48,15 +86,35 @@
             "late_layer_scale": "深層スケール係数",
             "preserve_original": "オリジナルデータ保持",
             "active_end_override": "アクティブ終点オーバーライド",
-            "debug": "デバッグモード"
+            "debug": "デバッグモード",
+            "Multiplier on every active-token embedding. 1.0 = unchanged. The model was trained on Qwen3's natural distribution; values far from 1.0 push it off-distribution.": "各アクティブトークン埋め込みへの乗数。1.0 = 変更なし。モデルは Qwen3 の自然な分布で学習されているため、1.0 から離れた値は分布から逸脱させます。",
+            "Amplifies per-token deviation from the sequence mean: (x - mean)*(1+w) + mean. >0 widens spread, <0 compresses. Was called 'contrast' in v1.": "系列平均に対するトークンの偏差を増幅します：(x - mean)*(1+w) + mean。>0 で広がり、<0 で縮みます。v1 では「コントラスト」と呼ばれていました。",
+            "Blend each token toward the per-sequence mean L2 norm. Flattens magnitude variance — fights Qwen3's natural emphasis. 0 = no effect.": "各トークンを系列平均の L2 ノームへブレンドします。振幅の分散を平坦化し、Qwen3 の自然な強調に対抗します。0 = 効果なし。",
+            "Klein-specific. Scale the first Qwen3 layer slice (low-level / structural features). Klein conditioning stacks 3 layers along the embed dim; this targets the first.": "Klein 専用。最初の Qwen3 層スライスをスケーリング (低レベル/構造特徴)。Klein 条件は埋め込み次元に沿って 3 層をスタックします; これは最初の層を対象とします。",
+            "Klein-specific. Scale the middle Qwen3 layer slice (intermediate semantic features).": "Klein 専用。中間の Qwen3 層スライスをスケーリング (中レベルのセマンティック特徴)。",
+            "Klein-specific. Scale the last Qwen3 layer slice (high-level / abstract semantic features).": "Klein 専用。最後の Qwen3 層スライスをスケーリング (高レベル/抽象的なセマンティック特徴)。",
+            "Linear blend back the unmodified active region. 0.0 = full enhancement, 1.0 = no change.": "未変更の活性化領域を線形ブレンドで戻します。0.0 = 完全な強調、1.0 = 変更なし。",
+            "Override the active-region end. 0 = auto-detect from attention_mask, falls back to full sequence length if mask missing.": "活性領域の終了位置を上書き。0 = attention_mask から自動検出し、マスクが無い場合はフルシーケンス長へフォールバックします。",
+            "auto": "自動"
         },
-        "description": "Klein条件付けのアクティブ領域に対してスカラー／ホワイトニング処理を実行し、同時にKlein専用のQwen3レイヤー別スケール機能を提供します。"
+        "description": "Klein条件付けのアクティブ領域に対してスカラー／ホワイトニング処理を実行し、同時にKlein専用のQwen3レイヤー別スケール機能を提供します。",
+        "outputs": {
+            "CONDITIONING": "条件付け"
+        }
     },
     "Flux2KleinDetailController": {
         "title": "Flux2Klein ディテールコントローラー",
         "inputs": {
             "conditioning": "条件付き",
-            "device": "実行デバイス"
+            "device": "実行デバイス",
+            "front_mult": "前半セグメント乗数",
+            "mid_mult": "ミッドバンド乗数",
+            "end_mult": "後セグメントの乗数",
+            "emphasis_start": "強調起始",
+            "emphasis_end": "強調終了",
+            "emphasis_mult": "強調乗数",
+            "preserve_original": "オリジナル保持",
+            "debug": "デバッグ"
         },
         "widgets": {
             "front_mult": "前半部倍率",
@@ -66,82 +124,148 @@
             "emphasis_end": "強調終了位置",
             "emphasis_mult": "強調倍率",
             "preserve_original": "オリジナルデータ保持",
-            "debug": "デバッグモード"
+            "debug": "デバッグモード",
+            "Multiplier for the FRONT section. With Sectioned Encoder upstream this is the actual front token range; otherwise it's the first 25% of active tokens (arbitrary).": "前半セグメント乗数。上流でセグメントエンコーダを使用している場合は実際の前半トークン範囲、それ以外の場合はアクティブトークンの先頭 25%（任意）。",
+            "Multiplier for the MID section.": "ミッドバンド乗数。",
+            "Multiplier for the END section.": "後セグメントの乗数。",
+            "Custom emphasis range start (token index).": "カスタム強調範囲の開始 (トークンインデックス)。",
+            "Custom emphasis range end (0 = disabled).": "カスタム強調範囲の終了 (0 = 無効)。",
+            "Multiplier applied inside [emphasis_start, emphasis_end).": "[emphasis_start, emphasis_end) 内に適用する乗数。",
+            "Linear blend back the unmodified active region. 0 = full effect.": "未変更の活性化領域を線形ブレンドで戻します。0 = フル効果。",
+            "auto": "自動"
         },
-        "description": "セクション埋め込み倍率調整器。\n\n実モード（推奨）：セクションエンコーダーと組み合わせて使用します。エンコーダーは条件付けメタデータ（`meta[\"klein_sections\"]`）としてセクションのトークン範囲を生成します。本ノードはユーザーが設定した係数に従い、対応する範囲内のアクティブ埋め込みの倍率を調整します。\n\n互換モード（旧版／非推奨）：セクションメタデータが存在しない場合、ノードはアクティブ領域を自動的に25%／50%／25%の固定比率で分割します。これらの分割境界は恣意的なものです——Qwen3のトークンには固定された位置意味論がないため——本ノードのv1バージョンはこのモードでは実質的な効果がほとんどありません。このモードは旧ワークフローとの互換性保持のために残されています。意味のあるセクション認識スケール効果を得るには、セクションエンコーダーへの切り替えを推奨します。"
+        "description": "セクション埋め込み倍率調整器。\n\n実モード（推奨）：セクションエンコーダーと組み合わせて使用します。エンコーダーは条件付けメタデータ（`meta[\"klein_sections\"]`）としてセクションのトークン範囲を生成します。本ノードはユーザーが設定した係数に従い、対応する範囲内のアクティブ埋め込みの倍率を調整します。\n\n互換モード（旧版／非推奨）：セクションメタデータが存在しない場合、ノードはアクティブ領域を自動的に25%／50%／25%の固定比率で分割します。これらの分割境界は恣意的なものです——Qwen3のトークンには固定された位置意味論がないため——本ノードのv1バージョンはこのモードでは実質的な効果がほとんどありません。このモードは旧ワークフローとの互換性保持のために残されています。意味のあるセクション認識スケール効果を得るには、セクションエンコーダーへの切り替えを推奨します。",
+        "outputs": {
+            "CONDITIONING": "条件付け"
+        }
     },
     "Flux2KleinMaskRefController": {
         "title": "Flux2Klein マスク参照コントローラー",
         "inputs": {
             "conditioning": "条件付き",
-            "mask": "マスク"
+            "mask": "マスク",
+            "strength": "強度",
+            "invert_mask": "マスク反転",
+            "feather": "フェザー",
+            "reference_index": "参照インデックス",
+            "debug": "デバッグ"
         },
         "widgets": {
             "strength": "強度",
             "invert_mask": "マスク反転",
             "feather": "マスクぼかし",
             "reference_index": "参照インデックス",
-            "debug": "デバッグモード"
+            "debug": "デバッグモード",
+            "Attenuation strength in the BLACK regions of the mask. 1.0 = black regions multiplied by 0 (full attenuation). 0.5 = black regions kept at 50% of ref strength. 0.0 = mask ignored, ref passes through everywhere.": "マスク黒色領域の減衰強度。1.0 = 黒色領域を 0 乗算（完全減衰）。0.5 = 黒色領域はリファレンス強度の 50% を保持。0.0 = マスクを無視し、リファレンスを完全に通過。",
+            "Flip black/white. Enable if you painted the area you want attenuated rather than preserved.": "白と黒を反転します。残す領域ではなく減衰させる領域を描いている場合は有効にしてください。",
+            "Gaussian blur radius (in latent pixels) on mask edges. 0 = hard edges.": "マスクエッジのガウシアンぼかし半径（Latent ピクセル）。0 = ハードエッジ。",
+            "Which reference latent to attenuate when multiple are connected (0 = first).": "複数の参照を接続しているとき、減衰させる参照 latent（0 = 最初）。"
         },
-        "description": "描画したマスクを使用して参照Latentに空間減衰処理を適用します。\n\n参照Latentを、マスクから生成したピクセル単位のスカラ値で乗算します。条件付けLatentは直接その場で変更されます（meta['reference_Latents'] を置換）。"
+        "description": "描画したマスクを使用して参照Latentに空間減衰処理を適用します。\n\n参照Latentを、マスクから生成したピクセル単位のスカラ値で乗算します。条件付けLatentは直接その場で変更されます（meta['reference_Latents'] を置換）。",
+        "outputs": {
+            "CONDITIONING": "条件付け"
+        }
     },
     "Flux2KleinRefLatentController": {
         "title": "Flux2Klein 参照Latentコントローラー",
         "inputs": {
             "model": "モデル",
-            "conditioning": "条件付き"
+            "conditioning": "条件付き",
+            "strength": "強度",
+            "reference_index": "参照インデックス",
+            "spatial_fade": "空間減衰",
+            "spatial_fade_strength": "空間減衰強度",
+            "debug": "デバッグ"
         },
         "widgets": {
             "strength": "強度",
             "reference_index": "参照インデックス",
             "spatial_fade": "空間フェード",
             "spatial_fade_strength": "空間フェード強度",
-            "debug": "デバッグモード"
+            "debug": "デバッグモード",
+            "none": "なし",
+            "center_out": "中心から外へ",
+            "edges_out": "縁から外へ",
+            "top_down": "上から下",
+            "left_right": "左から右"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "モデル",
+            "CONDITIONING": "条件付け"
+        }
     },
     "Flux2KleinTextRefBalance": {
         "title": "Flux2Klein テキスト参照バランサー",
         "inputs": {
             "model": "モデル",
-            "conditioning": "条件付き"
+            "conditioning": "条件付き",
+            "balance": "バランス",
+            "debug": "デバッグ"
         },
         "widgets": {
             "balance": "バランス係数",
             "debug": "デバッグモード"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "モデル",
+            "CONDITIONING": "条件付け"
+        }
     },
     "Flux2KleinRefLatentWeight": {
         "title": "Flux2Klein 参照Latent重み調整器",
         "inputs": {
-            "model": "モデル"
+            "model": "モデル",
+            "reference_index": "参照インデックス",
+            "weight": "重み"
         },
         "widgets": {
             "reference_index": "参照インデックス",
             "weight": "重み"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "モデル"
+        }
     },
     "Flux2KleinTextEnhancer": {
         "title": "Flux2Klein テキストエンハンサー",
         "inputs": {
-            "conditioning": "条件付き"
+            "conditioning": "条件付き",
+            "magnitude": "振幅",
+            "contrast": "コントラスト",
+            "normalize_strength": "正規化強度",
+            "skip_bos": "BOS トークンをスキップ",
+            "debug": "デバッグ"
         },
         "widgets": {
             "magnitude": "全体振幅",
             "contrast": "コントラスト",
             "normalize_strength": "正規化強度",
             "skip_bos": "開始トークンをスキップ",
-            "debug": "デバッグモード"
+            "debug": "デバッグモード",
+            "Scale text embeddings. <1=weaker prompt, >1=stronger": "テキスト埋め込みをスケールします。<1 = プロンプトが弱く、>1 = プロンプトが強くなります",
+            "Token differentiation. >0=sharper, <0=blended": "トークンの識別度。>0 = より鋭く、<0 = より溶け合う",
+            "Equalize token magnitudes": "トークン振幅のバランス",
+            "Skip token 0 (BOS token with huge norm)": "0 番目のトークン（BOS トークン、ノルム極大）をスキップ"
         },
-        "description": "テキスト条件付けトークンを修正します。\n\n操作順序：\n1. 正規化：トークン振幅を均等化\n2. コントラスト：トークン間の差異を拡大／縮小\n3. 振幅：全体をスケール"
+        "description": "テキスト条件付けトークンを修正します。\n\n操作順序：\n1. 正規化：トークン振幅を均等化\n2. コントラスト：トークン間の差異を拡大／縮小\n3. 振幅：全体をスケール",
+        "outputs": {
+            "CONDITIONING": "条件付け"
+        }
     },
     "Flux2KleinSectionedEncoder": {
         "title": "Flux2Klein セクションエンコーダー",
         "inputs": {
             "clip": "クリップ",
-            "separator": "区切り文字"
+            "separator": "区切り文字",
+            "front_text": "前半セグメントのテキスト",
+            "mid_text": "ミッドバンドテキスト",
+            "end_text": "後セグメントのテキスト",
+            "combined_prompt": "結合プロンプト",
+            "show_preview": "プレビュー表示",
+            "debug": "デバッグ"
         },
         "widgets": {
             "front_text": "前部テキスト",
@@ -149,7 +273,16 @@
             "end_text": "後部テキスト",
             "combined_prompt": "マージプロンプト",
             "show_preview": "プレビュー表示",
-            "debug": "デバッグモード"
+            "debug": "デバッグモード",
+            "FRONT section text.": "前半セグメントのテキスト。",
+            "MID section text.": "ミッドバンドテキスト。",
+            "END section text.": "後セグメントのテキスト。",
+            "Optional. Single prompt with [FRONT]/[MID]/[END] markers — overrides the three text boxes when non-empty and contains markers.": "任意。[FRONT]/[MID]/[END] マーカー付きの単一プロンプト——非空でマーカーを含む場合、3 つのテキストボックスを上書きします。",
+            "How to join sections in the final prompt sent to Klein.": "Klein へ最終送信するプロンプトで各セグメントをどう連結するか。",
+            "comma": "カンマ",
+            "period": "句点",
+            "space": "スペース",
+            "newline": "改行"
         },
         "outputs": {
             "conditioning": "条件付き",
@@ -163,22 +296,52 @@
     "IdentityFeatureTransfer": {
         "title": "アイデンティティ特徴転移",
         "inputs": {
-            "model": "モデル"
+            "model": "モデル",
+            "strength": "強度",
+            "start_block": "開始ブロック",
+            "end_block": "終了ブロック",
+            "mode": "モード",
+            "top_k_percent": "Top-K パーセンテージ"
         },
         "widgets": {
             "strength": "強度",
             "start_block": "開始ブロック",
             "end_block": "終了ブロック",
             "mode": "モード",
-            "top_k_percent": "Top Kパーセンテージ"
+            "top_k_percent": "Top Kパーセンテージ",
+            "Requires ReferenceLatent connected. The reference must be in the image stream.": "ReferenceLatent の接続が必要です。参考画像は画像ストリーム内に置く必要があります。",
+            "Per-block blend factor. Fires at every active block so the effect is cumulative. Start at 0.10 to 0.20.": "ブロックごとの混合係数。アクティブになるブロックごとに発火し、効果は蓄積します。0.10〜0.20 から始めることを推奨します。",
+            "First block index to apply. 0 = earliest. Index is shared across double and single blocks (resets when single blocks begin).": "適用する最初のブロックインデックス。0 = 最も早い。インデックスは双子ブロックと単一ブロックで共通（単一ブロック開始時にリセット）。",
+            "Last block index to apply. Covers 8 double blocks (0-7) then 24 single blocks (index resets 0-23). Higher values extend coverage into later single blocks.": "適用する最終ブロックのインデックス。双子ブロック 8 個（0-7）を先に適用し、続いて単一ブロック 24 個（インデックスは 0-23 にリセット）。大きい値ほど後の単一ブロックまで拡大します。",
+            "cosine_pull": "コサインプル",
+            "topk_replace": "Top-K 置換",
+            "mean_transfer": "平均値シフト",
+            "topk_replace mode only. Fraction of generation tokens to affect. 0.25 = top 25%% most similar.": "topk_replace モードのみ。影響を受ける生成トークンの割合。0.25 = 最も類似する上位 25%。"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "モデル"
+        }
     },
     "IdentityFeatureTransferAdvanced": {
         "title": "アイデンティティ特徴転移（高度版）",
         "inputs": {
             "model": "モデル",
-            "subject_mask": "主体マスク"
+            "subject_mask": "主体マスク",
+            "reference_index": "参照インデックス",
+            "mode": "モード",
+            "top_k_percent": "Top-K パーセンテージ",
+            "double_enable": "二重ブロックを有効化",
+            "double_strength": "2 ブロック強度",
+            "double_start": "2 ブロック開始",
+            "double_end": "2 ブロック終了",
+            "single_enable": "単一ブロックを有効化",
+            "single_strength": "単一ブロック強度",
+            "single_start": "単一ブロック開始",
+            "single_end": "単一ブロック終了",
+            "block_schedule": "ブロックスケジューリング",
+            "sim_floor": "類似度下限",
+            "mask_threshold": "マスクしきい値"
         },
         "widgets": {
             "reference_index": "参照インデックス",
@@ -194,15 +357,51 @@
             "single_end": "単一転移終了点",
             "block_schedule": "ブロックスケジューリング",
             "sim_floor": "類似度下限",
-            "mask_threshold": "マスク閾値"
+            "mask_threshold": "マスク閾値",
+            "Requires ReferenceLatent connected. The reference must be in the image stream.": "ReferenceLatent の接続が必要です。参考画像は画像ストリーム内に置く必要があります。",
+            "Which reference image to draw features from when multiple are connected (0 = first).": "複数の参照を接続しているとき、特徴を取り出す参照画像（0 = 最初）。",
+            "cosine_pull": "コサインプル",
+            "topk_replace": "Top-K 置換",
+            "mean_transfer": "平均値シフト",
+            "topk_replace mode only. Fraction of generation tokens to affect.": "topk_replace モードのみ。影響を受ける生成トークンの割合。",
+            "Apply transfer on double blocks (0-7). These shape pose, color, and identity early in the network.": "双ブロック（0-7）に転移を適用します。これらは前段のネットワークでポーズ・色・人物アイデンティティを形作ります。",
+            "Per-block blend factor for double blocks. Cumulative across blocks. Raise for stronger identity guidance, especially when the reference contains multiple subjects.": "2 ブロックのブロック毎ブレンド係数。ブロックを跨いで蓄積します。より強い同一性ガイダンスのために上げます。特に参照に複数の主体が含まれる場合に有効です。",
+            "First double block to apply on (0-7).": "適用する最初の双子ブロック（0-7）。",
+            "Last double block to apply on (0-7).": "適用する最後の双子ブロック（0-7）。",
+            "Apply transfer on single blocks (0-23). These refine style and texture later in the network.": "単ブロック（0-23）に転移を適用します。これらは後段のネットワークでスタイルとテクスチャを細密化します。",
+            "Per-block blend factor for single blocks. Cumulative across blocks.": "単一ブロックのブロック毎ブレンド係数。ブロックを跨いで蓄積します。",
+            "First single block to apply on (0-23).": "適用する最初の単一ブロック（0-23）。",
+            "Last single block to apply on (0-23).": "適用する最後の単一ブロック（0-23）。",
+            "flat": "フラット",
+            "ramp_down": "逓減",
+            "ramp_up": "逓増",
+            "peak_mid": "中間ピーク",
+            "Strength curve across the active block range. flat = constant. ramp_down = stronger on early blocks. ramp_up = stronger on later blocks. peak_mid = strongest in the middle.": "有効ブロック範囲内の強度カーブ。平坦 = 一定、減少 = 前半のブロックが強い、増加 = 後半のブロックが強い、中央ピーク = 中間が最強。",
+            "Cosine similarity threshold gating which reference-to-generation matches contribute. Low (~0.05) = wide pull, tight identity lock, suited to subtle edits like outfit swaps. High = sparse pull, more freedom for broader edits.": "どの参考↔生成の一致を参加させるか制御するコサイン類似度閾値。低め（~0.05）= 広めのプル、紧密な ID ロック、衣装替えなどの微編集向き。高め = 疎なプル、より自由な広範な編集。",
+            "Used only when subject_mask is connected. Reference tokens whose pooled mask value falls below this are excluded from the pull. 0.5 keeps boundary tokens; raise toward 1.0 to shrink the effective mask inward.": "subject_mask が接続されている場合のみ使用。プール後のマスク値がこの未満の参考トークンは取得から除外されます。0.5 は境界トークンを保持; 1.0 に上げると有効マスクが内側に縮小します。",
+            "Optional subject mask for the reference image. When connected, the cosine pull samples only from masked-in reference tokens, leaving everything else out of the transfer. The conditioning latent is not modified, so the model still sees the full reference. Mask aspect must match the encoded reference aspect.": "参照画像の任意の主体マスク。接続すると、コサインプルはマスク内の参照トークンのみからサンプリングし、他は転送から除外します。条件 Latent は変更されないため、モデルは引き続き完全な参照を見ます。マスクの比率はエンコード済み参照の比率と一致させる必要があります。"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "モデル"
+        }
     },
     "IdentityFeatureTransferV3": {
         "title": "アイデンティティ特徴転移 V3",
         "inputs": {
             "model": "モデル",
-            "subject_mask": "主体マスク"
+            "subject_mask": "主体マスク",
+            "preset": "プリセット",
+            "reference_index": "参照インデックス",
+            "double_schedule": "2 ブロックスケジューリング",
+            "single_schedule": "単一ブロックスケジューリング",
+            "double_sim": "2 ブロック類似度",
+            "single_sim": "単一ブロック類似度",
+            "commit_margin": "コミット余量",
+            "commit_confirm": "コミット確定",
+            "commit_anchor": "コミットアンカー",
+            "mask_threshold": "マスクしきい値",
+            "debug": "デバッグ"
         },
         "widgets": {
             "preset": "プリセット",
@@ -215,9 +414,29 @@
             "commit_confirm": "コミット確定",
             "commit_anchor": "コミットアンカー",
             "mask_threshold": "マスク閾値",
-            "debug": "デバッグモード"
+            "debug": "デバッグモード",
+            "Connect this after your checkpoint model. ReferenceLatent must also be connected in the conditioning path.": "チェックポイントモデルの後に接続します。条件パスでも ReferenceLatent を接続する必要があります。",
+            "Pick how strongly the reference should hold. Any preset except custom ignores the manual settings below.": "リファレンスをどれだけ保持すべきかの強度を選択します。custom 以外のプリセットを選択すると、下の手動設定は無視されます。",
+            "MIDUM_LOCK": "中ロック",
+            "HARD_LOCK": "強いロック",
+            "SOFT_LOCK": "弱いロック",
+            "custom": "カスタム",
+            "Which reference image to use. 0 means the first reference.": "使用する参考画像。0 は最初の参考を指します。",
+            "Custom preset only. Double block schedule.": "カスタムプリセットのみ。二重ブロックスケジューリング。",
+            "Custom preset only. Single block schedule.": "カスタムプリセットのみ。単一ブロックスケジューリング。",
+            "Custom preset only. Higher means fewer double-block matches are allowed.": "カスタムプリセットのみ。高いほど二重ブロックの許容マッチが少なくなります。",
+            "Custom preset only. Higher means fewer single-block matches are allowed.": "カスタムプリセットのみ。高いほど単一ブロックの許容マッチが少なくなります。",
+            "Custom preset only. Higher means the match has to be more obvious before it locks.": "カスタムプリセットのみ。高いほどロック前に明確な一致が必要になります。",
+            "Custom preset only. How many times the same match must repeat before it locks.": "カスタムプリセットのみ。同じ一致が何回繰り返されるとロックされるか。",
+            "Custom preset only. How much pull remains after a token has locked.": "カスタムプリセットのみ。トークンロック後に残る取得量。",
+            "Used only when a mask is connected. Lower keeps more edge tokens. Higher keeps only the strongest mask area.": "マスクが接続されている場合のみ使用。低いほど縁のトークンを多く保持。高いほど最も強いマスク領域のみ保持します。",
+            "Print the active preset and schedules to the console.": "アクティブなプリセットとスケジュールをコンソールへ出力します。",
+            "Optional mask for the reference image. Use it when the reference has more than one subject.": "参照画像の任意のマスク。参照に複数の主体が含まれる場合に使用します。"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "モデル"
+        }
     },
     "IdentityFeatureTransferFinal": {
         "title": "最終アイデンティティ特徴転移",
@@ -230,7 +449,19 @@
             "subject_mask_5": "主体マスク5",
             "subject_mask_6": "主体マスク6",
             "subject_mask_7": "主体マスク7",
-            "subject_mask_8": "主体マスク8"
+            "subject_mask_8": "主体マスク8",
+            "preset": "プリセット",
+            "enabled": "有効",
+            "reference_index": "参照インデックス",
+            "reference_indices": "参照インデックスリスト",
+            "similarity_floor": "類似度下限",
+            "softmax_temperature": "Softmax 温度",
+            "mask_threshold": "マスクしきい値",
+            "double_blocks": "デュアルブロック",
+            "single_blocks": "シングルブロック",
+            "debug": "デバッグ",
+            "mask_behavior": "マスク動作",
+            "sigmas": "Sigma スケジューリング"
         },
         "widgets": {
             "preset": "プリセット",
@@ -243,23 +474,48 @@
             "double_blocks": "ダブルモジュール範囲",
             "single_blocks": "シングルモジュール範囲",
             "total_sampling_steps": "総サンプルステップ数",
-            "debug": "デバッグモード"
+            "debug": "デバッグモード",
+            "HARD_LOCK": "強いロック",
+            "MID_LOCK": "中間ロック",
+            "SOFT_LOCK": "弱いロック",
+            "custom": "カスタム",
+            "focus_only": "フォーカス限定",
+            "zero_unmasked_tokens": "未マスクトークンをゼロクリア",
+            "focus_only preserves the original masking behavior: the mask limits this node's reference bank while Klein still sees the complete reference. zero_unmasked_tokens blocks each wired reference's unmasked tokens as attention sources in every block. References without a wired mask remain complete and unchanged.": "「フォーカス限定」は元のマスク動作を維持します: マスクは本ノードの参考ライブラリを制限し、Klein は完全な参考を見たままです。「未マスクトークンをゼロ化」は各ブロックで、接続された各参考の未マスクトークンをアテンションソースとしてブロックします。マスク未接続の参考は変更なく完全のままです。",
+            "Optional sampler sigma schedule. When connected, the existing block strengths decay per sampling step by delta_sigma_0 / delta_sigma_step.": "任意のサンプラー Sigma スケジュール。接続すると、既存のブロック強度が各サンプリングステップで delta_sigma_0 / delta_sigma_step に応じて減衰します。"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "モデル"
+        }
     },
     "IdentityGuidance": {
         "title": "アイデンティティ特徴ガイダンス",
         "inputs": {
             "model": "モデル",
-            "identity_latent": "アイデンティティ特徴Latent"
+            "identity_latent": "アイデンティティ特徴Latent",
+            "strength": "強度",
+            "start_percent": "開始率",
+            "end_percent": "終了率",
+            "mode": "モード"
         },
         "widgets": {
             "strength": "強度",
             "start_percent": "有効化開始率",
             "end_percent": "有効化終了率",
-            "mode": "モード"
+            "mode": "モード",
+            "VAE-encoded reference image at full resolution.": "参照画像を全解像度で VAE エンコードします。",
+            "How hard to pull toward the reference each step. 0.3 = move 30% of the distance.": "各ステップで参照へ引き寄せる強さ。0.3 = 移動距離の 30%。",
+            "When to start correcting. 0.0 = beginning of denoising.": "補正を開始するタイミング。0.0 = ノイズ除去の開始時。",
+            "When to stop correcting. 0.8 = last 20% runs freely for texture refinement.": "補正を停止するタイミング。0.8 = 最後の 20% は自由に走らせてテクスチャを整えます。",
+            "adaptive": "適応",
+            "direct": "ダイレクト",
+            "channel_match": "チャンネルマッチング"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "モデル"
+        }
     },
     "Flux2KleinMultiReferenceLatent": {
         "title": "Flux2 Klein複数参照Latent処理",

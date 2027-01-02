@@ -1,0 +1,545 @@
+{
+    "CS_MOSS_Audio_Transcribe": {
+        "title": "تحويل كلام MOSS إلى ترجمات نصية",
+        "description": "تنزيل نموذج MOSS الرسمي وتشغيله لتفريغ مدخلات الصوت القياسية إلى نص، وإرجاع نص ترجمة بصيغة SRT.",
+        "inputs": {
+            "audio": "صوت",
+            "language": "لغة النقل",
+            "max_chars_per_line": "الحد الأقصى للأحرف في السطر",
+            "auto_unload_model": "إلغاء تحميل النموذج بعد النقل"
+        },
+        "widgets": {
+            "Standard ComfyUI AUDIO input.": "إدخال صوت ComfyUI AUDIO القياسي.",
+            "Unload MOSS weights after each transcription.": "إفراغ أوزان MOSS بعد كل تفريغ نصي لتحرير ذاكرة VRAM."
+        },
+        "outputs": {
+            "SRT": "ترجمة نصية SRT"
+        }
+    },
+    "CS_Color_Grade": {
+        "title": "تدرّج سينمائي",
+        "description": "توازن أبيض RGB، وضوابط تلوين بأسلوب AFX/Nuke، وتحكم بقنوات RGB، ومنحنيات PCHIP.",
+        "inputs": {
+            "image": "صورة",
+            "lut": "ملف LUT",
+            "white_point": "النقطة البيضاء",
+            "color_temperature": "درجة حرارة اللون",
+            "tint": "نغمة",
+            "offset": "إزاحة",
+            "multiply": "مقدار الضرب",
+            "gamma": "غاما",
+            "brightness": "السطوع",
+            "contrast": "تباين",
+            "saturation": "التشبّع",
+            "rgb_offset": "إزاحة RGB",
+            "rgb_multiply": "معامل ضرب RGB",
+            "rgb_gamma": "غاما RGB",
+            "curves": "منحنى",
+            "lut_strength": "قوة LUT",
+            "wait_for_input_cache": "إيقاف مؤقت بعد التخزين المؤقت",
+            "mask": "قناع التأثير"
+        },
+        "widgets": {
+            "Standard ComfyUI IMAGE. RGBA inputs ignore the fourth channel.": "إدخال صورة ComfyUI IMAGE القياسي؛ تُتجاهل القناة الرابعة في مدخلات RGBA.",
+            "Optional .cube LUT from ComfyUI/models/luts; applied after the built-in curves.": "ملف LUT اختياري بصيغة .cube (من مجلد ComfyUI/models/luts)، يُطبَّق بعد المنحنى المدمج.",
+            "sRGB HEX white point converted to linear Rec.709 and normalized by channel mean.": "نقطة اللون الأبيض بصيغة HEX في sRGB، تُحوَّل إلى Rec.709 خطي وتُطبَّع بمتوسط كل قناة.",
+            "Versioned JSON control points for RGB, R, G, and B PCHIP curves.": "نقاط تحكم JSON مُصدَّرة للمنحنيات الأربعة PCHIP: RGB وR وG وB.",
+            "Blend between the image before the external LUT (0) and the full LUT result (1).": "مزج بين الصورة قبل LUT الخارجي (0) ونتيجة LUT الكاملة (1).",
+            "Interrupt execution when this node is reached after caching its input.": "يخزّن المدخلات مؤقتًا ثم يقطع التنفيذ عند بلوغ هذه العقدة.",
+            "Optional effect mask; black keeps the source and white applies the grade.": "قناع مؤثرات اختياري؛ الأسود يبقي الأصل والأبيض يطبّق تعديل الألوان."
+        },
+        "outputs": {
+            "IMAGE": "صورة"
+        }
+    },
+    "CS_Color_Match": {
+        "title": "مطابقة الألوان",
+        "description": "يلائم دفعة الصور مع أسلوب ألوان صورة مرجعية واحدة مع الحفاظ على إضاءة المصدر وتباينه وتشبعه وتفاصيله.",
+        "inputs": {
+            "image": "دفعة صور المصدر",
+            "reference_image": "صورة مرجعية",
+            "method": "طريقة نقل الألوان",
+            "color_space": "الفضاء اللوني",
+            "match_strength": "قوة المطابقة",
+            "preserve_luminance": "الاحتفاظ بالإضاءة",
+            "preserve_contrast": "الاحتفاظ بالتباين",
+            "preserve_saturation": "الاحتفاظ بالتشبع",
+            "hue_strength": "شدة التدرج اللوني",
+            "chroma_strength": "شدة المكوّن اللوني",
+            "wait_for_input_cache": "إيقاف مؤقت بعد التخزين المؤقت"
+        },
+        "widgets": {
+            "Source IMAGE batch; a batch is processed in its original frame order.": "دفعة IMAGE المصدر، تُعالَج بترتيب الإطارات الأصلي.",
+            "Reference IMAGE; only the first image is used.": "صورة IMAGE مرجعية، مع استخدام الصورة الأولى فقط.",
+            "Global color transfer method.": "طريقة نقل الألوان العامة.",
+            "Color space used for statistics and transfer.": "فضاء الألوان المستخدم للإحصاءات والنقل.",
+            "Overall interpolation from the source to the matched lightness, hue, and chroma target.": "الاستيفاء الكلي من المصدر إلى أهداف السطوح والدرجة اللونية والتشبع بعد المطابقة.",
+            "0 to 1, where 1 keeps source perceptual lightness.": "من 0 إلى 1، و1 = الاحتفاظ الكامل بالإضاءة الإدراكية لصورة المصدر.",
+            "0 to 1, where 1 restores source luminance contrast.": "من 0 إلى 1، و1 = استعادة تباين السطوع في صورة المصدر بالكامل.",
+            "0 to 1, where 1 keeps source chroma.": "من 0 إلى 1، و1 = الاحتفاظ الكامل بالخصائص اللونية لصورة المصدر.",
+            "Cache both connected input chains, then interrupt this execution for Match Preview.": "يخزّن سلاسل المدخلات الموصولة على الجانبين مؤقتًا ثم يقطع هذا التنفيذ لاستخدامها في معاينة المطابقة."
+        },
+        "outputs": {
+            "IMAGE": "صورة"
+        }
+    },
+    "CS_Compare_Any": {
+        "title": "معاينة مقارنة شاملة",
+        "description": "يقارن قيمتي ComfyUI من النوع نفسه ويقدّم معاينة متزامنة للوسائط وللفروق النصية.",
+        "inputs": {
+            "source_a": "قيمة المقارنة A",
+            "source_b": "قيمة المقارنة B",
+            "view_port_layout": "تخطيط منفذ العرض"
+        },
+        "widgets": {
+            "First value to compare.": "قيمة المقارنة الأولى.",
+            "Second value to compare.": "قيمة المقارنة الثانية.",
+            "Show only the comparison viewport, or arrange the source and comparison viewports horizontally or vertically.": "يعرض منفار المقارنة وحده، أو يرتّب المصدر ومنفار المقارنة أفقيًا/عموديًا."
+        }
+    },
+    "CS_Image_Composite": {
+        "title": "تركيب الصورة",
+        "description": "تركيب طبقات IMAGE فوق دفعة IMAGE الخلفية، مع تحويلات مسرّعة بالمعالج وأنماط مزج LayerStyle.",
+        "inputs": {
+            "background_image": "صورة الخلفية",
+            "layer_image": "صورة الطبقة",
+            "x": "مركز الطبقة على المحور X",
+            "y": "مركز الطبقة على المحور Y",
+            "scale_x": "تحجيم أفقي",
+            "scale_y": "تحجيم عمودي",
+            "sync_scale": "مقياس المزامنة",
+            "rotation": "زاوية الدوران",
+            "opacity": "التعتيم",
+            "blend_mode": "وضع المزج",
+            "wait_for_input_cache": "إيقاف مؤقت بعد التخزين المؤقت",
+            "layer_mask": "قناع الطبقة"
+        },
+        "widgets": {
+            "Background IMAGE batch and output canvas.": "دفعة IMAGE للخلفية، تعمل أيضًا كلوحة المخرج.",
+            "Layer IMAGE; a single frame broadcasts to the background batch.": "صورة الطبقة IMAGE، والإطار الواحد يُبثّ إلى دفعة الخلفية.",
+            "Layer center X, normalized to the background canvas.": "مركز الطبقة X، مُسوّى بلوحة الخلفية.",
+            "Layer center Y, normalized to the background canvas.": "مركز الطبقة Y، مُسوّى بلوحة الخلفية.",
+            "Layer horizontal scale relative to letterbox-fit size.": "التحجيم الأفقي للطبقة نسبة إلى حجم ملاءمة الرسالة.",
+            "Layer vertical scale relative to letterbox-fit size.": "التحجيم الرأسي للطبقة نسبة إلى حجم ملاءمة الرسالة.",
+            "Keep Scale X and Scale Y linked.": "يربط التكبير الأفقي والرأسي معا.",
+            "Layer rotation in degrees.": "زاوية دوران الطبقة (بالدرجات).",
+            "Layer opacity, fixed for the complete batch.": "تعتيم الطبقة، ثابت طوال الدفعة.",
+            "LayerStyle ImageBlendAdvance V2 blend mode; fixed for the complete batch.": "نمط المزج في LayerStyle ImageBlendAdvance V2، ثابت طوال الدفعة.",
+            "Cache both image inputs and interrupt execution so Edit Timeline can inspect generated tensors.": "يخزّن مدخلات الصور على الجانبين مؤقتًا ثم يقطع التنفيذ لفحص الأوتار المولدة في محرر الخط الزمني.",
+            "Layer coverage mask: white (1) is visible and black (0) is hidden.": "قناع تراكب الطبقة: الأبيض (1) ظاهر، والأسود (0) مخفي."
+        },
+        "outputs": {
+            "image": "صورة",
+            "composit_mask": "قناع التركيب"
+        }
+    },
+    "CS_Mask_Grow": {
+        "title": "توسيع القناع وتقليصه",
+        "description": "توسيع/تقليص قناع إقليدي دقيق، يعالج الفيديو على دفعات تلقائيًا عند محدودية ذاكرة العرض.",
+        "inputs": {
+            "mask": "قناع",
+            "grow": "بكسلات التوسيع",
+            "preserve_soft_edges": "الاحتفاظ بالحواف الناعمة"
+        },
+        "widgets": {
+            "Standard ComfyUI MASK tensor; video frames are processed as a batch.": "موتر قناع ComfyUI MASK القياسي، تُعالج إطارات الفيديو على شكل دفعات.",
+            "Positive values grow outward; negative values shrink inward, in pixels.": "القيم الموجة تتمدد للخارج والسالبة تنكمش للداخل، بالبيكسل.",
+            "Keep grayscale alpha transitions. When disabled, input is binarized at gray value 128 before processing.": "يحتفظ بتدرجات ألفا الرمادية. عند الإيقاف تُثنى المدخلات عند القيمة 128 قبل المعالجة."
+        },
+        "outputs": {
+            "MASK": "قناع"
+        }
+    },
+    "CS_MatAnyone2": {
+        "title": "تقطيع الفيديو بـ MatAnyone2",
+        "description": "توليد اقتطاع ألفا فردي أو جماعي من تسلسل متوافق من IMAGE وMASK خام.",
+        "inputs": {
+            "image": "إطارات الفيديو",
+            "mask": "قناع خشِن",
+            "max_megapixels": "أقصى ميجابكسل",
+            "anchor_frames": "إطار المرساة",
+            "anchor_min_spacing": "أقل تباعد بين المراسي",
+            "anchor_hysteresis": "تخميد المراسي (hysteresis)",
+            "anchor_limit": "الحد الأعلى للمراسي",
+            "overlap": "إطارات متداخلة",
+            "analysis_stride": "خطوة التحليل",
+            "anchor_sensitivity": "حساسية المراسي",
+            "mask_threshold": "عتبة القناع",
+            "seed_morphology": "المورفولوجيا بالبذرة",
+            "warmup": "إطارات الإحماء",
+            "memory_interval": "فاصل الذاكرة",
+            "memory_frames": "عدد إطارات الذاكرة",
+            "use_long_term": "تفعيل الذاكرة طويلة المدى",
+            "device": "جهاز الحساب",
+            "model_file": "ملف النموذج",
+            "auto_unload_model": "إفراغ النموذج بعد الانتهاء",
+            "wait_for_input_cache": "إيقاف مؤقت بعد التخزين المؤقت"
+        },
+        "widgets": {
+            "Video frames as a ComfyUI IMAGE batch.": "إطارات الفيديو كدفعة IMAGE في ComfyUI.",
+            "Matched per-frame coarse masks from SAM3 or another segmenter.": "أقناع خشنة لكل إطار من SAM3 أو غير ذلك من أدوات التقسيم.",
+            "JSON list or comma-separated local frame numbers.": "قائمة JSON أو أرقام إطارات نسبية مفصولة بفواصل.",
+            "Negative erodes; positive dilates anchor masks.": "القيم السالبة تُآكل قناع المرساة، والموجبة تُوسّعه."
+        },
+        "outputs": {
+            "MASK": "قناع",
+            "info": "معلومات"
+        }
+    },
+    "CS_Preview_Any": {
+        "title": "معاينة شاملة",
+        "description": "معاينة الوسائط المدعومة وفحص أي قيمة من قيم ComfyUI؛ قيم الفضاء الكامن تعرض البيانات الوصفية فقط.",
+        "inputs": {
+            "source": "إدخال عشوائي"
+        },
+        "widgets": {
+            "Any ComfyUI value, including OUTPUT_IS_LIST values.": "أي قيمة ComfyUI، بما فيها قيم OUTPUT_IS_LIST."
+        },
+        "outputs": {
+            "output": "مخرج المعاينة"
+        }
+    },
+    "CS_ProPainterX_Inpaint": {
+        "title": "ترميم الفيديو بـ ProPainterX",
+        "description": "مسح المناطق المعلَّمة بالأقنعة في الفيديو باستخدام ProPainterX وإلصاقها عائدةً على الإطارات المصدر. يعمل الاستدلال بالحجم المصدر، وتغطي الدفعة الواحدة عدد الإطارات الذي تسمح به ذاكرة الفيديو، وتُقسَّم المقاطع الطويلة إلى دفعات متراكبة تُوصل بتلاشٍ متقاطع.",
+        "inputs": {
+            "image": "إطارات الفيديو",
+            "mask": "قناع إزالة المنطقة",
+            "device": "جهاز الحساب",
+            "subvideo_length": "طول المقطع الفرعي",
+            "neighbor_length": "عدد إطارات الجوار",
+            "ref_stride": "تباعد إطارات المرجع",
+            "mask_dilation": "توسيع القناع",
+            "force_unload_model": "إفراغ النموذج بعد الانتهاء",
+            "batch_overlap": "إطارات تداخل الدفعة"
+        },
+        "widgets": {
+            "Video frames as a ComfyUI IMAGE batch.": "إطارات الفيديو كدفعة IMAGE في ComfyUI.",
+            "Matched per-frame masks marking what to remove; one shared mask broadcasts to every frame.": "قناع لكل إطار يحدد منطقة الإزالة؛ قناع واحد يُبث إلى جميع الإطارات.",
+            "Frames the transformer stage reasons over at once. This is what sets peak VRAM, and the node lowers it automatically when memory is tight.": "عدد الإطارات المستنتَجة دفعة واحدة في مرحلة Transformer، ويحدد ذروة استهلاك ذاكرة العرض؛ تُخفّضه العقدة تلقائيًا عند ضيق الذاكرة.",
+            "ProPainterX's own dilation of the removal region.": "توسيع ProPainterX نفسه لمنطقة الإزالة.",
+            "Release the models when this run ends so other nodes can take the VRAM back.": "يُحرَّر النموذج في نهاية هذه الدورة لتستعيد العقد الأخرى ذاكرة GPU.",
+            "Frames two consecutive passes share; they are cross-faded to hide the seam.": "عدد الإطارات المشتركة بين دفعتين متجاورتين، لإخفاء الدروز بالتلاشي المتقاطع."
+        },
+        "outputs": {
+            "IMAGE": "صورة"
+        }
+    },
+    "CS_Spatial_Stabilize": {
+        "title": "قطع تثبيت الاستقرار المكاني",
+        "description": "يوسّط الموضوع المقنّع داخل دفعة IMAGE ويعيد تحجيمه بمساحة متساوية، ويعيد قصًّا محاذيًا لمضاعف ثابت مع بيانات تحويل قابلة للعكس.",
+        "inputs": {
+            "image": "إطارات فيديو المصدر",
+            "mask": "دفعات الأقنعة",
+            "multiple": "مضاعف الحجم",
+            "crop_margin_percent": "نسبة هامش القص بالمئوية",
+            "average_frames": "نافذة المتوسط المتحرك",
+            "mask_blur_sigma": "sigma تغبير القناع"
+        },
+        "widgets": {
+            "Source video frames as a standard ComfyUI IMAGE batch.": "إطارات فيديو المصدر كدفعة IMAGE قياسية في ComfyUI.",
+            "Corresponding MASK batch. Frames beyond the IMAGE batch are discarded; missing frames are treated as empty masks.": "يقابل دفعة MASK. الإطارات الزائدة عن دفعة IMAGE تُهمل، والإطارات الناقصة تُعامل كقناع فارغ.",
+            "Crop width and height are rounded upward to this multiple.": "تقريب عرض وارتفاع القص إلى الأعلى بحيث يكونان من مضاعفات هذا الرقم.",
+            "Extra margin on each side as a percentage of the maximum stabilized BBox; one multiple per side is always added first.": "هامش إضافي لكل جانب، كنسبة مئوية من أكبر BBox مستقر؛ ويضاف مضاعف واحد أولًا لكل جانب دائمًا.",
+            "Centred moving-average window applied to the interpolated X, Y, and Scale values while the first and last frames remain locked; 1 disables smoothing.": "يطبّق نافذة متوسطة متحركة مركزية على X وY وScale بعد الاستيفاء، مع تثبيت أول إطار وآخره؛ والقيمة 1 تعني إيقاف التنعيم.",
+            "Gaussian sigma applied only before the > 0.5 BBox threshold. This suppresses isolated mask pixels; 0 disables pre-blur.": "sigma غاوية تُطبق فقط قبل تجاوز عتبة BBox حد 0.5، لكبت بكسلات القناع المعزولة؛ و0 تعني إيقاف التغبيش المسبق."
+        },
+        "outputs": {
+            "IMAGE": "صورة",
+            "STABLE_DATA": "بيانات مستقرة",
+            "MASK": "قناع"
+        }
+    },
+    "CS_Spatial_Restore": {
+        "title": "استعادة تثبيت الاستقرار المكاني",
+        "description": "استخدام بيانات تحويل القص المستقر في فضاء CS لتركيب دفعات IMAGE الموضعية المعالجة من جديد على إطارات المصدر الأصلية.",
+        "inputs": {
+            "source_image": "دفعة صور المصدر",
+            "stabilized_image": "الصورة المعالجة",
+            "stable_data": "بيانات مستقرة",
+            "soft_border": "عرض الحافة الناعمة",
+            "mask": "قناع موضعي"
+        },
+        "widgets": {
+            "The same source IMAGE batch connected to CS Spatial Stabilize.": "دفعة IMAGE نفسها من نفس المصدر المتصل بالقص المستقر مكانيًا في CS.",
+            "Processed local IMAGE batch with unchanged crop size and frame count.": "دفعة IMAGE محلية معالجة دون تغيير أبعاد القص أو عدد الإطارات.",
+            "Transform data produced by the matching CS Spatial Stabilize execution.": "بيانات التحويل الناتجة عن تنفيذ الاقتصاص المستقر في المجال CS.",
+            "Feather width measured in stabilized crop pixels. Used only when no mask is connected.": "عرض الترييش مقاسًا ببكسلات القص المستقر، ويُستخدم فقط عند عدم وجود قناع موصول.",
+            "Optional local MASK batch corresponding to stabilized_image. When connected, it controls the restored composite and Soft Border is ignored.": "دفعة MASK محلية اختيارية تقابل الصور المعالَجة. عند الوصل يتولى هو التحكم في تركيب الاستعادة ويُتجاهل عرض الحافة الناعمة."
+        },
+        "outputs": {
+            "IMAGE": "صورة"
+        }
+    },
+    "CS_VFX_Beauty": {
+        "title": "تنعيم البشرة والجمال VFX",
+        "description": "نسخة منقولة إلى Torch من خط معالجة تنعيم البشرة.",
+        "inputs": {
+            "image": "صورة المقدمة",
+            "colour": "عينات لون البشرة",
+            "weights": "أوزان HSV",
+            "blur_m": "تمويه القناع",
+            "sigma": "سيغما التمويه",
+            "threshold": "العتبة",
+            "r_spots_blend": "دمج البقع",
+            "r_h_blend": "مزج التدرج اللوني",
+            "strength": "شدة تنعيم البشرة",
+            "blur_h": "طمس التدرج اللوني",
+            "blur_s": "تمويه التشبّع",
+            "o_amount": "ضبط الشفافية",
+            "sat_amount": "ضبط التشبّع",
+            "hue_amount": "ضبط التدرج اللوني",
+            "wait_for_input_cache": "إيقاف مؤقت بعد التخزين المؤقت",
+            "mask": "قناع لون البشرة"
+        },
+        "widgets": {
+            "Original foreground image.": "صورة المقدمة الأصلية.",
+            "Use auto for clip skin-colour estimation, or enter a #RRGGBB value to bypass automatic estimation.": "auto للتقدير التلقائي للون البشرة، أو أدخل قيمة #RRGGBB لتجاوز التقدير التلقائي.",
+            "HSV keying weights vec3.": "وزن مفاتيح HSV بصيغة متجه vec3.",
+            "Interrupt execution when this node is reached after caching its input.": "يخزّن المدخلات مؤقتًا ثم يقطع التنفيذ عند بلوغ هذه العقدة.",
+            "Optional skin mask. When connected, it is used automatically for the beauty region and colour estimation.": "قناع بشرة اختياري. عند الوصل يُستخدم تلقائيًا لمناطق تجميل البشرة وتقدير لونها."
+        },
+        "outputs": {
+            "IMAGE": "صورة",
+            "MASK": "قناع"
+        }
+    },
+    "CS_Load_Video": {
+        "title": "تحميل فيديو",
+        "description": "يحمّل الفيديو المرفوع كدفعة IMAGE في ComfyUI. استخدم مخطط تحرير الفيديو لاختيار مدى الإطارات وحجم المخرج ومعدل الإطارات مع الحفاظ على نسبة أبعاد المصدر.",
+        "inputs": {
+            "video": "ملف الفيديو",
+            "multiple": "مضاعف الحجم",
+            "start_frame": "الإطار البدئي",
+            "end_frame": "الإطار الختامي",
+            "width": "عرض الإخراج",
+            "height": "ارتفاع الإخراج",
+            "fps": "معدل الإطارات"
+        },
+        "widgets": {
+            "Video file in the ComfyUI input directory.": "ملف فيديو في مجلد ComfyUI input.",
+            "Round output dimensions to the nearest multiple.": "تُقرَّب أبعاد الإخراج لأعلى إلى أقرب مضاعف.",
+            "Inclusive first frame. Edit Timeline is the preferred control.": "يشمل الإطار الأول. تحرير المخطط الزمني هو وسيلة التحكم المفضلة.",
+            "Inclusive last frame. -1 uses the final source frame.": "يشمل الإطار الأخير. -1 يستخدم آخر إطار في الفيديو المصدر.",
+            "Output width. 0 keeps the source width.": "العرض الناتج. 0 يُبقي عرض المصدر.",
+            "Output height. 0 keeps the source height.": "الارتفاع الناتج. 0 يُبقي ارتفاع المصدر.",
+            "Output frame rate. 0 keeps the source frame rate.": "معدل الإطارات الناتج. 0 يُبقي معدل المصدر."
+        },
+        "outputs": {
+            "VIDEO": "فيديو",
+            "IMAGE": "صورة",
+            "frame_count": "عدد الإطارات",
+            "audio": "صوت",
+            "video_info": "معلومات الفيديو",
+            "fps": "معدل الإطارات"
+        }
+    },
+    "CS_Save_Video": {
+        "title": "حفظ الفيديو",
+        "description": "حفظ مدخلات VIDEO أو IMAGE أو MASK، مع تبديل اختياري للبيانات الوصفية ومعدل بت H.264 صريح.",
+        "inputs": {
+            "fps": "معدل الإطارات",
+            "filename_prefix": "بادئة اسم الملف",
+            "format": "صيغة الحاوية",
+            "codec": "ترميز الفيديو",
+            "save_metadata": "كتابة البيانات الوصفية",
+            "video": "مصدر الفيديو",
+            "image": "دفعة الصور",
+            "mask": "دفعات الأقنعة",
+            "audio": "صوت"
+        },
+        "widgets": {
+            "Frame rate used when saving IMAGE or MASK input. VIDEO input keeps its embedded frame rate.": "معدل الإطارات المستخدم عند حفظ مدخلات IMAGE أو MASK. مدخلات VIDEO تحافظ على معدلها الضمني.",
+            "Output filename prefix; date and node widget formatting are supported.": "بادئة اسم الملف الناتج، تدعم تنسيق التاريخ وعناصر تحكم العقدة.",
+            "The container format used for the output video.": "صيغة الحاوية المستخدمة لفيديو الإخراج.",
+            "The video codec. H.264 is the default and exposes a target bitrate control.": "ترميز الفيديو. الافتراضي H.264 مع تحكم بمعدل البتات الهدف.",
+            "When enabled, write workflow and source metadata like the official Save Video node.": "عند التفعيل يكتب بيانات سير العمل والمصدر الوصفية كما تفعل عقدة Save Video الرسمية.",
+            "Primary video source. When connected, image, mask, audio, and FPS are ignored.": "مصدر الفيديو الرئيسي. عند الوصل تُتجاهل image وmask وaudio وFPS بالكامل.",
+            "Optional IMAGE batch used when video is not connected.": "دفعة IMAGE اختيارية عند عدم توصيل video.",
+            "Optional MASK batch converted to grayscale video when video and image are not connected.": "دفعة MASK اختيارية عند عدم توصيل video وimage، تُحوَّل إلى فيديو رمادي.",
+            "Optional audio used with image or mask input when video is not connected.": "صوت اختياري يُستخدم مع مدخلي image أو mask عند عدم توصيل video."
+        },
+        "outputs": {
+            "video": "فيديو"
+        }
+    },
+    "CS_Video_Segment_SAM3": {
+        "title": "تقسيم الفيديو SAM3",
+        "description": "عرّف الدلالات والأقنعة والأطر المحيطة ونقاط إرشاد موجبة/سالبة على أي إطار فيديو، ثم انشرها في الاتجاهين.",
+        "inputs": {
+            "model": "نموذج SAM3",
+            "anchor_frame": "إطار المرساة",
+            "propagation_direction": "اتجاه الانتشار",
+            "max_objects": "أقصى عدد كائنات",
+            "wait_for_input_cache": "إيقاف مؤقت بعد التخزين المؤقت",
+            "images": "إطارات الفيديو",
+            "video_input": "إدخال الفيديو",
+            "prompt_data": "إشارة المُحدِّد"
+        },
+        "widgets": {
+            "Official ComfyUI SAM3/SAM3.1 model.": "نموذج ComfyUI الرسمي SAM3/SAM3.1.",
+            "Frame where the selector prompt is defined.": "حدّد الإطارات التي يلمّح إليها المحدِّد.",
+            "Propagate toward both sides of the anchor or only one side.": "ينتشر على جانبي نقطة التثبيت أو على جهة واحدة فقط.",
+            "Maximum SAM3.1 multiplex object slots.": "الحد الأقصى لخانات إعادة استخدام الكائنات في SAM3.1.",
+            "Interrupt execution when this node is reached after caching its input.": "يخزّن المدخلات مؤقتًا ثم يقطع التنفيذ عند بلوغ هذه العقدة.",
+            "Video frames as an IMAGE batch. Connect CS Load Video for Selector input.": "إطارات فيديو من نوع IMAGE دفعة. لوصل مدخل المحدد استخدم عقدة CS لتحميل الفيديو.",
+            "Optional VIDEO input from CS Load Video.": "إدخال VIDEO اختياري من عقدة «CS تحميل الفيديو».",
+            "Selector multi-object semantic, mask, bbox, and point prompts.": "دلالات المُحدِّد متعددة الكائنات وأقنعته ومربعات إحاطته وإشارات النقاط."
+        },
+        "outputs": {
+            "MASK": "قناع",
+            "anchor_mask": "قناع إطار المرساة",
+            "video_info": "معلومات الفيديو"
+        }
+    },
+    "CS_SeC_ModelLoader": {
+        "title": "محمّل نموذج SeC",
+        "description": "تحميل أوزان SeC أحادية الملف لتقسيم الفيديو.",
+        "inputs": {
+            "model_file": "ملف النموذج",
+            "device": "جهاز الحساب",
+            "use_flash_attn": "تفعيل FlashAttention",
+            "allow_mask_overlap": "السماح بتداخل الأقنعة"
+        },
+        "widgets": {
+            "SeC single-file weights found in ComfyUI/models/sams/SeC-4B.": "أوزان SeC أحادية الملف الواقعة في ComfyUI/models/sams/SeC-4B."
+        },
+        "outputs": {
+            "SEC_MODEL": "نموذج SEC"
+        }
+    },
+    "CS_Video_Segment_SeC": {
+        "title": "تقسيم الفيديو SeC",
+        "description": "تتبّع التقطيع في الفيديو باستخدام نموذج SeC، مع دعم الإطارات المرتساة والانتشار ثنائي الاتجاه.",
+        "inputs": {
+            "model": "نموذج SEC",
+            "anchor_frame": "إطار المرساة",
+            "tracking_direction": "اتجاه التتبع",
+            "max_frames_to_track": "أقصى عدد للإطارات المتتبَّعة",
+            "mllm_memory_size": "عدد عناصر ذاكرة MLLM",
+            "offload_video_to_cpu": "نقل الفيديو إلى CPU",
+            "auto_unload_model": "إفراغ النموذج بعد الانتهاء",
+            "wait_for_input_cache": "إيقاف مؤقت بعد التخزين المؤقت",
+            "images": "إطارات الفيديو",
+            "video_input": "إدخال الفيديو",
+            "prompt_data": "إشارة المُحدِّد"
+        },
+        "widgets": {
+            "Loaded SeC-4B model.": "نموذج SeC-4B المحمّل.",
+            "Interrupt execution when this node is reached after caching its input.": "يخزّن المدخلات مؤقتًا ثم يقطع التنفيذ عند بلوغ هذه العقدة.",
+            "Video frames as an IMAGE batch.": "إطارات فيديو من نوع IMAGE دفعة.",
+            "Optional VIDEO input.": "مدخل VIDEO اختياري.",
+            "Selector multi-object mask, bbox, and point prompts.": "أقنعة المُحدِّد متعددة الكائنات ومربعات إحاطته وإشارات النقاط."
+        },
+        "outputs": {
+            "MASK": "قناع",
+            "anchor_mask": "قناع إطار المرساة",
+            "video_info": "معلومات الفيديو"
+        }
+    },
+    "CS_Video_Subtitle": {
+        "title": "كيّ تعليقات الفيديو",
+        "description": "احرق مسار ترجمات SRT قابلًا للتحرير داخل فيديو ComfyUI القياسي.",
+        "inputs": {
+            "video": "مصدر الفيديو",
+            "preview_in": "نقطة دخول المعاينة",
+            "preview_out": "نقطة خروج المعاينة",
+            "font": "الخط",
+            "font_size": "حجم الخط",
+            "primary_color": "اللون الرئيسي",
+            "secondary_color": "اللون الثانوي",
+            "gradient": "تعبئة متدرجة",
+            "text_align": "محاذاة النص",
+            "italic": "مائل",
+            "letter_spacing": "تباعد المحارف",
+            "position_x": "الموضع X",
+            "position_y": "الموضع Y",
+            "outline_size": "سماكة الخط",
+            "outline_color": "لون الحد",
+            "shadow_size": "عرض الظل",
+            "shadow_color": "لون الظل",
+            "wait_for_input_cache": "إيقاف مؤقت بعد التخزين المؤقت",
+            "srt": "ترجمة نصية SRT",
+            "edited_srt": "الترجمة بعد التحرير"
+        },
+        "widgets": {
+            "Connect any compatible VIDEO output.": "وصل أي خرج VIDEO متوافق.",
+            "Interrupt execution when this node is reached after caching its input.": "يخزّن المدخلات مؤقتًا ثم يقطع التنفيذ عند بلوغ هذه العقدة.",
+            "Optional STRING input containing valid SRT cues. When connected, this input takes priority over edited_srt.": "مدخل STRING اختياري يحتوي ترجمة نصية بصيغة SRT صالحة. عند الوصل له الأسبقية على edited_srt.",
+            "Persisted SRT text edited in Edit Timeline. Used when the optional srt input is not connected.": "نص SRT المُعدَّل والمحفوظ في محرر الخط الزمني. يُستخدم عند عدم توصيل مدخل srt."
+        },
+        "outputs": {
+            "video": "فيديو",
+            "SRT": "ترجمة نصية SRT"
+        }
+    },
+    "CS_Video_Timeline_Edit": {
+        "title": "تحرير المخطط الزمني للفيديو",
+        "description": "تحرير الفيديو على مسارَين للفيديو ومسارَين للصوت. الملف JSON الخاص بالخط الزمني تحفظه العقدة؛ تعرض المعاينة نسخة مصغّرة منخفضة الدقة، وعند التنفيذ تُرسم المدة بين نقطتَي الدخول والخروج المختارتين. يجب أن يكون الإدخال بمعدل إطارات ثابت.",
+        "inputs": {
+            "video": "مصدر الفيديو",
+            "width": "عرض اللوحة",
+            "height": "ارتفاع اللوحة",
+            "multiple": "مضاعف الحجم",
+            "fit_mode": "طريقة الملاءمة",
+            "fill_color": "لون التعبئة",
+            "in_frame": "إطار نقطة الدخول",
+            "out_frame": "إطار نقطة الخروج",
+            "shot_detect_threshold": "عتبة كشف اللقطات",
+            "shot_detect_min_scene_sec": "أقل مدة للقطات",
+            "wait_for_input_cache": "إيقاف مؤقت بعد التخزين المؤقت",
+            "timeline_json": "الخط الزمني JSON"
+        },
+        "widgets": {
+            "Connect any standard ComfyUI VIDEO.": "وصل أي VIDEO قياسي من ComfyUI.",
+            "Output canvas width; -1 uses the input source width. Positive values are rounded up to the selected multiple.": "عرض اللوحة الناتجة؛ -1 يستخدم عرض المصدر المُدخل. القيم الموجبة تُقرَّب لأعلى إلى المضاعف المحدد.",
+            "Output canvas height; -1 uses the input source height. Positive values are rounded up to the selected multiple.": "ارتفاع اللوحة الناتجة؛ -1 يستخدم ارتفاع المصدر المُدخل. القيم الموجبة تُقرَّب لأعلى إلى المضاعف المحدد.",
+            "Round each output side up to this integer multiple.": "تُقرَّب كل ضلع من أضلاع المخرج لأعلى إلى مضف هذا العدد الصحيح.",
+            "Fit each clip to the output canvas.": "طريقة ملاءمة كل مقطع للوحة الإخراج.",
+            "Hex color for letterbox bars and empty timeline regions.": "اللون الستة عشري للأشرطة البريدية والمساحات الفارغة في المخطط الزمني.",
+            "Timeline In frame; also trims final output.": "إطار نقطة الدخول في الخط الزمني، مع قص المخرجات النهائية أيضًا.",
+            "Timeline Out frame (exclusive); -1 uses the timeline end.": "إطار نقطة الخروج من الخط الزمني (غير شامل)؛ القيمة -1 تستخدم نهاية الخط الزمني.",
+            "Shot detection threshold.": "عتبة كشف اللقطات.",
+            "Minimum shot duration used by automatic detection.": "أدنى مدة لقطة يستخدمها الكشف التلقائي.",
+            "Build the timeline preview cache and pause execution.": "يبني ذاكرة تخزين مؤقتة لمعاينة المخطط الزمني ويوقف التنفيذ مؤقتًا.",
+            "Persisted timeline JSON written by Edit Timeline.": "JSON الخط الزمني الذي يكتبه محرر الخط الزمني ويحفظه."
+        },
+        "outputs": {
+            "VIDEO": "فيديو",
+            "IMAGE": "صورة",
+            "frame_count": "عدد الإطارات",
+            "audio": "صوت",
+            "video_info": "معلومات الفيديو",
+            "fps": "معدل الإطارات"
+        }
+    },
+    "CS_VideoMaMa": {
+        "title": "قص الفيديو بـ VideoMaMa",
+        "description": "تحويل الأقنعة الثنائية الخشنة لكل إطار إلى قصّ فيديو ناعم باستخدام VideoMaMa. يعمل الاستدلال داخل إطار حدود القناع بحجم عمل مصغّر، وتغطي الدفعة الواحدة عدد الإطارات الذي تسمح به ذاكرة الفيديو، وتُربط الدفعات بدرزات قصيرة. يحافظ المخرج على عدد الإطارات وترتيبها ودقتها.",
+        "inputs": {
+            "device": "جهاز الحساب",
+            "seed": "البذرة",
+            "image": "إطارات الفيديو",
+            "mask": "قناع خشِن",
+            "batch_overlap": "إطارات تداخل الدفعة",
+            "max_resolution": "أقصى دقّة",
+            "motion_bucket_id": "قوة الحركة",
+            "cpu_offload": "نقل إلى CPU",
+            "force_unload_model": "إفراغ النموذج بعد الانتهاء"
+        },
+        "widgets": {
+            "auto follows whatever device ComfyUI is currently using.": "يتبع auto الجهاز الذي يستخدمه ComfyUI حاليًا.",
+            "Drives both the UNet noise and the VAE posterior sample, so the same seed reproduces a clip bit for bit. The global RNG is snapshotted and restored, so other nodes in the workflow are unaffected.": "يقود في الوقت نفسه ضجيج UNet وعيّنة VAE البعدية، فبذرة واحدة تُعيد المقطع بتطابق تام على مستوى البتات. تُؤخذ لقطة لحالة RNG العام وتُستعاد، دون التأثير على عُقد أخرى في سير العمل.",
+            "Video frames as a ComfyUI IMAGE batch.": "إطارات الفيديو كدفعة IMAGE في ComfyUI.",
+            "Matched per-frame coarse masks; one shared mask broadcasts to every frame. Binarised at 0.5, so feathered edges are discarded.": "أقنعة خشنة لكل إطار؛ يُذاع قناع واحد إلى كل إطار. ثنائي العتبة عند 0.5، وتُلغى حواف الترفريش.",
+            "Frames two consecutive passes share. They are re-predicted from the previous pass's soft alpha, then cross-faded; 2 is enough because of that feedback. 0 disables both and leaves visible seams. Capped at half the pass length: a wider seam re-predicts more than half of every pass, which costs more than it buys.": "عدد الإطارات المشتركة بين دفعتين متجاورتين. تُعاد نبؤها استنادًا إلى ألفا ناعم من الدفعة السابقة ثم تُخلط تلاشيًا متقاطعًا؛ وبفضل هذه التغذية الراجعة يكفي 2. عند 0 تُغلق الآليتان وتبقى دروز ظاهرة. السقف نصف طول الدفعة: الدروز الأوسع تجعل كل دفعة تعيد نبء أكثر من نصفها فلا جدوى.",
+            "Cap on the longest side of the region actually fed to the model. This is the main speed control, since pixel count decides how many frames fit in one pass. Output always returns to the source resolution.": "الحدّ الأقصى للضلع الأطول في المنطقة المُدخلة فعلا إلى النموذج. هذا هو عنصر التحكّم الرئيسي بالسرعة، فعدد البكسلات يحدّد كم إطارا تتّسع له الدفعة. الناتج يعود دائما إلى دقة المصدر.",
+            "SVD motion conditioning, not the clip's real motion. Lower (50-100) = subtle, higher (150-200) = dynamic. Leave at 127 unless edges flicker.": "شرط حركة SVD، وليس الحركة الفعلية للمقطع. المنخفض (50-100) = حركة هادئة، والمرتفع (150-200) = حركة ديناميكية. أبقِه على 127 إلا إذا ومضت الحواف.",
+            "Keep weights in RAM and move them per stage. Saves VRAM but costs a transfer per pass, a poor trade once a clip needs many passes.": "تبقى الأوزان في الذاكرة وتُنقل على مراحل. توفر ذاكرة GPU لكنها تضيف نقلًا لكل دفعة؛ ولا جدوى منها إذا احتاج المقطع دفعات متعددة.",
+            "Release the models when this run ends so other nodes can take the VRAM back. ComfyUI does not track these diffusers modules by itself.": "يُحرَّر النموذج في نهاية هذه الدورة لتستعيد العقد الأخرى ذاكرة GPU. لا تتبّع ComfyUI نفسها وحدات diffusers هذه."
+        },
+        "outputs": {
+            "MASK": "قناع"
+        }
+    }
+}

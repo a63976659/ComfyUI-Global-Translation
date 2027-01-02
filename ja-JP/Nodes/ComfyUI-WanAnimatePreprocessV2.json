@@ -1,0 +1,644 @@
+{
+    "OnnxDetectionModelLoaderV2": {
+        "title": "ONNX 検出モデルローダー (V2)",
+        "inputs": {
+            "vitpose_model": "ViTPose モデル",
+            "yolo_model": "YOLO モデル",
+            "onnx_device": "ONNX 実行デバイス"
+        },
+        "widgets": {
+            "ViTPose ONNX file (human wholebody, e.g. vitpose_h_wholebody_model.onnx). Place in ComfyUI/models/detection/. .onnx is always listed here even if ComfyUI hides it elsewhere.": "ViTPose ONNX ファイル（人体全身モデル、例: vitpose_h_wholebody_model.onnx）。ComfyUI/models/detection/ に配置してください。ComfyUI が他の場所で .onnx を非表示にしても、ここでは必ず一覧に表示されます。",
+            "YOLO person-detector ONNX file (e.g. yolov10m.onnx — NOT a pose model). Place in ComfyUI/models/detection/. .onnx always listed.": "YOLO 人物検出 ONNX ファイル（例: yolov10m.onnx — ポーズモデルではありません）。ComfyUI/models/detection/ に配置してください。.onnx は必ず一覧に表示されます。",
+            "Execution provider for ONNX Runtime. CUDA is much faster; CPU is the safe fallback.": "ONNX Runtime の実行プロバイダ。CUDA の方が大幅に速く、CPU は無難なフォールバックです。"
+        },
+        "outputs": {
+            "model": "ポーズモデル"
+        },
+        "description": "Wan 2.2 Animate の前処理用 ONNX ViTPose + YOLO 検出モデルを読み込みます。モデルファイルは ComfyUI/models/detection/ に配置します。出力は POSEMODEL バンドル。"
+    },
+    "PoseAndFaceDetectionV2": {
+        "title": "ポーズと顔検出 (V2)",
+        "inputs": {
+            "width": "キャンバス幅",
+            "height": "キャンバス高",
+            "detection_threshold": "検出信頼度閾値",
+            "pose_threshold": "キーポイントしきい値",
+            "use_clahe": "CLAHE を有効化",
+            "clahe_clip_limit": "CLAHE コントラスト上限",
+            "clahe_grid_size": "CLAHE グリッドサイズ",
+            "detect_gamma": "検出ガンマ",
+            "detect_white_balance": "白バランスを検出",
+            "detect_denoise": "検出ノイズ除去",
+            "detect_sharpen": "検出シャープ",
+            "detect_saturation": "検出彩度",
+            "use_blur_for_pose": "検出前のぼかし",
+            "blur_radius": "ぼかし半径",
+            "blur_sigma": "ぼかしの標準偏差",
+            "use_face_smoothing": "顔枠の平滑化",
+            "face_smoothing_strength": "平滑化強度",
+            "use_constant_face_box": "顔ボックスサイズの固定",
+            "face_crop_scale": "顔枠の面積拡張倍率",
+            "face_box_size_px": "顔枠の 1 辺の長さ（ピクセル）",
+            "use_iris_smoothing": "虹彩スムージング",
+            "iris_smoothing_strength": "虹彩スムージング強度",
+            "iris_smoothing_method": "虹彩スムージング方式",
+            "iris_one_euro_min_cutoff": "虹彩 One-Euro カットオフ周波数",
+            "iris_one_euro_beta": "虹彩 One-Euro Beta",
+            "gaze_lock_eyes": "両眼視線ロック",
+            "gaze_lock_strength": "視線ロック強度",
+            "use_mediapipe_face": "MediaPipe 顔を使用",
+            "use_blendshape_gaze": "Blendshape 視線を使用",
+            "gaze_one_euro_min_cutoff": "視線 One-Euro カットオフ周波数",
+            "gaze_one_euro_beta": "視線 One-Euro Beta",
+            "gaze_max_yaw_deg": "視線最大ヨー角",
+            "gaze_max_pitch_deg": "視線最大ピッチ角",
+            "crop_mode": "クロップモード",
+            "frame0_cx": "最初のフレームのアンカー X",
+            "frame0_cy": "最初のフレームのアンカー Y",
+            "frame0_size": "最初のフレームのトリミングサイズ",
+            "keyframes_json": "キーフレーム上書き JSON",
+            "smoothing_method": "平滑化方法",
+            "crop_one_euro_min_cutoff": "クロップ One-Euro カットオフ周波数",
+            "crop_one_euro_beta": "クロップ One-Euro Beta",
+            "crop_gaussian_window": "クロップガウシアンウィンドウ",
+            "crop_safety_margin": "クロップ安全余剰",
+            "crop_size_one_euro_beta": "クロップサイズ One-Euro Beta",
+            "crop_containment_check": "クロップ包含チェック",
+            "crop_containment_tolerance": "チェック許容差（ピクセル）を含む",
+            "auto_smoothing_method": "自動モードの平滑化方法",
+            "preserve_face_aspect": "顔のアスペクト比を保持",
+            "force_eyes_open": "強制的に目を開く",
+            "eye_open_mode": "見開きモード",
+            "eye_open_blink_ear": "まばたき EAR しきい値",
+            "eye_align_mode": "目の整列モード",
+            "eye_y_fraction": "目の垂直方向の占有率",
+            "face_cfg_scale": "顔 CFG 係数",
+            "gaze_engine": "視線推定エンジン",
+            "gaze_kalman_meas_std_deg": "カルマン観測ノイズ（度）",
+            "gaze_kalman_process_std": "カルマン過程ノイズ",
+            "gaze_fps": "視線カルマンフレームレート",
+            "gaze_calibration_frame": "視線キャリブレーションフレーム",
+            "apply_gaze_to_face_image": "視線を顔画像へ適用",
+            "au_amplify": "表情ユニットゲイン",
+            "au_amplify_neutral_frame": "表情ニュートラルリファレンスフレーム",
+            "export_expression_coeffs": "表情係数をエクスポート",
+            "face_resize_filter": "顔リスケールフィルタ",
+            "face_sr": "顔超解像",
+            "face_sr_stabilise": "超解像 時間軸安定化",
+            "use_flux": "FLUX リダイレクトを有効化"
+        },
+        "widgets": {
+            "From ONNX Detection Model Loader (V2).": "ONNX 検出モデルローダー (V2) から。",
+            "Video frames as an IMAGE batch (B,H,W,C float [0,1]).": "動画フレーム、IMAGE バッチとして（B,H,W,C 浮動小数 [0,1]）。",
+            "Target canvas width (px) used for retarget math. Match your Wan 2.2 latent size.": "処理の再指向先となるキャンバス幅（ピクセル）。Wan 2.2 の潜空間サイズと一致させてください。",
+            "Target canvas height (px). Match your Wan 2.2 latent size.": "ターゲットキャンバス高さ（ピクセル）。Wan 2.2 の潜空間サイズと一致させてください。",
+            "YOLO confidence threshold. Lower = more permissive person detection.": "YOLO 信頼度しきい値。低いほど人物検出が緩和されます。",
+            "Per-keypoint score threshold. Below this a keypoint is treated as missing.": "単一 keypoint スコアのしきい値。この値未満の keypoint は欠損として扱われます。",
+            "Apply CLAHE contrast enhancement for pose detection.": "姿勢検出に CLAHE コントラスト強調を適用します。",
+            "CLAHE contrast-limit. Higher = stronger local contrast, which helps a flat/hazy or backlit shot but starts amplifying grain. 2.0 is the long-standing default; try 3-4 for genuinely flat footage. Only used when use_clahe is on.": "CLAHE コントラスト上限。高いほどローカルコントラストが強くなり、平坦・かすんだ・逆光のショットに有効ですが、ノイズも増幅し始めます。2.0 は長年の既定値です。本当に平坦な素材なら 3-4 を試してください。use_clahe がオンのときのみ有効です。",
+            "CLAHE tile grid (NxN). Smaller = more global/gentler; larger = more aggressively local, which can rescue a face lost in shadow but may introduce tile seams. Only used when use_clahe is on.": "CLAHE グリッド（NxN）。小さいほど全体的で穏やか。大きいほど局所的で攻撃的になり、影の中の顔を救えますが、ブロック状の継目が入る可能性があります。use_clahe がオンのときのみ有効です。",
+            "Gamma applied to the DETECTOR's input only. >1 lifts shadows (a face crushed into darkness becomes detectable), <1 pulls down blown highlights. Applied BEFORE CLAHE so there is signal in range for CLAHE to equalise. 1.0 = off.": "検出器入力にのみ作用するガンマ。>1 でシャドウを明るく（黒く潰れた顔が検出可能に）、<1 で過剰なハイライトを抑制します。CLAHE の前に適用し、CLAHE が均一化できる信号を残します。1.0 = オフ。",
+            "Grey-world white balance on the DETECTOR's input only. Equalises the per-channel means to remove a colour cast (tungsten, underwater, heavy LUT). Skin tone drifting off-neutral is a common cause of low face-detection confidence. Runs first, so CLAHE is not amplifying a cast.": "検出器入力にのみ作用するグレーワールド型ホワイトバランス。各チャネルの平均を均して色かぶりを除去します（タングステン、水中、強い LUT）。肌色がニュートラルからズレるのは顔検出の信頼度低下のよくある原因。最初に実行し、CLAHE が色かぶりを増幅しません。",
+            "Edge-preserving (bilateral) denoise on the DETECTOR's input only. For grainy/high-ISO or heavily compressed footage where noise costs keypoint precision. Bilateral rather than blur so ViTPose keeps the edges it localises from. Runs before sharpen so noise is never sharpened. 0 = off.": "検出器入力にのみ作用するエッジ保持（バイラテラル）ノイズリダクション。高 ISO ノイズや強い圧縮素材に向きます。ノイズはキーポイント精度を損なうため、ぼかしではなくバイラテラルを使うことで、ViTPose が位置決めの根拠とするエッジを保持できます。シャープの前に実行され、ノイズがシャープされることはありません。0 = オフ。",
+            "Unsharp-mask amount on the DETECTOR's input only. Recovers landmark precision on soft/out-of-focus or upscaled footage. Runs after denoise. Overdoing it creates halos that pull landmarks toward edges — 0.3-0.6 is usually plenty. 0 = off.": "検出器入力にのみ作用するシャープ量（USM）。柔らかく、ピンボケ、または拡大済みの素材でキーポイント精度を取り戻します。ノイズリダクションの後に実行します。過度だとハローが発生しキーポイントをエッジへ引き寄せます——通常 0.3-0.6 で十分です。0 = オフ。",
+            "Chroma scale on the DETECTOR's input only. Slightly boosting saturation can separate skin from a similarly-lit background; dropping toward 0 makes detection effectively luma-only, which occasionally helps on heavily colour-graded footage. 1.0 = off.": "検出器入力にのみ作用する彩度スケーリング。彩度をわずかに上げると、光と似た背景から肌を分離できます；0 付近まで下げると検出は明度にのみ依存し、強い色付けの素材でたまに有効です。1.0 = オフ。",
+            "Apply Gaussian blur internally for YOLO and ViTPose BEFORE detection. Bug-fix (default was True): this softens the exact edges/fine detail ViTPose needs for keypoint precision, producing a visibly blurrier preview and a less accurate skeleton for every user until they discovered and disabled it. Only enable this for genuinely noisy/grainy source footage.": "検出前に YOLO と ViTPose の入力へガウシアンブラーを適用します。バグ修正（旧デフォルトは True）：ViTPose が正確なキーポイント位置特定に必要なエッジ詳細を軟化させ、プレビューが明らかにぼやけ、骨格が不正確になります。本当にノイズの激しい素材に対してのみ有効にしてください。",
+            "Gaussian blur kernel radius applied to the face mask edge to soften the boundary. Higher = wider feather. Kernel size = radius*2+1 px.": "境界を柔らかくする、顔マスクエッジのガウシアンぼかしカーネル半径。高いほどフェザーが広くなります。カーネルサイズ = 半径*2+1 ピクセル。",
+            "Gaussian blur sigma (standard deviation) for the face mask feather. Higher sigma = softer falloff. Tune together with blur_radius.": "顔マスクのフェザーリング用ガウシアン標準偏差。sigma が大きいほど遷移が柔らかくなります。ぼかし半径と併せて調整してください。",
+            "Smooth face bounding box center over time.": "タイムライン上で顔ボックスの中心を平滑化します。",
+            "Higher = more smoothing": "高いほど平滑化が強くなります",
+            "Keep a constant pixel size face crop; position adapts.": "ピクセル寸法を一定に保った顔クロップ。位置は自動適応。",
+            "AREA expansion of the face box, passed straight to get_face_bboxes. 1.3 is the value Wan2.2's own process_pipepline.py uses at both call sites, so 1.3 = reference-exact. LOWER (1.1-1.2) crops tighter, which puts MORE pixels on the face after the 512 resize and is the single most effective knob for micro-expression detail; too low and a head turn can clip the jaw/ear. HIGHER gives more headroom and safety at the cost of face resolution. Applies to every crop_mode.": "顔枠の面積拡張倍率で、get_face_bboxes に直接渡されます。1.3 は Wan2.2 公式 process_pipepline.py の 2 つの呼び出し箇所で使われている値、1.3 = リファレンスと完全一致。下げる（1.1-1.2）とクロップがタイトになり、512 リサイズ後の顔ピクセルが増えて、マイクロ表情のディテールに最も効果的な単一のつまみです；低すぎると首を振った際に顎/耳が切れます。上げると頭上の余白と安全性が増えますが、顔の解像度を犠牲にします。すべてのクロップモードに適用されます。",
+            "Side of the constant-size face crop, in SOURCE pixels, for crop_mode=auto (with use_constant_face_box) and jitterless.\n\n0 = AUTO (recommended): the side is derived from the median DETECTED face box across the clip, then held constant for every frame. You get the reference pipeline's face-tight framing - the face FILLS the tile - while the size still never breathes, which is the whole point of these modes.\n\nA fixed value is an ABSOLUTE pixel size and is almost always wrong unless you know your footage: the old 512 default clamps to min(width,height), so on an 832x480 clip it cut a 480px window around a ~125px face. The face then filled about a quarter of the tile and the rest was background, throwing away roughly 3/4 of the resolution a micro-expression needs and making the subject look off to one side. Set a fixed value only to lock a specific framing across separate renders.": "一定サイズで顔をトリミングする際の辺長（ソースピクセル）。crop_mode=auto（use_constant_face_box と併用）と jitterless で使用。0 = 自動（推奨）：素材全体で検出した顔框の中央値を辺長とし、以降は全フレームで一定にします。固定値は絶対ピクセル寸法なので、素材を熟知していない限りほぼ常に誤りになります。",
+            "Temporally smooth iris pixel positions across frames. Reduces per-frame jitter that Wan 2.2 Animate's face encoder picks up and reproduces as wobbly gaze.": "タイムライン上で虹彩のピクセル位置を平滑化します。Wan 2.2 Animate の顔エンコーダが認識・再現するフレーム単位の揺れ（揺れる視線）を低減します。",
+            "EMA mix weight when iris_smoothing_method='ema'. Higher = more smoothing, more lag. Ignored for one_euro / none.": "iris_smoothing_method='ema' 時のブレンド重み。高いほど平滑が強くなりますが遅延も増大します。one_euro / none では無効です。",
+            "Iris pixel-position smoother. one_euro = adaptive low-pass (Casiez 2012, recommended). ema = legacy first-order; tweak via iris_smoothing_strength. none = raw per-frame positions.": "虹彩のピクセル位置スムーザー。one_euro = 適応的ローパス（Casiez 2012、推奨）。ema = 従来の一次フィルタ。iris_smoothing_strength で調整。none = フレーム単位の生の位置。",
+            "One-euro min cutoff (Hz) for iris pixel coords. Lower = stronger jitter rejection on near-static eyes (small saccades preserved).": "虹彩ピクセル座標の One-euro 最小カットオフ周波数（Hz）。低いほどほぼ静止した目の揺れを抑えます（微小なサッケードは保持）。",
+            "One-euro speed coefficient for iris pixel coords. Higher = filter relaxes faster on quick eye movements; lower = stronger steady-state smoothing.": "虹彩ピクセル座標の One-euro 速度係数。高いほど速い眼球運動に対してフィルタが素早く緩み、低いほど定常時の平滑が強くなります。",
+            "Couple left & right eye gaze so they always look in the SAME direction. Both eyes' yaw/pitch are blended toward their per-frame average. Single most effective fix for the 'eyes pointing different directions' artefact in Wan 2.2 Animate output.": "左右の視線を常に同一方向へ向けます。両目のヨー/ピッチをフレーム単位の平均へブレンドします。Wan 2.2 Animate 出力の『両目が別方向を見る』問題を直す最も効果的な単一手順です。",
+            "How strongly to pull each eye toward the shared average. 0 = independent (legacy). 1 = perfectly conjugate (both eyes always parallel). 0.7 keeps a touch of natural convergence/divergence.": "各目を共通の平均値へ引き寄せる強度。0 = 互いに独立（従来の動作）。1 = 完全な共役（両目が常に平行）。0.7 は自然な輻輳/開きを少し残します。",
+            "Use MediaPipe FaceMesh (478 pts incl. iris/lips) to override face landmarks. Falls back to ViTPose pupil voting if MediaPipe is missing or fails on a frame.": "MediaPipe FaceMesh（478 点、虹彩/唇を含む）で顔ランドマークを上書きします。MediaPipe 不在やフレーム失敗時は ViTPose 瞳孔投票へフォールバックします。",
+            "Use MediaPipe FaceLandmarker (Tasks API) blend shapes for production-grade per-eye yaw/pitch in radians. Head-pose-corrected by training. Auto-downloads face_landmarker.task (~3MB) on first run. Falls back to legacy 2D iris-offset gaze if disabled or unavailable.": "MediaPipe FaceLandmarker（Tasks API）の Blendshape で、ヘッドポーズ補正済み学習によるプロダクション級の左右ユール/ピッチ（ラジアン）を取得します。初回実行で face_landmarker.task（約 3MB）を自動ダウンロード。オフ時や取得不可時は旧来 2D 虹彩オフセット視線へフォールバックします。",
+            "One-euro filter base cutoff frequency (Hz). Lower = more aggressive jitter rejection at the cost of slight lag. 1.7 is a good default for 24-30 fps gaze.": "One-euro フィルタの基本カットオフ周波数（Hz）。低いほど静止時のジャッター抑制が強くなります。",
+            "One-euro filter speed coefficient. Higher = filter relaxes faster on quick saccades, preserving responsiveness; lower = stronger smoothing during fast moves.": "One-euro フィルタの速度係数。高いほど速い視線の動きに素早く追従し、動きの速さを保てます。",
+            "Saturation yaw angle in degrees that corresponds to blend shape value 1.0. 30° covers the comfortable physiological range; raise for more dramatic eye motion.": "Blendshape 値 1.0 に対応する飽和ヨー角（度）。30° は頭を動かさない自然な眼球可動域をカバーします。",
+            "Saturation pitch angle in degrees that corresponds to blend shape value 1.0. 25° covers the comfortable physiological range.": "Blendshape 値 1.0 に対応する飽和ピッチ角（度）。25° は自然な垂直方向の眼球可動域をカバーします。",
+            "How the face crop box is built. Five modes - the ones that measured well and the ones you asked to keep.\n\ndefault = the REFERENCE behaviour, byte for byte with Wan2.2's own process_pipepline.py: per-frame face-tight box, no smoothing of anything. Measured 1.09px of face wander inside the 512 tile and 100% face-fill. This is the safe choice and the one to A/B against.\n\nexpression_lock = the reference box with the centre taken RAW per frame and only the box SIZE stabilised, so the tile stops breathing. Measured 1.18px wander, 100% fill - statistically the same as default, with a steadier tile size.\n\njitterless = locked constant-size crop, Mocha-style planar hold. Steadiest tile SIZE of all, at the cost of face-fill when the subject moves toward or away from camera.\n\nauto = legacy motion-adaptive smoothing with an optional constant-size box. The most forgiving on very jittery handheld, the least faithful on subtle expression.action = for DANCE / fast body action with a moving camera. Constant-size box on a HOLD-THEN-JUMP path: the crop sits perfectly still through jitter and through a fast limb move, then relocates in one discrete jump once the subject has genuinely travelled. It never tracks continuously, which is what makes it different from jitterless - jitterless one-euro-filters the CENTRE, and on a sustained pan that filter lags the whole way (the same mechanism that got reference_smooth retired at 26-61px of drift). Cost: the box must be LARGER than the face to have room to hold, so face-fill is lower than default by construction - measured 57% vs default 100% on a synthetic dance+pan rig, with 6 jumps over 96 frames instead of 96. Use it when a steady tile matters more than maximum face pixels; use default when the camera is locked off.\n\nRETIRED: central_face and reference_smooth. Both still RUN if a saved workflow selects them, but they are no longer offered - central_face crops eyebrow-to-mouth only, which starves an already small face, and reference_smooth filters the crop CENTRE, which lets the face drift inside the tile (measured 26-61px on a pan) and spends Wan-Animate's 20-number face budget on rigid motion instead of expression.\n\nNOTE: the mode matters far less than the face RESOLUTION. If your face box is under ~160px the tile is mostly invented pixels and no mode fixes that - wire a full-res plate to hires_images.": "顔クロップ枠の構築方式。5 種のモード——実測で良好なもの非常用を兼ねたもの。",
+            "Frame 0 anchor center X in pixels. -1 = use detected face center on frame 0. Used only when crop_mode=jitterless.": "フレーム 0 のアンカー中心 X（ピクセル）。-1 = フレーム 0 で検出された顔の中心を使用。関連トリミングモードのみで利用。",
+            "Frame 0 anchor center Y in pixels. -1 = use detected face center on frame 0.": "フレーム 0 のアンカー中心 Y（ピクセル）。-1 = フレーム 0 で検出された顔の中心を使用。",
+            "Locked square crop size in pixels (used for the entire clip). 0 = fall back to face_box_size_px.": "固定する正方形クロップの一辺（ピクセル）、素材全体に使用。0 = face_box_size_px にフォールバック。",
+            "JSON list of per-frame overrides: [{\"frame\":N, \"cx\":X, \"cy\":Y, \"size\":S?}, ...]. Frames between key-frames are linearly interpolated. size is optional; if omitted the locked size is kept.": "フレーム単位上書きの JSON リスト：[{\"frame\":N, \"cx\":X, \"cy\":Y, \"size\":S?}, ...]。列挙されたフレームは指定値を使い、他のフレームは通常どおり処理されます。",
+            "Center-trajectory filter. one_euro = jitterless adaptive low-pass (recommended). ema = legacy motion-adaptive EMA. gaussian = fixed-window 1D blur. none = raw.": "中心軌道フィルタ。one_euro = ジッターなしの適応型ローパス（推奨）。ema = 従来型フィルタ；gaussian = 時間方向ガウシアンブラー；none = オフ。",
+            "One-euro min cutoff (Hz) for crop center. Lower = stronger jitter rejection.": "クロップ中心の One-euro 最小カットオフ周波数（Hz）。低いほど揺れ抑制が強くなります。",
+            "One-euro speed coefficient for crop center. Higher = filter relaxes faster on quick motion.": "クロップ中心の One-euro 速度係数。高いほど速い動きに対して素早く緩みます。",
+            "Window size (odd) for the Gaussian temporal blur of the crop center.": "クロップ中心の時間軸ガウシアンぼかしのウィンドウサイズ（奇数）。",
+            "Inflate the crop by this factor before smoothing so filter lag, yaw-foreshortened detections and expression-driven bbox growth cannot clip the face. 1.0 = no margin (old behaviour). Applies to both 'auto' and 'jitterless'. If crop_containment_check reports corrections on more than a handful of frames, raise this toward 1.15-1.20 rather than fighting it downstream.": "平滑化の前にトリミングをこの倍数へ拡大し、フィルタの遅延や首振りに伴う検出ボックスの変化分を確保します。",
+            "One-euro beta for the crop SIZE trajectory, separate from crop_one_euro_beta (which is the CENTER's). Position wants heavy damping to kill detector jitter; scale wants to follow real zoom/approach or the crop under-sizes mid-move. Only used when the size is allowed to vary (crop_mode='auto', or jitterless with explicit key-frame sizes) — a locked jitterless size ignores it by definition.": "クロップサイズ軌跡の One-euro Beta。crop_one_euro_beta（位置用）とは独立。",
+            "HARD per-frame guarantee that the actual detected face bbox ends up inside the final crop. After smoothing, any frame whose face escapes the crop is corrected. In 'jitterless' the correction SHIFTS the crop (the exact-size lock is preserved); growing would silently break the lock, so a face genuinely larger than the locked size is reported in the log instead — that means face_box_size_px / crop_safety_margin is too small for the shot. In 'auto' the crop may grow. Correction counts are logged.": "実際に検出された顔枠が最終トリミング内に収まることをフレームごとに厳格に保証します。違反した場合は許容分だけ外側に拡大します。",
+            "Extra pixels of slack required around the detected face bbox when crop_containment_check tests containment.": "crop_containment_check 有効時、顔ボックス周囲に必要な追加ピクセル余量を検出します。",
+            "Which filter crop_mode='auto' uses. 'legacy_ema' keeps auto's original bespoke EMA byte-for-byte (the default, so existing workflows are untouched); the others route auto through the same shared filters jitterless uses, honouring crop_one_euro_* / crop_gaussian_window. Ignored unless crop_mode='auto'.": "crop_mode='auto' が使うフィルタ。'legacy_ema' は auto 本来の専用 EMA 動作を保持します。",
+            "OFF (default) = square crop, which is what Kijai's WanVideoWrapper needs: WanVideoAnimateEmbeds re-resizes anything that is not already 512x512 with common_upscale(..., 'center'), and that CENTER-CROPS to square first, so a non-square tile would have its top and bottom cut off. This node always emits 512x512 so the wrapper passes it straight through. ON = build the crop at the per-frame face-box aspect before the 512 resize. EXPERIMENTAL and NOT what the reference does: Wan2.2's process_pipepline.py simply does get_face_bboxes -> frames[y1:y2, x1:x2] -> cv2.resize(512,512) per frame, with no aspect tracking, no locked size and no smoothing. For the reference behaviour exactly, use crop_mode='default'.": "オフ（デフォルト）= 正方形クロップ。これは Kijai の WanVideoWrapper が必要とする形式で、WanVideoAnimateEmbeds は正方形の顔ブロックを期待します。",
+            "Force closed/blinking eyes open. 0 = off (default). 1 = fully open to a natural EAR of ~0.30; intermediate values blend.\n\nThis REACHES THE MODEL because it pairs with DrawViTPoseV2's apply_pose_edits_to_face warp: Wan-Animate's face conditioning is 100%% pixel-driven (landmarks only place the crop, the LIA motion encoder reads raw crop pixels), so this node writes opened-eye LANDMARKS and DrawViTPoseV2 warps the actual crop PIXELS to match — using each frame's own crop as the source, so identity, head pose, mouth and lighting are preserved and only the eye aperture changes. Wire face_images/face_images_512 -> DrawViTPoseV2.face_images and leave apply_pose_edits_to_face='warp' (the default) or this does nothing visible.\n\nOnly ever opens, never closes; eye corners stay fixed so the warp stays local.": "閉じ目/まばたきの目を強制的に開きます。0 = オフ（既定）。1 は約 0.25 の自然な EAR まで完全に開きます。",
+            "Which frames force_eyes_open targets. 'blinks_only' = only frames whose measured Eye-Aspect-Ratio falls below eye_open_blink_ear (keeps natural performance, removes blinks). 'all_frames' = whole-shot override, for when the subject squints throughout.": "force_eyes_open がどのフレームに作用するか。'blinks_only' = 測定した眼アスペクト比がしきい値未満のフレームのみ処理；'all_frames' = 全フレームを均一に調整。",
+            "Eye-Aspect-Ratio below which a frame counts as a blink for eye_open_mode='blinks_only'. A natural open eye is ~0.28-0.35, a full blink ~0.05-0.15. Raise toward 0.22 to also catch heavy-lidded frames.": "eye_open_mode='blinks_only' 時、眼アスペクト比がこの値未満のフレームを瞬きとみなします。0.18-0.22 程度が一般的な瞬き範囲です。",
+            "Wan-Animate paper recommendation #1: 'eye_upper_third' vertically shifts the face crop so eyes land at the upper third of the 512x512 face encoder input. The encoder reads holistic face appearance, so consistent eye placement directly improves gaze fidelity. 'default' keeps legacy bbox center.": "Wan-Animate 論文の提案 #1：'eye_upper_third' は顔クロップを縦にずらして目を上 1/3 に配置し、駆動表情の類似度を改善します。",
+            "Target eye row as a fraction of crop height (0.30 = upper third). Only used when eye_align_mode = 'eye_upper_third'.": "切り抜き高さに対するターゲットの目の行の比率（0.30 = 上 1/3）。eye_align_mode 使用時のみ有効です。",
+            "Wan-Animate paper Sec. 4.3 names CFG on the face-conditioning branch as one lever for finer expression control, BUT Kijai's ComfyUI-WanVideoWrapper has no separate face-CFG input to wire this into — wiring it nowhere is a dead passthrough. The wrapper instead exposes a STRONGER, more direct lever for exactly this purpose (spec 2.2: 'a raw face-adapter block-scale... changes contribution before guidance math rather than after'): WanVideoAnimateEmbeds.face_strength (default 1.0, try 1.5-2.5 for stronger expression adherence). Use that widget on your WanVideoAnimateEmbeds node instead. This FLOAT output is kept for any sampler that DOES expose a genuine face-CFG input and for forward-compat; 1.0 = no-op.": "Wan-Animate 論文の 4.3 節では、顔条件分岐の CFG を表情ディテールを微調整するレバーの 1 つとして挙げています。",
+            "Per-eye gaze yaw/pitch engine. DEFAULT is now l2cs_gaze360 (GPU/CUDA, auto-downloads ~100MB once) so gaze runs on the GPU; blendshape_* are the CPU-only fallbacks.\n\n* iris_geometric (NEW, deterministic): MEASURES the MediaPipe iris centre inside the eye aperture (corner-to-corner, lid-to-lid) instead of estimating gaze with a NN — no per-person appearance bias, per-eye output, blink-gated, composed with the solvePnP head pose + Kalman like blendshape_head_corrected. Best fidelity for animation retargeting (the character's eyeballs copy the performer's iris positions). Pure CPU math, no downloads.\n* blendshape_head_corrected (DEFAULT, recommended): MediaPipe ARKit blend shapes + solvePnP head pose + Kalman temporal smoother. Eye-in-head rotation is composed with the head rotation so the rendered arrow tracks rotated heads. Pure numpy + cv2, no downloads.\n* blendshape_only: legacy May-2026 shipped behavior; eye-in-head only, no head composition.\n* l2cs_gaze360: L2CS-Net (MIT) ResNet50 trained on Gaze360. ~10.4° MAE but robust to extreme poses (recommended for Wan-Animate character scenes). One-time ~100MB weight download to ComfyUI/models/gaze/.\n* l2cs_mpiigaze: L2CS-Net MPIIGaze variant. ~3.9° MAE but calibrated only for near-portrait subjects.\n* pose_normalized_resnet50: Highest-accuracy path. Pipeline = solvePnP head pose -> analytical pose-normalized 224x224 face warp (head roll removed, camera distance fixed at 600 mm) -> ResNet50+Linear(2048,2) gaze regressor -> de-rotate output back to camera frame. Major accuracy gain on tilted / off-axis heads. The normalization warp is a clean-room implementation of the 2018 ETRA paper's published equations and ships with this pack (Apache-2.0). The ResNet50 checkpoint is NOT bundled — place a community-released gaze-trained ResNet50 weight file at <ComfyUI>/models/gaze/pose_normalized_resnet50.pth.tar to enable this engine. Note: those community checkpoints are typically released under CC BY-NC-SA 4.0 (non-commercial); you are responsible for confirming the licence of any weights you install matches your use case. If the file is missing the node automatically falls back to l2cs_gaze360.\n* ethxgaze: ETH-XGaze ResNet-50 (ECCV 2020, ~2.5° in-the-wild MAE). Post-processes iris_data using pose-normalised 224x224 face crops + the official gaze_network. Requires (a) the third_party/ETH-XGaze/ repo cloned for face_model.txt + model.py and (b) checkpoint `epoch_24_ckpt.pth.tar` placed in `ComfyUI/models/ethxgaze/`. On any missing prerequisite the engine silently keeps the previous engine's output.": "目ごとに視線のヨロ／ピッチを推定するエンジン。デフォルトは現在 l2cs_gaze360（GPU/CUDA、約 100MB の重みを自動ダウンロード）。",
+            "Kalman measurement noise (degrees). Higher = trust the model less and lean on the velocity model more — smoother. Used by blendshape_head_corrected and l2cs_* engines.": "カルマン観測ノイズ（度）。大きいほどモデルを信頼せず、速度モデルに依存します。",
+            "Kalman process noise (rad/s). Roughly the expected saccade velocity scale. Higher = filter reacts faster to genuine motion but jitters more.": "カルマン過程ノイズ（rad/s）。予期するサッケード速度のオーダーにほぼ等しくします。大きいほど急な変化にフィルタが速く反応します。",
+            "Video fps used by the Kalman dt. Set to match your source clip; affects velocity coupling, not absolute angles.": "カルマンの dt に使う動画フレームレート。元素材と一致するよう設定してください。速度結合に影響します。",
+            "W7-G2 per-shot gaze calibration (iris_geometric engine only). Set this to a frame index where the subject looks STRAIGHT AT THE CAMERA; the measured eye-in-head angles on that frame become the zero reference for the whole shot, removing per-person eye-shape bias (the last few degrees of error no model can fix). -1 = off.": "W7-G2 ショット別の視線校正（iris_geometric エンジンのみ）。被写体がカメラをまっすぐ見ているフレームのインデックスを設定します。",
+            "Move real iris pixels in the face crop to match the computed gaze.\n\nDEFAULT IS OFF, deliberately. This is a Delaunay warp of the actual OUTPUT pixels and it is only as good as the gaze estimate driving it. If the estimate is wrong it DAMAGES face_images rather than helping. Turn it on only after checking the gaze arrows are correct on your footage AND you actually want to override the performer's own eyes.\n\nNote gaze reaches Wan-Animate ONLY through these pixels - the pose conditioning image is a body skeleton with five coarse head dots and no iris. With this off, the gaze in face_images is whatever the camera saw, which is normally what you want.": "顔クロップ内の実際の虹彩ピクセルを移動し、計算された視線に合わせます。デフォルトはオフで、明示的な有効化が必要です。",
+            "Wan-Animate spec 2.3: the face encoder compresses to a small fixed-capacity motion-basis vector, so a genuinely subtle real microexpression can sit near the compression noise floor. This pushes each frame's detected face landmarks a bit FURTHER along the direction they already moved from the neutral reference frame (au_amplify_neutral_frame) — amplifying REAL, DETECTED motion so more of it survives compression; it never synthesizes anything that wasn't already measured. 1.0 = off (default). 1.15-1.3 is the range the paper's own architecture analysis suggests; values are capped at 1.5 since the correction is only a 2D (eye-line roll+scale) head-pose approximation, not a full 3D one — the discrepancy grows with head yaw/pitch, so keep this modest for non-frontal shots. Delivered via the same Delaunay real-pixel warp as 'warp' gaze mode; gated by the same blur/quality check; on any per-frame failure that frame is left unamplified.": "Wan-Animate 仕様 2.3：顔エンコーダーは表情を容量の小さい運動基ベクトルに圧縮します。この係数は表情係数の差分を拡大し、微表情を目立たせます。",
+            "Frame index to use as the NEUTRAL reference for au_amplify — pick a frame where the subject's expression is relaxed/neutral (Wan-Animate spec 2.4: an already-tense or asymmetric reference eats into the same motion-basis budget the target microexpression needs). Ignored when au_amplify=1.0.": "au_amplify の中性基準として使うフレームインデックス——被写体が無表情のフレームを 1 つ選んでください。",
+            "Wan-Animate spec 3.1 (closed-loop critic, foundation): export the 'expression_coeffs_json' output — per-frame ARKit-52 blendshapes measured from this run's iris_data. Off by default (no extra cost when unused). Run this node once on the source driving video and once on the Wan-Animate generated output, then wire the source run's expression_coeffs_json into DrawViTPoseV2.reference_expression_coeffs_json for a per-AU fidelity report.": "Wan-Animate 仕様 3.1（クローズドループレビュー、基礎項目）：expression_coeffs_json 出力を書き出します。",
+            "Resampling filter for the face crop -> 512 resize. Nuke's filter set, same names, so a compositor can reason about it with the vocabulary they already use.\n\nMEASURED on the real 46px-face case, resizing 46 -> 512 -> 64 and comparing against 46 -> 64 direct (lower error = less information mangled, overshoot = ringing):\n  cubic     err 0.00297   overshoot 0.0000\n  mitchell  err 0.00311   overshoot 0.0000   <- DEFAULT\n  keys      err 0.00329   overshoot 0.0000\n  lanczos4  err 0.00715   overshoot 0.0001\n  rifman    err 0.01007   overshoot 0.0312\n  sinc4     err 0.02274   overshoot 0.0804\nThe previous hardcoded cv2 LANCZOS4 measured 0.00721 - about 2.4x worse than mitchell.\n\nWHY: a filter rings when its kernel goes NEGATIVE, overshooting at hard edges. That overshoot is invented structure the 20-number face encoder cannot tell from real texture, and it is why a crop taken to 512 and sampled back down does not match the original sampled down directly - the ringing does not cancel.\n\ncubic / parzen / notch / impulse cannot ring (no negative lobes). mitchell has small negative lobes and measured zero overshoot here - Mitchell and Netravali's own paper concludes B=C=1/3 is the best blur-versus-ringing compromise, which is why it is the default. keys / simon / rifman / lanczos / sinc are progressively sharper and ring progressively harder.\n\nDOWNSIZING: prefer mitchell, or parzen if the plate is noisy - ringing survives into the latent as hard fringes, and softness does not.": "顔を 512 へクロップ・リスケールする際のリサンプリングフィルタ。Nuke のフィルタセットと同名で、コンポジターが理解しやすくなっています。",
+            "Super-resolve the face crop BEFORE it is resized to the 512x512 the encoder needs.\n\nWhy it exists: the tile is always 512, but the region it is cut from is whatever the plate gives. A 46px face box means an ELEVEN-times upscale, so almost everything the model reads is invented by a resize filter. HeadsUp! (arXiv:2510.09924) discards training faces under 64px interocular (~160px face box) as too small to learn from - the node logs where your shot sits.\n\nnone = plain resize (previous behaviour).\nlanczos = deterministic baseline. Invents nothing, so if a real SR model does not beat this on your footage, that model is only adding hallucination and cost.\ncomfy_upscale = any ESRGAN-family model in ComfyUI/models/upscale_models, named in face_sr_model.\n\nSR runs on the NATIVE crop, before the 512 resize. Order matters: Lanczos is a windowed sinc with negative lobes, so it rings on hard edges; running SR after that would just sharpen the ringing. It is also why a crop taken to 512 and sampled back down does not match the original sampled down directly - the ringing does not cancel.\n\nPREFER hires_images if you have a full-res plate. Real pixels always beat invented ones.": "エンコーダが必要とする 512x512 へスケーリングする前に、顔クロップをスーパー解像度処理します。",
+            "How hard to stabilise SR detail over time. Per-frame SR hallucinates independently, so texture BOILS - and boiling is exactly the high-frequency per-frame noise Wan-Animate's 20-number motion code cannot tell from real motion. Hallo2 (arXiv:2410.07718) finds SR only helps expression fidelity when paired with temporal alignment.\n\nOnly the DETAIL layer is filtered; the base is left alone so real motion is never smeared.\n\nMeasured on a moving subject: 0.5 -> flicker -37% with 101% of real motion preserved; 0.7 -> -49% / 87%; 1.0 -> -58% / 75%. 0.5 is the last value that costs nothing in motion. Raise it only if a shot still boils.": "超解像ディテールの時間軸安定化強度。フレーム別 SR は独立して幻覚を起こしテクスチャがちらつくため、この項目はディテールを時間方向の平均へ引き寄せます。",
+            "OPTIONAL, and the single biggest quality lever in this node.\n\nWire your FULL-RESOLUTION plate here (the EXR/source sequence). Detection still runs at the working resolution because that is what ViTPose wants and it is fast, but the face TILE is cut from this hi-res source instead.\n\nWhy it matters more than any crop_mode: on an 832x480 plate a face box measures about 46px, and that tile is upscaled ELEVEN times to reach the 512x512 the encoder needs - 99.2% of what the model reads is invented, and an eyeball at that scale is roughly 4 pixels across. There is no iris in 4 pixels. Every crop_mode was cropping the same starved image, which is why none of them fixed eye direction or micro-expression detail.\n\nSame framing, real pixels: 46px becomes 106px from a 1080p plate, 212px from 4K.\n\nIgnored (with a warning) if it is not larger than the working plate.": "任意。本ノードで画質に最も大きく効く設定でもあります。潜在空間解像度のフレームではなく、フル解像度の素材を接続して顔の切り出しに使用します。",
+            "Optional reference image of the TARGET character. When connected, the detected driver pose is RETARGETED onto this reference's body proportions and position (the same retarget V1 had): the reference's pose is detected, then get_retarget_pose maps the driver's motion onto it. Leave unconnected for straight detection (no retarget).": "ターゲットキャラクターの任意の参考画像。接続すると、検出した駆動ポーズがターゲットキャラクターへ再指向されます。",
+            "Enhanced retargeting via FLUX.1-Kontext-dev (Wan 2.2 Animate's third retarget mode). When ON with retarget_image connected, FLUX normalizes the reference AND the first template frame to a standard front-facing pose BEFORE retargeting, so retargeting starts from a neutral instead of carrying a 3/4-profile or head-tilt into the output. Recommended ONLY when the reference character is NOT front-facing; for a front-facing reference, basic retarget (use_flux off) is enough. Needs the FLUX.1-Kontext-dev model — set flux_kontext_path. The authors' caveat: FLUX.1-Kontext-dev has limited capability, consistency is not guaranteed; check the intermediate edited frames.": "FLUX.1-Kontext-dev を経由した強化リダイレクト（Wan 2.2 Animate の3番目のリダイレクトモード）。接続すると有効になります。"
+        },
+        "outputs": {
+            "pose_data": "ポーズデータ",
+            "face_images": "顔画像",
+            "key_frame_body_points": "キーフレーム身体ポイント",
+            "bboxes": "バウンディングボックスリスト",
+            "face_bboxes": "顔バウンディングボックス",
+            "iris_data": "虹彩データ",
+            "debug_image": "デバッグ画像",
+            "right_pupil_xy": "右瞳の座標",
+            "left_pupil_xy": "左瞳孔座標",
+            "lip_openness_ratio": "唇の開閉比",
+            "restore_info": "復元情報",
+            "face_cfg_scale": "顔 CFG 係数",
+            "face_images_512": "顔画像 512",
+            "expression_coeffs_json": "表情係数 JSON"
+        },
+        "description": "動画テンソル上で YOLO 歩行者検出 + ViTPose 2D キーポイント +（任意）MediaPipe FaceMesh を実行します。"
+    },
+    "DrawViTPoseV2": {
+        "title": "ViT ポーズを描画 (V2)",
+        "inputs": {
+            "width": "キャンバス幅",
+            "height": "キャンバス高",
+            "retarget_padding": "リダイレクト余白",
+            "body_stick_width": "ボディスケルトン線幅",
+            "hand_stick_width": "手の骨格線の太さ",
+            "draw_head": "頭部を描画",
+            "pose_draw_threshold": "関鍵点描画しきい値",
+            "draw_iris": "虹彩を描画",
+            "draw_gaze": "視線矢印を描画",
+            "iris_radius": "瞳の半径",
+            "gaze_arrow_len": "視線矢印の長さ",
+            "iris_min_confidence": "虹彩信頼度下限",
+            "iris_color": "瞳孔の色",
+            "face_cfg_scale": "顔 CFG 係数",
+            "enforce_512_face": "顔を 512 サイズに強制",
+            "segment_length": "セグメントフレーム数",
+            "top_k_aus": "ワースートの表情素数",
+            "apply_pose_edits_to_face": "ポーズ編集を顔に適用"
+        },
+        "widgets": {
+            "From Pose and Face Detection (V2).": "ポーズと顔の検出 (V2) から。",
+            "Render canvas width (px). Match the sampler latent size.": "描画キャンバスの幅（ピクセル）。サンプリングする潜在空間のサイズと一致させてください。",
+            "Render canvas height (px). Match the sampler latent size.": "描画キャンバスの高さ（ピクセル）。サンプリングする潜在空間のサイズと一致させてください。",
+            "Padding (px) added around the body bbox when retargeting. Larger = more headroom for big motions.": "リダイレクト時に体のバウンディングボックス周囲に追加する余白（ピクセル）。大きいほど大きな動きへの余裕が増えます。",
+            "Body skeleton stick width in px. -1 = auto from canvas size.": "ボディスケルトン線幅（ピクセル）。-1 = キャンバスサイズに応じて自動。",
+            "Hand skeleton stick width in px. -1 = auto.": "手の骨格線の太さ（ピクセル）。-1 = 自動。",
+            "Draw the head/face skeleton (eyes, nose, ears).": "頭部/顔のスケルトン (目、鼻、耳) を描画します。",
+            "Per-keypoint score threshold for drawing.": "描画用の単一関鍵点スコアのしきい値。",
+            "Draw iris/pupil markers from MediaPipe iris_data.": "MediaPipe の iris_data から虹彩/瞳のマーカーを描画します。",
+            "Draw gaze direction arrows from iris_data.": "iris_data から視線方向の矢印を描画します。",
+            "Pupil circle radius in pixels.": "瞳の円の半径（ピクセル）。",
+            "Length of gaze direction arrow in pixels.": "視線方向矢印の長さ（ピクセル）。",
+            "Skip iris frames whose detection confidence is below this.": "虹彩フレームの信頼度がこの値未満なら描画せずにスキップします。",
+            "Color of the drawn pupil; magenta gives strongest sampler signal.": "瞳の描画色：マゼンタがサンプリャーに最も強い信号を与えます。",
+            "OPTIONAL face crop IMAGE batch (typically the face_images_512 output of PoseAndFaceDetectionV2). When wired, the node validates frame-count parity with the pose batch, optionally force-resizes to 512x512, and forwards it on the 'face_video' output so a single DrawViTPoseV2 can feed the Wan-Animate sampler's pose+face inputs in one place.": "任意の顔クロップ IMAGE バッチ（通常はポーズ・顔検出 V2 の face_images_512 出力）。",
+            "Passthrough face CFG scale, CONNECTION-ONLY (forceInput) so there is exactly one source of truth: PoseAndFaceDetectionV2.face_cfg_scale. It used to be a second independently-editable widget with the same default, so you could set 2.0 upstream, leave 1.0 here, and get no warning that they had diverged. Unconnected = 1.0 (no-op), which matches the old default. NOTE: Kijai's ComfyUI-WanVideoWrapper has no face-CFG input to wire this into today — for real control over expression adherence use WanVideoAnimateEmbeds.face_strength (spec 2.2's stronger, more direct block-scale lever) instead.": "顔 CFG 係数をスルーパスします。接続（forceInput）専用で、接続数を一定に保ちます。",
+            "If True and 'face_images' is provided at a non-512 size, force-resize each frame to 512x512 (bilinear) before forwarding. Default True so the encoder always sees the trained input shape.": "オンで face_images が 512 サイズでない場合、すべてを 512 に強制リスケールします。",
+            "Frames per segment for the critic's worst-segment breakdown — match WanVideoAnimateEmbeds.frame_window_size (default 77) so segments line up with Wan-Animate's own splice boundaries (spec 2.5/3.5). Only used when reference_expression_coeffs_json is wired.": "レビューのワーストセグメント統計におけるセグメント毎フレーム数——WanVideoSampler のセグメントに整列させます。",
+            "How many worst-tracked AUs the critic reports, worst-first. Only used when reference_expression_coeffs_json is wired.": "レビューがワースト優先でレポートするワースト表情ユニット数。関連モードのみ使用します。",
+            "Expression-edit DELIVERY (2026-07-24). When pose_data carries edited face landmarks (WanFaceController3DV2 expression dials / dragged landmarks) AND face_images is wired, 'warp' moves the ACTUAL face-crop pixels from the original landmark positions to the edited ones (same Delaunay piecewise-affine engine as FC3D's preview), so the Wan-Animate face encoder sees the edit. Without this, landmark edits only change the drawn skeleton — the photographic face crop stays neutral and the sampler follows the crop, i.e. your expression edits silently do nothing. No-op when landmarks are unedited (zero cost), so the default stays 'warp'.": "表情編集のデリバリ方式 (2026-07-24)。pose_data が編集済みの顔キーポイントを含む場合、'warp' は編集を顔動画にベイクします。"
+        },
+        "outputs": {
+            "pose_images": "ポーズ画像",
+            "face_video": "顔動画",
+            "face_cfg_scale": "顔 CFG 係数",
+            "critic_report_json": "レビューレポート JSON",
+            "worst_aus_csv": "ワースートの表情素 CSV",
+            "overall_mae": "全体の MAE"
+        },
+        "description": "ターゲットの Wan 2.2 潜在解像度のクリーンなキャンバス上で、検出された骨格・顔のキーポイント・虹彩瞳孔・視線矢印をレンダリングします。姿勢画像バッチと顔動画を出力します。"
+    },
+    "EARBlinkDetectorC2C": {
+        "title": "EAR まばたき検出器 (C2C)",
+        "inputs": {
+            "pose_data": "ポーズデータ",
+            "threshold": "まばたきしきい値",
+            "min_consecutive_frames": "連続フレーム数の下限",
+            "fps": "フレームレート",
+            "smooth_window": "平滑化ウィンドウ"
+        },
+        "outputs": {
+            "blink_report_json": "まばたきレポート JSON",
+            "ear_series_json": "EAR シーケンス JSON",
+            "blink_count": "まばたき回数",
+            "blink_rate_hz": "まばたき頻度(Hz)"
+        },
+        "description": "ポーズと顔検出 (V2) が生成済みの目の輪郭から瞬きフレームを特定します — 追加モデル不要。目のアスペクト比 (EAR) を使用: 目の高さ/幅の比率で、まぶたが閉じると値が落ちます。瞬きは両目が連続複数フレーム閾値を下回ることを要求するため、単フレームの検出誤りは瞬きとしてカウントされません。これにより、リターゲット後の演技も俳優が瞬きする場所でちゃんと瞬きします。"
+    },
+    "SaccadeClassifierC2C": {
+        "title": "サッケード分類子 (C2C)",
+        "inputs": {
+            "pose_data": "ポーズデータ",
+            "fps": "フレームレート",
+            "velocity_threshold_deg_s": "速度しきい値(度/秒)",
+            "min_consecutive_frames": "連続フレーム数の下限",
+            "one_euro_min_cutoff": "One-Euro カットオフ周波数",
+            "one_euro_beta": "One-Euro Beta 速度係数"
+        },
+        "outputs": {
+            "saccade_report_json": "サッケードレポート JSON",
+            "velocity_series_json": "速度シーケンス JSON",
+            "saccade_count": "サッケード回数",
+            "saccade_rate_hz": "サッケード周波数(Hz)"
+        },
+        "description": "眼球が「滑らかに流れる」のではなく「跳ねる」フレームを示します。サッケードは注視点間の素早い跳びで、既定の 300 度/秒は古典的な生理学の境界値であり、適当に決めた値ではありません。リダイレクトでは重要で、サッケードは跳びとして再現する必要があります——なめらかに補間すると、視線が鎮静されたように見えます。"
+    },
+    "PupilDilationTrackerC2C": {
+        "title": "瞳孔サイズ追跡 (C2C)",
+        "inputs": {
+            "pose_data": "ポーズデータ",
+            "normaliser": "正規化基準",
+            "event_threshold": "イベントしきい値",
+            "min_consecutive_frames": "連続フレーム数の下限",
+            "smooth_window": "平滑化ウィンドウ",
+            "fps": "フレームレート",
+            "face_bboxes": "顔バウンディングボックス"
+        },
+        "outputs": {
+            "dilation_report_json": "スケールレポート JSON",
+            "radius_series_json": "半径シーケンス JSON",
+            "mean_normalized": "正規化平均",
+            "stddev_normalized": "正規化標準偏差"
+        },
+        "description": "距離によって変わらない目の指標で正規化しながら、フレームごとに瞳の拡縮を追跡します。ピクセル単位の生の瞳サイズだけでは意味がありません——被写体がカメラに寄ると大きくなるため——変化しない目の幅で割ります。感情ノードや、光の変化を捉えるショット向けです。"
+    },
+    "WanIrisControlNetV2": {
+        "title": "虹彩視線 ControlNet (V2)",
+        "inputs": {
+            "iris_data_json": "虹彩データ JSON",
+            "image_width": "画像幅",
+            "image_height": "画像高さ",
+            "render_style": "レンダリングスタイル",
+            "iris_radius_px": "虹彩半径(ピクセル)",
+            "arrow_scale_px": "矢印比率 (ピクセル)",
+            "heatmap_sigma_px": "ヒートマップ Sigma(ピクセル)",
+            "background": "背景色",
+            "face_bboxes": "顔バウンディングボックス",
+            "reference_image": "参考画像",
+            "overlay_alpha": "オーバーレイ透明度"
+        },
+        "widgets": {
+            "Pixels of arrow per radian of gaze.": "視線 1 ラジアンあたりの矢印ピクセル数。",
+            "If given, use its (H,W,B) and overlay onto it at low alpha.": "接続されている場合、その (H,W,B) サイズを使用し低い透明度で重ねます。"
+        },
+        "outputs": {
+            "control_image": "制御画像",
+            "iris_mask": "虹彩マスク",
+            "info": "情報"
+        },
+        "description": "iris_data JSON から虹彩/視線の ControlNet 条件画像を描画します。目のエリアのマスク、虹彩ディスク、視線矢印、視線ターゲットのヒートマップ。"
+    },
+    "WanSHLightingTransferV2": {
+        "title": "球調和照明転送 (V2)",
+        "inputs": {
+            "source_image": "元画像",
+            "source_normal": "ソースの法線",
+            "operation": "合成方法",
+            "rotate_yaw_deg": "回転ヨウ角（度）",
+            "intensity": "強度",
+            "target_image": "対象画像",
+            "target_normal": "ターゲット法線",
+            "target_albedo": "ターゲットアルベド"
+        },
+        "outputs": {
+            "relit_image": "リライティング画像",
+            "sh_coeffs_json": "球調和係数 JSON",
+            "shading_map": "明暗マップ",
+            "source_albedo": "ソースのアルベド",
+            "target_image": "対象画像",
+            "target_normal": "ターゲット法線",
+            "target_albedo": "ターゲットアルベド"
+        },
+        "description": "球調和照明のフィッティング（L=2、9 基底、RGB チャンネルごと）、必要に応じてターゲットへの再ライティングに対応。Basri-Jacobs/Ramamoorthi の式。"
+    },
+    "WanQualityScorerJitterV2": {
+        "title": "品質スコアとディザリング (V2)",
+        "inputs": {
+            "pose_data_json": "ポーズデータ JSON",
+            "image_diagonal_px": "画像対角線（ピクセル）",
+            "confidence_threshold": "信頼しきい値",
+            "max_velocity_px": "最大速度（ピクセル）",
+            "expression_window": "表情ウィンドウ",
+            "bad_velocity_thr_px": "不良フレーム速度閾値（ピクセル）",
+            "bad_visibility_thr": "不良フレーム可視度閾値",
+            "expression_coeffs_json": "表情係数 JSON"
+        },
+        "widgets": {
+            "WIRE THIS, do not type it. Per-frame keypoints from a detector - PoseAndFaceDetectionV2's pose output, serialised. An empty box here means the wire is missing, not that a value is wanted. Right-click to convert it to an input socket.": "接続で取得してください（手動入力不可）。検出器由来のフレームごとのキーポイント — ポーズ & 顔検出 (V2) の pose 出力をシリアライズした JSON。",
+            "Used to normalise pixel velocities.": "ピクセル速度の正規化用。",
+            "Body kp px velocity that would yield score 0.": "体格ポイントがスコア 0 に達するピクセル速度。"
+        },
+        "outputs": {
+            "metrics_json": "メトリクス JSON",
+            "quality_score": "品質スコア",
+            "mean_body_velocity": "体の平均速度",
+            "mean_face_velocity": "顔の平均速度",
+            "mean_expression_jitter": "表情の平均抖动",
+            "bad_frame_count": "不良フレーム数"
+        },
+        "description": "ポーズと（任意の）表情 JSON からフレーム単位の品質とジッター指標を計算します。[0,1] 範囲の集計品質スコアを出力します。"
+    },
+    "WanPoseFormatConvertV2": {
+        "title": "ポーズフォーマット変換 (V2)",
+        "inputs": {
+            "pose_data": "ポーズデータ",
+            "target_format": "変換先形式",
+            "use_metas": "編集データを読み取り",
+            "emit_face": "顔を出力",
+            "emit_hands": "手を出力"
+        },
+        "widgets": {
+            "POSEDATA bundle from the V2 preprocessor (OpenPose-18 body).": "V2 前処理器出力の POSEDATA バンドル（OpenPose-18 ボディ）。",
+            "Destination skeleton topology. openpose_18 = passthrough.": "ターゲットのスケルトントポロジー。openpose_18 = そのまま通過。",
+            "Whether to read from pose_metas (edited) or pose_metas_original.": "pose_metas（編集済み）と pose_metas_original のどちらを読み取るか。"
+        },
+        "outputs": {
+            "pose_data": "ポーズデータ",
+            "pose_keypoint": "ポーズキーポイント",
+            "info": "情報"
+        },
+        "description": "POSEDATA の OpenPose-18 ボディキーポイントを他のスケルトン形式（BODY-25、COCO-17、MediaPipe-33）へ変換します。標準の ComfyUI POSE_KEYPOINT JSON も出力し、結果を OpenPose ControlNet 前処理器へ直接接続できます。"
+    },
+    "WanPoseDetectViTPoseV2": {
+        "title": "ViTPose ポーズ検出 (V2)",
+        "inputs": {
+            "images": "画像",
+            "model": "ポーズモデル",
+            "detection_threshold": "検出信頼度閾値",
+            "pose_threshold": "キーポイントしきい値",
+            "use_clahe": "CLAHE を有効化",
+            "use_blur_for_pose": "検出前のぼかし",
+            "blur_radius": "ぼかし半径",
+            "blur_sigma": "ぼかしの標準偏差",
+            "rescale": "クロップ拡張倍率",
+            "fallback_to_full_frame": "フレーム全体へフォールバック"
+        },
+        "widgets": {
+            "RGB image stack to detect poses on. Float [0,1], shape (B,H,W,3).": "姿勢検出を行う RGB 画像スタック。浮動小数 [0,1]、形状 (B,H,W,3)。",
+            "ViTPose+YOLO bundle from OnnxDetectionModelLoaderV2.": "ONNX 検出モデルローダー (V2) からの ViTPose+YOLO バンド。",
+            "YOLO person-detection confidence threshold.": "YOLO 人物検出の信頼度しきい値。",
+            "Per-keypoint confidence threshold; below this the keypoint's confidence is forced to 0.": "単一 keypoint 信頼度のしきい値；この値未満の keypoint の信頼度は 0 に強制されます。",
+            "CLAHE contrast enhancement on the 256x192 pose crop. Matches the main preprocessor default.": "256x192 のポーズ切り抜きに CLAHE コントラスト強化を適用します。メインのプリプロセッサーのデフォルトと一致します。",
+            "Apply a Gaussian blur to the images before YOLO+ViTPose (anti-aliases noisy frames).": "YOLO+ViTPose の前に画像へガウシアンブラーを適用します（ノイズ由来のフレームジャギー対策）。",
+            "Bbox padding factor before crop for ViTPose. 1.25 = match the main preprocessor.": "ViTPose の切り出し前バウンディングボックス拡大係数。1.25 = メイン前処理器と一致。",
+            "If YOLO finds no person in a frame, run ViTPose on the entire frame instead of skipping it.": "あるフレームで YOLO が人物を見つけられなかった場合、スキップせずフレーム全体で ViTPose を実行します。"
+        },
+        "outputs": {
+            "pose_data": "ポーズデータ",
+            "info": "情報"
+        },
+        "description": "独立した YOLO + ViTPose 検出。IMAGE バッチと POSEMODEL バンドル（OnnxDetectionModelLoaderV2 由来）を受け取り、V2 エディタや下流の条件ノードと互換な POSEDATA バンドルを出力します。顔の切り出しや視線のパイプラインは無く、キーポイントのみです。"
+    },
+    "WanFaceController3DV2": {
+        "title": "3D 顔コントローラー (V2)",
+        "inputs": {
+            "pose_data": "ポーズデータ",
+            "images": "画像",
+            "model": "ポーズモデル",
+            "detection_threshold": "検出信頼度閾値",
+            "pose_threshold": "キーポイントしきい値",
+            "use_clahe": "CLAHE を有効化",
+            "detect_rescale": "クロップ拡張倍率",
+            "fallback_to_full_frame": "フレーム全体へフォールバック",
+            "reference_pose_data": "参照ポーズデータ",
+            "fc3d_config_json": "コントローラ設定 JSON",
+            "landmark_overrides_json": "キーポイント上書き JSON",
+            "pose_overrides_json": "ポーズオーバーライド JSON",
+            "gaze_overrides_json": "視線オーバーライド JSON"
+        },
+        "widgets": {
+            "Pre-detected pose bundle (iBUG-68 face landmarks). OPTIONAL if you wire `images` + `model` to detect inside this node.": "事前検出済みのポーズ群（iBUG-68 顔のランドマーク）。images と model を接続してこのノード内部で検出する場合は空欄のままにできます。",
+            "Video frames (B,H,W,3). Wire a video loader here to run ViTPose pose estimation INSIDE this node — no separate detector node needed.": "動画フレーム (B,H,W,3)。動画ローダーを接続するだけで本ノード内部で ViTPose 姿勢推定を実行できます——専用の検出ノードは不要です。",
+            "ViTPose+YOLO bundle from 'ONNX Detection Model Loader (V2)'. Used for internal detection (when `images` is wired and `pose_data` is empty).": "'ONNX 検出モデルローダー (V2)' からの ViTPose+YOLO バンド。内部検出（images が接続済みで pose_data が空）で使用します。",
+            "Internal detection: YOLO person-detection confidence threshold.": "内部検出：YOLO の人物検出の信頼度しきい値。",
+            "Internal detection: per-keypoint confidence threshold.": "内部検出：単一キーポイントの信頼度しきい値。",
+            "Internal detection: CLAHE contrast enhancement on the pose crop.": "内部検出：ポーズクロップに CLAHE コントラスト強調を適用します。",
+            "Internal detection: bbox padding factor before the ViTPose crop.": "内部検出：ViTPose クロップ前のバウンディングボックス拡張係数。",
+            "Internal detection: run ViTPose on the full frame when YOLO finds no person.": "内部検出：YOLO が人物を見つけられなかった場合、フレーム全体で ViTPose を実行します。",
+            "Optional single-frame POSEDATA used as a region-wise shape target.": "単一フレームの POSEDATA（任意）。パーティション形状のターゲットとして使用します。",
+            "Editor-owned JSON for expression/head/gaze/blend/preview params. Synced automatically by face_controller_3d.js.": "エディタが保持する JSON: 表情/頭部/視線/ブレンド/プレビュー パラメータ。face_controller_3d.js により自動同期されます。",
+            "JSON {\"frames\":{\"<idx>\":{\"<lm>\":[x_img_norm,y_img_norm]}}} from the in-canvas face viewer (image-normalised 0..1). Empty = no override.": "キャンバス内顔ビューアーの出力 JSON（画像正規化 0..1 座標）。空 = 上書きしません。",
+            "JSON {\"frames\":{\"<idx>\":{\"<joint>\":[x_img_norm,y_img_norm]}}} from the in-canvas pose viewer (OpenPose-18).": "キャンバス内ポーズビューアーの出力 JSON（OpenPose-18 関節座標）。",
+            "JSON {\"frames\":{\"<idx>\":{\"l\":[yaw_rad,pitch_rad],\"r\":[yaw_rad,pitch_rad]}}} from the in-canvas gaze handles.": "キャンバス内視線ハンドルからの出力 JSON（左右目のヨコ/タテ角度、ラジアン）。"
+        },
+        "outputs": {
+            "pose_data": "ポーズデータ",
+            "info": "情報",
+            "coeff_time_series_json": "係数の時系列 JSON",
+            "preview_image": "プレビュー画像",
+            "overlay_video": "動画をオーバーレイ",
+            "keyframes_csv": "キーフレーム CSV",
+            "pose_diff_json": "ポーズ差分 JSON",
+            "lp_rotate_pitch": "LP ピッチ",
+            "lp_rotate_yaw": "LP ヨー",
+            "lp_rotate_roll": "LP ロール",
+            "lp_pupil_x": "LP 瞳 X",
+            "lp_pupil_y": "LP 瞳 Y"
+        },
+        "description": "V2 ポーズパイプラインの一体化顔コントローラー。\n\n4つの独立段階を順に組み合わせます：\n (1) 任意の参考形状ブレンド（口/眉/目/顎）。\n (2) 12個の FACS スタイル表情ノブ（expression_coeffs_json 経由）。\n (3) 正規化された iBUG-68 デプスマップによる 3 自由度の頭部回転（ヨー/ピッチ/ロール）。\n (4) 視線オフセットを iris_data の瞳孔/虹膜キーポイントへ適用。\n\nある段階のコントロールを既定値のままにするとその段階はスキップされ、同一ノードで任意の組み合わせをカバーできます。\n\nデータ構造はソースファイルの docstring を参照。"
+    },
+    "WanGazeETHXGazeV2": {
+        "title": "ETH-XGaze 視線推定 (V2)",
+        "inputs": {
+            "pose_data": "ポーズデータ",
+            "images": "画像",
+            "checkpoint": "チェックポイント",
+            "checkpoint_path_override": "チェックポイントパスの上書き",
+            "device": "実行デバイス",
+            "blend": "混合強度",
+            "batch_size": "バッチサイズ"
+        },
+        "widgets": {
+            "POSEDATA bundle from the V2 preprocessor (with iBUG-68 keypoints_face).": "V2 前処理器出力の POSEDATA バンドル（keypoints_face（iBUG-68）を含む）。",
+            "Same RGB image stack the POSEDATA was computed from. Used for the 224x224 face normalisation.": "POSEDATA 計算時と同じ RGB 画像スタック。224x224 の顔正規化に使用します。",
+            "ETH-XGaze pretrained weights. Auto-discovered from models/ethxgaze/ and third_party/ETH-XGaze/ckpt/.": "ETH-XGaze の事前学習済み重み。models/ethxgaze/ と third_party/ETH-XGaze/ckpt/ から自動検出します。",
+            "Absolute path to override the dropdown selection. Empty = use the dropdown.": "ドロップダウン選択を置き換える絶対パス。空欄 = ドロップダウン選択を使用します。",
+            "0 = keep original iris_data gaze, 1 = full ETH-XGaze. Useful to smooth-blend in the new model.": "0 = 元の iris_data の視線方向を保持、1 = 完全に ETH-XGaze を使用。新しいモデルを滑らかに混ぜ込むのに使えます。",
+            "Number of normalised face crops fed through gaze_network per forward pass.": "フォワードパスで gaze_network に渡す、正規化された顔クロップの数。"
+        },
+        "outputs": {
+            "pose_data": "ポーズデータ",
+            "info": "情報"
+        },
+        "description": "ETH-XGaze ResNet-50 モデル（ECCV 2020）の予測で pose_data['iris_data'] の視線ベクトルを置き換えます。事前学習済みチェックポイント epoch_24_ckpt.pth.tar を ComfyUI/models/ethxgaze/ に置く必要があります。"
+    },
+    "WanPose3DRefineNLFV2": {
+        "title": "NLF 3D ポーズ精密化 (V2)",
+        "inputs": {
+            "pose_data": "ポーズデータ",
+            "images": "画像",
+            "nlf_model": "NLF モデル",
+            "device": "実行デバイス",
+            "blend_strength": "混合強度",
+            "temporal_smoothing": "テンポラルスムージング",
+            "smoothing_min_cutoff": "平滑化カットオフ周波数",
+            "smoothing_beta": "平滑化 Beta",
+            "occlusion_fill": "オクルージョン埋め"
+        },
+        "widgets": {
+            "How strongly NLF's 3D body overrides ViTPose (1=full NLF).": "NLF の 3D 身体で ViTPose を上書きする強度（1 = 完全に NLF）。",
+            "Where ViTPose confidence is low, trust NLF's 3D projection.": "ViTPose の信頼度が低い場合、NLF の 3D 投影を優先します。"
+        },
+        "outputs": {
+            "pose_data": "ポーズデータ",
+            "info": "情報"
+        },
+        "description": "NLF 3D ポーズ（ジッター/ Occlusion / 時間軸）で ViTPose の POSEDATA を精緻化——Wan-Animate 対応形式にします。"
+    },
+    "FacePoseDeltaCoreMEC": {
+        "title": "顔ポーズの差分編集 (MEC)",
+        "inputs": {
+            "keyframe_edits_json": "キーフレーム編集 JSON",
+            "anchor_mode": "アンカーモード",
+            "left_eye_idx": "左目のインデックス",
+            "right_eye_idx": "右目のインデックス",
+            "landmarks": "キーポイント",
+            "pose_data": "ポーズデータ",
+            "external_anchors_json": "外部アンカー JSON"
+        },
+        "widgets": {
+            "JSON describing one or more keyframe edits in anchor-relative space (1.0 unit = inter-ocular distance).": "1 つ以上のアンカーの空間キーフレーム編集に対する相対を記述する JSON（1.0 単位 = 瞳孔間距離）。",
+            "How to compute the per-frame face anchor. 'intereye' is robust under head turns; 'centroid' is a fallback for non-face landmark sets.": "フレーム単位の顔アンカーの算出方法。'intereye' は頭の向きが変わっても頑健で、'centroid' は点が足りない時のフォールバックです。",
+            "Landmark index of the outer eye corner on the image's left. -1 = by the face's point count: 36 for the iBUG-68 points of pose_data, 33 for MediaPipe FaceMesh.": "画像左側の外眼角ランドマークのインデックス。-1 = 顔のポイント数で自動決定（iBUG-68 では 36）。",
+            "Landmark index of the outer eye corner on the image's right. -1 = by the face's point count: 45 for the iBUG-68 points of pose_data, 263 for MediaPipe FaceMesh.": "画像右側の外眼角ランドマークのインデックス。-1 = 顔のポイント数で自動決定（iBUG-68 では 45）。",
+            "Per-frame landmarks (T,N,2), e.g. FantasyPortrait's. A single frame (N,2) is promoted to T=1. Used when pose_data is not connected.": "フレームごとのキーポイント (T,N,2)、FantasyPortrait 形式など。単一フレームの (N,2) は T=1 に昇格されます。pose_data 未指定時に使用されます。",
+            "Pose and Face Detection (V2)'s pose data: the edit moves the face points of every frame (iBUG-68) and the edited pose data goes on to Draw ViT Pose (V2). Takes precedence over landmarks.": "ポーズと顔検出 (V2) のポーズデータ: 編集すると各フレームの顔のポイント（iBUG-68）が移動します。",
+            "Optional override for per-frame anchors. JSON: {\"centers\": [[cx,cy], ...], \"scales\": [s, ...]}. If present, replaces the computed intereye/centroid anchors.": "フレーム単位のアンカーの任意上書き。JSON: {\"centers\": [[cx,cy], ...], \"scales\": [s, ...]}。指定した場合は内部のアンカー計算を置き換えます。"
+        },
+        "outputs": {
+            "landmarks_modified": "変更後のキーポイント",
+            "info_json": "情報 JSON",
+            "pose_data": "ポーズデータ"
+        },
+        "description": "アンカー相対空間内で、ユーザー編集のキーポイント増分をフレーム単位の顔/ポーズキーポイントストリームへ適用します。編集はヘッドの移動に合わせて顔を追従します。複数キーフレームはイージングでブレンドされます。"
+    },
+    "DepthPoseCannyCombinedV2": {
+        "title": "深度・ポーズ Canny 合成 (V2)",
+        "inputs": {
+            "images": "画像",
+            "width": "キャンバス幅",
+            "height": "キャンバス高",
+            "enable_depth": "深度を有効化",
+            "enable_pose": "姿勢を有効化",
+            "enable_canny": "Canny を有効化",
+            "canny_threshold1": "Canny 低しきい値",
+            "canny_threshold2": "Canny 高しきい値",
+            "canny_aperture": "Canny アパーチャ",
+            "depth_colorize": "深度カラーリング",
+            "depth_invert": "深度を反転",
+            "pose_detection_threshold": "検出信頼度閾値",
+            "pose_draw_threshold": "関鍵点描画しきい値",
+            "combined_layout": "合成レイアウト",
+            "depth_backend": "深度推定のバックエンド",
+            "enable_normal": "法線を有効化",
+            "normal_strength": "法線の強度",
+            "blend_mode": "ブレンドモード",
+            "depth_weight": "深度の重み",
+            "pose_weight": "ポーズ重み",
+            "canny_weight": "Canny 重み",
+            "normal_weight": "法線の重み",
+            "external_depth_map": "外部デプスマップ",
+            "damodel_v2": "DepthAnything V2 モデル",
+            "da3_model": "DepthAnything V3 モデル",
+            "depthcrafter_model": "DepthCrafter モデル",
+            "depth_pro_model": "Depth-Pro モデル",
+            "posemodel": "ポーズモデル",
+            "external_pose_map": "外部ポーズ画像",
+            "depthcrafter_steps": "DepthCrafter ステップ数",
+            "depthcrafter_guidance": "DepthCrafter ガイダンス係数",
+            "depthcrafter_window": "DepthCrafter 時間ウィンドウ",
+            "depthcrafter_overlap": "DepthCrafter ウィンドウ重複"
+        },
+        "widgets": {
+            "Input video frames (B,H,W,3) float32 [0,1].": "入力動画フレーム (B,H,W,3) float32 [0,1]。",
+            "Output canvas width.": "キャンバス幅を出力します。",
+            "Output canvas height.": "キャンバス高さを出力します。",
+            "Run the depth pass. Requires at least ONE depth source wired.": "深度チャンネルを実行します。少なくとも1つの深度ソースの接続が必要です。",
+            "Run the pose pass.": "ポーズチャンネルを実行します。",
+            "Run the canny pass.": "Canny チャンネルを実行します。",
+            "Canny lower hysteresis threshold.": "Canny の低遅延しきい値。",
+            "Canny upper hysteresis threshold.": "Canny の高遅延しきい値。",
+            "Sobel aperture for Canny (odd: 3/5/7).": "Canny の Sobel アパーチャ（奇数：3/5/7）。",
+            "If true, colorize grayscale depth with INFERNO colormap. Skipped when external_depth_map is already RGB.": "オンのとき INFERNO 色図でグレースケールのデプスに色をつけます。external_depth_map が既に RGB の場合はスキップします。",
+            "Invert depth (1 - depth). Use when source produces 'far = bright' but you want 'near = bright' (typical ControlNet expectation).": "深度を反転（1 - 深度）。元出力が「遠 = 明るい」で「近 = 明るい」が必要な場合（ControlNet の一般的な期待）に使用します。",
+            "YOLO confidence threshold (only used when posemodel is wired).": "YOLO 信頼度しきい値（posemodel を接続している場合のみ使用）。",
+            "Per-keypoint score threshold for drawing the skeleton.": "スケルトン描画の単一関鍵点スコアのしきい値。",
+            "Layout for the combined output. grid_2x2 = depth | pose // canny | original.": "合成出力のレイアウト。grid_2x2 = 深度 | 姿勢 // Canny | 元画像。",
+            "Which depth backend to use. 'auto' tries: external_depth_map -> any wired loader -> built_in_midas. 'built_in_midas' makes the node fully self-contained (downloads MiDaS small via torch.hub on first use, ~80MB).": "'auto' は順に試行します：external_depth_map → 接続済みのローダー → built_in_midas。'built_in_midas' はノードを完全に自己完結にします（初回使用時に torch.hub 経由で MiDaS small をダウンロード、約 80MB）。",
+            "Compute Sobel-from-depth NORMAL map. No model required (uses depth pass output).": "深度から Sobel 法線マップを計算。モデル不要（深度チャンネル出力を使用）。",
+            "Scales the Sobel gradients before normalisation. Higher = stronger normal contrast.": "正規化前に Sobel 勾配をスケールします。高いほど法線のコントラストが強くなります。",
+            "How to combine depth+pose+canny+normal into blended_map. linear_dodge=additive (sharp), screen=highlight-safe, channel_split=Fun-Control (R=depth/G=canny/B=pose).": "depth + pose + Canny + 法線を blended_map に合成する方法。linear_dodge = 加算（シャープ）、screen = ハイライト安全、channel_split = Fun-Control（R = 深度/G = Canny/B = ポーズ）。",
+            "Weight of depth in blended_map.": "blended_map 内での深度の重み。",
+            "Weight of pose in blended_map.": "blended_map 内でのポーズの重み。",
+            "Weight of canny in blended_map.": "blended_map 内での Canny の重み。",
+            "Weight of normal map in blended_map.": "blended_map 内での法線マップの重み。",
+            "Pre-computed depth IMAGE batch from ANY upstream node. Highest priority.": "任意の上流ノードから事前計算された深度 IMAGE バッチ。優先度が最も高いです。",
+            "DepthAnything V2 model bundle from kijai/ComfyUI-DepthAnythingV2 (DownloadAndLoadDepthAnythingV2Model). Models: ComfyUI/models/depthanything/.": "kijai/ComfyUI-DepthAnythingV2 からの DepthAnything V2 モデルバンド（DownloadAndLoadDepthAnythingV2Model）。モデル: ComfyUI/models/depthanything/。",
+            "DepthAnything V3 config bundle from PozzettiAndrea/ComfyUI-DepthAnythingV3. Use the V3 pack's Inference node and feed its IMAGE output into external_depth_map. Models: ComfyUI/models/depthanything3/.": "PozzettiAndrea/ComfyUI-DepthAnythingV3 からの DepthAnything V3 設定バンド。V3 パッケージの Inference ノードを使い、その IMAGE 出力を external_depth_map に接続します。モデル: ComfyUI/models/depthanything3/。",
+            "DepthCrafter bundle from akatz-ai/ComfyUI-DepthCrafter-Nodes. Temporally consistent video depth. Models: ComfyUI/models/depthcrafter/.": "akatz-ai/ComfyUI-DepthCrafter-Nodes からの DepthCrafter バンド。時間的に一貫した動画深度。モデル: ComfyUI/models/depthcrafter/。",
+            "Depth-Pro bundle from spacepxl/ComfyUI-Depth-Pro. Metric depth. Models: ComfyUI/models/depth/ml-depth-pro/.": "spacepxl/ComfyUI-Depth-Pro からの Depth-Pro バンド。測定深度。モデル: ComfyUI/models/depth/ml-depth-pro/。",
+            "From ONNX Detection Model Loader (V2) or animal-pose loader. Used if enable_pose=True AND no external_pose_map wired.": "ONNX 検出モデルローダー (V2) または動物ポーズローダーから。enable_pose=True かつ external_pose_map 未接続のときに使用します。",
+            "Pre-rendered pose map from any upstream node (e.g. Fannovel16/comfyui_controlnet_aux DWPose / OpenPose / AnimalPose). Highest priority for pose.": "任意の上流ノードから事前レンダリングされたポーズマップ（Fannovel16/comfyui_controlnet_aux の DWPose / OpenPose / AnimalPose など）。ポーズソースの中で最も優先度が高いです。",
+            "DepthCrafter only: diffusion inference steps.": "DepthCrafter のみ：拡散推論ステップ数。",
+            "DepthCrafter only: classifier-free guidance.": "DepthCrafter のみ：Classifier-Free Guidance 係数。",
+            "DepthCrafter only: temporal window size.": "DepthCrafter のみ：時間ウィンドウサイズ。",
+            "DepthCrafter only: window overlap.": "DepthCrafter のみ：ウィンドウオーバーラップ。"
+        },
+        "outputs": {
+            "depth_map": "深度マップ",
+            "pose_map": "ポーズ図",
+            "canny_map": "Canny 図",
+            "normal_map": "法線マップ",
+            "combined_map": "合成レイアウト図",
+            "blended_map": "ブレンドマップ"
+        },
+        "description": "自己完結型の ControlNet 前処理ノード: 深度、ポーズ、Canny、法線、レイアウト合成プレビュー、重み付け混合マップを生成します。\n\n深度バックエンド (depth_backend で設定):\n - auto: external_depth_map → 接続済みローダー → built_in_midas の優先順\n - external: external_depth_map の IMAGE 入力への接続を要求\n - built_in_midas: torch.hub の MiDaS small (torch hub キャッシュに約 80MB をダウンロード。追加のノードパッケージ不要)\n - damodel_v2: kijai/ComfyUI-DepthAnythingV2 (models/depthanything/)\n - da3: PozzettiAndrea/ComfyUI-DepthAnythingV3 (models/depthanything3/) — V3 パッケージへ委譲\n - depthcrafter: akatz-ai/ComfyUI-DepthCrafter-Nodes (models/depthcrafter/)\n - depth_pro: spacepxl/ComfyUI-Depth-Pro (models/depth/ml-depth-pro/)\n\nポーズ供給元の優先順位: external_pose_map > posemodel。\n\n法線マップ: 深度から Sobel を計算 (Lambert スタイルの RGB)。追加モデル不要。\n\nブレンドモード (研究上の根拠あり、Wikipedia/W3C Compositing 1.0):\n - none: depth_map を直接返します\n - weighted_avg: チャネルごとに合計し、総重みで正規化 (知覚的にバランス)\n - screen: 1 - prod(1 - layer_i*w_i) (ハイライトのクリップを回避。深度+Canny 勾配の重ね込みに適する)\n - linear_dodge: min(1, sum(layer_i*w_i)) (加算。エッジを強調。ポーズ+Canny では Fooocus/SDXL controlnet コミュニティの好み)\n - max: 重み付けレイヤーの最大値をピクセルごとに採用 (ピクセルごとに最強の手がかりを保持)\n - multiply: prod(layer_i^w_i) (減光。重なりを強調)\n - overlay: weighted_avg を下地に multiply/screen を組み合わせた S 字カーブ\n - channel_split: R=深度, G=Canny, B=ポーズ (Fun-Control / IP-Adapter スタイルのマルチ条件パック)\n\n出力: depth_map、pose_map、canny_map、normal_map、combined_map (レイアウト)、blended_map (blend_mode に従う)。"
+    },
+    "WanAnimateFaceQualityCheckV2": {
+        "title": "顔品質チェック (V2)",
+        "inputs": {
+            "face_images": "顔画像",
+            "blur_threshold": "ぼかししきい値",
+            "min_eye_brightness": "目の最低輝度",
+            "auto_repair_bad_frames": "壊損フレームを自動修復",
+            "repair_strategy": "修復ポリシー"
+        },
+        "widgets": {
+            "Per-frame 512x512 face crops (output of Pose and Face Detection V2).": "フレームごとの 512x512 顔トリミング（ポーズと顔検出 V2 の出力）。",
+            "Laplacian-variance threshold below which a frame is flagged as blurry. Typical sharp 512x512 frames score 100-1000; <50 indicates motion blur or out-of-focus.": "ラプラシアン分散のしきい値、これを下回るフレームはぼかしとしてマークされます。くっきりした 512x512 フレームは通常 100〜1000 を記録、50 未満はモーションブラーかピンぼけを示します。",
+            "Minimum mean luma of the eye-region strip (rows 30%-55%). Below this, eyes are likely closed or the frame is too dark for the encoder to read gaze.": "目領域の帯（行の 30%-55% 位置）の最低平均輝度。これを下回る場合、目が閉じているかフレームが暗く、エンコーダーは視線を読み取れません。",
+            "If true, repair frames flagged as bad. If false, just report stats.": "オンのとき不良としてマークされたフレームを修復します。オフなら統計を報告するのみ。",
+            "copy_previous_good: replace with last good frame. unsharp_mask: deconvolve-style sharpening. skip: leave untouched but report.": "copy_previous_good: 直前の正常フレームで置換。unsharp_mask: 逆フィルタ風のシャープ。skip: 変更せず報告のみ。"
+        },
+        "outputs": {
+            "face_images_repaired": "修復後の顔画像",
+            "good_frame_ratio": "良品フレーム比率",
+            "report_json": "レポート JSON"
+        },
+        "description": "各顔の切り抜きを (a) ラプラシアン分散のシャープさと (b) 目元領域の明るさで採点し、必要に応じて前回の良品フレーム複製や簡易シャープ処理で不良フレームを修復します。悪い顔条件フレームは Wan-Animate の顔エンコーダーにドリフトや方向の誤った視線を生じさせます（論文 4.3 節）。ポーズと顔検出 (V2) の face_images 出力と下流の face-id エンコーダーの間に接続してください。"
+    }
+}

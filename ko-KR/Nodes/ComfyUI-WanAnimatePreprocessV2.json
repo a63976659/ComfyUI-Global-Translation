@@ -1,0 +1,644 @@
+{
+    "OnnxDetectionModelLoaderV2": {
+        "title": "ONNX 감지 모델 로더 (V2)",
+        "inputs": {
+            "vitpose_model": "ViTPose 모델",
+            "yolo_model": "YOLO 모델",
+            "onnx_device": "ONNX 실행 기기"
+        },
+        "widgets": {
+            "ViTPose ONNX file (human wholebody, e.g. vitpose_h_wholebody_model.onnx). Place in ComfyUI/models/detection/. .onnx is always listed here even if ComfyUI hides it elsewhere.": "ViTPose ONNX 파일 (인체 전신 모델, 예: vitpose_h_wholebody_model.onnx). ComfyUI/models/detection/에 배치하세요. ComfyUI가 다른 곳에서 .onnx를 숨기더라도 여기서는 항상 목록에 표시됩니다.",
+            "YOLO person-detector ONNX file (e.g. yolov10m.onnx — NOT a pose model). Place in ComfyUI/models/detection/. .onnx always listed.": "YOLO 행인 감지 ONNX 파일 (예: yolov10m.onnx — 포즈 모델이 아님). ComfyUI/models/detection/에 배치하면 .onnx가 항상 목록에 표시됩니다.",
+            "Execution provider for ONNX Runtime. CUDA is much faster; CPU is the safe fallback.": "ONNX Runtime 실행 제공자입니다. CUDA가 훨씬 빠르고, CPU는 안전한 폴백입니다."
+        },
+        "outputs": {
+            "model": "포즈 모델"
+        },
+        "description": "Wan 2.2 Animate 전처사용 ONNX ViTPose + YOLO 감지 모델을 로드합니다. 모델 파일은 ComfyUI/models/detection/에 배치. POSEMODEL 버틀을 출력합니다."
+    },
+    "PoseAndFaceDetectionV2": {
+        "title": "자세 및 얼굴 감지 (V2)",
+        "inputs": {
+            "width": "캔버스 너비",
+            "height": "캔버스 높이",
+            "detection_threshold": "감지 신뢰 임계값",
+            "pose_threshold": "키포인트 임계값",
+            "use_clahe": "CLAHE 활성화",
+            "clahe_clip_limit": "CLAHE 대비 상한",
+            "clahe_grid_size": "CLAHE 격자 크기",
+            "detect_gamma": "감지 감마",
+            "detect_white_balance": "화이트밸런스 감지",
+            "detect_denoise": "감지 노이즈 제거",
+            "detect_sharpen": "감지 선명화",
+            "detect_saturation": "감지 채도",
+            "use_blur_for_pose": "감지 전 블러",
+            "blur_radius": "블러 반경",
+            "blur_sigma": "블러 표준편차",
+            "use_face_smoothing": "얼굴 상자 스무딩",
+            "face_smoothing_strength": "스무딩 강도",
+            "use_constant_face_box": "얼굴 박스 크기 고정",
+            "face_crop_scale": "얼굴 상자 면적 확장 배수",
+            "face_box_size_px": "얼굴 상자 한 변 길이(픽셀)",
+            "use_iris_smoothing": "홍채 스무딩",
+            "iris_smoothing_strength": "홍채 스무딩 강도",
+            "iris_smoothing_method": "홍채 스무딩 방식",
+            "iris_one_euro_min_cutoff": "홍채 One-Euro 차단 주파수",
+            "iris_one_euro_beta": "홍채 One-Euro Beta",
+            "gaze_lock_eyes": "양안 시선 고정",
+            "gaze_lock_strength": "시선 잠금 강도",
+            "use_mediapipe_face": "MediaPipe 얼굴 사용",
+            "use_blendshape_gaze": "블렌드셰이프 시선 사용",
+            "gaze_one_euro_min_cutoff": "시선 One-Euro 차단 주파수",
+            "gaze_one_euro_beta": "시선 One-Euro Beta",
+            "gaze_max_yaw_deg": "시선 최대 요각",
+            "gaze_max_pitch_deg": "시선 최대 피치각",
+            "crop_mode": "크롭 모드",
+            "frame0_cx": "첫 프레임 앵커 X",
+            "frame0_cy": "첫 프레임 앵커 Y",
+            "frame0_size": "첫 프레임 크롭 크기",
+            "keyframes_json": "키프레임 재정의 JSON",
+            "smoothing_method": "스무딩 방법",
+            "crop_one_euro_min_cutoff": "잘라내기 One-Euro 차단 주파수",
+            "crop_one_euro_beta": "잘라내기 One-Euro Beta",
+            "crop_gaussian_window": "잘라내기 가우시안 창",
+            "crop_safety_margin": "잘라내기 안전 여유",
+            "crop_size_one_euro_beta": "잘라내기 크기 One-Euro Beta",
+            "crop_containment_check": "잘라내기 포함 검사",
+            "crop_containment_tolerance": "검사 허용 오차(픽셀) 포함",
+            "auto_smoothing_method": "자동 모드 스무딩 방법",
+            "preserve_face_aspect": "얼굴 가로세로비 유지",
+            "force_eyes_open": "눈 뜸 강제",
+            "eye_open_mode": "눈 뜸 모드",
+            "eye_open_blink_ear": "눈 깜빡임 EAR 임계값",
+            "eye_align_mode": "눈 정렬 모드",
+            "eye_y_fraction": "눈 세로 비율",
+            "face_cfg_scale": "얼굴 CFG 계수",
+            "gaze_engine": "시선 추정 엔진",
+            "gaze_kalman_meas_std_deg": "칼만 측정 소음(도)",
+            "gaze_kalman_process_std": "칼만 프로세스 소음",
+            "gaze_fps": "시선 칼만 프레임 레이트",
+            "gaze_calibration_frame": "시선 보정 프레임",
+            "apply_gaze_to_face_image": "시선을 얼굴 이미지에 적용",
+            "au_amplify": "표정 유닛 게인",
+            "au_amplify_neutral_frame": "표정 중성 참조 프레임",
+            "export_expression_coeffs": "표정 계수 내보내기",
+            "face_resize_filter": "얼굴 확대 필터",
+            "face_sr": "얼굴 초해상도",
+            "face_sr_stabilise": "초해상도 시간축 안정화",
+            "use_flux": "FLUX 리디렉션 활성화"
+        },
+        "widgets": {
+            "From ONNX Detection Model Loader (V2).": "ONNX 감지 모델 로더 (V2)에서.",
+            "Video frames as an IMAGE batch (B,H,W,C float [0,1]).": "비디오 프레임, IMAGE 배치(B,H,W,C 실수 [0,1])로 제공됩니다.",
+            "Target canvas width (px) used for retarget math. Match your Wan 2.2 latent size.": "리다이렉션 계산용 목표 캔버스 폭 (픽셀). Wan 2.2 Latent 크기와 일치시키세요.",
+            "Target canvas height (px). Match your Wan 2.2 latent size.": "타깃 캔버스 높이 (픽셀). Wan 2.2 Latent 크기와 일치시키세요.",
+            "YOLO confidence threshold. Lower = more permissive person detection.": "YOLO 신뢰도 임계값. 낮을수록 행인 감지가 관대해집니다.",
+            "Per-keypoint score threshold. Below this a keypoint is treated as missing.": "단일 키포인트 점수 임계값. 이 값 미만인 키포인트는 누락으로 간주.",
+            "Apply CLAHE contrast enhancement for pose detection.": "포즈 탐지에 CLAHE 대비 향상을 적용합니다.",
+            "CLAHE contrast-limit. Higher = stronger local contrast, which helps a flat/hazy or backlit shot but starts amplifying grain. 2.0 is the long-standing default; try 3-4 for genuinely flat footage. Only used when use_clahe is on.": "CLAHE 대비 상한. 높을수록 지역 대비가 강해져 평탄하거나 뿌옇거나 역광인 컷에 도움이 되지만 노이즈를 키우기 시작합니다. 2.0이 longtime 기본값이며, 아주 평탄한 소재는 3-4를 시도해 보세요. use_clahe가 켜진 경우에만 적용됩니다.",
+            "CLAHE tile grid (NxN). Smaller = more global/gentler; larger = more aggressively local, which can rescue a face lost in shadow but may introduce tile seams. Only used when use_clahe is on.": "CLAHE 격자 (NxN). 작을수록 전역적이고 온화, 클수록 지역적이고 공격적이어서 그림자의 얼굴을 살릴 수 있지만 분할 이음새가 생길 수 있습니다. use_clahe가 켜진 경우에만 적용됩니다.",
+            "Gamma applied to the DETECTOR's input only. >1 lifts shadows (a face crushed into darkness becomes detectable), <1 pulls down blown highlights. Applied BEFORE CLAHE so there is signal in range for CLAHE to equalise. 1.0 = off.": "디텍터 입력에만 적용되는 감마. >1은 그림자를 밝게(새카매진 얼굴을 탐지 가능하게), <1은 날아간 하이라이트를 눌러. CLAHE 앞에 적용해 CLAHE가 균등할 신호를 갖게 합니다. 1.0 = 끔.",
+            "Grey-world white balance on the DETECTOR's input only. Equalises the per-channel means to remove a colour cast (tungsten, underwater, heavy LUT). Skin tone drifting off-neutral is a common cause of low face-detection confidence. Runs first, so CLAHE is not amplifying a cast.": "디텍터 입력에만 적용되는 그레이 월드 화이트밸런스. 채널 평균을 맞춰 색편차 제거(백열등, 수중, 강한 LUT). 피부톤이 중립에서 벗어남은 얼굴 탐지 신뢰도가 낮은 흔한 원인. 가장 먼저 실행해 CLAHE가 색편차를 키우지 않게 합니다.",
+            "Edge-preserving (bilateral) denoise on the DETECTOR's input only. For grainy/high-ISO or heavily compressed footage where noise costs keypoint precision. Bilateral rather than blur so ViTPose keeps the edges it localises from. Runs before sharpen so noise is never sharpened. 0 = off.": "디텍터 입력에만 적용되는 보존형(양변) 노이즈제거. 고 ISO 노이즈나 심한 압축 소재에 적합 — 노이즈는 키포인트 정밀도를 깎습니다. 블러가 아닌 양변을 쓰는 이유는 ViTPose가 위치 잡는 데 쓰는 가장자리를 보존해야 하기 때문. 샤픈 전에 실행해 노이즈가 샤픈되는 일이 없도록. 0 = 끔.",
+            "Unsharp-mask amount on the DETECTOR's input only. Recovers landmark precision on soft/out-of-focus or upscaled footage. Runs after denoise. Overdoing it creates halos that pull landmarks toward edges — 0.3-0.6 is usually plenty. 0 = off.": "디텍터 입력에만 적용되는 샤픈 양(USM). 부드럽고 초점 흐렸거나 확대한 소재에서 키포인트 정밀도를 되찾. 노이즈제거 뒤에 실행. 과하면 할로가 생겨 키포인트를 가장자리로 끌음 — 0.3-0.6이면 보통 충분. 0 = 끔.",
+            "Chroma scale on the DETECTOR's input only. Slightly boosting saturation can separate skin from a similarly-lit background; dropping toward 0 makes detection effectively luma-only, which occasionally helps on heavily colour-graded footage. 1.0 = off.": "디텍터 입력에만 적용되는 채도 스케일. 살짝 올리면 조명과 비슷한 배경에서 피부를 분리; 0에 가깝게 내리면 탐지가 밝기에만 의존해 강한 컬러그레이딩 소재에서 때로 도움. 1.0 = 끔.",
+            "Apply Gaussian blur internally for YOLO and ViTPose BEFORE detection. Bug-fix (default was True): this softens the exact edges/fine detail ViTPose needs for keypoint precision, producing a visibly blurrier preview and a less accurate skeleton for every user until they discovered and disabled it. Only enable this for genuinely noisy/grainy source footage.": "감지 이전에 YOLO와 ViTPose의 입력에 가우시안 블러를 적용합니다. 버그 수정 (이전 기본값은 True): ViTPose가 핵심점을 정확히 집어내는 데 필요한 가장자리 디테일을 흐려 보여주기 미리보기가 확실히 뭉개지고 골격이 부정확해집니다. 실제로 잡음이 심한 소재에만 켜세요.",
+            "Gaussian blur kernel radius applied to the face mask edge to soften the boundary. Higher = wider feather. Kernel size = radius*2+1 px.": "얼굴 마스크 가장자리의 경계를 부드럽게 하는 가우스 블러커널 반지름. 높을수록 페더가 넓음. 커널 크기 = 반지름*2+1 픽셀.",
+            "Gaussian blur sigma (standard deviation) for the face mask feather. Higher sigma = softer falloff. Tune together with blur_radius.": "얼굴 마스크 페더의 가우스 표준편차. sigma가 클수록 전환이 부드러움. 흐림 반지름과 함께 조절하세요.",
+            "Smooth face bounding box center over time.": "타임라인 위에서 얼굴 박스 중심을 스무딩합니다.",
+            "Higher = more smoothing": "높을수록 부드러운 보정이 강해짐",
+            "Keep a constant pixel size face crop; position adapts.": "일정한 픽셀 크기의 얼굴 크롭을 유지하고 위치만 적응시킵니다.",
+            "AREA expansion of the face box, passed straight to get_face_bboxes. 1.3 is the value Wan2.2's own process_pipepline.py uses at both call sites, so 1.3 = reference-exact. LOWER (1.1-1.2) crops tighter, which puts MORE pixels on the face after the 512 resize and is the single most effective knob for micro-expression detail; too low and a head turn can clip the jaw/ear. HIGHER gives more headroom and safety at the cost of face resolution. Applies to every crop_mode.": "얼굴 상자의 면적 확장 배수로, get_face_bboxes에 그대로 전달. 1.3은 Wan2.2 공식 process_pipepline.py의 두 호출부가 쓰는 값이며, 1.3 = 참조와 완전히 일치. 낮추면(1.1-1.2) 더 빡빡하게 자르고 512 축소 후 얼굴 픽셀이 늘어나 미세 표정 디테일에 가장 효과적인 단일 튜너; 너무 낮으면 고개를 돌릴 때 턱/귀가 잘림. 높이면 정수리 여백과 안전성은 늘지만 얼굴 해상도를 희생. 모든 크롭 모드에 적용.",
+            "Side of the constant-size face crop, in SOURCE pixels, for crop_mode=auto (with use_constant_face_box) and jitterless.\n\n0 = AUTO (recommended): the side is derived from the median DETECTED face box across the clip, then held constant for every frame. You get the reference pipeline's face-tight framing - the face FILLS the tile - while the size still never breathes, which is the whole point of these modes.\n\nA fixed value is an ABSOLUTE pixel size and is almost always wrong unless you know your footage: the old 512 default clamps to min(width,height), so on an 832x480 clip it cut a 480px window around a ~125px face. The face then filled about a quarter of the tile and the rest was background, throwing away roughly 3/4 of the resolution a micro-expression needs and making the subject look off to one side. Set a fixed value only to lock a specific framing across separate renders.": "항정 크기 얼굴 크롭의 한 변 길이(소스 픽셀). crop_mode=auto(use_constant_face_box와 함께)와 jitterless에서 사용. 0 = 자동(권장): 한 변 길리는 전체 소재에서 감지된 얼굴 박스의 중앙값으로 정하고 이후 프레임에서 일정하게 유지합니다. 고정 값은 절대 픽셀 크기이므로 소재를 정확히 알지 못하면 거의 항상 틀립니다.",
+            "Temporally smooth iris pixel positions across frames. Reduces per-frame jitter that Wan 2.2 Animate's face encoder picks up and reproduces as wobbly gaze.": "타임라인 위에서 홍채 픽셀 위치를 스무딩합니다. Wan 2.2 Animate 얼굴 인코더가 감지해 재현하는 프레임 단위의 흔들림 (헤매는 시선) 을 줄입니다.",
+            "EMA mix weight when iris_smoothing_method='ema'. Higher = more smoothing, more lag. Ignored for one_euro / none.": "iris_smoothing_method='ema'일 때의 믹스 가중치. 높을수록평활이 강하고 지연이 큽니다. one_euro / none에는 적용되지 않습니다.",
+            "Iris pixel-position smoother. one_euro = adaptive low-pass (Casiez 2012, recommended). ema = legacy first-order; tweak via iris_smoothing_strength. none = raw per-frame positions.": "홍채 픽셀 위치 스무더. one_euro = 적응형 로우패스(Casiez 2012, 권장). ema = 전통적인 1차 필터; iris_smoothing_strength로 조절. none = 원본 프레임별 위치.",
+            "One-euro min cutoff (Hz) for iris pixel coords. Lower = stronger jitter rejection on near-static eyes (small saccades preserved).": "홍채 픽셀 좌표의 One-euro 최소 차단 주파수(Hz). 낮을수록 거의 정지한 눈의 떨림 억제(미세한 삭은 보존)가 강합니다.",
+            "One-euro speed coefficient for iris pixel coords. Higher = filter relaxes faster on quick eye movements; lower = stronger steady-state smoothing.": "홍채 픽셀 좌표의 One-euro 속도 계수. 높을수록 빠른 안구에 필터가 빨리 풀리고, 낮을수록 정지 상태 스무딩이 강합니다.",
+            "Couple left & right eye gaze so they always look in the SAME direction. Both eyes' yaw/pitch are blended toward their per-frame average. Single most effective fix for the 'eyes pointing different directions' artefact in Wan 2.2 Animate output.": "좌우 눈의 시선이 항상 같은 방향을 보게 합니다. 두 눈의 요/피치를 프레임별 평균으로 블렌드합니다. Wan 2.2 Animate 출력의 '두 눈이 다른 방향을 본다' 문제를 고치는 가장 효과적인 단일 수단입니다.",
+            "How strongly to pull each eye toward the shared average. 0 = independent (legacy). 1 = perfectly conjugate (both eyes always parallel). 0.7 keeps a touch of natural convergence/divergence.": "각 눈을 공통 평균으로 끌어당기는 강도. 0 = 서로 독립(이전 동작). 1 = 완전 공액(양쪽 눈이 항상 평행). 0.7은 자연스러운 모아짐/벌어짐을 조금 남깁니다.",
+            "Use MediaPipe FaceMesh (478 pts incl. iris/lips) to override face landmarks. Falls back to ViTPose pupil voting if MediaPipe is missing or fails on a frame.": "MediaPipe FaceMesh(478포인트, 홍채/입술 포함)로 얼굴 랜드마크를 덮어씁니다. MediaPipe가 없거나 특정 프레임이 실패하면 ViTPose 동공 투표로 폴백합니다.",
+            "Use MediaPipe FaceLandmarker (Tasks API) blend shapes for production-grade per-eye yaw/pitch in radians. Head-pose-corrected by training. Auto-downloads face_landmarker.task (~3MB) on first run. Falls back to legacy 2D iris-offset gaze if disabled or unavailable.": "MediaPipe FaceLandmarker(Tasks API)의 블렌드셰이프로 학습 시 머리 자세 보정이 되어 있어 실무급 눈 단위 yaw/pitch(라디안)를 얻습니다. 첫 실행에서 face_landmarker.task(약 3MB)를 자동 다운로드합니다. 끄거나 사용할 수 없으면 기존 2D 홍채 오프셋 시선으로 폴백합니다.",
+            "One-euro filter base cutoff frequency (Hz). Lower = more aggressive jitter rejection at the cost of slight lag. 1.7 is a good default for 24-30 fps gaze.": "One-euro 필터의 기본 컷오프 주파수(Hz)입니다. 낮을수록 정지 시 지터 억제력이 강해집니다.",
+            "One-euro filter speed coefficient. Higher = filter relaxes faster on quick saccades, preserving responsiveness; lower = stronger smoothing during fast moves.": "One-euro 필터의 속도 계수입니다. 높을수록 빠른 시선 이동에 빨리 완화되어 속도감이 보존됩니다.",
+            "Saturation yaw angle in degrees that corresponds to blend shape value 1.0. 30° covers the comfortable physiological range; raise for more dramatic eye motion.": "Blendshape 값 1.0에 해당하는 포화 요각 (도). 30°는 고정을 유지한 채 눈을 움직이는 자연 범위를 덮습니다.",
+            "Saturation pitch angle in degrees that corresponds to blend shape value 1.0. 25° covers the comfortable physiological range.": "Blendshape 값 1.0에 해당하는 포화 피치각 (도). 25°는 자연스러운 수직 시선 이동 범위를 덮습니다.",
+            "How the face crop box is built. Five modes - the ones that measured well and the ones you asked to keep.\n\ndefault = the REFERENCE behaviour, byte for byte with Wan2.2's own process_pipepline.py: per-frame face-tight box, no smoothing of anything. Measured 1.09px of face wander inside the 512 tile and 100% face-fill. This is the safe choice and the one to A/B against.\n\nexpression_lock = the reference box with the centre taken RAW per frame and only the box SIZE stabilised, so the tile stops breathing. Measured 1.18px wander, 100% fill - statistically the same as default, with a steadier tile size.\n\njitterless = locked constant-size crop, Mocha-style planar hold. Steadiest tile SIZE of all, at the cost of face-fill when the subject moves toward or away from camera.\n\nauto = legacy motion-adaptive smoothing with an optional constant-size box. The most forgiving on very jittery handheld, the least faithful on subtle expression.action = for DANCE / fast body action with a moving camera. Constant-size box on a HOLD-THEN-JUMP path: the crop sits perfectly still through jitter and through a fast limb move, then relocates in one discrete jump once the subject has genuinely travelled. It never tracks continuously, which is what makes it different from jitterless - jitterless one-euro-filters the CENTRE, and on a sustained pan that filter lags the whole way (the same mechanism that got reference_smooth retired at 26-61px of drift). Cost: the box must be LARGER than the face to have room to hold, so face-fill is lower than default by construction - measured 57% vs default 100% on a synthetic dance+pan rig, with 6 jumps over 96 frames instead of 96. Use it when a steady tile matters more than maximum face pixels; use default when the camera is locked off.\n\nRETIRED: central_face and reference_smooth. Both still RUN if a saved workflow selects them, but they are no longer offered - central_face crops eyebrow-to-mouth only, which starves an already small face, and reference_smooth filters the crop CENTRE, which lets the face drift inside the tile (measured 26-61px on a pan) and spends Wan-Animate's 20-number face budget on rigid motion instead of expression.\n\nNOTE: the mode matters far less than the face RESOLUTION. If your face box is under ~160px the tile is mostly invented pixels and no mode fixes that - wire a full-res plate to hires_images.": "얼굴 크롭 상자 만드는 방식. 다섯 가지 모드 — 실측 성능이 좋은 것과 비상용.",
+            "Frame 0 anchor center X in pixels. -1 = use detected face center on frame 0. Used only when crop_mode=jitterless.": "프레임 0 앵커 중심 X(픽셀). -1 = 프레임 0에서 감지한 얼굴 중심을 사용합니다. 상대 크롭 모드에서만 씁니다.",
+            "Frame 0 anchor center Y in pixels. -1 = use detected face center on frame 0.": "프레임 0 앵커 중심 Y(픽셀). -1 = 프레임 0에서 감지한 얼굴 중심을 사용합니다.",
+            "Locked square crop size in pixels (used for the entire clip). 0 = fall back to face_box_size_px.": "클립 전체에 적용하는 고정 정사각형 크롭의 한 변 길이(픽셀). 0 = face_box_size_px로 폴백.",
+            "JSON list of per-frame overrides: [{\"frame\":N, \"cx\":X, \"cy\":Y, \"size\":S?}, ...]. Frames between key-frames are linearly interpolated. size is optional; if omitted the locked size is kept.": "프레임별 재정의 JSON 목록: [{\"frame\":N, \"cx\":X, \"cy\":Y, \"size\":S?}, ...]. 목록에 있는 프레임은 주어진 값을 쓰고, 나머지는 정상 처리됩니다.",
+            "Center-trajectory filter. one_euro = jitterless adaptive low-pass (recommended). ema = legacy motion-adaptive EMA. gaussian = fixed-window 1D blur. none = raw.": "중심 궤적 필터. one_euro = 지터 없는 적응형 저역통과(추천). ema = 전통 필터, gaussian = 시간축 가우스 블러, none = 끔.",
+            "One-euro min cutoff (Hz) for crop center. Lower = stronger jitter rejection.": "잘라내기 중심의 One-euro 최소 차단 주파수(Hz). 낮을수록 떨림 억제 강함.",
+            "One-euro speed coefficient for crop center. Higher = filter relaxes faster on quick motion.": "잘라내기 중심의 One-euro 속도 계수. 높을수록 빠른 움직임에 빨리 풀림.",
+            "Window size (odd) for the Gaussian temporal blur of the crop center.": "잘라내기 중심의 시간축 가우시안 블러 창 크기(홀수).",
+            "Inflate the crop by this factor before smoothing so filter lag, yaw-foreshortened detections and expression-driven bbox growth cannot clip the face. 1.0 = no margin (old behaviour). Applies to both 'auto' and 'jitterless'. If crop_containment_check reports corrections on more than a handful of frames, raise this toward 1.15-1.20 rather than fighting it downstream.": "평활 전에 크롭을 이 배수로 확대해, 필터 지연이나 옵셋 때문에 생기는 검출 상자 변화를 흡수할 여유를 둡니다.",
+            "One-euro beta for the crop SIZE trajectory, separate from crop_one_euro_beta (which is the CENTER's). Position wants heavy damping to kill detector jitter; scale wants to follow real zoom/approach or the crop under-sizes mid-move. Only used when the size is allowed to vary (crop_mode='auto', or jitterless with explicit key-frame sizes) — a locked jitterless size ignores it by definition.": "잘라내기 크기 궤적의 One-euro Beta로, crop_one_euro_beta(위치용)와 독립입니다.",
+            "HARD per-frame guarantee that the actual detected face bbox ends up inside the final crop. After smoothing, any frame whose face escapes the crop is corrected. In 'jitterless' the correction SHIFTS the crop (the exact-size lock is preserved); growing would silently break the lock, so a face genuinely larger than the locked size is reported in the log instead — that means face_box_size_px / crop_safety_margin is too small for the shot. In 'auto' the crop may grow. Correction counts are logged.": "프레임마다 실제로 감지된 얼굴 상자가 최종 크롭 안에 들어 있음을 강하게 보장합니다. 위반하면 허용 오차만큼 외곽으로 확대합니다.",
+            "Extra pixels of slack required around the detected face bbox when crop_containment_check tests containment.": "crop_containment_check가 켜지면 얼굴 상자 주위에 요구되는 추가 픽셀 여부를 감지합니다.",
+            "Which filter crop_mode='auto' uses. 'legacy_ema' keeps auto's original bespoke EMA byte-for-byte (the default, so existing workflows are untouched); the others route auto through the same shared filters jitterless uses, honouring crop_one_euro_* / crop_gaussian_window. Ignored unless crop_mode='auto'.": "crop_mode='auto'가 사용하는 필터. 'legacy_ema'는 auto의 기존 전용 EMA 동작을 유지합니다.",
+            "OFF (default) = square crop, which is what Kijai's WanVideoWrapper needs: WanVideoAnimateEmbeds re-resizes anything that is not already 512x512 with common_upscale(..., 'center'), and that CENTER-CROPS to square first, so a non-square tile would have its top and bottom cut off. This node always emits 512x512 so the wrapper passes it straight through. ON = build the crop at the per-frame face-box aspect before the 512 resize. EXPERIMENTAL and NOT what the reference does: Wan2.2's process_pipepline.py simply does get_face_bboxes -> frames[y1:y2, x1:x2] -> cv2.resize(512,512) per frame, with no aspect tracking, no locked size and no smoothing. For the reference behaviour exactly, use crop_mode='default'.": "끄기 (기본) = 정사각 크롭입니다. Kijai의 WanVideoWrapper가 요구하며, WanVideoAnimateEmbeds는 정사각 얼굴 블록을 기대합니다.",
+            "Force closed/blinking eyes open. 0 = off (default). 1 = fully open to a natural EAR of ~0.30; intermediate values blend.\n\nThis REACHES THE MODEL because it pairs with DrawViTPoseV2's apply_pose_edits_to_face warp: Wan-Animate's face conditioning is 100%% pixel-driven (landmarks only place the crop, the LIA motion encoder reads raw crop pixels), so this node writes opened-eye LANDMARKS and DrawViTPoseV2 warps the actual crop PIXELS to match — using each frame's own crop as the source, so identity, head pose, mouth and lighting are preserved and only the eye aperture changes. Wire face_images/face_images_512 -> DrawViTPoseV2.face_images and leave apply_pose_edits_to_face='warp' (the default) or this does nothing visible.\n\nOnly ever opens, never closes; eye corners stay fixed so the warp stays local.": "감안/눈꺼풀 동작에서 눈을 강제로 뜹니다. 0 = 끔(기본값). 1 = 자연스러운 EAR 약 0.25까지 완전히 뜸.",
+            "Which frames force_eyes_open targets. 'blinks_only' = only frames whose measured Eye-Aspect-Ratio falls below eye_open_blink_ear (keeps natural performance, removes blinks). 'all_frames' = whole-shot override, for when the subject squints throughout.": "force_eyes_open이 어떤 프레임에 적용될지 결정. 'blinks_only' = 측정된 눈 종횡비가 임계값보다 낮은 프레임만 처리; 'all_frames' = 모든 프레임을 균일하게 조정.",
+            "Eye-Aspect-Ratio below which a frame counts as a blink for eye_open_mode='blinks_only'. A natural open eye is ~0.28-0.35, a full blink ~0.05-0.15. Raise toward 0.22 to also catch heavy-lidded frames.": "eye_open_mode='blinks_only'일 때 눈 종횡비가 이 값보다 낮은 프레임을 눈 깜빡임으로 봅니다. 대략 0.18-0.22가 흔한 깜빡임 범위입니다.",
+            "Wan-Animate paper recommendation #1: 'eye_upper_third' vertically shifts the face crop so eyes land at the upper third of the 512x512 face encoder input. The encoder reads holistic face appearance, so consistent eye placement directly improves gaze fidelity. 'default' keeps legacy bbox center.": "Wan-Animate 논문 권고 #1: 'eye_upper_third'는 얼굴 크롭을 세로로 이동해 눈을 상단 3분의 1 지점에 두어, 드라이빙 표정 유사도를 개선합니다.",
+            "Target eye row as a fraction of crop height (0.30 = upper third). Only used when eye_align_mode = 'eye_upper_third'.": "크롭 높이에서 눈 라인이 차지할 비율 (0.30 = 위 3분의 1). eye_align_mode 사용 시에만 적용됩니다.",
+            "Wan-Animate paper Sec. 4.3 names CFG on the face-conditioning branch as one lever for finer expression control, BUT Kijai's ComfyUI-WanVideoWrapper has no separate face-CFG input to wire this into — wiring it nowhere is a dead passthrough. The wrapper instead exposes a STRONGER, more direct lever for exactly this purpose (spec 2.2: 'a raw face-adapter block-scale... changes contribution before guidance math rather than after'): WanVideoAnimateEmbeds.face_strength (default 1.0, try 1.5-2.5 for stronger expression adherence). Use that widget on your WanVideoAnimateEmbeds node instead. This FLOAT output is kept for any sampler that DOES expose a genuine face-CFG input and for forward-compat; 1.0 = no-op.": "Wan-Animate 논문 4.3절은 얼굴 조건 분기의 CFG를 표정 세부 조정 수단 중 하나로 언급합니다.",
+            "Per-eye gaze yaw/pitch engine. DEFAULT is now l2cs_gaze360 (GPU/CUDA, auto-downloads ~100MB once) so gaze runs on the GPU; blendshape_* are the CPU-only fallbacks.\n\n* iris_geometric (NEW, deterministic): MEASURES the MediaPipe iris centre inside the eye aperture (corner-to-corner, lid-to-lid) instead of estimating gaze with a NN — no per-person appearance bias, per-eye output, blink-gated, composed with the solvePnP head pose + Kalman like blendshape_head_corrected. Best fidelity for animation retargeting (the character's eyeballs copy the performer's iris positions). Pure CPU math, no downloads.\n* blendshape_head_corrected (DEFAULT, recommended): MediaPipe ARKit blend shapes + solvePnP head pose + Kalman temporal smoother. Eye-in-head rotation is composed with the head rotation so the rendered arrow tracks rotated heads. Pure numpy + cv2, no downloads.\n* blendshape_only: legacy May-2026 shipped behavior; eye-in-head only, no head composition.\n* l2cs_gaze360: L2CS-Net (MIT) ResNet50 trained on Gaze360. ~10.4° MAE but robust to extreme poses (recommended for Wan-Animate character scenes). One-time ~100MB weight download to ComfyUI/models/gaze/.\n* l2cs_mpiigaze: L2CS-Net MPIIGaze variant. ~3.9° MAE but calibrated only for near-portrait subjects.\n* pose_normalized_resnet50: Highest-accuracy path. Pipeline = solvePnP head pose -> analytical pose-normalized 224x224 face warp (head roll removed, camera distance fixed at 600 mm) -> ResNet50+Linear(2048,2) gaze regressor -> de-rotate output back to camera frame. Major accuracy gain on tilted / off-axis heads. The normalization warp is a clean-room implementation of the 2018 ETRA paper's published equations and ships with this pack (Apache-2.0). The ResNet50 checkpoint is NOT bundled — place a community-released gaze-trained ResNet50 weight file at <ComfyUI>/models/gaze/pose_normalized_resnet50.pth.tar to enable this engine. Note: those community checkpoints are typically released under CC BY-NC-SA 4.0 (non-commercial); you are responsible for confirming the licence of any weights you install matches your use case. If the file is missing the node automatically falls back to l2cs_gaze360.\n* ethxgaze: ETH-XGaze ResNet-50 (ECCV 2020, ~2.5° in-the-wild MAE). Post-processes iris_data using pose-normalised 224x224 face crops + the official gaze_network. Requires (a) the third_party/ETH-XGaze/ repo cloned for face_model.txt + model.py and (b) checkpoint `epoch_24_ckpt.pth.tar` placed in `ComfyUI/models/ethxgaze/`. On any missing prerequisite the engine silently keeps the previous engine's output.": "눈별 시선 요/피치 엔진입니다. 현재 기본값은 l2cs_gaze360(GPU/CUDA, 약 100MB 가중치 자동 다운로드).",
+            "Kalman measurement noise (degrees). Higher = trust the model less and lean on the velocity model more — smoother. Used by blendshape_head_corrected and l2cs_* engines.": "칼만 측정 소음(도). 높을수록 모델 출력을 덜 믿고 속도 모델에 의존.",
+            "Kalman process noise (rad/s). Roughly the expected saccade velocity scale. Higher = filter reacts faster to genuine motion but jitters more.": "칼만 프로세스 소음(rad/s). 예상 색커 속도의 크기와 대략 일치. 높을수록 필터가 빠른 변화에 빨리 반응.",
+            "Video fps used by the Kalman dt. Set to match your source clip; affects velocity coupling, not absolute angles.": "칼만 dt가 사용하는 비디오 프레임 레이트. 원본 소재와 일치하게 설정; 속도 결합에 영향.",
+            "W7-G2 per-shot gaze calibration (iris_geometric engine only). Set this to a frame index where the subject looks STRAIGHT AT THE CAMERA; the measured eye-in-head angles on that frame become the zero reference for the whole shot, removing per-person eye-shape bias (the last few degrees of error no model can fix). -1 = off.": "W7-G2 샷별 시선 보정 (iris_geometric 엔진 전용). 피사체가 카메라를 정면으로 보는 프레임 인덱스로 설정하세요.",
+            "Move real iris pixels in the face crop to match the computed gaze.\n\nDEFAULT IS OFF, deliberately. This is a Delaunay warp of the actual OUTPUT pixels and it is only as good as the gaze estimate driving it. If the estimate is wrong it DAMAGES face_images rather than helping. Turn it on only after checking the gaze arrows are correct on your footage AND you actually want to override the performer's own eyes.\n\nNote gaze reaches Wan-Animate ONLY through these pixels - the pose conditioning image is a body skeleton with five coarse head dots and no iris. With this off, the gaze in face_images is whatever the camera saw, which is normally what you want.": "얼굴 크롭에서 실제 홍채 픽셀을 움직여 계산된 시선과 맞춥니다. 기본값은 끔이며 명시적으로 켜야 합니다.",
+            "Wan-Animate spec 2.3: the face encoder compresses to a small fixed-capacity motion-basis vector, so a genuinely subtle real microexpression can sit near the compression noise floor. This pushes each frame's detected face landmarks a bit FURTHER along the direction they already moved from the neutral reference frame (au_amplify_neutral_frame) — amplifying REAL, DETECTED motion so more of it survives compression; it never synthesizes anything that wasn't already measured. 1.0 = off (default). 1.15-1.3 is the range the paper's own architecture analysis suggests; values are capped at 1.5 since the correction is only a 2D (eye-line roll+scale) head-pose approximation, not a full 3D one — the discrepancy grows with head yaw/pitch, so keep this modest for non-frontal shots. Delivered via the same Delaunay real-pixel warp as 'warp' gaze mode; gated by the same blur/quality check; on any per-frame failure that frame is left unamplified.": "Wan-Animate 규격 2.3: 얼굴 인코더가 표정을 용량이 매우 작은 모션 기저 벡터로 압축합니다. 이 계수는 표정 계수의 차이를 확대해 미세 표정을 더 뚜렷하게 합니다.",
+            "Frame index to use as the NEUTRAL reference for au_amplify — pick a frame where the subject's expression is relaxed/neutral (Wan-Animate spec 2.4: an already-tense or asymmetric reference eats into the same motion-basis budget the target microexpression needs). Ignored when au_amplify=1.0.": "au_amplify의 중성 레퍼런스로 쓸 프레임 인덱스 — 피사체가 무표정한 프레임을 고르세요.",
+            "Wan-Animate spec 3.1 (closed-loop critic, foundation): export the 'expression_coeffs_json' output — per-frame ARKit-52 blendshapes measured from this run's iris_data. Off by default (no extra cost when unused). Run this node once on the source driving video and once on the Wan-Animate generated output, then wire the source run's expression_coeffs_json into DrawViTPoseV2.reference_expression_coeffs_json for a per-AU fidelity report.": "Wan-Animate 규격 3.1 (클루즈 리뷰, 기본 항목): expression_coeffs_json 출력을 내보냅니다.",
+            "Resampling filter for the face crop -> 512 resize. Nuke's filter set, same names, so a compositor can reason about it with the vocabulary they already use.\n\nMEASURED on the real 46px-face case, resizing 46 -> 512 -> 64 and comparing against 46 -> 64 direct (lower error = less information mangled, overshoot = ringing):\n  cubic     err 0.00297   overshoot 0.0000\n  mitchell  err 0.00311   overshoot 0.0000   <- DEFAULT\n  keys      err 0.00329   overshoot 0.0000\n  lanczos4  err 0.00715   overshoot 0.0001\n  rifman    err 0.01007   overshoot 0.0312\n  sinc4     err 0.02274   overshoot 0.0804\nThe previous hardcoded cv2 LANCZOS4 measured 0.00721 - about 2.4x worse than mitchell.\n\nWHY: a filter rings when its kernel goes NEGATIVE, overshooting at hard edges. That overshoot is invented structure the 20-number face encoder cannot tell from real texture, and it is why a crop taken to 512 and sampled back down does not match the original sampled down directly - the ringing does not cancel.\n\ncubic / parzen / notch / impulse cannot ring (no negative lobes). mitchell has small negative lobes and measured zero overshoot here - Mitchell and Netravali's own paper concludes B=C=1/3 is the best blur-versus-ringing compromise, which is why it is the default. keys / simon / rifman / lanczos / sinc are progressively sharper and ring progressively harder.\n\nDOWNSIZING: prefer mitchell, or parzen if the plate is noisy - ringing survives into the latent as hard fringes, and softness does not.": "얼굴을 512로 크롭·축소할 때의 리샘플링 필터. Nuke의 필터 집합과 이름이 같아 합성자가 이해하기 쉽습니다.",
+            "Super-resolve the face crop BEFORE it is resized to the 512x512 the encoder needs.\n\nWhy it exists: the tile is always 512, but the region it is cut from is whatever the plate gives. A 46px face box means an ELEVEN-times upscale, so almost everything the model reads is invented by a resize filter. HeadsUp! (arXiv:2510.09924) discards training faces under 64px interocular (~160px face box) as too small to learn from - the node logs where your shot sits.\n\nnone = plain resize (previous behaviour).\nlanczos = deterministic baseline. Invents nothing, so if a real SR model does not beat this on your footage, that model is only adding hallucination and cost.\ncomfy_upscale = any ESRGAN-family model in ComfyUI/models/upscale_models, named in face_sr_model.\n\nSR runs on the NATIVE crop, before the 512 resize. Order matters: Lanczos is a windowed sinc with negative lobes, so it rings on hard edges; running SR after that would just sharpen the ringing. It is also why a crop taken to 512 and sampled back down does not match the original sampled down directly - the ringing does not cancel.\n\nPREFER hires_images if you have a full-res plate. Real pixels always beat invented ones.": "인코더가 필요로 하는 512x512로 스케일링하기 전에 얼굴 크롭을 초해상화합니다.",
+            "How hard to stabilise SR detail over time. Per-frame SR hallucinates independently, so texture BOILS - and boiling is exactly the high-frequency per-frame noise Wan-Animate's 20-number motion code cannot tell from real motion. Hallo2 (arXiv:2410.07718) finds SR only helps expression fidelity when paired with temporal alignment.\n\nOnly the DETAIL layer is filtered; the base is left alone so real motion is never smeared.\n\nMeasured on a moving subject: 0.5 -> flicker -37% with 101% of real motion preserved; 0.7 -> -49% / 87%; 1.0 -> -58% / 75%. 0.5 is the last value that costs nothing in motion. Raise it only if a shot still boils.": "초해상도 디테일의 시간축 안정화 강도. 프레임별 SR은 독립적으로 환각 디테일을 만들어 텍스처가 깜빡이는데, 이 항목은 디테일을 시간 평균에 가깝게 맞춥니다.",
+            "OPTIONAL, and the single biggest quality lever in this node.\n\nWire your FULL-RESOLUTION plate here (the EXR/source sequence). Detection still runs at the working resolution because that is what ViTPose wants and it is fast, but the face TILE is cut from this hi-res source instead.\n\nWhy it matters more than any crop_mode: on an 832x480 plate a face box measures about 46px, and that tile is upscaled ELEVEN times to reach the 512x512 the encoder needs - 99.2% of what the model reads is invented, and an eyeball at that scale is roughly 4 pixels across. There is no iris in 4 pixels. Every crop_mode was cropping the same starved image, which is why none of them fixed eye direction or micro-expression detail.\n\nSame framing, real pixels: 46px becomes 106px from a 1080p plate, 212px from 4K.\n\nIgnored (with a warning) if it is not larger than the working plate.": "선택 사항이며 이 노드에서 가장 큰 화질 지렛대. Latent 해상도 프레임이 아니라얼굴 크롭용 전체 해상도 소재를 연결하세요.",
+            "Optional reference image of the TARGET character. When connected, the detected driver pose is RETARGETED onto this reference's body proportions and position (the same retarget V1 had): the reference's pose is detected, then get_retarget_pose maps the driver's motion onto it. Leave unconnected for straight detection (no retarget).": "타깃 캐릭터의 선택적 레퍼런스 이미지. 연결하면 감지된 드라이빙 포즈가 타깃 캐릭터에 맞게 리다이렉션됩니다.",
+            "Enhanced retargeting via FLUX.1-Kontext-dev (Wan 2.2 Animate's third retarget mode). When ON with retarget_image connected, FLUX normalizes the reference AND the first template frame to a standard front-facing pose BEFORE retargeting, so retargeting starts from a neutral instead of carrying a 3/4-profile or head-tilt into the output. Recommended ONLY when the reference character is NOT front-facing; for a front-facing reference, basic retarget (use_flux off) is enough. Needs the FLUX.1-Kontext-dev model — set flux_kontext_path. The authors' caveat: FLUX.1-Kontext-dev has limited capability, consistency is not guaranteed; check the intermediate edited frames.": "FLUX.1-Kontext-dev 강화 리타게팅(Wan 2.2 Animate의 세 번째 리타게팅 모드)을 사용합니다. 연결하면 활성화됩니다."
+        },
+        "outputs": {
+            "pose_data": "포즈 데이터",
+            "face_images": "얼굴 이미지",
+            "key_frame_body_points": "키프레임 신체 포인트",
+            "bboxes": "경계 상자 목록",
+            "face_bboxes": "얼굴 경계 상자",
+            "iris_data": "홍채 데이터",
+            "debug_image": "디버그 이미지",
+            "right_pupil_xy": "오른쪽 동공 좌표",
+            "left_pupil_xy": "왼쪽 눈동자 좌표",
+            "lip_openness_ratio": "입술 개폐 비율",
+            "restore_info": "복원 정보",
+            "face_cfg_scale": "얼굴 CFG 계수",
+            "face_images_512": "얼굴 이미지 512",
+            "expression_coeffs_json": "표정 계수 JSON"
+        },
+        "description": "비디오 텐션에서 YOLO 행인 감지 + ViTPose 2D 핵심점 + (선택) MediaPipe FaceMesh를 실행합니다."
+    },
+    "DrawViTPoseV2": {
+        "title": "ViT 자세 그리기 (V2)",
+        "inputs": {
+            "width": "캔버스 너비",
+            "height": "캔버스 높이",
+            "retarget_padding": "리디렉션 여백",
+            "body_stick_width": "신체 골격선 굵기",
+            "hand_stick_width": "손 골격 선 두께",
+            "draw_head": "머리 그리기",
+            "pose_draw_threshold": "그리기 키포인트 임계값",
+            "draw_iris": "홍채 그리기",
+            "draw_gaze": "시선 화살표 그리기",
+            "iris_radius": "동공 반경",
+            "gaze_arrow_len": "시선 화살표 길이",
+            "iris_min_confidence": "홍채 신뢰 하한",
+            "iris_color": "동공 색",
+            "face_cfg_scale": "얼굴 CFG 계수",
+            "enforce_512_face": "얼굴 512 크기 강제",
+            "segment_length": "구간 프레임 수",
+            "top_k_aus": "최악의 표정 셀 수",
+            "apply_pose_edits_to_face": "자세 편집을 얼굴에 적용"
+        },
+        "widgets": {
+            "From Pose and Face Detection (V2).": "포즈 및 얼굴 감지 (V2)에서.",
+            "Render canvas width (px). Match the sampler latent size.": "렌더 캔버스 너비 (픽셀). 샘플링 Latent 크기와 일치시켜야 합니다.",
+            "Render canvas height (px). Match the sampler latent size.": "렌더 캔버스 높이 (픽셀). 샘플링 Latent 크기와 일치시켜야 합니다.",
+            "Padding (px) added around the body bbox when retargeting. Larger = more headroom for big motions.": "리디렉션 시 몸체 바운딩 박스 주위에 추가하는 여백(픽셀). 클수록 큰 동작에 필요한 여유가 많아집니다.",
+            "Body skeleton stick width in px. -1 = auto from canvas size.": "신체 골격선 굵기 (픽셀). -1 = 캔버스 크기에 따라 자동.",
+            "Hand skeleton stick width in px. -1 = auto.": "손 골격 선 두께(픽셀). -1 = 자동.",
+            "Draw the head/face skeleton (eyes, nose, ears).": "머리/얼굴 골격(눈, 코, 귀)을 그립니다.",
+            "Per-keypoint score threshold for drawing.": "그리기에 쓰는 단일 키포인트 점수 임계값입니다.",
+            "Draw iris/pupil markers from MediaPipe iris_data.": "MediaPipe iris_data로 홍채/동공 마커를 그립니다.",
+            "Draw gaze direction arrows from iris_data.": "iris_data에서 시선 방향 화살표를 그립니다.",
+            "Pupil circle radius in pixels.": "동공 원의 반경 (픽셀).",
+            "Length of gaze direction arrow in pixels.": "시선 방향 화살표 길이(픽셀).",
+            "Skip iris frames whose detection confidence is below this.": "감지 신뢰도가 이 값보다 낮은 홍채 프레임은 그리지 않고 건너뜁니다.",
+            "Color of the drawn pupil; magenta gives strongest sampler signal.": "동공 그리기 색. 마젠타가 샘플러에 가장 강한 신호를 줍니다.",
+            "OPTIONAL face crop IMAGE batch (typically the face_images_512 output of PoseAndFaceDetectionV2). When wired, the node validates frame-count parity with the pose batch, optionally force-resizes to 512x512, and forwards it on the 'face_video' output so a single DrawViTPoseV2 can feed the Wan-Animate sampler's pose+face inputs in one place.": "선택적 얼굴 크롭 IMAGE 배치(보통 포즈 및 얼굴 감지 V2의 face_images_512 출력).",
+            "Passthrough face CFG scale, CONNECTION-ONLY (forceInput) so there is exactly one source of truth: PoseAndFaceDetectionV2.face_cfg_scale. It used to be a second independently-editable widget with the same default, so you could set 2.0 upstream, leave 1.0 here, and get no warning that they had diverged. Unconnected = 1.0 (no-op), which matches the old default. NOTE: Kijai's ComfyUI-WanVideoWrapper has no face-CFG input to wire this into today — for real control over expression adherence use WanVideoAnimateEmbeds.face_strength (spec 2.2's stronger, more direct block-scale lever) instead.": "얼굴 CFG 계수를 패스스루합니다. 연결(forceInput) 전용이며, 연결선 수 일치를 보장합니다.",
+            "If True and 'face_images' is provided at a non-512 size, force-resize each frame to 512x512 (bilinear) before forwarding. Default True so the encoder always sees the trained input shape.": "켜짐 상태이고 face_images가 512 크기가 아니면 각 이미지를 강제로 512로 스케일링합니다.",
+            "Frames per segment for the critic's worst-segment breakdown — match WanVideoAnimateEmbeds.frame_window_size (default 77) so segments line up with Wan-Animate's own splice boundaries (spec 2.5/3.5). Only used when reference_expression_coeffs_json is wired.": "리뷰의 최악 세그먼트 통계에서 세그먼트당 프레임 수 — WanVideoSampler의 세그먼트와 정렬됩니다.",
+            "How many worst-tracked AUs the critic reports, worst-first. Only used when reference_expression_coeffs_json is wired.": "리뷰가 최악 우선으로 보고할 최악 표정 유닛 수. 관련 모드에서만 사용합니다.",
+            "Expression-edit DELIVERY (2026-07-24). When pose_data carries edited face landmarks (WanFaceController3DV2 expression dials / dragged landmarks) AND face_images is wired, 'warp' moves the ACTUAL face-crop pixels from the original landmark positions to the edited ones (same Delaunay piecewise-affine engine as FC3D's preview), so the Wan-Animate face encoder sees the edit. Without this, landmark edits only change the drawn skeleton — the photographic face crop stays neutral and the sampler follows the crop, i.e. your expression edits silently do nothing. No-op when landmarks are unedited (zero cost), so the default stays 'warp'.": "표정 편집의 전달 방식 (2026-07-24). pose_data에 편집된 얼굴 키포인트가 있으면 'warp'가 편집을 얼굴 영상에 굽습니다."
+        },
+        "outputs": {
+            "pose_images": "포즈 이미지",
+            "face_video": "얼굴 비디오",
+            "face_cfg_scale": "얼굴 CFG 계수",
+            "critic_report_json": "리뷰 리포트 JSON",
+            "worst_aus_csv": "최악의 표정 셀 CSV",
+            "overall_mae": "전체 MAE"
+        },
+        "description": "대상 Wan 2.2 Latent 해상도의 빈 캔버스에 감지된 골격, 얼굴 핵심점, 홍채 동공, 시선 화살표를 렌더링합니다. 자세 이미지 배치와 얼굴 비디오를 출력합니다."
+    },
+    "EARBlinkDetectorC2C": {
+        "title": "EAR 눈 깜빡임 감지 (C2C)",
+        "inputs": {
+            "pose_data": "포즈 데이터",
+            "threshold": "깜빡임 임계값",
+            "min_consecutive_frames": "최소 연속 프레임 수",
+            "fps": "프레임 레이트",
+            "smooth_window": "평활 창"
+        },
+        "outputs": {
+            "blink_report_json": "눈 깜빡임 리포트 JSON",
+            "ear_series_json": "EAR 시퀀스 JSON",
+            "blink_count": "깜빡임 횟수",
+            "blink_rate_hz": "깜빡임 빈도 (Hz)"
+        },
+        "description": "포즈 및 얼굴 감지(V2)가 이미 만든 눈 윤곽으로 눈 감침 프레임을 찾습니다. 추가 모델이 필요 없습니다. 눈 종횡비(EAR), 즉 눈 높이 대 폭 비율을 쓰는데 눈꺼풀이 감기면 이 비율이 무너집니다. 눈 감침은 양쪽 눈이 연속 여러 프레임 동안 임계값 미만이어야 하므로 단일 프레임 탐지 오류는 눈 감침으로 잡히지 않습니다. 리디렉션된 연기가 배우가 눈 감침한 곳에서 그대로 눈 감침하도록 할 때 사용하십시오."
+    },
+    "SaccadeClassifierC2C": {
+        "title": "삽시 분류기 (C2C)",
+        "inputs": {
+            "pose_data": "포즈 데이터",
+            "fps": "프레임 레이트",
+            "velocity_threshold_deg_s": "속도 임계값(도/초)",
+            "min_consecutive_frames": "최소 연속 프레임 수",
+            "one_euro_min_cutoff": "One-Euro 컷오프 주파수",
+            "one_euro_beta": "One-Euro Beta 속도 계수"
+        },
+        "outputs": {
+            "saccade_report_json": "삽시 보고서 JSON",
+            "velocity_series_json": "속도 시퀀스 JSON",
+            "saccade_count": "삽시 횟수",
+            "saccade_rate_hz": "삽시 주파수(Hz)"
+        },
+        "description": "눈이 미끄러지는 대신 '깜빡이는' 프레임으로 표시합니다. 안구 급운동은 주시점 사이의 빠른 도약이며, 300도/초 기본값은 즉흥이 아니라 고전적 생리학 경계입니다. 리타기팅 때 중요: 급운동은 도약 그대로 복제해야 하며, 부드럽게 보면 마치 진정제를 맞은 시선이 됩니다."
+    },
+    "PupilDilationTrackerC2C": {
+        "title": "동공 확대 트래커 (C2C)",
+        "inputs": {
+            "pose_data": "포즈 데이터",
+            "normaliser": "정규화 기준",
+            "event_threshold": "이벤트 임계값",
+            "min_consecutive_frames": "최소 연속 프레임 수",
+            "smooth_window": "평활 창",
+            "fps": "프레임 레이트",
+            "face_bboxes": "얼굴 경계 상자"
+        },
+        "outputs": {
+            "dilation_report_json": "배율 보고서 JSON",
+            "radius_series_json": "반경 시퀀스 JSON",
+            "mean_normalized": "정규화 평균",
+            "stddev_normalized": "정규화 표준편차"
+        },
+        "description": "프레임별 동공 확대/축소를 추적하고, 거리에 따라 변하지 않는 눈 측정값으로 정규화합니다. 픽셀 단위의 원시 동공 크기는 그 자체로 의미가 없습니다—피사체가 카메라에 다가오면 커지기 때문—그래서 변하지 않는 눈 너비로 나눕니다. 감정 노드나 빛 변화가 있는 샷 포착에 사용하세요."
+    },
+    "WanIrisControlNetV2": {
+        "title": "홍채 시선 ControlNet (V2)",
+        "inputs": {
+            "iris_data_json": "홍채 데이터 JSON",
+            "image_width": "이미지 너비",
+            "image_height": "이미지 높이",
+            "render_style": "렌더 스타일",
+            "iris_radius_px": "홍채 반지름(픽셀)",
+            "arrow_scale_px": "화살표 비율(픽셀)",
+            "heatmap_sigma_px": "히트맵 시그마 (픽셀)",
+            "background": "배경",
+            "face_bboxes": "얼굴 경계 상자",
+            "reference_image": "참조 이미지",
+            "overlay_alpha": "오버레이 투명도"
+        },
+        "widgets": {
+            "Pixels of arrow per radian of gaze.": "라디안당 시선의 화살표 픽셀 수.",
+            "If given, use its (H,W,B) and overlay onto it at low alpha.": "연결되면 해당 (H,W,B) 크기를 사용해 낮은 불투명도로 중첩합니다."
+        },
+        "outputs": {
+            "control_image": "제어 이미지",
+            "iris_mask": "홍채 마스크",
+            "info": "정보"
+        },
+        "description": "iris_data JSON으로 홍채/시선 ControlNet 조건 이미지를 렌더링합니다. 눈 마스크, 홍채 원판, 시선 화살표, 시선 목표 히트맵을 생성합니다."
+    },
+    "WanSHLightingTransferV2": {
+        "title": "구면조화 조명 전달 (V2)",
+        "inputs": {
+            "source_image": "원본 이미지",
+            "source_normal": "소스 노멀",
+            "operation": "연산",
+            "rotate_yaw_deg": "회전 Yaw(도)",
+            "intensity": "강도",
+            "target_image": "대상 이미지",
+            "target_normal": "타깃 법선",
+            "target_albedo": "타깃 알베도"
+        },
+        "outputs": {
+            "relit_image": "리라이팅 이미지",
+            "sh_coeffs_json": "구면조화 계수 JSON",
+            "shading_map": "명암 맵",
+            "source_albedo": "소스 알베도",
+            "target_image": "대상 이미지",
+            "target_normal": "타깃 법선",
+            "target_albedo": "타깃 알베도"
+        },
+        "description": "구면조화 광원 피팅 (L=2, 기저 9개, RGB 채널별), 선택적으로 대상으로 재조명. Basri-Jacobs/Ramamoorthi 공식."
+    },
+    "WanQualityScorerJitterV2": {
+        "title": "품질 점수 및 디더링 (V2)",
+        "inputs": {
+            "pose_data_json": "자세 데이터 JSON",
+            "image_diagonal_px": "이미지 대각선(픽셀)",
+            "confidence_threshold": "신뢰도 임계값",
+            "max_velocity_px": "최대 속도 (픽셀)",
+            "expression_window": "표정 창",
+            "bad_velocity_thr_px": "나쁜 프레임 속도 임계값 (픽셀)",
+            "bad_visibility_thr": "나쁜 프레임 가시성 임계값",
+            "expression_coeffs_json": "표정 계수 JSON"
+        },
+        "widgets": {
+            "WIRE THIS, do not type it. Per-frame keypoints from a detector - PoseAndFaceDetectionV2's pose output, serialised. An empty box here means the wire is missing, not that a value is wanted. Right-click to convert it to an input socket.": "직접 입력하지 말고 위에서 연결하세요. 감지기에서 온 프레임별 키포인트 — 자세 및 얼굴 감지 (V2)의 pose 출력을 직렬화한 JSON입니다.",
+            "Used to normalise pixel velocities.": "픽셀 속도 정규화용.",
+            "Body kp px velocity that would yield score 0.": "0점을 받은 신체 관측점의 픽셀 속도입니다."
+        },
+        "outputs": {
+            "metrics_json": "지표 JSON",
+            "quality_score": "품질 점수",
+            "mean_body_velocity": "평균 신체 속도",
+            "mean_face_velocity": "평균 얼굴 속도",
+            "mean_expression_jitter": "평균 표정 동요",
+            "bad_frame_count": "나쁜 프레임 수"
+        },
+        "description": "포즈와 (선택적) 표정 JSON에서 프레임별 품질과 지터 지표를 계산합니다. [0,1] 범위의 집계 품질 점수를 출력합니다."
+    },
+    "WanPoseFormatConvertV2": {
+        "title": "자세 형식 변환 (V2)",
+        "inputs": {
+            "pose_data": "포즈 데이터",
+            "target_format": "대상 형식",
+            "use_metas": "편집 데이터 읽기",
+            "emit_face": "출력 얼굴",
+            "emit_hands": "출력 손"
+        },
+        "widgets": {
+            "POSEDATA bundle from the V2 preprocessor (OpenPose-18 body).": "V2 전처리기가 출력하는 POSEDATA 묶음 (OpenPose-18 신체).",
+            "Destination skeleton topology. openpose_18 = passthrough.": "타깃 스켈레톤 토폴로지. openpose_18 = 그대로 통과.",
+            "Whether to read from pose_metas (edited) or pose_metas_original.": "pose_metas(편집됨)와 pose_metas_original 중 무엇을 읽을지 선택합니다."
+        },
+        "outputs": {
+            "pose_data": "포즈 데이터",
+            "pose_keypoint": "자세 키포인트",
+            "info": "정보"
+        },
+        "description": "POSEDATA의 OpenPose-18 신체 관절 포인트를 다른 골격 형식(BODY-25, COCO-17 또는 MediaPipe-33)으로 변환합니다. 표준 ComfyUI POSE_KEYPOINT JSON도 함께 출력하며, 결과를 OpenPose ControlNet 전처리기에 바로 연결할 수 있습니다."
+    },
+    "WanPoseDetectViTPoseV2": {
+        "title": "ViTPose 포즈 감지 (V2)",
+        "inputs": {
+            "images": "이미지",
+            "model": "포즈 모델",
+            "detection_threshold": "감지 신뢰 임계값",
+            "pose_threshold": "키포인트 임계값",
+            "use_clahe": "CLAHE 활성화",
+            "use_blur_for_pose": "감지 전 블러",
+            "blur_radius": "블러 반경",
+            "blur_sigma": "블러 표준편차",
+            "rescale": "잘라내기 확장 배수",
+            "fallback_to_full_frame": "전체 프레임 폴백"
+        },
+        "widgets": {
+            "RGB image stack to detect poses on. Float [0,1], shape (B,H,W,3).": "자세를 감지할 RGB 이미지 스택. 실수 [0,1], 형상 (B,H,W,3).",
+            "ViTPose+YOLO bundle from OnnxDetectionModelLoaderV2.": "ONNX 감지 모델 로더 (V2)의 ViTPose+YOLO 묶음.",
+            "YOLO person-detection confidence threshold.": "YOLO 행인 감지 신뢰도 임계값.",
+            "Per-keypoint confidence threshold; below this the keypoint's confidence is forced to 0.": "단일 키포인트 신뢰 임계값; 이 값 미만이면 키포인트 신뢰도를 0으로 강제.",
+            "CLAHE contrast enhancement on the 256x192 pose crop. Matches the main preprocessor default.": "256x192 자세 크롭에 CLAHE 대비 향상을 적용합니다. 메인 전처리기 기본값과 동일합니다.",
+            "Apply a Gaussian blur to the images before YOLO+ViTPose (anti-aliases noisy frames).": "YOLO+ViTPose 이전에 이미지에 가우시안 블러를 적용합니다 (잡음 많은 프레임의 계단 현상 방지).",
+            "Bbox padding factor before crop for ViTPose. 1.25 = match the main preprocessor.": "ViTPose 자르기 전 바운딩 박스 확장 계수. 1.25 = 주 전처리기와 일치합니다.",
+            "If YOLO finds no person in a frame, run ViTPose on the entire frame instead of skipping it.": "어떤 프레임에서 YOLO가 사람을 못 찾으면 건너뛰지 않고 프레임 전체에 ViTPose를 돌립니다."
+        },
+        "outputs": {
+            "pose_data": "포즈 데이터",
+            "info": "정보"
+        },
+        "description": "독립적인 YOLO + ViTPose 감지. IMAGE 배치와 POSEMODEL 번들 (OnnxDetectionModelLoaderV2에서)을 입력받아 V2 에디터와 다운스트림 조건 노드에 호환되는 POSEDATA 번들을 출력합니다. 얼굴 크롭/시선 파이프라인 없음 — 키포인트만."
+    },
+    "WanFaceController3DV2": {
+        "title": "3D 얼굴 컨트롤러 (V2)",
+        "inputs": {
+            "pose_data": "포즈 데이터",
+            "images": "이미지",
+            "model": "포즈 모델",
+            "detection_threshold": "감지 신뢰 임계값",
+            "pose_threshold": "키포인트 임계값",
+            "use_clahe": "CLAHE 활성화",
+            "detect_rescale": "잘라내기 확장 배수",
+            "fallback_to_full_frame": "전체 프레임 폴백",
+            "reference_pose_data": "참고 포즈 데이터",
+            "fc3d_config_json": "컨트롤러 설정 JSON",
+            "landmark_overrides_json": "키포인트 재정의 JSON",
+            "pose_overrides_json": "자세 오버라이드 JSON",
+            "gaze_overrides_json": "시선 재정의 JSON"
+        },
+        "widgets": {
+            "Pre-detected pose bundle (iBUG-68 face landmarks). OPTIONAL if you wire `images` + `model` to detect inside this node.": "사전 감지한 포즈 세트 (iBUG-68 얼굴 랜드마커). images + model을 연결해 이 노드 내부에서 감지한다면 비워 두세요.",
+            "Video frames (B,H,W,3). Wire a video loader here to run ViTPose pose estimation INSIDE this node — no separate detector node needed.": "비디오 프레임 (B,H,W,3). 비디오 로더를 연결하면 이 노드 안에서 ViTPose 자세 추정을 실행할 수 있습니다 — 별도의 감지 노드가 필요 없습니다.",
+            "ViTPose+YOLO bundle from 'ONNX Detection Model Loader (V2)'. Used for internal detection (when `images` is wired and `pose_data` is empty).": "'ONNX 감지 모델 로더 (V2)'의 ViTPose+YOLO 묶음. 내부 감지용 (images가 연결되고 pose_data가 비어 있을 때).",
+            "Internal detection: YOLO person-detection confidence threshold.": "내부 감지: YOLO 보행자 감지 신뢰도 임계값.",
+            "Internal detection: per-keypoint confidence threshold.": "내부 감지: 단일 키포인트 신뢰도 임계값.",
+            "Internal detection: CLAHE contrast enhancement on the pose crop.": "내부 감지: 자세 크롭에 CLAHE 대비 향상을 적용합니다.",
+            "Internal detection: bbox padding factor before the ViTPose crop.": "내부 감지: ViTPose 크롭 전 바운딩 박스 확대 계수.",
+            "Internal detection: run ViTPose on the full frame when YOLO finds no person.": "내부 감지: YOLO가 사람을 못 찾으면 프레임 전체에서 ViTPose를 실행합니다.",
+            "Optional single-frame POSEDATA used as a region-wise shape target.": "분할 형태 목표로 사용하는 선택적 단일 프레임 POSEDATA.",
+            "Editor-owned JSON for expression/head/gaze/blend/preview params. Synced automatically by face_controller_3d.js.": "에디터가 보관하는 JSON: 표정/머리/시선/블렌드/미리보기 파라미터. face_controller_3d.js가 자동으로 동기화합니다.",
+            "JSON {\"frames\":{\"<idx>\":{\"<lm>\":[x_img_norm,y_img_norm]}}} from the in-canvas face viewer (image-normalised 0..1). Empty = no override.": "캔버스 내 얼굴 뷰어 출력 JSON (0..1 정규화 좌표). 비우면 재정의하지 않습니다.",
+            "JSON {\"frames\":{\"<idx>\":{\"<joint>\":[x_img_norm,y_img_norm]}}} from the in-canvas pose viewer (OpenPose-18).": "캔버스 내 포즈 뷰어 출력 JSON (OpenPose-18 관절 좌표).",
+            "JSON {\"frames\":{\"<idx>\":{\"l\":[yaw_rad,pitch_rad],\"r\":[yaw_rad,pitch_rad]}}} from the in-canvas gaze handles.": "캔버스 내 시선 핸들 출력 JSON (좌우 눈 yaw/pitch 라디안)."
+        },
+        "outputs": {
+            "pose_data": "포즈 데이터",
+            "info": "정보",
+            "coeff_time_series_json": "계수 시계열 JSON",
+            "preview_image": "미리보기 이미지",
+            "overlay_video": "오버레이 비디오",
+            "keyframes_csv": "키프레임 CSV",
+            "pose_diff_json": "자세 차이 JSON",
+            "lp_rotate_pitch": "LP 피치",
+            "lp_rotate_yaw": "LP 요",
+            "lp_rotate_roll": "LP 롤",
+            "lp_pupil_x": "LP 동공 X",
+            "lp_pupil_y": "LP 동공 Y"
+        },
+        "description": "V2 포즈 파이프라인의 올인원 얼굴 컨트롤러입니다.\n\n네 개의 독립 단계를 순서대로 조합합니다:\n (1) 선택적 참조 형상 블렌딩 (입/눈썹/눈/턱).\n (2) 12개의 FACS 스타일 표정 노브 (expression_coeffs_json 사용).\n (3) 정규화된 iBUG-68 깊이 맵으로 3자유도 머리 회전 (요/피치/롤).\n (4) 시선 오프셋을 iris_data의 동공/홍채 키포인트에 적용.\n\n각 단계의 컨트롤이 기본값이면 해당 단계를 건너뛰며, 같은 노드에서 임의의 부분집합만 사용할 수 있습니다.\n\n데이터 구조는 소스 파일의 docstring을 참조하세요."
+    },
+    "WanGazeETHXGazeV2": {
+        "title": "ETH-XGaze 시선 추정 (V2)",
+        "inputs": {
+            "pose_data": "포즈 데이터",
+            "images": "이미지",
+            "checkpoint": "체크포인트",
+            "checkpoint_path_override": "체크포인트 경로 재정의",
+            "device": "실행 장치",
+            "blend": "블렌드 강도",
+            "batch_size": "배치 크기"
+        },
+        "widgets": {
+            "POSEDATA bundle from the V2 preprocessor (with iBUG-68 keypoints_face).": "V2 전처리기가 출력하는 POSEDATA 묶음 (iBUG-68 keypoints_face 포함).",
+            "Same RGB image stack the POSEDATA was computed from. Used for the 224x224 face normalisation.": "POSEDATA 계산에 쓴 것과 같은 RGB 이미지 스택. 224x224 얼굴 정규화에 사용합니다.",
+            "ETH-XGaze pretrained weights. Auto-discovered from models/ethxgaze/ and third_party/ETH-XGaze/ckpt/.": "ETH-XGaze 사전 학습 가중치입니다. models/ethxgaze/와 third_party/ETH-XGaze/ckpt/에서 자동 탐색됩니다.",
+            "Absolute path to override the dropdown selection. Empty = use the dropdown.": "드롭다운 선택을 재정의하는 절대 경로. 비우면 드롭다운 선택을 사용합니다.",
+            "0 = keep original iris_data gaze, 1 = full ETH-XGaze. Useful to smooth-blend in the new model.": "0 = 원본 iris_data 시선 유지, 1 = ETH-XGaze 완전 사용. 새 모델을 부드럽게 섞는 데 쓸 수 있습니다.",
+            "Number of normalised face crops fed through gaze_network per forward pass.": "순전파마다 gaze_network에 넣는 정규화된 얼굴 크롭 수."
+        },
+        "outputs": {
+            "pose_data": "포즈 데이터",
+            "info": "정보"
+        },
+        "description": "ETH-XGaze ResNet-50 모델 (ECCV 2020)의 예측으로 pose_data['iris_data']의 시선 벡터를 교체합니다. 사전 학습 체크포인트 epoch_24_ckpt.pth.tar를 ComfyUI/models/ethxgaze/에 두어야 합니다."
+    },
+    "WanPose3DRefineNLFV2": {
+        "title": "NLF 3D 포즈 정밀 보정 (V2)",
+        "inputs": {
+            "pose_data": "포즈 데이터",
+            "images": "이미지",
+            "nlf_model": "NLF 모델",
+            "device": "실행 장치",
+            "blend_strength": "블렌드 강도",
+            "temporal_smoothing": "시간축 스무딩",
+            "smoothing_min_cutoff": "평활 컷오프 주파수",
+            "smoothing_beta": "평활 Beta",
+            "occlusion_fill": "가림 메우기"
+        },
+        "widgets": {
+            "How strongly NLF's 3D body overrides ViTPose (1=full NLF).": "NLF의 3D 신체로 ViTPose를 덮는 강도입니다 (1 = 완전 NLF).",
+            "Where ViTPose confidence is low, trust NLF's 3D projection.": "ViTPose 신뢰도가 낮으면 NLF의 3D 투영을 신뢰합니다."
+        },
+        "outputs": {
+            "pose_data": "포즈 데이터",
+            "info": "정보"
+        },
+        "description": "NLF 3D 포즈 (지터/가림/타임라인)로 ViTPose POSEDATA를 정제 — Wan-Animate 사용 준비 완료."
+    },
+    "FacePoseDeltaCoreMEC": {
+        "title": "얼굴 자세 증분 편집 (MEC)",
+        "inputs": {
+            "keyframe_edits_json": "키프레임 편집 JSON",
+            "anchor_mode": "앵커 모드",
+            "left_eye_idx": "왼쪽 눈 인덱스",
+            "right_eye_idx": "오른쪽 눈 인덱스",
+            "landmarks": "키포인트",
+            "pose_data": "포즈 데이터",
+            "external_anchors_json": "외부 앵커 JSON"
+        },
+        "widgets": {
+            "JSON describing one or more keyframe edits in anchor-relative space (1.0 unit = inter-ocular distance).": "하나 이상의 앵커가 공간 키프레임 편집에 대해 어떻게 움직이는지 설명하는 JSON(1.0 단위 = 동공 간 거리).",
+            "How to compute the per-frame face anchor. 'intereye' is robust under head turns; 'centroid' is a fallback for non-face landmark sets.": "프레임별 얼굴 앵커를 계산하는 방식입니다. 'intereye'는 고개를 돌릴 때 견고하고, 'centroid'는 점 수가 부족할 때의 폴백입니다.",
+            "Landmark index of the outer eye corner on the image's left. -1 = by the face's point count: 36 for the iBUG-68 points of pose_data, 33 for MediaPipe FaceMesh.": "이미지 왼쪽 바깥 눈꼬리 키포인트 인덱스. -1 = 얼굴 포인트 수에 따라 자동 결정(iBUG-68에서는 36).",
+            "Landmark index of the outer eye corner on the image's right. -1 = by the face's point count: 45 for the iBUG-68 points of pose_data, 263 for MediaPipe FaceMesh.": "이미지 오른쪽 바깥 눈꼬리 키포인트 인덱스. -1 = 얼굴 포인트 수에 따라 자동 결정(iBUG-68에서는 45).",
+            "Per-frame landmarks (T,N,2), e.g. FantasyPortrait's. A single frame (N,2) is promoted to T=1. Used when pose_data is not connected.": "프레임별 관측점 (T,N,2), FantasyPortrait류처럼. 단일 프레임 (N,2)는 T=1로 승격됩니다. pose_data가 없을 때 사용합니다.",
+            "Pose and Face Detection (V2)'s pose data: the edit moves the face points of every frame (iBUG-68) and the edited pose data goes on to Draw ViT Pose (V2). Takes precedence over landmarks.": "자세 및 얼굴 감지 (V2)의 자세 데이터: 편집하면 모든 프레임의 얼굴 점을 움직입니다 (iBUG-68).",
+            "Optional override for per-frame anchors. JSON: {\"centers\": [[cx,cy], ...], \"scales\": [s, ...]}. If present, replaces the computed intereye/centroid anchors.": "프레임별 앵커의 선택적 재정의값입니다. JSON: {\"centers\": [[cx,cy], ...], \"scales\": [s, ...]}. 존재하면 내부 앵커 계산을 대체합니다."
+        },
+        "outputs": {
+            "landmarks_modified": "수정된 키포인트",
+            "info_json": "정보 JSON",
+            "pose_data": "포즈 데이터"
+        },
+        "description": "앵커 상대 공간에서 사용자가 편집한 핵심점 델타를 프레임별 얼굴/포즈 핵심점 스트림에 적용하여, 편집이 머리 움직임을 따라 얼굴을 좇습니다. 멀티 키프레임은 이징으로 블렌드합니다."
+    },
+    "DepthPoseCannyCombinedV2": {
+        "title": "깊이 포즈 Canny 합성 (V2)",
+        "inputs": {
+            "images": "이미지",
+            "width": "캔버스 너비",
+            "height": "캔버스 높이",
+            "enable_depth": "깊이 활성화",
+            "enable_pose": "포즈 활성화",
+            "enable_canny": "Canny 활성화",
+            "canny_threshold1": "Canny 하한 임계값",
+            "canny_threshold2": "Canny 상한 임계값",
+            "canny_aperture": "Canny 아퍼처",
+            "depth_colorize": "깊이 착색",
+            "depth_invert": "깊이 반전",
+            "pose_detection_threshold": "감지 신뢰 임계값",
+            "pose_draw_threshold": "그리기 키포인트 임계값",
+            "combined_layout": "합성 레이아웃",
+            "depth_backend": "깊이 백엔드",
+            "enable_normal": "노멀 활성화",
+            "normal_strength": "노멀 강도",
+            "blend_mode": "블렌드 모드",
+            "depth_weight": "깊이 가중치",
+            "pose_weight": "자세 가중치",
+            "canny_weight": "Canny 가중치",
+            "normal_weight": "노멀 가중치",
+            "external_depth_map": "외부 깊이 이미지",
+            "damodel_v2": "DepthAnything V2 모델",
+            "da3_model": "DepthAnything V3 모델",
+            "depthcrafter_model": "DepthCrafter 모델",
+            "depth_pro_model": "Depth-Pro 모델",
+            "posemodel": "포즈 모델",
+            "external_pose_map": "외부 자세 이미지",
+            "depthcrafter_steps": "DepthCrafter 스텝 수",
+            "depthcrafter_guidance": "DepthCrafter 가이드 스케일",
+            "depthcrafter_window": "DepthCrafter 시간 윈도우",
+            "depthcrafter_overlap": "DepthCrafter 윈도우 겹침"
+        },
+        "widgets": {
+            "Input video frames (B,H,W,3) float32 [0,1].": "입력 비디오 프레임 (B,H,W,3) float32 [0,1].",
+            "Output canvas width.": "출력 캔버스 너비입니다.",
+            "Output canvas height.": "출력 캔버스 높이입니다.",
+            "Run the depth pass. Requires at least ONE depth source wired.": "깊이 채널을 실행합니다. 깊이 소스를 하나 이상 연결해야 합니다.",
+            "Run the pose pass.": "포즈 채널을 실행합니다.",
+            "Run the canny pass.": "Canny 채널을 실행합니다.",
+            "Canny lower hysteresis threshold.": "Canny 낮은 히스테리시스 임계값.",
+            "Canny upper hysteresis threshold.": "Canny 높은 히스테리시스 임계값.",
+            "Sobel aperture for Canny (odd: 3/5/7).": "Canny의 Sobel 아퍼처 (홀수: 3/5/7).",
+            "If true, colorize grayscale depth with INFERNO colormap. Skipped when external_depth_map is already RGB.": "켬이면 INFERNO 컬러맵으로 그레이스케일_depth에 채색합니다. external_depth_map이 이미 RGB이면 건너뜁니다.",
+            "Invert depth (1 - depth). Use when source produces 'far = bright' but you want 'near = bright' (typical ControlNet expectation).": "깊이 반전(1 - 깊이). 원본 출력이 '먼 곳 = 밝음'인데 '가까운 곳 = 밝음'(ControlNet의 일반적인 기대)을 원할 때 사용.",
+            "YOLO confidence threshold (only used when posemodel is wired).": "YOLO 신뢰도 임계값 (posemodel 연결 시에만 사용).",
+            "Per-keypoint score threshold for drawing the skeleton.": "골격 그리기의 단일 키포인트 점수 임계값입니다.",
+            "Layout for the combined output. grid_2x2 = depth | pose // canny | original.": "합성 출력의 레이아웃. grid_2x2 = 깊이 | 포즈 // Canny | 원본.",
+            "Which depth backend to use. 'auto' tries: external_depth_map -> any wired loader -> built_in_midas. 'built_in_midas' makes the node fully self-contained (downloads MiDaS small via torch.hub on first use, ~80MB).": "'auto'는 순서대로 시도: external_depth_map → 연결된 로더 → built_in_midas. 'built_in_midas'는 노드를 완전히 자체 완결로 만듭니다(첫 사용 시 torch.hub로 MiDaS small 약 80MB 다운로드).",
+            "Compute Sobel-from-depth NORMAL map. No model required (uses depth pass output).": "깊이에서 Sobel 노멀 맵을 계산합니다. 모델이 필요 없으며 깊이 채널 출력을 사용합니다.",
+            "Scales the Sobel gradients before normalisation. Higher = stronger normal contrast.": "정규화 전 Sobel 기울기를 스케일링합니다. 높을수록 노말 대비가 강해집니다.",
+            "How to combine depth+pose+canny+normal into blended_map. linear_dodge=additive (sharp), screen=highlight-safe, channel_split=Fun-Control (R=depth/G=canny/B=pose).": "깊이+자세+Canny+법선을 blended_map에 병합하는 방법. linear_dodge=중첩 (선명), screen=하이라이트 안전, channel_split=Fun-Control (R=깊이/G=Canny/B=자세).",
+            "Weight of depth in blended_map.": "blended_map에서 깊이의 가중치입니다.",
+            "Weight of pose in blended_map.": "blended_map에서 자세의 가중치.",
+            "Weight of canny in blended_map.": "blended_map에서의 Canny 가중치.",
+            "Weight of normal map in blended_map.": "blended_map에서 노멀 맵의 가중치입니다.",
+            "Pre-computed depth IMAGE batch from ANY upstream node. Highest priority.": "임의의 상위 노드에서 온 미리 계산된 깊이 IMAGE 배치. 우선순위가 가장 높습니다.",
+            "DepthAnything V2 model bundle from kijai/ComfyUI-DepthAnythingV2 (DownloadAndLoadDepthAnythingV2Model). Models: ComfyUI/models/depthanything/.": "kijai/ComfyUI-DepthAnythingV2의 DepthAnything V2 모델 묶음 (DownloadAndLoadDepthAnythingV2Model). 모델: ComfyUI/models/depthanything/.",
+            "DepthAnything V3 config bundle from PozzettiAndrea/ComfyUI-DepthAnythingV3. Use the V3 pack's Inference node and feed its IMAGE output into external_depth_map. Models: ComfyUI/models/depthanything3/.": "PozzettiAndrea/ComfyUI-DepthAnythingV3의 DepthAnything V3 구성 묶음. V3 패키지의 Inference 노드를 사용하고 IMAGE 출력을 external_depth_map에 연결하세요. 모델: ComfyUI/models/depthanything3/.",
+            "DepthCrafter bundle from akatz-ai/ComfyUI-DepthCrafter-Nodes. Temporally consistent video depth. Models: ComfyUI/models/depthcrafter/.": "akatz-ai/ComfyUI-DepthCrafter-Nodes의 DepthCrafter 묶음. 시간적으로 일관된 비디오 깊이. 모델: ComfyUI/models/depthcrafter/.",
+            "Depth-Pro bundle from spacepxl/ComfyUI-Depth-Pro. Metric depth. Models: ComfyUI/models/depth/ml-depth-pro/.": "spacepxl/ComfyUI-Depth-Pro의 Depth-Pro 묶음. 측량 깊이. 모델: ComfyUI/models/depth/ml-depth-pro/.",
+            "From ONNX Detection Model Loader (V2) or animal-pose loader. Used if enable_pose=True AND no external_pose_map wired.": "ONNX 감지 모델 로더 (V2) 또는 동물 포즈 로더에서. enable_pose=True이고 external_pose_map이 연결되지 않았을 때 사용됩니다.",
+            "Pre-rendered pose map from any upstream node (e.g. Fannovel16/comfyui_controlnet_aux DWPose / OpenPose / AnimalPose). Highest priority for pose.": "임의의 상위 노드에서 온 미리 렌더링된 포즈 이미지 (예: Fannovel16/comfyui_controlnet_aux의 DWPose / OpenPose / AnimalPose). 포즈 출처 중 우선순위가 가장 높습니다.",
+            "DepthCrafter only: diffusion inference steps.": "DepthCrafter 전용: 확산 추론 스텝 수.",
+            "DepthCrafter only: classifier-free guidance.": "DepthCrafter 전용: classifier-free guidance 계수.",
+            "DepthCrafter only: temporal window size.": "DepthCrafter 전용: 시간 창 크기.",
+            "DepthCrafter only: window overlap.": "DepthCrafter 전용: 창 중복."
+        },
+        "outputs": {
+            "depth_map": "깊이 맵",
+            "pose_map": "포즈 이미지",
+            "canny_map": "Canny 이미지",
+            "normal_map": "노멀 맵",
+            "combined_map": "합성 레이아웃 다이어그램",
+            "blended_map": "블렌드 맵"
+        },
+        "description": "스스로 완결되는 ControlNet 전처리 노드: 깊이, 자세, Canny, 법선, 레이아웃 합성 미리보기와 가중 블렌드 지도를 만듭니다.\n\n깊이 백엔드(depth_backend 설정):\n - auto: external_depth_map → 로더 연결됨 → built_in_midas 순으로 우선\n - external: external_depth_map IMAGE 입력 연결을 요구\n - built_in_midas: torch.hub의 MiDaS small(torch hub 캐시에 약 80MB 다운로드, 추가 노드 패키지 불필요)\n - damodel_v2: kijai/ComfyUI-DepthAnythingV2(models/depthanything/)\n - da3: PozzettiAndrea/ComfyUI-DepthAnythingV3(models/depthanything3/) — V3 패키지에 위임\n - depthcrafter: akatz-ai/ComfyUI-DepthCrafter-Nodes(models/depthcrafter/)\n - depth_pro: spacepxl/ComfyUI-Depth-Pro(models/depth/ml-depth-pro/)\n\n자세 출처 우선순위: external_pose_map > posemodel.\n\n법선 지도: 깊이에서 Sobel 계산(Lambert 스타일 RGB). 추가 모델 불필요.\n\n블렌드 모드(연구 근거 있음, Wikipedia/W3C Compositing 1.0):\n - none: depth_map을 그대로 반환\n - weighted_avg: 채널별 합을 총 가중치로 정규화(지각 균형)\n - screen: 1 - prod(1 - layer_i*w_i)(하이라이트 클리핑 방지, 깊이+Canny 기울기 겹치기에 적합)\n - linear_dodge: min(1, sum(layer_i*w_i))(중첩; 가장자리 또렷함; Fooocus/SDXL controlnet 커뮤니티가 자세+Canny에 선호)\n - max: 가중 레이어의 픽셀별 최댓값(픽셀마다 가장 강한 단서 보존)\n - multiply: prod(layer_i^w_i)(어둡게; 겹침 강조)\n - overlay: weighted_avg 위에 multiply/screen 조합의 S곡선\n - channel_split: R=깊이, G=Canny, B=자세(Fun-Control / IP-Adapter 스타일 다중 컨디셔닝 묶음)\n\n출력: depth_map, pose_map, canny_map, normal_map, combined_map(레이아웃), blended_map(blend_mode별)."
+    },
+    "WanAnimateFaceQualityCheckV2": {
+        "title": "얼굴 품질 점검 (V2)",
+        "inputs": {
+            "face_images": "얼굴 이미지",
+            "blur_threshold": "블러 임계값",
+            "min_eye_brightness": "눈 최소 밝기",
+            "auto_repair_bad_frames": "오작동 프레임 자동 복구",
+            "repair_strategy": "수리 전략"
+        },
+        "widgets": {
+            "Per-frame 512x512 face crops (output of Pose and Face Detection V2).": "프레임별 512x512 얼굴 크롭(포즈 및 얼굴 감지 V2의 출력).",
+            "Laplacian-variance threshold below which a frame is flagged as blurry. Typical sharp 512x512 frames score 100-1000; <50 indicates motion blur or out-of-focus.": "라플라시안 분산 임계값, 이보다 낮은 프레임은 흐린 것으로 표시. 선명한 512x512 프레임은 보통 100-1000점; <50은 모션 블러 또는 아웃포커스를 의미.",
+            "Minimum mean luma of the eye-region strip (rows 30%-55%). Below this, eyes are likely closed or the frame is too dark for the encoder to read gaze.": "눈 영역 스트립 (30%-55% 행)의 최소 평균 밝기. 이보다 낮으면 눈이 감겼거나 프레임이 너무 어두워 인코더가 시선을 읽지 못합니다.",
+            "If true, repair frames flagged as bad. If false, just report stats.": "켬이면 손상 표시된 프레임을 복구합니다. 끄면 통계만 보고합니다.",
+            "copy_previous_good: replace with last good frame. unsharp_mask: deconvolve-style sharpening. skip: leave untouched but report.": "copy_previous_good: 이전 양호 프레임으로 교체. unsharp_mask: 역컨볼류션식 선명화. skip: 변경 없이 보고만 함."
+        },
+        "outputs": {
+            "face_images_repaired": "수리 후 얼굴 이미지",
+            "good_frame_ratio": "양호 프레임 비율",
+            "report_json": "리포트 JSON"
+        },
+        "description": "각 얼굴 크롭을 (a) 라플라시안 분산 선명도와 (b) 눈 영역 밝기로 점수화하며, 이전 양호 프레임을 복제하거나 간단한 샤프닝으로 나쁜 프레임을 복구할 수 있습니다. 나쁜 얼굴 조건 프레임은 Wan-Animate 얼굴 인코더의 시선을 드리프트나 잘못된 방향으로 만듭니다 (논문 4.3절). 자세 및 얼굴 감지 (V2)의 face_images 출력과 다운스트림 face-id 인코더 사이에 연결하세요."
+    }
+}

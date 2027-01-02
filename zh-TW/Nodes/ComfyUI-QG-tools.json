@@ -1969,7 +1969,8 @@
             "color_match": "顏色匹配方式"
         },
         "outputs": {
-            "image": "成品圖"
+            "image": "成品圖",
+            "diagnostics": "診斷資訊"
         }
     },
     "QG_ColorImage": {
@@ -2592,7 +2593,8 @@
             "sharpen_sigma": "銳利度保留半徑",
             "color_align": "色彩對齊",
             "multi_gpu": "雙 GPU 平行處理",
-            "timestep_override": "時間步覆寫"
+            "timestep_override": "時間步覆寫",
+            "kernels": "融合核後端"
         },
         "outputs": {
             "image": "影像"
@@ -2612,7 +2614,8 @@
             "feather": "羽化",
             "overlap": "重疊",
             "tile_batch": "分塊批次量",
-            "timestep_override": "時間步覆寫"
+            "timestep_override": "時間步覆寫",
+            "kernels": "融合核後端"
         },
         "outputs": {
             "image": "影像"
@@ -2707,8 +2710,324 @@
             "preview": "預覽圖",
             "bboxes": "像素框",
             "mask": "遮罩",
-            "h3_prompt": "主提示詞"
+            "h3_prompt": "主提示詞",
+            "elements": "元素"
         },
         "description": "在畫板或背景圖上拖曳繪製框，並為每個框撰寫說明或影像上的文字。一次輸出四項：預覽圖、像素框、遮罩、主提示詞。內建四種目標模型格式（MiniMax H3 / FLUX3 / MOSS / Ideogram 4.6），整體描述會自動由各框的描述合成；經典前端與 Nodes 2.0 均可使用。"
+    },
+    "QG_TiledSquareUpscale": {
+        "title": "方形切塊放大(解析度)",
+        "description": "把圖切成統一邊長的正方形 tiles（預設 2048×2048），成圖等比、塊形恆定；輸出 切塊/縫合器/對照圖/寬度/高度/報告，可直接接切塊併回。",
+        "inputs": {
+            "image": "影像",
+            "megapixels": "目標百萬像素",
+            "upscale_model": "超解析模型",
+            "tile_size": "方塊邊長",
+            "overlap": "重疊像素",
+            "multiple": "整除數",
+            "max_growth": "重繪上限"
+        },
+        "outputs": {
+            "tiles": "切塊",
+            "stitcher": "縫合器",
+            "before": "對照圖",
+            "width": "寬度",
+            "height": "高度",
+            "report": "報告"
+        }
+    },
+    "QG_TileMerge": {
+        "title": "切塊併回(進階)",
+        "description": "把 QG 切塊的重繪塊併回成品圖，開放融合/校色/配準/接縫/邊緣修復等進階參數並輸出接縫分數；縫合器必填。",
+        "inputs": {
+            "tiles": "重繪塊",
+            "stitcher": "縫合器",
+            "blend_mode": "融合方式",
+            "color_fit": "校色方式",
+            "color_strength": "校色強度",
+            "blend_strength": "融合強度",
+            "final_wavelet": "整圖顏色對齊",
+            "align_mode": "配準方式",
+            "max_align_shift": "最大配準位移",
+            "seam_mode": "接縫方式",
+            "blend_band": "接縫漸變帶寬",
+            "edge_fix": "邊緣暗帶修復"
+        },
+        "outputs": {
+            "image": "成品圖",
+            "diagnostics": "診斷資訊",
+            "seam_score": "接縫分數"
+        }
+    },
+    "QG_TileSeamMetrics": {
+        "title": "接縫評估",
+        "description": "無參考接縫品質評估：輸出接縫指數（越低越好）與報告；可選接縫合器用真實網格、接參考圖給 PSNR / MAE。",
+        "inputs": {
+            "image": "影像",
+            "reference": "參考圖",
+            "tile_size": "單塊邊長",
+            "overlap": "重疊像素",
+            "stitcher": "縫合器"
+        },
+        "outputs": {
+            "score": "接縫分數",
+            "report": "評估報告"
+        }
+    },
+    "QG_Text": {
+        "title": "文字卡片",
+        "description": "卡片式多行文字框：提示詞、字幕或共用文字原樣輸出一份 STRING；右鍵選單切換常規 / 大字外觀。",
+        "inputs": {
+            "text": "文字"
+        },
+        "outputs": {
+            "text": "文字"
+        }
+    },
+    "QG_EditLock": {
+        "title": "編輯鎖定",
+        "description": "編輯時鎖住未改區域：模型取樣期間比對原圖，把沒變的地方換回原圖；解碼後接「編輯鎖定還原」貼回原影像素。",
+        "inputs": {
+            "model": "模型",
+            "image": "影像",
+            "lock": "鎖定",
+            "tolerance": "容差",
+            "mask": "遮罩"
+        },
+        "outputs": {
+            "model": "模型",
+            "edit_lock": "編輯鎖"
+        }
+    },
+    "QG_EditLockRestore": {
+        "title": "編輯鎖定還原",
+        "description": "把原影像素貼回未改區域；接「編輯鎖定」的編輯鎖，解碼後使用，並可去掉整圖淡粉偏色。",
+        "inputs": {
+            "image": "影像",
+            "edit_lock": "編輯鎖",
+            "feather": "羽化",
+            "remove_tint": "去除偏色"
+        },
+        "outputs": {
+            "image": "影像",
+            "edit_mask": "編輯遮罩",
+            "report": "報告"
+        }
+    },
+    "QG_KeepDetail": {
+        "title": "保留細節",
+        "description": "把原圖的細紋理（皮膚、布料、顆粒）放回編輯後的畫面：編輯圖保留形狀、光線和顏色，只搬小於細節大小的細節回來。兩張圖需對齊；僅明暗不改變顏色，顏色 + 明暗連細節色彩一起帶回。",
+        "inputs": {
+            "image": "影像",
+            "detail_from": "細節來源",
+            "detail_size": "細節大小",
+            "strength": "強度",
+            "color_detail": "顏色細節",
+            "edge_safe": "保護邊緣",
+            "mask": "遮罩",
+            "preview": "預覽"
+        },
+        "outputs": {
+            "image": "影像"
+        }
+    },
+    "QG_CanvasSize": {
+        "title": "畫布尺寸",
+        "description": "畫布尺寸選擇器：比例按鈕選形狀，即時畫布可以拖曳矩形的邊和角，尺寸階梯列出目前比例下對齊網格的尺寸，會對齊到 VAE 友善的倍數，鎖定比例時既精確又對齊網格。輸出寬高 INT 和一個該尺寸的空 LATENT，可以直接送進取樣器；latent 類型（SD3 / Flux / Krea 2 / Qwen / Z-Image 為 16 通道，SD1.5 / SDXL 為 4 通道，Flux 2 Klein 為 128 通道）和批次大小在面板的齒輪裡設定。",
+        "inputs": {
+            "width": "寬度",
+            "height": "高度",
+            "batch_size": "批次大小",
+            "workflow_sizes": "工作流程尺寸"
+        },
+        "outputs": {
+            "width": "寬度",
+            "height": "高度"
+        },
+        "ui": {
+            "Snap step": "吸附步進",
+            "Grid for stage gestures and the size ladder. Typed values are never snapped.": "舞臺拖曳與尺寸階梯的網格；手輸的尺寸絕不強制吸附。",
+            "Chips keep current budget": "比例按鈕保持目前像素預算",
+            "On: ratio chips keep your current megapixels. Off: a chip jumps to that ratio's ~1MP size.": "開：點比例按鈕保持目前百萬像素；關：跳到該比例約 1 MP 的尺寸。",
+            "Ratio chips": "比例按鈕",
+            "Which ratios show as chips. Switch them on or off, or add your own, like 21:9.": "選擇顯示哪些比例按鈕，可自訂，例如 21:9。",
+            "Latent output": "Latent 輸出",
+            "Latent family": "Latent 家族",
+            "16ch: SD3, Flux 1, Krea 2, Qwen, Z-Image. 4ch: SD 1.5, SDXL. 128ch: Flux 2 Klein. Stored on this node.": "16ch：SD3 / Flux 1 / Krea 2 / Qwen / Z-Image；4ch：SD 1.5 / SDXL；128ch：Flux 2 Klein。儲存在本節點。",
+            "Batch size": "批次大小",
+            "Latents in the batch. Stored on this node.": "一次生成幾個空 Latent；儲存在本節點。",
+            "Panel": "面板",
+            "MP cost curves": "百萬像素等成本曲線",
+            "Equal-cost curves on the stage at 0.5 / 1 / 2 MP.": "舞臺上 0.5 / 1 / 2 MP 的等成本曲線。",
+            "Dot grid": "點陣網格",
+            "The stage's dotted texture.": "舞臺的點陣底紋。",
+            "custom": "自訂",
+            "No on-grid sizes for this ratio at this snap — try a finer snap.": "目前比例與步進下沒有對齊網格的尺寸，試試更細的吸附步進。",
+            "Workflow resolutions": "工作流程尺寸",
+            "One width × height per line. These quick picks are saved with this node.": "每行一個「寬 × 高」，這些快捷尺寸隨工作流程儲存。",
+            " Limit choices to this list": " 只允許選擇清單中的尺寸",
+            "Only listed sizes and their exact aspect ratios can be selected. Linked dimensions are checked when the workflow runs.": "開啟後只能選清單中的尺寸及其精確比例；執行前會校驗已連線的寬高。",
+            "Cancel": "取消",
+            "Save sizes": "儲存尺寸",
+            "Add a resolution, or turn off the limit to allow any size.": "請新增尺寸，或關閉限制以允許任意尺寸。",
+            "Ticked ratios show as chips on every Canvas Size node. The flip button on the node turns any of them portrait.": "勾選的比例會顯示在每個「畫布尺寸」節點上；節點左側的翻轉按鈕可切換橫直。",
+            "Add a ratio, like 21:9": "新增比例，例如 21:9",
+            "New ratio": "新比例",
+            "Add": "新增",
+            "Type a ratio as two whole numbers, like 21:9 or 5:4.": "請輸入兩個整數構成的比例，如 21:9 或 5:4。",
+            "Reset to defaults": "恢復預設",
+            "Save": "儲存",
+            "Keep at least one ratio switched on.": "至少保留一個勾選的比例。",
+            "Workflow ratios": "工作流程比例",
+            "square · chips portrait": "方形 · 比例按鈕直排",
+            "square · chips landscape": "方形 · 比例按鈕橫排",
+            "portrait": "直式",
+            "landscape": "橫式",
+            "Square canvas: the ratio chips land portrait. Click to switch.": "方形畫布：比例按鈕依直式排列，點擊切換。",
+            "Square canvas: the ratio chips land landscape. Click to switch.": "方形畫布：比例按鈕依橫式排列，點擊切換。",
+            "Flip to landscape": "翻轉為橫式",
+            "Flip to portrait": "翻轉為直式",
+            "Invalid list · edit in settings": "清單無效 · 請在齒輪中編輯",
+            "Linked size checked at run": "已連線尺寸將在執行時校驗",
+            "Workflow recommendations": "工作流程推薦",
+            "Shape": "形狀",
+            "Toggle landscape or portrait": "切換橫式或直式",
+            "Choose from the workflow's ratio and size buttons.": "請從工作流程比例與尺寸按鈕中選擇。",
+            "Off the snap grid - gestures snap, typed values stay exact.": "不在吸附網格上：拖曳會吸附，手輸的值保持精確。",
+            "Drag both (ratio locked) - Shift frees, Alt unsnaps, Esc cancels": "拖曳等比縮放；Shift 解除比例，Alt 解除吸附，Esc 取消",
+            "Drag width - Alt unsnaps, Esc cancels": "拖曳寬度；Alt 解除吸附，Esc 取消",
+            "Drag height - Alt unsnaps, Esc cancels": "拖曳高度；Alt 解除吸附，Esc 取消",
+            "Size & budget": "尺寸與預算",
+            "Swap width and height": "交換寬高",
+            "Megapixels. Scrub or type a budget; the canvas keeps its ratio.": "百萬像素。拖曳或輸入預算，畫布保持目前比例。",
+            "Canvas Size settings": "畫布尺寸設定",
+            "This workflow": "本工作流程",
+            "Edit list": "編輯清單",
+            "Sizes": "尺寸階梯"
+        }
+    },
+    "QG_AlignImage": {
+        "title": "對齊影像",
+        "description": "把影像寬高吸附到指定倍數（8、16、32 等）：縮放縮放到最近倍數、裁切向下裁、補邊向上補。輸出影像以及寬高兩個 INT，可直接接進空 Latent 或縮放節點。",
+        "inputs": {
+            "image": "影像",
+            "multiple": "倍數",
+            "mode": "模式",
+            "crop_position": "錨點",
+            "pad_position": "錨點",
+            "pad_fill": "填補",
+            "pad_color": "顏色"
+        },
+        "outputs": {
+            "image": "影像",
+            "width": "寬度",
+            "height": "高度"
+        },
+        "ui": {
+            "Crop": "裁切",
+            "Pad": "補邊",
+            "Mode": "模式",
+            "Multiple": "倍數",
+            "Anchor": "錨點",
+            "Pad fill": "填補",
+            "Pad color": "顏色",
+            "Edge": "邊緣",
+            "Color": "純色",
+            "center": "置中",
+            "top": "上方",
+            "bottom": "下方",
+            "left": "左側",
+            "right": "右側"
+        }
+    },
+    "QG_IgnoreGroups": {
+        "title": "忽略多分組",
+        "description": "畫布分組開關面板：列出目前工作流程裡所有非空分組，每行一個開關，點一下就能把整組節點在「恢復」「繞過（mode=4）」或「停用（mode=2）」之間切換，不用逐個框選。支援預設、始終開啟 1 個、最多開啟 1 個三種互斥模式；標題欄齒輪可設定繞過/停用路由、關鍵詞篩選、快速勾選指定分組、依位置或首字母排序、介面大小與文字顏色；介面深淺跟隨 QG 配色。外部用 Ctrl+B / Ctrl+M 或其他擴充改了節點狀態時會自動同步回開關。沒有輸入也沒有輸出，設定隨工作流程存檔儲存。",
+        "ui": {
+            "Settings": "設定",
+            "No matching non-empty groups": "無符合的非空分組，請檢查篩選設定",
+            "Ignore Groups Settings": "忽略多分組 設定",
+            "Route control": "路由控制",
+            "Bypass (ctrl+b)": "繞過（ctrl+b）",
+            "Disable (ctrl+m)": "停用（ctrl+m）",
+            "Keyword filter": "關鍵詞篩選",
+            "Empty = no keyword limit": "留空 = 不限關鍵詞",
+            "Quick filter": "快速篩選",
+            "Select all": "全選",
+            "No matching groups": "無符合的分組",
+            "Switch mode": "切換模式",
+            "Default": "預設",
+            "Always 1 on": "始終開啟1個",
+            "At most 1 on": "最多開啟1個",
+            "Sort order": "排序",
+            "By position": "依位置",
+            "By name": "依首字母",
+            "UI scale": "UI 元件大小",
+            "Text colour": "修改文字顏色"
+        }
+    },
+    "QG_TiledRedraw": {
+        "title": "切塊重繪",
+        "description": "一體化切塊重繪：切塊 → 逐塊編碼採樣解碼 → 羽化拼回，輸出尺寸不變（不放大），可選依原圖保留色彩；附帶縫合器可接接縫評估。",
+        "inputs": {
+            "model": "模型名稱",
+            "positive": "正面條件",
+            "negative": "負面條件",
+            "image": "影像",
+            "tiles_x": "列數（寬邊分塊）",
+            "tiles_y": "行數（高邊分塊）",
+            "overlap_rate": "重疊率",
+            "blend": "融合羽化(像素)",
+            "steps": "總步數",
+            "sampler_name": "採樣器",
+            "scheduler": "調度器",
+            "start_at_step": "從步驟開始",
+            "end_at_step": "結束步",
+            "seed": "隨機種",
+            "multiple": "尺寸對齊（倍數）",
+            "keep_colors": "保留原色"
+        },
+        "outputs": {
+            "image": "成品圖",
+            "stitcher": "縫合器",
+            "report": "報告"
+        }
+    },
+    "QG_ConditionalResize": {
+        "title": "條件縮放（只縮不放）",
+        "description": "按所選邊（長邊或短邊）設定尺寸上限：該邊大於上限時等比縮放到上限，否則直接回傳原圖、逐畫素不變。可選 MASK 同步縮放、VAE 倍數向下對齊、容差放行與輸出寬高。與「圖像縮放」的分別是條件判斷始終針對所選邊；與「圖像縮放（範圍）」的分別是只需一個尺寸值且插值可選。",
+        "inputs": {
+            "image": "影像",
+            "edge": "比較邊",
+            "max_size": "尺寸上限",
+            "upscale_method": "重採樣濾鏡",
+            "align_to": "尺寸對齊",
+            "tolerance": "容差",
+            "mask": "遮罩"
+        },
+        "outputs": {
+            "image": "影像",
+            "mask": "遮罩",
+            "width": "寬度",
+            "height": "畫布高",
+            "scaled": "是否縮放",
+            "info": "資訊"
+        }
+    },
+    "QG_RetouchPrompt": {
+        "title": "修圖指令構造器",
+        "description": "按「動作 + 物件 + 保留清單 + 補充說明」拼出穩定的修圖指令，保留項用一行標籤統一管理（等效多選卡片），支援中文 / English 雙語輸出，直接接到 Qwen-Image-2.1 文字編碼、Ideogram 或其他提示詞增強器前使用。內建去雜物 / 換背景 / 換裝 / 輕度精修 / 老照片修復 / 改文字 / 調色 / 去浮水印 / 清晰化九種範本。「改文字」場景提供原文字 / 新文字雙輸入，自動生成「將 X 改為 Y」的準確指令。",
+        "inputs": {
+            "scene": "修圖場景",
+            "target": "修改物件",
+            "text_from": "原文字",
+            "text_to": "新文字",
+            "keep": "保留項",
+            "extra": "補充說明",
+            "language": "輸出語言"
+        },
+        "outputs": {
+            "prompt": "修圖指令"
+        }
     }
 }

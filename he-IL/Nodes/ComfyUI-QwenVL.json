@@ -31,7 +31,11 @@
             "custom_prompt": "פרומפט מותאם אישית",
             "max_tokens": "מספר Token מקסימלי",
             "keep_model_loaded": "שמירת המודל טעון",
-            "seed": "זרע"
+            "seed": "זרע",
+            "Maximum number of new tokens to decode. Larger values yield longer answers but consume more time and memory.": "מספר הטוקנים המרבי שייצרו. ערך גדול יותר אומר תשובה ארוכה יותר, ויותר זמן ויותר VRAM.",
+            "Keeps the model resident in VRAM/RAM after the run so the next prompt skips loading.": "משאיר את המודל ב-VRAM/בזיכרון לאחר ההרצה כדי שהבקשה הבאה לא תצטרך טעינה.",
+            "Optional override—when filled it completely replaces the preset template.": "פריט override אופציונלי; מילוי מחליף לחלוטין את תבנית הקבועה מראש.",
+            "Seed controlling sampling and frame picking; reuse it to reproduce results.": "שולט בגרעין האקראי של הדגימה ולכידת הפריימים; אותו ערך משחזר תוצאות."
         },
         "outputs": {
             "RESPONSE": "תגובה"
@@ -41,7 +45,10 @@
         "title": "QwenVL מתקדם (GGUF)",
         "inputs": {
             "image": "תמונה",
-            "video": "וידאו"
+            "video": "וידאו",
+            "top_p": "דגימת גרעין Top-P",
+            "top_k": "מועמדי Top-K",
+            "video_frame_size": "גודל פריימי הווידאו"
         },
         "widgets": {
             "model_name": "שם מודל",
@@ -70,7 +77,10 @@
         "title": "QwenVL מתקדם",
         "inputs": {
             "image": "תמונה",
-            "video": "וידאו"
+            "video": "וידאו",
+            "top_p": "דגימת גרעין Top-P",
+            "top_k": "מועמדי Top-K",
+            "video_frame_size": "גודל פריימי הווידאו"
         },
         "widgets": {
             "model_name": "שם מודל",
@@ -87,7 +97,23 @@
             "repetition_penalty": "עונש כפילות",
             "frame_count": "מספר פריימים",
             "keep_model_loaded": "שמירת המודל טעון",
-            "seed": "זרע"
+            "seed": "זרע",
+            "Pick the Qwen-VL checkpoint. First run downloads weights into models/LLM/Qwen-VL, so leave disk space.": "בחירת נקודת ביקורת של מודל Qwen-VL. ההרצה הראשונה תוריד את המשקולות ל-models/LLM/Qwen-VL, נא לפנות מקום דיסק פנוי.",
+            "Precision vs VRAM. FP16 gives the best quality if memory allows; 8-bit suits 8–16 GB GPUs; 4-bit fits 6 GB or lower but is slower.": "פשרה בין דיוק ל־VRAM. FP16 נותן את האיכות הטובה ביותר כשיש מספיק VRAM; 8-bit מתאים לכרטיסים של 8-16 GB; 4-bit מתאים ל־6 GB או פחות אך במהירות נמוכה יותר.",
+            "auto tries flash-attn v2 when installed and falls back to SDPA. Only override when debugging attention backends.": "auto מנסה להשתמש ב-flash-attn v2 אם מותקן וחוזר ל-SDPA אחרת. כיבוי ידני נדרש רק בעת דיבאג של מנועי attention.",
+            "Enable torch.compile('reduce-overhead') on supported CUDA/Torch 2.1+ builds for extra throughput after the first compile.": "הפעלת torch.compile (reduce-overhead) בסביבות CUDA/Torch 2.1+ נתמכות, לשיפור נפח לאחר הקומפילציה הראשונה.",
+            "Choose where to run the model: auto, cpu, mps, or cuda:x for multi-GPU systems.": "בחירת מקום ריצת המודל: auto, cpu, mps, או cuda:x במערכות רב-כרטיסיות.",
+            "Built-in instruction describing how Qwen-VL should analyze the media input.": "הוראה מובנת המתארת כיצד על Qwen-VL לנתח את המדיה הנכנסת.",
+            "Optional override—when filled it completely replaces the preset template.": "פריט override אופציונלי; מילוי מחליף לחלוטין את תבנית הקבועה מראש.",
+            "Maximum number of new tokens to decode. Larger values yield longer answers but consume more time and memory.": "מספר הטוקנים המרבי שייצרו. ערך גדול יותר אומר תשובה ארוכה יותר, ויותר זמן ויותר VRAM.",
+            "Sampling randomness when num_beams == 1. 0.2–0.4 is focused, 0.7+ is creative.": "אקראיות הדגימה כאשר num_beams שווה ל־1. הטווח 0.2-0.4 שמרני יותר, ומעל 0.7 התוצאות יצירתיות יותר.",
+            "Nucleus sampling cutoff when num_beams == 1. Lower values keep only top tokens; 0.9–0.95 allows more variety.": "קיטוע דגימת הגרעין כאשר num_beams שווה ל־1. ככל שהערך נמוך יותר נשמרים פחות tokens ורק המועדפים שבהם; הערכים 0.9-0.95 משאירים יותר שונות.",
+            "Beam-search width. Values >1 disable temperature/top_p and trade speed for more stable answers.": "רוחב חיפוש אלומה. גדול מ־1 משבית את temperature/top_p, מחליף מהירות בתשובות יציבות יותר.",
+            "Values >1 (e.g., 1.1–1.3) penalize repeated phrases; 1.0 leaves logits untouched.": "גדול מ-1 (כמו 1.1-1.3) מעניש ביטויים חוזרים; 1.0 ללא התאמה.",
+            "Number of frames extracted from video inputs before prompting Qwen-VL. More frames provide context but cost time.": "מספר הפריימים שנשלפים מהוידאו לפני המסירה ל־Qwen-VL. פריימים רבים יותר = יותר הקשר, וגם זמן עיבוד ארוך יותר.",
+            "Control the maximum resolution for video frames. 'auto' computes safe budget to prevent OOM/overflow while keeping small videos untouched.": "קובע את הרזולוציה המרבית של פריימי וידאו. auto מחשב תקציב בטוח נגד גלישת VRAM, וסרטונים קטנים נשארים as-is.",
+            "Keeps the model resident in VRAM/RAM after the run so the next prompt skips loading.": "משאיר את המודל ב-VRAM/בזיכרון לאחר ההרצה כדי שהבקשה הבאה לא תצטרך טעינה.",
+            "Seed controlling sampling and frame picking; reuse it to reproduce results.": "שולט בגרעין האקראי של הדגימה ולכידת הפריימים; אותו ערך משחזר תוצאות."
         },
         "outputs": {
             "RESPONSE": "תגובה"
@@ -109,10 +135,19 @@
             "top_p": "Top-P",
             "repetition_penalty": "עונש כפילות",
             "keep_model_loaded": "שמירת המודל טעון",
-            "seed": "זרע"
+            "seed": "זרע",
+            "Pick the Qwen-VL checkpoint. First run downloads weights into models/LLM/Qwen-VL, so leave disk space.": "בחירת נקודת ביקורת של מודל Qwen-VL. ההרצה הראשונה תוריד את המשקולות ל-models/LLM/Qwen-VL, נא לפנות מקום דיסק פנוי.",
+            "Precision vs VRAM. FP16 gives the best quality if memory allows; 8-bit suits 8–16 GB GPUs; 4-bit fits 6 GB or lower but is slower.": "פשרה בין דיוק ל־VRAM. FP16 נותן את האיכות הטובה ביותר כשיש מספיק VRAM; 8-bit מתאים לכרטיסים של 8-16 GB; 4-bit מתאים ל־6 GB או פחות אך במהירות נמוכה יותר.",
+            "auto tries flash-attn v2 when installed and falls back to SDPA. Only override when debugging attention backends.": "auto מנסה להשתמש ב-flash-attn v2 אם מותקן וחוזר ל-SDPA אחרת. כיבוי ידני נדרש רק בעת דיבאג של מנועי attention.",
+            "Enable torch.compile('reduce-overhead') on supported CUDA/Torch 2.1+ builds for extra throughput after the first compile.": "הפעלת torch.compile (reduce-overhead) בסביבות CUDA/Torch 2.1+ נתמכות, לשיפור נפח לאחר הקומפילציה הראשונה."
         },
         "outputs": {
             "ENHANCED_OUTPUT": "פלט מוגבר"
+        },
+        "inputs": {
+            "top_p": "דגימת גרעין Top-P",
+            "top_k": "מועמדי Top-K",
+            "video_frame_size": "גודל פריימי הווידאו"
         }
     },
     "AILab_QwenVL_GGUF_PromptEnhancer": {
@@ -128,10 +163,136 @@
             "repetition_penalty": "עונש כפילות",
             "english_output": "פלט באנגלית",
             "device": "התקן",
-            "seed": "זרע"
+            "seed": "זרע",
+            "GGUF model entry defined in gguf_models.json.": "רשומות מודל GGUF המוגדרות ב־gguf_models.json.",
+            "Prompt text to enhance. Leave blank to just emit the preset instruction.": "טקסט הפרומפט לליטוש. ריק = פלט הוראות הקבע בלבד.",
+            "Force final output in English using translation prompt.": "כופה את הפלט הסופי לאנגלית באמצעות פרומפט התרגום.",
+            "Select device; auto prefers GPU when available.": "בחירת מקום ריצת המודל: auto, cpu, mps, או cuda:x במערכות רב-כרטיסיות."
         },
         "outputs": {
             "ENHANCED_OUTPUT": "פלט מוגבר"
+        },
+        "inputs": {
+            "top_p": "דגימת גרעין Top-P",
+            "top_k": "מועמדי Top-K",
+            "video_frame_size": "גודל פריימי הווידאו"
+        }
+    },
+    "QwenVL HuggingFace Downloader 📥": {
+        "title": "מוריד HuggingFace של QwenVL 📥",
+        "inputs": {
+            "mmproj_filename": "שם קובץ mmproj",
+            "Optional: Specific mmproj file to download (leave empty to auto-detect mmproj from repo)": "אופציונלי: ציין את קובץ ה-mmproj להורדה (אם ריק, זיהוי אוטומטי מהריפו)"
+        },
+        "widgets": {
+            "repo_id": "מזהה מאגר",
+            "HuggingFace Repo ID (e.g., Qwen/Qwen2.5-VL-3B-Instruct or unsloth/Qwen3.8-27B-GGUF)": "מזהה מאגר HuggingFace (כגון Qwen/Qwen2.5-VL-3B-Instruct או unsloth/Qwen3.8-27B-GGUF)",
+            "filename": "שם קובץ",
+            "Specific filename to download (e.g., Qwen3.8-27B-UD-Q3_K_XL.gguf). Leave empty to download the entire repository.": "שם הקובץ הספציפי להורדה (כגון Qwen3.8-27B-UD-Q3_K_XL.gguf). אם משאירים ריק, מורידים את כל המאגר.",
+            "download_source": "מקור הורדה",
+            "Download source endpoint. Choose hf-mirror for fast acceleration in mainland China.": "נקודת קץ של מקור ההורדה. בסין היבשתית ניתן להשתמש ב-hf-mirror להאצה.",
+            "save_folder": "תיקיית שמירה",
+            "Destination folder. 'auto' automatically saves GGUF to models/LLM/GGUF and Transformers to models/LLM.": "תיקיית היעד. 'auto' שומר GGUF אוטומטית ב-‏models/LLM/GGUF ו-Transformers ב-‏models/LLM.",
+            "auto": "אוטומטי",
+            "checkpoints": "נקודת בדיקה",
+            "auto_add_to_custom_models": "הוספה אוטומטית ל-custom_models.json לאחר ההורדה",
+            "Automatically add this model to custom_models.json upon download completion": "ישלב אוטומטית את המודל הזה ב-custom_models.json עם סיום ההורדה",
+            "model_category": "סיווג מודל",
+            "Category to place in custom_models.json": "הקטגוריה שתיכנס אל תוך custom_models.json",
+            "vision_language": "שפה חזותית (Vision-Language)",
+            "text_only": "טקסט פשוט"
+        },
+        "outputs": {
+            "MODEL_INFO": "מידע מודל"
+        }
+    },
+    "QwenVL": {
+        "inputs": {
+            "image": "תמונה",
+            "video": "וידאו"
+        },
+        "widgets": {
+            "model_name": "שם מודל",
+            "Pick the Qwen-VL checkpoint. First run downloads weights into models/LLM/Qwen-VL, so leave disk space.": "בחירת נקודת הביקורת של Qwen-VL. ההרצה הראשונה תוריד את המשקולות ל-models/LLM/Qwen-VL, נא לפנות מקום דיסק פנוי.",
+            "quantization": "קוונטיזציה",
+            "Precision vs VRAM. FP16 gives the best quality if memory allows; 8-bit suits 8–16 GB GPUs; 4-bit fits 6 GB or lower but is slower.": "פשרה בין דיוק ל־VRAM. FP16 נותן את האיכות הטובה ביותר כשה־VRAM מאפשר; 8-bit מתאים לכרטיסים של 8–16 GB; 4-bit מתאים ל־6 GB ומטה אך איטי יותר.",
+            "4-bit (VRAM-friendly)": "4-bit (חוסך VRAM)",
+            "8-bit (Balanced)": "8-bit (מאוזן)",
+            "None (FP16)": "ללא (FP16)",
+            "attention_mode": "מצב קשב",
+            "auto tries flash-attn v2 when installed and falls back to SDPA. Only override when debugging attention backends.": "auto מעדיף את flash-attn v2 כאשר מותקן, ואחרת חוזר ל-SDPA. ציינו ידנית רק בעת דיבאג של מנועי attention.",
+            "preset_prompt": "פרומפט מוגדר מראש",
+            "Built-in instruction describing how Qwen-VL should analyze the media input.": "ההוראות המובנות שמתארות כיצד Qwen-VL צריך לנתח את קלט ה-media.",
+            "🖼️ Tags": "🖼️ תווית",
+            "🖼️ Simple Description": "🖼️ תיאור פשוט",
+            "🖼️ Detailed Description": "🖼️ תיאור מפורט",
+            "🖼️ Ultra Detailed Description": "🖼️ תיאור מפורט מאוד",
+            "🎬 Cinematic Description": "🎬 תיאור אווירה קולנועית",
+            "🖼️ Detailed Analysis": "🖼️ ניתוח מפורט",
+            "📹 Video Summary": "📹 סיכום וידאו",
+            "📖 Short Story": "📖 סיפור קצר",
+            "🪄 Prompt Refine & Expand": "🪄 הרחבה ואופטימיזציה של פרומפט",
+            "custom_prompt": "פרומפט מותאם אישית",
+            "Optional override—when filled it completely replaces the preset template.": "override אופציונלי — מילוי מחליף לחלוטין את תבנית ברירת המחדל.",
+            "max_tokens": "מספר token מרבי",
+            "Maximum number of new tokens to decode. Larger values yield longer answers but consume more time and memory.": "מספר הטוקנים החדשים המרבי לפענוח. ערך גדול יותר = תשובה ארוכה יותר, אך ביותר זמן וזיכרון.",
+            "keep_model_loaded": "שמירת המודל טעון",
+            "Keeps the model resident in VRAM/RAM after the run so the next prompt skips loading.": "משאיר את המודל טעון ב-VRAM/בזיכרון לאחר ההרצה כדי שהפרומפט הבא ידלג על הטעינה.",
+            "seed": "זרע אקראי",
+            "Seed controlling sampling and frame picking; reuse it to reproduce results.": "שולט בגרעין הדגימה ובחירת הפריימים; שימוש חוזר משחזר תוצאות."
+        },
+        "outputs": {
+            "RESPONSE": "תגובה"
+        }
+    },
+    "QwenVL (GGUF)": {
+        "inputs": {
+            "image": "תמונה",
+            "video": "וידאו"
+        },
+        "widgets": {
+            "model_name": "שם מודל",
+            "preset_prompt": "פרומפט מוגדר מראש",
+            "🖼️ Tags": "🖼️ תווית",
+            "🖼️ Simple Description": "🖼️ תיאור פשוט",
+            "🖼️ Detailed Description": "🖼️ תיאור מפורט",
+            "🖼️ Ultra Detailed Description": "🖼️ תיאור מפורט מאוד",
+            "🎬 Cinematic Description": "🎬 תיאור אווירה קולנועית",
+            "🖼️ Detailed Analysis": "🖼️ ניתוח מפורט",
+            "📹 Video Summary": "📹 סיכום וידאו",
+            "📖 Short Story": "📖 סיפור קצר",
+            "🪄 Prompt Refine & Expand": "🪄 הרחבה ואופטימיזציה של פרומפט",
+            "custom_prompt": "פרומפט מותאם אישית",
+            "max_tokens": "מספר token מרבי",
+            "keep_model_loaded": "שמירת המודל טעון",
+            "seed": "זרע אקראי"
+        },
+        "outputs": {
+            "RESPONSE": "תגובה"
+        }
+    },
+    "AILab_HuggingFaceDownloader": {
+        "title": "טוען HuggingFace",
+        "inputs": {
+            "repo_id": "מזהה המאגר",
+            "filename": "שם קובץ",
+            "download_source": "מקור הורדה",
+            "save_folder": "תיקיית שמירה",
+            "auto_add_to_custom_models": "הוספה אוטומטית למודלים מותאמים",
+            "model_category": "קטגוריית המודל",
+            "mmproj_filename": "שם קובץ mmproj"
+        },
+        "widgets": {
+            "HuggingFace Repo ID (e.g., Qwen/Qwen2.5-VL-3B-Instruct or unsloth/Qwen3.8-27B-GGUF)": "מזהה מאגר HuggingFace (כגון Qwen/Qwen2.5-VL-3B-Instruct או unsloth/Qwen3.8-27B-GGUF)",
+            "Specific filename to download (e.g., Qwen3.8-27B-UD-Q3_K_XL.gguf). Leave empty to download the entire repository.": "שם הקובץ הספציפי להורדה (כגון Qwen3.8-27B-UD-Q3_K_XL.gguf); ריק = הורדת כל המאגר.",
+            "Download source endpoint. Choose hf-mirror for fast acceleration in mainland China.": "נקודת קץ למקור ההורדה. להאצה בסין היבשתית יש לבחור ב-hf-mirror.",
+            "Destination folder. 'auto' automatically saves GGUF to models/LLM/GGUF and Transformers to models/LLM.": "תיקיית היעד. 'auto' שומר GGUF אוטומטית ב-‏models/LLM/GGUF ו-Transformers ב-‏models/LLM.",
+            "Automatically add this model to custom_models.json upon download completion": "לאחר סיום ההורדה יתווסף המודל הזה אוטומטית אל custom_models.json",
+            "Category to place in custom_models.json": "הקטגוריה בתוך custom_models.json",
+            "Optional: Specific mmproj file to download (leave empty to auto-detect mmproj from repo)": "אופציונלי: קובץ mmproj ספציפי להורדה (אם ריק, זיהוי mmproj אוטומטי מהריפו)"
+        },
+        "outputs": {
+            "MODEL_INFO": "מידע מודל"
         }
     }
 }

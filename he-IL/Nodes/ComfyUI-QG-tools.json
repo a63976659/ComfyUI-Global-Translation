@@ -1969,7 +1969,8 @@
             "color_match": "שיטת התאמת צבע"
         },
         "outputs": {
-            "image": "תמונה מוכנה"
+            "image": "תמונה מוכנה",
+            "diagnostics": "פרטי אבחון"
         }
     },
     "QG_ColorImage": {
@@ -2592,7 +2593,8 @@
             "sharpen_sigma": "רדיוס שימור חדות",
             "color_align": "יישור צבע",
             "multi_gpu": "עיבוד מקביל בשני כרטיסים גרפיים",
-            "timestep_override": "עקיפת צעד הזמן"
+            "timestep_override": "עקיפת צעד הזמן",
+            "kernels": "צד ה-Backend של גרעין המיזוג"
         },
         "outputs": {
             "image": "תמונה"
@@ -2612,7 +2614,8 @@
             "feather": "ריכוך קצוות",
             "overlap": "חפיפה",
             "tile_batch": "גודל אצוות אריחים",
-            "timestep_override": "עקיפת צעד הזמן"
+            "timestep_override": "עקיפת צעד הזמן",
+            "kernels": "צד ה-Backend של גרעין המיזוג"
         },
         "outputs": {
             "image": "תמונה"
@@ -2707,8 +2710,324 @@
             "preview": "תמונת תצוגה מקדימה",
             "bboxes": "מסגרות בקואורדינטות פיקסלים",
             "mask": "מסיכה",
-            "h3_prompt": "פרומפט ראשי"
+            "h3_prompt": "פרומפט ראשי",
+            "elements": "רכיבים"
         },
         "description": "גוררים ומציירים מסגרות על משטח העבודה או על תמונת רקע, ומוסיפים לכל מסגרת תיאור או טקסט שיופיע בתמונה. מפיק ארבעה פלטים בבת אחת: תמונת תצוגה מקדימה, מסגרות בקואורדינטות פיקסלים, מסיכה ופרומפט ראשי. כולל פורמטים מובנים לארבעה מודלי יעד (MiniMax H3 / FLUX3 / MOSS / Ideogram 4.6); התיאור הכולל מורכב אוטומטית מתיאורי המסגרות. מתאים הן לממשק הקלאסי והן ל-Nodes 2.0."
+    },
+    "QG_TiledSquareUpscale": {
+        "title": "על-הפרדה בחלוקה לאריחים מרובעים (רזולוציה)",
+        "description": "חותכת את התמונה ל-tiles מרובעים בעלי צלע אחידה (ברירת מחדל 2048×2048), כך שהפלט שומר על יחס וצורת האריח קבועה; יוצאים אריחים / מכשיר איחוי / תמונת השוואה / רוחב / גובה / דוח, שמתחברים ישירות להרכבת האריחים בחזרה.",
+        "inputs": {
+            "image": "תמונה",
+            "megapixels": "מגה-פיקסלים יעד",
+            "upscale_model": "מודל על-הפרדה",
+            "tile_size": "אורך צלע האריח",
+            "overlap": "פיקסלים חופפים",
+            "multiple": "כפולת חלוקה",
+            "max_growth": "תקרת צביעה מחדש"
+        },
+        "outputs": {
+            "tiles": "אריחים",
+            "stitcher": "מכשיר איחוי",
+            "before": "תמונת השוואה",
+            "width": "רוחב",
+            "height": "גובה",
+            "report": "דוח"
+        }
+    },
+    "QG_TileMerge": {
+        "title": "הרכבת אריחים (מתקדם)",
+        "description": "מחברת חזרה לתמונה מוכנה את אריחי ה-QG שנצבעו מחדש, פותחת פרמטרים מתקדמים של מיזוג / התאמת צבע / יישור גיאומטרי / תפרים / תיקון שוליים ופולטת ציון תפר; מכשיר האיחוי חובה.",
+        "inputs": {
+            "tiles": "אריחים שנצבעו מחדש",
+            "stitcher": "מכשיר איחוי",
+            "blend_mode": "שיטת מיזוג",
+            "color_fit": "שיטת התאמת צבע",
+            "color_strength": "עוצמת התאמת הצבע",
+            "blend_strength": "עוצמת המיזוג",
+            "final_wavelet": "יישור צבע על כל התמונה",
+            "align_mode": "שיטת יישור גיאומטרי",
+            "max_align_shift": "היסט יישור גיאומטרי מרבי",
+            "seam_mode": "שיטת תפר",
+            "blend_band": "רוחב רמפת התפר",
+            "edge_fix": "תיקון פס כהה בשוליים"
+        },
+        "outputs": {
+            "image": "תמונה מוכנה",
+            "diagnostics": "פרטי אבחון",
+            "seam_score": "ציון תפר"
+        }
+    },
+    "QG_TileSeamMetrics": {
+        "title": "הערכת תפר",
+        "description": "הערכת איכות תפר ללא תמונת ייחוס: פולטת מדד תפר (נמוך = טוב יותר) ודוח; אפשר לחבר מכשיר איחוי לקבלת הרשת האמיתית, ולחבר תמונת ייחוס לקבלת PSNR / MAE.",
+        "inputs": {
+            "image": "תמונה",
+            "reference": "תמונת ייחוס",
+            "tile_size": "אורך צלע אריח בודד",
+            "overlap": "פיקסלים חופפים",
+            "stitcher": "מכשיר איחוי"
+        },
+        "outputs": {
+            "score": "ציון תפר",
+            "report": "דוח הערכה"
+        }
+    },
+    "QG_Text": {
+        "title": "כרטיס טקסט",
+        "description": "תיבת טקסט מרובת שורות בסגנון כרטיס: פרומפט, כתוביות או מלל משותף יוצאים כפי שהם כפלט STRING אחד; תפריט הלחיצה הימנית מחליף בין מראה רגיל למראה בכתב גדול.",
+        "inputs": {
+            "text": "טקסט"
+        },
+        "outputs": {
+            "text": "טקסט"
+        }
+    },
+    "QG_EditLock": {
+        "title": "נעילת עריכה",
+        "description": "נועלת אזורים שלא נגעו בהם במהלך העריכה: משווה לתמונה המקורית בזמן הדגימה של המודל ומחזירה את מה שלא השתנה חזרה למקור; אחרי הפענוח חברו את 'שחזור נעילת עריכה' כדי להדביק חזרה את פיקסלי המקור.",
+        "inputs": {
+            "model": "מודל",
+            "image": "תמונה",
+            "lock": "נעילה",
+            "tolerance": "סובלנות",
+            "mask": "מסיכה"
+        },
+        "outputs": {
+            "model": "מודל",
+            "edit_lock": "מנעול העריכה"
+        }
+    },
+    "QG_EditLockRestore": {
+        "title": "שחזור נעילת עריכה",
+        "description": "מדביקה את פיקסלי המקור חזרה אל האזורים שלא שונו; מקבלת את מנעול העריכה מצומת 'נעילת עריכה', מיועדת לשימוש אחרי הפענוח, ויכולה גם להסיר גוון ורוד קל שעובר על כל התמונה.",
+        "inputs": {
+            "image": "תמונה",
+            "edit_lock": "מנעול העריכה",
+            "feather": "ריכוך קצוות",
+            "remove_tint": "הסרת גוון שגוי"
+        },
+        "outputs": {
+            "image": "תמונה",
+            "edit_mask": "מסיכת עריכה",
+            "report": "דוח"
+        }
+    },
+    "QG_KeepDetail": {
+        "title": "שמירת פרטים",
+        "description": "מחזירה את המרקם העדין של המקור (עור, בד, גרגירים) אל התמונה הערוכה: התמונה הערוכה שומרת על צורה, תאורה וצבע, וחוזרים אליה רק פרטים קטנים מגודל הפרטים. שתי התמונות חייבות להיות מיושרות; 'רק בהירות' אינו משנה צבע, ו'צבע + בהירות' מחזיר גם את צבעי הפרטים.",
+        "inputs": {
+            "image": "תמונה",
+            "detail_from": "מקור הפרטים",
+            "detail_size": "גודל הפרטים",
+            "strength": "עוצמה",
+            "color_detail": "פרטי צבע",
+            "edge_safe": "הגנה על קצוות",
+            "mask": "מסיכה",
+            "preview": "תצוגה מקדימה"
+        },
+        "outputs": {
+            "image": "תמונה"
+        }
+    },
+    "QG_CanvasSize": {
+        "title": "גודל הקנבס",
+        "description": "בורר גודל קנבס: כפתורי היחס בוחרים את הצורה, בקנבס בזמן אמת אפשר לגרור את צלעות המלבן ואת פנותיו, מדרגות הגדלים מפרטות גדלים מיושרי רשת ביחס הנוכחי, היישור הוא לכפולות ידידותיות ל-VAE, ונעילת היחס שומרת גם על דיוק וגם על יישור רשת. הפלט הוא INT של רוחב וגובה ועוד LATENT ריק במידה הזאת, שניתן להזין ישירות לדוגם; סוג ה-latent (SD3 / Flux / Krea 2 / Qwen / Z-Image הם 16 ערוצים, SD1.5 / SDXL הם 4 ערוצים, Flux 2 Klein הוא 128 ערוצים) וגודל האצווה מוגדרים בגלגל השיניים שבפאנל.",
+        "inputs": {
+            "width": "רוחב",
+            "height": "גובה",
+            "batch_size": "גודל אצווה",
+            "workflow_sizes": "גודלי ה-workflow"
+        },
+        "outputs": {
+            "width": "רוחב",
+            "height": "גובה"
+        },
+        "ui": {
+            "Snap step": "צעד ההצמדה",
+            "Grid for stage gestures and the size ladder. Typed values are never snapped.": "הרשת של גרירות הבמה ושל מדרגות הגדלים; גדלים שהוקלדו ידנית אף פעם לא נצמדים בכוח.",
+            "Chips keep current budget": "כפתורי היחס שומרים על תקציב הפיקסלים הנוכחי",
+            "On: ratio chips keep your current megapixels. Off: a chip jumps to that ratio's ~1MP size.": "דלוק: לחיצה על כפתור יחס שומרת על המגה-פיקסלים הנוכחיים. כבוי: הכפתור קופץ לגודל של בערך 1 MP ביחס הזה.",
+            "Ratio chips": "כפתורי יחס",
+            "Which ratios show as chips. Switch them on or off, or add your own, like 21:9.": "בוחרים אילו יחסים יוצגו ככפתורים; אפשר להתאים אישית, למשל 21:9.",
+            "Latent output": "פלט Latent",
+            "Latent family": "משפחת Latent",
+            "16ch: SD3, Flux 1, Krea 2, Qwen, Z-Image. 4ch: SD 1.5, SDXL. 128ch: Flux 2 Klein. Stored on this node.": "16ch: SD3 / Flux 1 / Krea 2 / Qwen / Z-Image. 4ch: SD 1.5 / SDXL. 128ch: Flux 2 Klein. נשמר בצומת הזה.",
+            "Batch size": "גודל אצווה",
+            "Latents in the batch. Stored on this node.": "כמה Latent ריקים ליצור בהרצה אחת; נשמר בצומת הזה.",
+            "Panel": "פאנל",
+            "MP cost curves": "עקבות עלות שווה במגה-פיקסלים",
+            "Equal-cost curves on the stage at 0.5 / 1 / 2 MP.": "עקבות עלות שווה על הבמה ב-0.5 / 1 / 2 MP.",
+            "Dot grid": "רשת נקודות",
+            "The stage's dotted texture.": "מרקם הנקודות של הבמה.",
+            "custom": "מותאם אישית",
+            "No on-grid sizes for this ratio at this snap — try a finer snap.": "אין גדלים מיושרי רשת ביחס הזה ובצעד הזה; נסו צעד הצמדה דק יותר.",
+            "Workflow resolutions": "גודלי ה-workflow",
+            "One width × height per line. These quick picks are saved with this node.": "רוחב × גובה בכל שורה; בחירות הגודל המהירות נשמרות יחד עם ה-workflow.",
+            " Limit choices to this list": " מאפשרים לבחור רק גדלים שברשימה",
+            "Only listed sizes and their exact aspect ratios can be selected. Linked dimensions are checked when the workflow runs.": "כשזה דלוק אפשר לבחור רק גדלים שברשימה ויחסים מדויקים שלהם; רוחב וגובה מחוברים נבדקים לפני ההרצה.",
+            "Cancel": "ביטול",
+            "Save sizes": "שמירת גדלים",
+            "Add a resolution, or turn off the limit to allow any size.": "הוסיפו גודל, או כבו את ההגבלה כדי לאפשר כל גודל.",
+            "Ticked ratios show as chips on every Canvas Size node. The flip button on the node turns any of them portrait.": "היחסים שסומנו מוצגים ככפתורים בכל צומת 'גודל הקנבס'; כפתור ההיפוך שבצד שמאל של הצומת הופך בין רוחב לאורך.",
+            "Add a ratio, like 21:9": "הוספת יחס, למשל 21:9",
+            "New ratio": "יחס חדש",
+            "Add": "הוספה",
+            "Type a ratio as two whole numbers, like 21:9 or 5:4.": "הזינו יחס כשני מספרים שלמים, למשל 21:9 או 5:4.",
+            "Reset to defaults": "החזרה לברירת מחדל",
+            "Save": "שמירה",
+            "Keep at least one ratio switched on.": "שמרו על יחס מסומן אחד לפחות.",
+            "Workflow ratios": "יחסים של ה-workflow",
+            "square · chips portrait": "ריבוע · כפתורי יחס לאורך",
+            "square · chips landscape": "ריבוע · כפתורי יחס לרוחב",
+            "portrait": "תמונה לאורך",
+            "landscape": "תמונה לרוחב",
+            "Square canvas: the ratio chips land portrait. Click to switch.": "קנבס ריבועי: כפתורי היחס מתייצבים לאורך. לחיצה מחליפה.",
+            "Square canvas: the ratio chips land landscape. Click to switch.": "קנבס ריבועי: כפתורי היחס מתייצבים לרוחב. לחיצה מחליפה.",
+            "Flip to landscape": "היפוך לתמונה לרוחב",
+            "Flip to portrait": "היפוך לתמונה לאורך",
+            "Invalid list · edit in settings": "הרשימה לא תקינה · ערכו בגלגל השיניים",
+            "Linked size checked at run": "גודל מחובר נבדק בעת ההרצה",
+            "Workflow recommendations": "המלצות ה-workflow",
+            "Shape": "צורה",
+            "Toggle landscape or portrait": "החלפה בין רוחב לאורך",
+            "Choose from the workflow's ratio and size buttons.": "בחרו מתוך כפתורי היחס והגדלים של ה-workflow.",
+            "Off the snap grid - gestures snap, typed values stay exact.": "מחוץ לרשת ההצמדה: גרירות נצמדות, ערכים שהוקלדו נשארים מדויקים.",
+            "Drag both (ratio locked) - Shift frees, Alt unsnaps, Esc cancels": "גרירה לשינוי גודל ביחס נעול - Shift משחרר את היחס, Alt משחרר את ההצמדה, Esc מבטל",
+            "Drag width - Alt unsnaps, Esc cancels": "גרירת הרוחב - Alt משחרר את ההצמדה, Esc מבטל",
+            "Drag height - Alt unsnaps, Esc cancels": "גרירת הגובה - Alt משחרר את ההצמדה, Esc מבטל",
+            "Size & budget": "גודל ותקציב",
+            "Swap width and height": "החלפת רוחב וגובה",
+            "Megapixels. Scrub or type a budget; the canvas keeps its ratio.": "מגה-פיקסלים. גררו או הזינו תקציב; הקנבס שומר על היחס הנוכחי.",
+            "Canvas Size settings": "הגדרות גודל הקנבס",
+            "This workflow": "ה-workflow הנוכחי",
+            "Edit list": "עריכת הרשימה",
+            "Sizes": "מדרגות גדלים"
+        }
+    },
+    "QG_AlignImage": {
+        "title": "יישור תמונה",
+        "description": "מצמידה את רוחב וגובה התמונה לכפולה שנקבעה (8 / 16 / 32 וכדומה): 'קנה מידה' מכווץ לכפולה הקרובה, 'חיתוך' חותך כלפי מטה, 'ריפוד' מרחיב כלפי מעלה. הפלט הוא תמונה ושני INT של רוחב וגובה, שמתחברים ישירות ל-Latent ריק או לצומת שינוי גודל.",
+        "inputs": {
+            "image": "תמונה",
+            "multiple": "כפולה",
+            "mode": "מצב",
+            "crop_position": "עוגן",
+            "pad_position": "עוגן",
+            "pad_fill": "מילוי",
+            "pad_color": "צבע"
+        },
+        "outputs": {
+            "image": "תמונה",
+            "width": "רוחב",
+            "height": "גובה"
+        },
+        "ui": {
+            "Crop": "חיתוך",
+            "Pad": "ריפוד",
+            "Mode": "מצב",
+            "Multiple": "כפולה",
+            "Anchor": "עוגן",
+            "Pad fill": "מילוי",
+            "Pad color": "צבע",
+            "Edge": "קצה",
+            "Color": "צבע חלקי",
+            "center": "ממורכז",
+            "top": "למעלה",
+            "bottom": "למטה",
+            "left": "לשמאל",
+            "right": "לימין"
+        }
+    },
+    "QG_IgnoreGroups": {
+        "title": "התעלמות מקבוצות",
+        "description": "פאנל מתגים לקבוצות שעל הקנבס: מפרטת את כל הקבוצות הלא-ריקות ב-workflow הנוכחי, מתג אחד בכל שורה, ולחיצה אחת מעבירה את כל קבוצת הצמתים בין 'שחזור' לבין 'עקיפה (mode=4)' או 'השבתה (mode=2)' בלי לבחור כל צומת בנפרד. תומכת בשלושה מצבים בלעדיים זה לזה: ברירת מחדל, תמיד דלוק 1, והכי הרבה 1 דלוק; גלגל השיניים בשורת הכותרת מאפשר להגדיר נתיב עקיפה/השבתה, סינון לפי מילות מפתח, סימון מהיר של קבוצות, מיון לפי מיקום או לפי אות ראשונה, גודל הממשק וצבע הטקסט; עוצמת הכהות של הממשק עוקבת אחרי צבעי QG. כשמצב הצמתים משתנה מבחוץ - עם Ctrl+B / Ctrl+M או עם תוסף אחר - המתגים מסתנכרנים חזרה אוטומטית. אין קלט ואין פלט, וההגדרות נשמרות בקובץ ה-workflow.",
+        "ui": {
+            "Settings": "הגדרות",
+            "No matching non-empty groups": "אין קבוצות לא-ריקות תואמות; בדקו את הגדרות הסינון",
+            "Ignore Groups Settings": "הגדרות התעלמות מקבוצות",
+            "Route control": "בקרת נתיב",
+            "Bypass (ctrl+b)": "עקיפה (ctrl+b)",
+            "Disable (ctrl+m)": "השבתה (ctrl+m)",
+            "Keyword filter": "סינון מילות מפתח",
+            "Empty = no keyword limit": "ריק = בלי הגבלת מילות מפתח",
+            "Quick filter": "סינון מהיר",
+            "Select all": "בחר הכול",
+            "No matching groups": "אין קבוצות תואמות",
+            "Switch mode": "החלפת מצב",
+            "Default": "ברירת מחדל",
+            "Always 1 on": "תמיד דלוק 1",
+            "At most 1 on": "הכי הרבה 1 דלוק",
+            "Sort order": "מיון",
+            "By position": "לפי מיקום",
+            "By name": "לפי אות ראשונה",
+            "UI scale": "גודל רכיבי UI",
+            "Text colour": "שינוי צבע הטקסט"
+        }
+    },
+    "QG_TiledRedraw": {
+        "title": "צביעה מחדש בגושים",
+        "description": "Inpainting בחלוקה לבלוקים בכול-אחד: חלוקה לבלוקים ← קידוד, דגימה ופענוח לכל בלוק ← איחוי עם קצוות מרוסנים; גודל הפלט נשמר (ללא הגדלה), עם אפשרות שיחזור צבע מהמקור; מחבר מצורף מאפשר הערכת תפרים.",
+        "inputs": {
+            "model": "מודל",
+            "positive": "תנאי חיובי",
+            "negative": "תנאי שלילי",
+            "image": "תמונה",
+            "tiles_x": "מספר עמודות (חלוקה לפי צלע רחבה)",
+            "tiles_y": "מספר שורות (חלוקה לפי צלע הגובה)",
+            "overlap_rate": "אחוז חפיפה",
+            "blend": "הצהרת מיזוג (פיקסלים)",
+            "steps": "סך כל הצעדים",
+            "sampler_name": "מדגם",
+            "scheduler": "מתזמן",
+            "start_at_step": "צעד התחלה",
+            "end_at_step": "צעד סיום",
+            "seed": "זרע",
+            "multiple": "יישור ממדים (כפולה)",
+            "keep_colors": "שימור הצבעים המקוריים"
+        },
+        "outputs": {
+            "image": "תמונה מוכנה",
+            "stitcher": "מכשיר איחוי",
+            "report": "דוח"
+        }
+    },
+    "QG_ConditionalResize": {
+        "title": "הקטנה בתנאי (רק הקטנה, ללא הגדלה)",
+        "description": "קובע תקרת גודל לפי הצלית הנבחרת (ארוכה או קצרה): כשהצלית גדולה מהתקרה מתבצעת הקטנה פרופורציונלית עד לתקרה, אחרת התמונה חוזרת as-is פיקסל אחר פיקסל. כולל הקטנת MASK מסונכרנת, יישור כלפי מטה לכפולות VAE, שחרור בסובלנות ופלט רוחב/גובה. השונה מ'שינוי גודל תמונה' הוא שתמיד בודדים את הצלית הנבחרת; השונה מ'שינוי גודל תמונה (טווח)' הוא שנדרש ערך גודל אחד בלבד והאינטרפולציה נתונה לבחירה.",
+        "inputs": {
+            "image": "תמונה",
+            "edge": "שוואת צד",
+            "max_size": "תקרת ממדים",
+            "upscale_method": "מסנן דגימה מחדש",
+            "align_to": "יישור מידות",
+            "tolerance": "סובלנות",
+            "mask": "מסיכה"
+        },
+        "outputs": {
+            "image": "תמונה",
+            "mask": "מסיכה",
+            "width": "רוחב",
+            "height": "גובה",
+            "scaled": "האם לשנות גודל",
+            "info": "מידע"
+        }
+    },
+    "QG_RetouchPrompt": {
+        "title": "בונה הוראות ריטוש",
+        "description": "מבנה הוראת עריכת תמונה יציבה לפי 'פעולה + אובייקט + רשימת שימור + הערות נוספות'; הפריטים לשמירה מנוהלים בשורת תגית אחת (שווה ערך לכרטיס ריבוי בחירה), כולל פלט דו-לשוני סינית / English, מיועד לחיבור ישיר לפני מקודד הטקסט של Qwen-Image-2.1, Ideogram או משפר פרומפטים אחר. כולל תשעה תבניות מובנות: הסרת חפצים, החלפת רקע, החלפת לבוש, עידון קל, שיקום תמונה ישנה, שינוי טקסט, תיקון צבע, הסרת סימן מים והגברת חדות. בתרחיש 'שינוי טקסט' יש שני שדות - טקסט מקורי וטקסט חדש - וההוראה המדויקת 'שנה את X ל-Y' נוצרת אוטומטית.",
+        "inputs": {
+            "scene": "תרחיש ריטוש",
+            "target": "עריכת אובייקט",
+            "text_from": "הטקסט המקורי",
+            "text_to": "הטקסט החדש",
+            "keep": "פריטים נשמרים",
+            "extra": "הערות נוספות",
+            "language": "שפת הפלט"
+        },
+        "outputs": {
+            "prompt": "הוראת ריטוש"
+        }
     }
 }

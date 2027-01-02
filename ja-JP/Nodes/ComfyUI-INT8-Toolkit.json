@@ -1,0 +1,322 @@
+{
+    "OTUNetLoaderW8A8": {
+        "title": "量子化拡散モデルを読み込み",
+        "inputs": {
+            "unet_name": "モデル",
+            "weight_dtype": "重みデータ型",
+            "model_type": "アーキテクチャプリセット",
+            "on_the_fly_quantization": "リアルタイム量子化",
+            "quantization_mode": "量子化モード",
+            "int4_mixed_ratio": "INT4 ミックス比率",
+            "small_batch_fallback": "小さいバッチのフォールバック",
+            "runtime_backend": "ランタイムバックエンド",
+            "prepack_weights": "プリパック済み重み"
+        },
+        "widgets": {
+            "default": "デフォルト",
+            "only_small_layers": "小型レイヤーのみ",
+            "always": "常に",
+            "never": "しない",
+            "as_needed": "オンデマンド",
+            "bypass": "スキップ",
+            "auto": "自動",
+            "true": "有効",
+            "false": "オフ",
+            "Stochastic": "ランダム",
+            "Dynamic": "動的",
+            "Standard": "標準",
+            "max-autotune": "最大自動チューニング",
+            "max-autotune-no-cudagraphs": "最大自動チューニング（CUDA グラフなし）",
+            "reduce-overhead": "オーバーヘッド削減",
+            "Diffusion model checkpoint to load from ComfyUI's diffusion_models folder.": "ComfyUI の diffusion_models フォルダから読み込んだ拡散モデルチェックポイント。",
+            "Requested source weight dtype passed to ComfyUI during model construction. INT8 checkpoints still load as INT8 when weight_scale tensors are present.": "モデル構築中に ComfyUI へ渡す、リクエストされた重みデータ型。weight_scale テンソルが存在する場合、INT8 チェックポイントは引き続き INT8 で読み込まれます。",
+            "Architecture preset. Known quality-sensitive or unsafe layers remain floating-point in every mode. flux2_fast_unsafe is opt-in and less conservative.": "アーキテクチャプリセット。品質に影響しやすい層や安全でない層は、どのモードでも浮動小数点のまま保たれます。flux2_fast_unsafe は任意で有効化する設定で、保守度が低めです。",
+            "Quantize eligible float or FP8 weights using the selected mode during loading. Leave off for checkpoints that already contain native quantization metadata.": "読み込み中に、選択したモードで条件を満たす float または FP8 重みを量子化します。ネイティブの量子化メタデータを既に含むチェックポイントではオフにしてください。",
+            "Quantization mode. int4_mixed and int4_full use W4A4; w4a8 and w4a8_mixed use 4-bit weights with ConvRot INT8 activations; w6a8 uses 6-bit weights. All low-bit modes preserve keep-float layers.": "量子化モード。int4_mixed と int4_full は W4A4 を使用；w4a8 と w4a8_mixed は 4 ビット重みと ConvRot INT8 活性化を使用；w6a8 は 6 ビット重みを使用。すべてのロービットモードは keep-float 層を保持します。",
+            "Fraction of W4-compatible eligible linears kept in ConvRot INT8 for int4_mixed or w4a8_mixed. Architecture-specific sensitive layers are prioritized; the remaining budget is distributed deterministically. 0 uses the aggressive mode's full low-bit target and 1 keeps all compatible linears in INT8.": "int4_mixed または w4a8_mixed で、W4 互換で条件を満たす線形層を ConvRot INT8 に保持する割合。アーキテクチャ固有のセンシティブなレイヤーを優先処理し、残りの予算は確定的な方法で割り当てます。0 は攻撃的モードの完全低ビットターゲット、1 は互換線形層をすべて INT8 に保持します。",
+            "Controls the fp16/bf16 fallback for very small activation batches on Toolkit W8A8 layers. It does not alter native W4A4 or W4A8 execution. only_small_layers is the default; always can help tiny row counts but often slows larger layers; never forces the INT8 backend.": "Toolkit の W8A8 層における極小 activation バッチ時の fp16/bf16 へのフォールバックを制御します。ネイティブの W4A4 または W4A8 の実行は変えません。only_small_layers がデフォルト。always は行数が極小の層に役立つ場合がありますが、大きな層は通常遅くなります。never は INT8 バックエンドを強制します。",
+            "Backend for non-ConvRot INT8 linear layers. int8_convrot always uses Comfy-Kitchen's native fused runtime. torch_int_mm is the default for other INT8 modes; triton may be faster on some shapes; triton_legacy_unsafe is diagnostic only and may be incorrect on tail shapes.": "ConvRot 以外の INT8 線形レイヤーのバックエンド。int8_convrot は常に Comfy-Kitchen ネイティブの融合ランタイムを使用します。torch_int_mm は他の INT8 モードのデフォルト；triton は一部の形状でより高速な場合があります；triton_legacy_unsafe は診断専用で、末尾形状では正しくない可能性があります。",
+            "Experimental runtime weight prepacking. This currently applies only to Triton INT8 layers, where it keeps an extra transposed weight buffer so output columns are read contiguously. It may improve speed but adds roughly one extra INT8 copy of each affected weight.": "実験的な実行時重みの事前パック。現在は Triton INT8 層のみ対象で、出力列を連続読み取りできるよう追加の転置済み重みバッファを保持します。速度は向上する可能性がありますが、影響を受ける重みごとに追加の INT8 コピーが約 1 個余分に増えます。"
+        },
+        "outputs": {
+            "MODEL": "モデル"
+        },
+        "description": "ネイティブ W8A8、W4A4、W4A8、W6A8 チェックポイントを読み込むか、浮動小数点と FP8 拡散モデルをリアルタイムで量子化します。"
+    },
+    "INT8ModelAdapter": {
+        "title": "モデルで量子化を有効化",
+        "inputs": {
+            "model": "モデル",
+            "enable_quantization": "量子化を有効化",
+            "model_type": "アーキテクチャプリセット",
+            "quantization_mode": "量子化モード",
+            "int4_mixed_ratio": "INT4 ミックス比率",
+            "small_batch_fallback": "小さいバッチのフォールバック",
+            "runtime_backend": "ランタイムバックエンド",
+            "prepack_weights": "プリパック済み重み",
+            "bake_loaded_loras": "読み込み済み LoRA をベイク",
+            "log_progress": "進捗を記録"
+        },
+        "widgets": {
+            "default": "デフォルト",
+            "only_small_layers": "小型レイヤーのみ",
+            "always": "常に",
+            "never": "しない",
+            "as_needed": "オンデマンド",
+            "bypass": "スキップ",
+            "auto": "自動",
+            "true": "有効",
+            "false": "オフ",
+            "Stochastic": "ランダム",
+            "Dynamic": "動的",
+            "Standard": "標準",
+            "max-autotune": "最大自動チューニング",
+            "max-autotune-no-cudagraphs": "最大自動チューニング（CUDA グラフなし）",
+            "reduce-overhead": "オーバーヘッド削減",
+            "The stock-loaded diffusion model to convert to the selected quantization mode.": "選択した量子化モードへ変換する、通常読み込みの拡散モデル。",
+            "as_needed converts FP8 and floating-point inputs, but leaves MODEL inputs containing Toolkit-supported INT8, W4A4, W4A8, or W6A8 layers unchanged. always converts remaining eligible layers; bypass returns the MODEL unchanged.": "as_needed は FP8 と浮動小数点入力を変換しますが、Toolkit がサポートする INT8、W4A4、W4A8、W6A8 レイヤーを含む MODEL 入力はそのまま保持します。always は残り条件を満たすレイヤーを変換；bypass は MODEL をそのまま返します。",
+            "Architecture preset. Known quality-sensitive or unsafe layers remain floating-point in every mode. Auto inspects the loaded MODEL. flux2_fast_unsafe is opt-in and uses less defensive targeting. Use none only for experiments.": "アーキテクチャプリセット。品質に影響しやすい層や安全でない層は、どのモードでも浮動小数点のまま保たれます。Auto は読み込まれた MODEL を確認します。flux2_fast_unsafe は任意で有効化する設定で、防御的な目標を少なく使います。none は実験でのみ使用してください。",
+            "Quantization mode. int4_mixed and int4_full use W4A4; w4a8 and w4a8_mixed use 4-bit weights with ConvRot INT8 activations; w6a8 uses 6-bit weights. All low-bit modes preserve keep-float layers.": "量子化モード。int4_mixed と int4_full は W4A4 を使用；w4a8 と w4a8_mixed は 4 ビット重みと ConvRot INT8 活性化を使用；w6a8 は 6 ビット重みを使用。すべてのロービットモードは keep-float 層を保持します。",
+            "Fraction of W4-compatible eligible linears kept in ConvRot INT8 for int4_mixed or w4a8_mixed. Architecture-specific sensitive layers are prioritized; the remaining budget is distributed deterministically. 0 uses the aggressive mode's full low-bit target and 1 keeps all compatible linears in INT8.": "int4_mixed または w4a8_mixed で、W4 互換で条件を満たす線形層を ConvRot INT8 に保持する割合。アーキテクチャ固有のセンシティブなレイヤーを優先処理し、残りの予算は確定的な方法で割り当てます。0 は攻撃的モードの完全低ビットターゲット、1 は互換線形層をすべて INT8 に保持します。",
+            "Controls the fp16/bf16 fallback for very small activation batches on Toolkit W8A8 layers. It does not alter native W4A4 or W4A8 execution. only_small_layers is the default; always can help tiny row counts but often slows larger layers; never forces the INT8 backend.": "Toolkit の W8A8 層における極小 activation バッチ時の fp16/bf16 へのフォールバックを制御します。ネイティブの W4A4 または W4A8 の実行は変えません。only_small_layers がデフォルト。always は行数が極小の層に役立つ場合がありますが、大きな層は通常遅くなります。never は INT8 バックエンドを強制します。",
+            "Backend for non-ConvRot INT8 linear layers. int8_convrot always uses Comfy-Kitchen's native fused runtime. torch_int_mm is the default for other INT8 modes; triton may be faster on some shapes; triton_legacy_unsafe is diagnostic only and may be incorrect on tail shapes.": "ConvRot 以外の INT8 線形レイヤーのバックエンド。int8_convrot は常に Comfy-Kitchen ネイティブの融合ランタイムを使用します。torch_int_mm は他の INT8 モードのデフォルト；triton は一部の形状でより高速な場合があります；triton_legacy_unsafe は診断専用で、末尾形状では正しくない可能性があります。",
+            "Experimental runtime weight prepacking. This currently applies only to Triton INT8 layers, where it keeps an extra transposed weight buffer so output columns are read contiguously. It may improve speed but adds roughly one extra INT8 copy of each affected weight.": "実験的な実行時重みの事前パック。現在は Triton INT8 層のみ対象で、出力列を連続読み取りできるよう追加の転置済み重みバッファを保持します。速度は向上する可能性がありますが、影響を受ける重みごとに追加の INT8 コピーが約 1 個余分に増えます。",
+            "Apply existing stock LoRA weight patches, including sliced patches, before quantization, then remove the consumed patches to avoid applying them twice. If disabled, layers with pending patches are left unquantized.": "量子化前に既存の通常の LoRA 重みパッチ（スライスパッチを含む）を適用し、消費済みのパッチは重複適用を防ぐため削除します。無効の場合、保留中のパッチがあるレイヤーは量子化されないまま残ります。",
+            "Log quantization progress and layer counts to the ComfyUI console.": "ComfyUI コンソールに量子化の進捗とレイヤー数を記録します。",
+            "enable_quantization": "「オンデマンド」：FP8 と浮動小数入力を換算しますが、Toolkit がサポートする INT8/W4A4/W4A8/W6A8 層はそのまま維持。「常に」：条件を満たすすべての層を変換；「スキップ」：モデルをそのまま維持。",
+            "model_type": "アーキテクチャプリセット。すべてのモードで、品質に影響しやすい層や安全でない層は浮動小数点のまま保たれます。Auto はモデルを自動検出します。flux2_fast_unsafe は任意で有効化され、防御的な目標を少なめにします。none は実験専用です。",
+            "quantization_mode": "量子化モード。int4_mixed と int4_full は W4A4 を使用；w4a8 と w4a8_mixed は 4-bit 重みと ConvRot INT8 活性化を使用；w6a8 は 6-bit 重みを使用。すべてのロービットモードは浮動小数点層を保持します。",
+            "small_batch_fallback": "Toolkit の W8A8 層の極小 activation バッチ時の fp16/bf16 フォールバックを制御します。ネイティブの W4A4/W4A8 実行には影響しません。デフォルトは「小レイヤーのみ」。「常に」は極小行数の層に役立ちますが大きな層はしばしば遅くなります。「しない」は INT8 バックエンドを強制します。",
+            "runtime_backend": "ConvRot 以外の INT8 線形レイヤーのバックエンド。int8_convrot は常に Comfy-Kitchen を使用"
+        },
+        "outputs": {
+            "MODEL": "モデル"
+        },
+        "description": "標準ロード済みの拡散モデルを Toolkit W8A8、ネイティブ ConvRot W4A4、W4A8、W6A8 へ変換します。「LoRA の読み込み」より後に配置し、量子化前にロード済み LoRA を焼き込めるようにしてください。"
+    },
+    "INT8ModelSave": {
+        "title": "量子化モデルを保存（動的 VRAM 安全）",
+        "inputs": {
+            "model": "モデル",
+            "filename_prefix": "ファイル名プレフィックス"
+        },
+        "description": "Toolkit INT8、ネイティブ ConvRot W4A4、W4A8 または W6A8 レイヤーを含むモデル出力を、DynamicVRAM 安全な保存パスで保存します。"
+    },
+    "INT8LazyTorchCompile": {
+        "title": "量子化の Lazy Torch コンパイル",
+        "inputs": {
+            "model": "モデル",
+            "backend": "バックエンド",
+            "fullgraph": "フルグラフ",
+            "mode": "最適化モード",
+            "dynamic_shape_tracing": "動的形状トレース",
+            "compile_transformer_blocks_only": "transformer ブロックのみコンパイル",
+            "dynamo_cache_size_limit": "Dynamo キャッシュサイズ上限",
+            "use_guard_filter": "ガードフィルターを使用",
+            "disable_dynamic_vram": "動的 VRAM を無効化",
+            "verbose": "詳細出力"
+        },
+        "widgets": {
+            "default": "デフォルト",
+            "always": "常に",
+            "never": "しない",
+            "as_needed": "オンデマンド",
+            "bypass": "スキップ",
+            "auto": "自動",
+            "true": "有効",
+            "false": "オフ",
+            "Stochastic": "ランダム",
+            "Dynamic": "動的",
+            "Standard": "標準",
+            "max-autotune": "最大自動チューニング",
+            "max-autotune-no-cudagraphs": "最大自動チューニング（CUDA グラフなし）",
+            "reduce-overhead": "オーバーヘッド削減",
+            "Model to compile lazily at first sampling call, after Comfy object patches such as INT8 module replacement are active.": "最初のサンプリング呼び出し時に遅延コンパイルされるモデルで、Comfy のオブジェクトパッチ（INT8 モジュール置換など）が有効になった時点です。",
+            "torch.compile backend.": "torch.compile バックエンド。",
+            "Require a single full graph. Usually leave off for Comfy workflows.": "単一の完全な図を要求。通常は Comfy ワークフローではオフにします。",
+            "torch.compile optimization mode.": "torch.compile 最適化モード。",
+            "Use dynamic shape tracing. true is often safer for changing image sizes; false may be faster for fixed shapes.": "動的形状トレースを使用します。true は画像サイズが変わる場合に概ね安全; false は固定形状でより速い可能性があります。",
+            "Compile recognized transformer block lists instead of the entire diffusion model.": "拡散モデル全体ではなく、認識された transformer ブロックをコンパイルします。",
+            "torch._dynamo.config.cache_size_limit for this process.": "このプロセスの torch._dynamo.config.cache_size_limit。",
+            "Ignore volatile transformer_options guards, matching Comfy's stock TorchCompileModel behavior. Disabling this can retrace every transformer block and every LoRA change.": "変わりやすい transformer_options の保護を無視し、Comfy 標準の TorchCompileModel と同じ挙動にします。このオプションを無効にすると、transformer ブロックの変更ごと・LoRA の変更ごとに再トレースが発生します。",
+            "Demote only this MODEL output to ComfyUI's non-dynamic patcher, matching the stock Torch Compile node. This does not disable Dynamic VRAM globally.": "この MODEL 出力のみを ComfyUI の非動的コンパイルパスにダウングレードし、ネイティブの Torch Compile ノードと同じ動作にします。動的 VRAM がグローバルで無効になるわけではありません。",
+            "Log compile preparation, graph-cache growth, dispatch timing, and Dynamo guard-failure diagnostics.": "コンパイル準備、グラフキャッシュ増大、スケジューリングタイミング、Dynamo プロテクション失敗の診断を記録します。"
+        },
+        "outputs": {
+            "MODEL": "モデル"
+        },
+        "description": "最初のサンプリング呼び出し時に torch.compile の適用を遅らせます（Comfy のオブジェクトパッチ導入後に実行）。"
+    },
+    "INT8LoraLoader": {
+        "title": "LoRA を読み込み（量子化）",
+        "inputs": {
+            "mode": "モード",
+            "model": "モデル",
+            "lora_name": "LoRA ファイル",
+            "strength": "強度"
+        },
+        "widgets": {
+            "Stochastic": "ランダム",
+            "Dynamic": "動的",
+            "Standard": "標準",
+            "Standard uses ComfyUI's regular MODEL patch path. Stochastic requantizes patched low-bit weights. Dynamic applies runtime deltas to INT8/W4A4 and falls back to Standard with a warning for W4A8/W6A8.": "Standard は ComfyUI 通常の MODEL パッチ経路を使います。Stochastic はパッチ済みの低ビット重みを再量子化します。Dynamic は INT8/W4A4 にランタイムの増分を適用し、W4A8/W6A8 では Standard へフォールバックする前に警告を出します。",
+            "Quantized or float diffusion model to receive the LoRA patch.": "LoRA パッチを受け取る量子化または浮動小数の拡散モデル。",
+            "LoRA file from ComfyUI's loras folder.": "ComfyUI loras フォルダ内の LoRA ファイル。",
+            "LoRA strength for the diffusion model. Negative values invert the LoRA effect.": "拡散モデルの LoRA 強度。負値は LoRA の効果を反転します。",
+            "mode": "標準モード：ComfyUI の既定パッチを使用します。"
+        },
+        "outputs": {
+            "MODEL": "モデル"
+        },
+        "description": "単一の LoRA を読み込み、Toolkit W8A8、ネイティブ ConvRot W4A4、W4A8、W6A8 モデルに対するフォーマット認識パッチに対応します。"
+    },
+    "INT8LoraLoaderStack": {
+        "title": "LoRA スタックを読み込み（量子化）",
+        "inputs": {
+            "mode": "モード",
+            "model": "モデル"
+        },
+        "widgets": {
+            "lora_1": "LoRA スロット 1",
+            "lora_2": "LoRA スロット 2",
+            "lora_3": "LoRA スロット 3",
+            "lora_4": "LoRA スロット 4",
+            "lora_5": "LoRA スロット 5",
+            "lora_6": "LoRA スロット 6",
+            "lora_7": "LoRA スロット 7",
+            "lora_8": "LoRA スロット 8",
+            "lora_9": "LoRA スロット 9",
+            "lora_10": "LoRA スロット 10",
+            "strength_1": "スロット 1 強度",
+            "strength_2": "スロット 2 強度",
+            "strength_3": "スロット 3 強度",
+            "strength_4": "スロット 4 強度",
+            "strength_5": "スロット 5 強度",
+            "strength_6": "スロット 6 強度",
+            "strength_7": "スロット 7 強度",
+            "strength_8": "スロット 8 強度",
+            "strength_9": "スロット 9 強度",
+            "strength_10": "スロット 10 強度",
+            "Stochastic": "ランダム",
+            "Dynamic": "動的",
+            "Standard": "標準",
+            "Standard uses ComfyUI patching. Stochastic combines and requantizes patched weights. Dynamic preserves runtime deltas for INT8/W4A4 and falls back to Standard with a warning for W4A8/W6A8.": "Standard は ComfyUI パッチを使います。Stochastic はパッチ済み重みを統合して再量子化します。Dynamic は INT8/W4A4 のランタイム増分を保持し、W4A8/W6A8 では Standard へフォールバックする前に警告を出します。",
+            "Quantized or float diffusion model to receive the LoRA stack.": "LoRA スタックを受け取る量子化または浮動小数の拡散モデル。",
+            "Optional LoRA slot 1. Choose None to leave this slot unused.": "任意の LoRA スロット 1。None を選ぶとこのスロットは未使用です。",
+            "Strength for LoRA slot 1. Ignored when the slot is None or strength is 0.": "LoRA スロット 1 の強度。スロットが None または強度が 0 の場合は無視されます。",
+            "Optional LoRA slot 2. Choose None to leave this slot unused.": "任意の LoRA スロット 2。None を選ぶとこのスロットは未使用です。",
+            "Strength for LoRA slot 2. Ignored when the slot is None or strength is 0.": "LoRA スロット 2 の強度。スロットが None または強度が 0 の場合は無視されます。",
+            "Optional LoRA slot 3. Choose None to leave this slot unused.": "任意の LoRA スロット 3。None を選ぶとこのスロットは未使用です。",
+            "Strength for LoRA slot 3. Ignored when the slot is None or strength is 0.": "LoRA スロット 3 の強度。スロットが None または強度が 0 の場合は無視されます。",
+            "Optional LoRA slot 4. Choose None to leave this slot unused.": "任意の LoRA スロット 4。None を選ぶとこのスロットは未使用です。",
+            "Strength for LoRA slot 4. Ignored when the slot is None or strength is 0.": "LoRA スロット 4 の強度。スロットが None または強度が 0 の場合は無視されます。",
+            "Optional LoRA slot 5. Choose None to leave this slot unused.": "任意の LoRA スロット 5。None を選ぶとこのスロットは未使用です。",
+            "Strength for LoRA slot 5. Ignored when the slot is None or strength is 0.": "LoRA スロット 5 の強度。スロットが None または強度が 0 の場合は無視されます。",
+            "Optional LoRA slot 6. Choose None to leave this slot unused.": "任意の LoRA スロット 6。None を選ぶとこのスロットは未使用です。",
+            "Strength for LoRA slot 6. Ignored when the slot is None or strength is 0.": "LoRA スロット 6 の強度。スロットが None または強度が 0 の場合は無視されます。",
+            "Optional LoRA slot 7. Choose None to leave this slot unused.": "任意の LoRA スロット 7。None を選ぶとこのスロットは未使用です。",
+            "Strength for LoRA slot 7. Ignored when the slot is None or strength is 0.": "LoRA スロット 7 の強度。スロットが None または強度が 0 の場合は無視されます。",
+            "Optional LoRA slot 8. Choose None to leave this slot unused.": "任意の LoRA スロット 8。None を選ぶとこのスロットは未使用です。",
+            "Strength for LoRA slot 8. Ignored when the slot is None or strength is 0.": "LoRA スロット 8 の強度。スロットが None または強度が 0 の場合は無視されます。",
+            "Optional LoRA slot 9. Choose None to leave this slot unused.": "任意の LoRA スロット 9。None を選ぶとこのスロットは未使用です。",
+            "Strength for LoRA slot 9. Ignored when the slot is None or strength is 0.": "LoRA スロット 9 の強度。スロットが None または強度が 0 の場合は無視されます。",
+            "Optional LoRA slot 10. Choose None to leave this slot unused.": "任意の LoRA スロット 10。None を選ぶとこのスロットは未使用です。",
+            "Strength for LoRA slot 10. Ignored when the slot is None or strength is 0.": "LoRA スロット 10 の強度。スロットが None または強度が 0 の場合は無視されます。",
+            "mode": "標準：ComfyUI パッチを使用。ランダム：統合してパッチの重みを再量子化。ダイナミック：INT8/W4A4 ではランタイムの増分を保持し、W4A8/W6A8 では標準モードへフォールバックして警告を出します。"
+        },
+        "outputs": {
+            "MODEL": "モデル"
+        },
+        "description": "Toolkit W8A8、ネイティブ ConvRot W4A4、W4A8、W6A8 モデルに LoRA スタックを適用します。"
+    },
+    "QuantizedLoraConfig": {
+        "title": "LoRA スタックエントリ（量子化）",
+        "inputs": {
+            "path": "パス",
+            "strength": "強度"
+        },
+        "widgets": {
+            "LoRA path relative to ComfyUI's loras folder.": "ComfyUI の loras フォルダからの相対的な LoRA パス。",
+            "LoRA strength. Set to 0 or bypass this node to disable the LoRA.": "LoRA 強度。0 に設定するかこのノードをバイパスするとこの LoRA が無効になります。"
+        },
+        "outputs": {
+            "lora": "LoRA"
+        },
+        "description": "「LoRA スタックを適用（量子化）」用に LoRA を設定します。MODEL の読み込みや変更は不要です。"
+    },
+    "QuantizedLoraGate": {
+        "title": "LoRA ゲート（量子化）",
+        "inputs": {
+            "lora": "LoRA",
+            "active_steps": "有効ステップ数"
+        },
+        "widgets": {
+            "Active for the first N intervals of the sampler's actual sigma schedule. 0 disables this entry. Each sampling invocation starts a fresh gate; intermediate solver evaluations use the same sigma boundary.": "サンプラーが実際に使う sigma スケジュールの先頭 N 区間内でアクティブ化します。0 はこのエントリを無効化。サンプリング呼び出しごとに新しいゲートを開始し、中間のソルバ評価は同じ sigma 境界を使用します。"
+        },
+        "outputs": {
+            "lora": "LoRA"
+        },
+        "description": "選択済みのサンプリングステップ数以降の sigma 境界上でスタックエントリを適用します。ゲート付きエントリはスタックモードに関係なくランタイム LoRA を使用；通常の線形 LoRA（混合精度レイヤーを含む）に対応します。"
+    },
+    "QuantizedLoraPatcher": {
+        "title": "LoRA スタック（量子化）を適用",
+        "inputs": {
+            "mode": "モード",
+            "pool_stochastic_stacks": "プール化ランダムスタック",
+            "model": "モデル",
+            "loras": "LoRA"
+        },
+        "widgets": {
+            "Stochastic": "ランダム",
+            "Dynamic": "動的",
+            "Standard": "標準",
+            "Standard uses ComfyUI patching. Stochastic requantizes patched weights. Dynamic preserves runtime deltas on INT8/W4A4 and warns before using Standard fallback on W4A8/W6A8.": "Standard は ComfyUI パッチを使います。Stochastic はパッチ済み重みを再量子化します。Dynamic は INT8/W4A4 上のランタイム増分を保持し、W4A8/W6A8 に Standard フォールバックを使う前に警告を出します。",
+            "Off quantizes this stack independently, as before. On defers the merge: candidates from every pooled Apply LoRA Stack are combined and requantized once, just before inference. Stochastic mode only.": "オフ時は以前と同様にこのスタックを個別に量子化します。オンの時はマージを遅延：各プール由来の「LoRA スタックを適用」候補を推論前に 1 回だけマージして再量子化します。ランダムモードのみ。",
+            "Quantized or floating-point diffusion model to receive the LoRAs.": "これらの LoRA を受け取る量子化または浮動小数の拡散モデル。",
+            "Connect LoRA Stack Entry (Quantized) outputs; another input appears as each one is connected.": "「LoRA スタックエントリ（量子化）」の出力を接続します。1つ接続するごとに新しい入力が現れます。"
+        },
+        "outputs": {
+            "MODEL": "モデル"
+        },
+        "description": "任意の数の設定済み LoRA を量子化または浮動小数の拡散 MODEL にパッチ適用します。"
+    },
+    "INT8KernelConfigTuner": {
+        "title": "INT8 カーネル設定",
+        "inputs": {
+            "model": "モデル",
+            "run_microbench": "マイクロベンチマークを実行",
+            "block_m": "BLOCK_M タイル",
+            "block_n": "BLOCK_N タイル",
+            "block_k": "BLOCK_K タイル",
+            "group_size_m": "GROUP_SIZE_M グループ化",
+            "num_warps": "warp 数",
+            "num_stages": "パイプライン段数",
+            "bench_m": "基準 M 次元",
+            "bench_k": "基準 K 次元",
+            "bench_n": "基準 N 次元",
+            "bench_warmup": "ウォームアップ反復回数",
+            "bench_iterations": "タイミング反復回数",
+            "bench_include_scalar": "スカラー重みカーネルを含む"
+        },
+        "widgets": {
+            "INT8 model whose Triton kernel settings should be synchronized during sampling.": "サンプリング中に Triton カーネルの設定を同期すべき INT8 モデル。",
+            "Benchmark candidate kernel settings now and use the fastest result for this model.": "候補カーネル設定をすぐベンチマークし、最も速い結果をこのモデルに使用します。",
+            "Triton BLOCK_M tile size for fixed INT8 matmul kernels.": "固定 INT8 行列積カーネルの Triton BLOCK_M ブロックサイズ。",
+            "Triton BLOCK_N tile size for fixed INT8 matmul kernels.": "固定 INT8 行列積カーネルの Triton BLOCK_N ブロックサイズ。",
+            "Triton BLOCK_K reduction tile size for fixed INT8 matmul kernels.": "固定 INT8 行列積カーネルの Triton BLOCK_K 還元用ブロックサイズ。",
+            "Triton GROUP_SIZE_M launch grouping value for fixed INT8 matmul kernels.": "固定 INT8 行列積カーネルの Triton GROUP_SIZE_M ローンチグループ値。",
+            "Number of Triton warps per program for fixed INT8 matmul kernels.": "固定 INT8 行列積カーネル 1 プログラムあたりの Triton warp 数。",
+            "Number of Triton pipeline stages for fixed INT8 matmul kernels.": "固定 INT8 行列積カーネルの Triton パイプライン段数。",
+            "M dimension used by the optional synthetic kernel microbenchmark.": "任意の合成カーネルマイクロベンチマークで使用する M 軸。",
+            "K dimension used by the optional synthetic kernel microbenchmark.": "任意の合成カーネルマイクロベンチマークで使用する K 軸。",
+            "N dimension used by the optional synthetic kernel microbenchmark.": "任意の合成カーネルマイクロベンチマークで使用する N 軸。",
+            "Warmup iterations before timing each candidate kernel config.": "各候補カーネル構成を計測する前のウォームアップ反復回数。",
+            "Timed iterations per candidate kernel config.": "各カーネル候補の設定で計測イテレーションを実行する回数。",
+            "Include scalar-weight kernel candidates in the benchmark. Usually leave off for per-row INT8 models.": "ベンチマークにスカラー重みカーネル候補を含めます。行別 INT8 モデルでは通常オフにします。"
+        },
+        "outputs": {
+            "MODEL": "モデル"
+        },
+        "description": "INT8 Triton カーネル設定を適用します。任意でオンデマンドのマイクロベンチマークを実行し、推奨環境変数を記録します。"
+    }
+}

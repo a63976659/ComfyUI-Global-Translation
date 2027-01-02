@@ -1,0 +1,186 @@
+{
+    "SeC Model Loader": {
+        "title": "بارگذاری‌گر مدل SeC",
+        "widgets": {
+            "model_file": "فایل مدل",
+            "(No models found - see README for download instructions)": "(مدل یافت نشد - به دستورالعمل دانلود در README مراجعه کنید)",
+            "Select SeC model file. Each file has a native precision that will be used automatically.": "فایل مدل SeC را انتخاب کنید. هر فایل دقت اصلی خود را دارد و خودکار استفاده می‌شود.",
+            "device": "دستگاه",
+            "Device: auto (gpu0 if available, else CPU), cpu, gpu0/gpu1/etc (specific GPU)": "دستگاه: auto (در صورت وجود GPU از gpu0، وگرنه CPU)، cpu، gpu0/gpu1 و غیره (GPU مشخص)",
+            "auto": "خودکار",
+            "cpu": "CPU",
+            "use_flash_attn": "استفاده از Flash Attention",
+            "Enable Flash Attention 2 for faster inference. Automatically disabled for float32 precision.": "برای شتاب استنتاج Flash Attention 2 را فعال می‌کند. در دقت float32 خودکار غیرفعال می‌شود.",
+            "allow_mask_overlap": "اجازهٔ هم‌پوشانی ماسک‌ها",
+            "Allow tracked objects to overlap. Disable for strictly separate objects.": "اجازهٔ هم‌پوشانیِ اهدافِ ردیابی. با غیرفعال‌کردن، اهداف به‌دقت از هم جدا می‌مانند."
+        },
+        "outputs": {
+            "model": "مدل"
+        }
+    },
+    "SeC Video Segmentation": {
+        "title": "قطعه‌بندی ویدیو SeC",
+        "inputs": {
+            "model": "مدل",
+            "SeC model loaded from SeCModelLoader node": "مدل SeC بارگذاری‌شده از گرهٔ SeCModelLoader",
+            "frames": "فریم‌های ویدیو",
+            "Sequential video frames as IMAGE tensor batch": "فریم‌های ترتیبی ویدیو به‌صورت دستهٔ تنسور IMAGE",
+            "bbox": "جعبه مرزی",
+            "Bounding box as (x_min, y_min, x_max, y_max) or (x, y, width, height) tuple. Compatible with KJNodes Points Editor bbox output.": "جعبهٔ مرزی، با قالب (x_min, y_min, x_max, y_max) یا دستهٔ (x, y, width, height). با خروجی bbox ویرایشگر KJNodes Points سازگار است.",
+            "input_mask": "ماسک ورودی",
+            "Binary mask for object initialization": "ماسک دودویی برای مقداردهی اولیه هدف"
+        },
+        "widgets": {
+            "positive_points": "مختصات کلیک مثبت",
+            "Positive click coordinates as JSON: '[{\"x\": 63, \"y\": 782}]'": "مختصات کلیک مثبت (JSON): '[{\"x\": 63, \"y\": 782}]'",
+            "negative_points": "مختصات کلیک منفی",
+            "Negative click coordinates as JSON: '[{\"x\": 100, \"y\": 200}]'": "مختصات کلیک منفی (JSON): '[{\"x\": 100, \"y\": 200}]'",
+            "tracking_direction": "جهت ردیابی",
+            "Tracking direction from annotation frame": "جهت ردیابی از فریم برچسب‌خورده آغاز می‌شود",
+            "forward": "مثبت",
+            "backward": "معکوس",
+            "bidirectional": "دوطرفه",
+            "annotation_frame_idx": "نمایهٔ فریم‌های برچسبخورده",
+            "Frame where initial prompt is applied": "فریمی که پرامپت اولیه روی آن اعمال می‌شود",
+            "object_id": "شناسه هدف",
+            "Unique ID for multi-object tracking": "شناسهٔ یکتای ردیابی چندهدف",
+            "max_frames_to_track": "حداکثر تعداد فریم ردیابی",
+            "Advanced: Max frames to process (-1 for all)": "پیشرفته: حداکثر تعداد فریم پردازشی (-1 = همه)",
+            "mllm_memory_size": "تعداد فریم‌های حافظهٔ MLLM",
+            "Number of keyframes for semantic understanding (no VRAM impact). Original paper used 7, we default to 12 for balance.": "تعداد فریم‌های کلیدی برای درک معنایی (بی‌اثر بر VRAM). مقاله اصلی از 7 استفاده کرد؛ پیش‌فرض 12 برای تعادل.",
+            "offload_video_to_cpu": "انتقال فریم‌های ویدیو به CPU",
+            "Offload video frames to CPU (saves significant GPU memory, ~3% slower)": "فریم‌های ویدئو را به CPU منتقل می‌کند (کاهش چشمگیر VRAM، حدود 3٪ کندتر)",
+            "auto_unload_model": "تخلیه خودکار مدل",
+            "Automatically unload model from memory after segmentation to free GPU and RAM. Model will auto-reload if needed for subsequent runs.": "پس از پایانِ تقسیم، مدل را خودکار از حافظه تخلیه می‌کند تا GPU و RAM آزاد شوند. در اجرایِ بعدی هرگاه لازم باشد خودکار دوباره بارگذاری می‌شود."
+        },
+        "outputs": {
+            "masks": "ماسک",
+            "object_ids": "فهرست شناسه‌های هدف"
+        },
+        "description": "بخش‌بندی مفهوم‌محورِ شیء در ویدیو بر پایهٔ مدل زبانی-بینایی بزرگ. با دادن اشاره‌گرهای دیداری (نقطه/کادر محدود/ماسک)، SeC خودش مفهوم شیء را می‌فهمد و پایدار ردیابی می‌کند."
+    },
+    "Coordinate Plotter": {
+        "title": "ترسیم‌گر مختصات",
+        "inputs": {
+            "image": "تصویر",
+            "Optional image to plot on. If provided, overrides width/height.": "تصویر پایهٔ اختیاری برای رسم. در صورت ارائه، پهنا/ارتفاع نادیده گرفته می‌شود."
+        },
+        "widgets": {
+            "coordinates": "مختصات",
+            "JSON coordinates to plot: '[{\"x\": 100, \"y\": 200}]'": "مختصات JSON برای رسم: '[{\"x\": 100, \"y\": 200}]'",
+            "point_shape": "شکل نقطه",
+            "Shape to draw for each coordinate point": "شکل رسمشده در هر نقطۀ مختصات",
+            "circle": "دایره",
+            "square": "مربع",
+            "triangle": "مثلث",
+            "point_size": "اندازه نقطه",
+            "Size of points in pixels": "اندازه‌ی پیکسلی نقاط",
+            "point_color": "رنگ نقطه",
+            "Point color as hex '#FF0000' or RGB '255,0,0'": "رنگ نقطه، هگز '#FF0000' یا RGB '255,0,0'",
+            "width": "عرض بوم",
+            "Canvas width (ignored if image provided)": "عرض بوم (با ارائه تصویر نادیده گرفته می‌شود)",
+            "height": "ارتفاع بوم",
+            "Canvas height (ignored if image provided)": "ارتفاع بوم (با ارائه تصویر نادیده گرفته می‌شود)"
+        },
+        "outputs": {
+            "image": "تصویر"
+        },
+        "description": "نقاط مختصات را روی تصویر یا بوم خالی دیدنی می‌کند. برای پیش‌نمایش جای نقطه‌گزینی."
+    },
+    "CoordinatePlotter": {
+        "title": "ترسیم مختصات",
+        "inputs": {
+            "coordinates": "مختصات (JSON)",
+            "image": "تصویر",
+            "point_shape": "شکل نقطه",
+            "point_size": "اندازه نقطه",
+            "point_color": "رنگ نقطه",
+            "width": "عرض بوم",
+            "height": "ارتفاع بوم",
+            "circle": "دایره",
+            "square": "مربع",
+            "triangle": "مثلث"
+        },
+        "widgets": {
+            "JSON coordinates to plot: '[{\"x\": 100, \"y\": 200}]'": "مختصات JSON برای رسم، قالب: '[{\"x\": 100, \"y\": 200}]'",
+            "Optional image to plot on. If provided, overrides width/height.": "تصویر پایهٔ اختیاری برای رسم. در صورت ارائه، تنظیمات پهنا و ارتفاع نادیده گرفته می‌شود.",
+            "Shape to draw for each coordinate point": "شکل رسمشده در هر نقطۀ مختصات",
+            "Size of points in pixels": "اندازه‌ی نقطه (پیکسل)",
+            "Point color as hex '#FF0000' or RGB '255,0,0'": "رنگ نقطه، هگز '#FF0000' یا RGB '255,0,0'",
+            "Canvas width (ignored if image provided)": "عرض بوم (با ارائه تصویر نادیده گرفته می‌شود)",
+            "Canvas height (ignored if image provided)": "ارتفاع بوم (با ارائه تصویر نادیده گرفته می‌شود)"
+        },
+        "outputs": {
+            "IMAGE": "تصویر",
+            "image": "تصویر"
+        },
+        "description": "نقاط مختصات را روی تصویر یا بوم خالی ترسیم می‌کند؛ مناسب برای پیش‌نمایش جای نقطه‌گزینی."
+    },
+    "SeCModelLoader": {
+        "title": "بارگذاری‌گر مدل SeC",
+        "inputs": {
+            "model_file": "فایل مدل",
+            "device": "دستگاه اجرا",
+            "use_flash_attn": "فعال‌سازی Flash Attention",
+            "allow_mask_overlap": "اجازهٔ هم‌پوشانیِ ماسک",
+            "auto": "خودکار",
+            "cpu": "CPU",
+            "gpu0": "GPU0",
+            "(No models found - see README for download instructions)": "(مدل یافت نشد - روش دانلود را در README ببینید)"
+        },
+        "widgets": {
+            "Select SeC model file. Each file has a native precision that will be used automatically.": "فایل مدل SeC را انتخاب کنید. هر فایل دقت اصلی خود را همراه دارد و خودکار استفاده می‌شود.",
+            "Device: auto (gpu0 if available, else CPU), cpu, gpu0/gpu1/etc (specific GPU)": "دستگاه: auto (در صورت وجود GPU از gpu0 استفاده می‌کند، در غیر این صورت CPU)، cpu، gpu0/gpu1 و غیره (GPU مشخص)",
+            "Enable Flash Attention 2 for faster inference. Automatically disabled for float32 precision.": "Flash Attention 2 را برای شتاب بخشیدن به استنتاج فعال می‌کند. با دقت float32 خودکار غیرفعال می‌شود.",
+            "Allow tracked objects to overlap. Disable for strictly separate objects.": "اجازه می‌دهد اهدافِ ردیابی‌شده روی هم بیفتند. هنگام نیاز به جداسازیِ دقیقِ اهداف، خاموش کنید."
+        },
+        "outputs": {
+            "SEC_MODEL": "مدل SeC",
+            "model": "مدل"
+        },
+        "description": "بارگذاری مدل بخش‌بندی ویدیوی SeC."
+    },
+    "SeCVideoSegmentation": {
+        "title": "قطعه‌بندی ویدیو SeC",
+        "inputs": {
+            "model": "مدل",
+            "frames": "فریم‌های ویدیو",
+            "positive_points": "انتخاب نقطۀ مثبت (JSON)",
+            "negative_points": "انتخاب نقطه منفی (JSON)",
+            "bbox": "جعبه مرزی",
+            "input_mask": "ماسک اولیه",
+            "tracking_direction": "جهت ردیابی",
+            "annotation_frame_idx": "شمارهٔ ترتیبی فریم‌های برچسبخورده",
+            "object_id": "شناسهٔ شیء",
+            "max_frames_to_track": "حداکثر تعداد فریم ردیابی",
+            "mllm_memory_size": "تعداد فریم‌های حافظه معنایی",
+            "offload_video_to_cpu": "انتقال فریم‌های ویدیو به CPU",
+            "auto_unload_model": "تخلیه خودکار مدل",
+            "forward": "مثبت",
+            "backward": "معکوس",
+            "bidirectional": "دوطرفه"
+        },
+        "widgets": {
+            "SeC model loaded from SeCModelLoader node": "مدل SeC بارگذاری‌شده توسط گره بارکننده مدل SeC",
+            "Sequential video frames as IMAGE tensor batch": "فریم‌های پیاپی ویدیو که به‌صورت دستهٔ تنسور IMAGE وارد می‌شوند",
+            "Positive click coordinates as JSON: '[{\"x\": 63, \"y\": 782}]'": "مختصات کلیک مثبت به شکل JSON: '[{\"x\": 63, \"y\": 782}]'",
+            "Negative click coordinates as JSON: '[{\"x\": 100, \"y\": 200}]'": "مختصات کلیک منفی به‌صورت JSON: '[{\"x\": 100, \"y\": 200}]'",
+            "Bounding box as (x_min, y_min, x_max, y_max) or (x, y, width, height) tuple. Compatible with KJNodes Points Editor bbox output.": "جعبهٔ مرزی، با قالب (x_min, y_min, x_max, y_max) یا دستهٔ (x, y, عرض، ارتفاع). با خروجی bbox ویرایشگر KJNodes Points سازگار است.",
+            "Binary mask for object initialization": "ماسک دودویی برای مقداردهی اولیه شیء",
+            "Tracking direction from annotation frame": "جهت ردیابی از فریم برچسب‌خورده آغاز می‌شود",
+            "Frame where initial prompt is applied": "فریمی که پرامپت اولیه روی آن اعمال می‌شود",
+            "Unique ID for multi-object tracking": "شناسهٔ یکتای ردیابی چندشیء",
+            "Advanced: Max frames to process (-1 for all)": "پیشرفته: حداکثر تعداد فریم پردازشی (-1 = همه)",
+            "Number of keyframes for semantic understanding (no VRAM impact). Original paper used 7, we default to 12 for balance.": "تعداد فریم‌های کلیدی برای درک معنایی (بدون VRAM اضافه). مقاله اصلی 7 را گرفته است؛ پیش‌فرض 12 برای تعادل نتیجه.",
+            "Offload video frames to CPU (saves significant GPU memory, ~3% slower)": "فریم‌های ویدیو را به CPU جابه‌جا می‌کند (کاهش چشمگیر VRAM، حدوداً 3% کندتر)",
+            "Automatically unload model from memory after segmentation to free GPU and RAM. Model will auto-reload if needed for subsequent runs.": "پس از پایانِ تقسیم، مدل را خودکار از حافظه تخلیه می‌کند تا حافظهٔ گرافیکی و RAM آزاد شوند؛ در اجرایِ بعدی هرگاه لازم باشد خودکار دوباره بارگذاری می‌شود."
+        },
+        "outputs": {
+            "MASK": "ماسک",
+            "INT": "تعداد فریم",
+            "masks": "ماسک",
+            "object_ids": "شناسهٔ شیء"
+        },
+        "description": "قطعهبندی شیء در ویدیو با محور مفهومی: با بهره‌گیری از مدل‌های بزرگ بینایی-زبانی برای استخراج مفاهیم بصری، تنها با ارائۀ راهنمای بصری (نقطه/کادر مرزی/ماسک)، SeC خودکار مفهوم شیء را می‌فهمد و پایدار ردیابی می‌کند."
+    }
+}

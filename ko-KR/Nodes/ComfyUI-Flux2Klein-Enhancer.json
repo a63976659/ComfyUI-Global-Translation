@@ -5,7 +5,14 @@
             "model": "모델",
             "positive": "긍정 컨디셔닝",
             "latent_image": "Latent 이미지",
-            "negative": "네거티브 컨디셔닝"
+            "negative": "네거티브 컨디셔닝",
+            "steps": "스텝 수",
+            "seed": "랜덤 시드",
+            "denoise": "노이즈 제거",
+            "base_shift": "기본 오프셋",
+            "max_shift": "최대 오프셋",
+            "cfg_scale": "CFG 스케일",
+            "guidance_embed": "가이드 임베딩"
         },
         "widgets": {
             "steps": "스텝 수",
@@ -14,30 +21,61 @@
             "base_shift": "기본 시프트량",
             "max_shift": "최대 시프트량",
             "cfg_scale": "CFG 스케일 계수",
-            "guidance_embed": "가이드 임베딩"
+            "guidance_embed": "가이드 임베딩",
+            "Denoising steps. Distilled: 4. Base: 25-50.": "노이즈 제거 스텝 수. 증류 모델: 4 스텝. 기본 모델: 25-50 스텝.",
+            "1.0 = full denoise from pure noise. Lower values blend noise into the input latent for img2img.": "1.0 = 순수 노이즈에서 완전 디노이즈. 낮은 값은 노이즈를 입력 Latent에 혼합해 이미지→이미지를 진행합니다.",
+            "Schedule shift at minimum resolution.": "최소 해상도에서의 스케줄 오프셋.",
+            "Schedule shift at maximum resolution.": "최대 해상도에서의 스케줄 오프셋.",
+            "Classifier-free guidance scale. 1.0 = disabled (distilled default). Base model uses ~4.0. Requires negative conditioning.": "Classifier-Free Guidance 계수. 1.0 = 비활성(증류 모델 기본). 기본 모델은 약 4.0. 부정 프롬프트 조건이 필요.",
+            "Embedded guidance value. Only active if the loaded model has a guidance embedding layer. Klein 9B models do not — this will be ignored for them.": "가이드 값을 포함합니다. 로드한 모델에 가이드 임베딩 레이어가 있을 때만 적용됩니다. Klein 9B 모델에는 없어서 무시됩니다."
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "LATENT": "잠재 공간"
+        }
     },
     "Flux2KleinColorAnchor": {
         "title": "Flux2Klein 색상 앵커",
         "inputs": {
             "model": "모델",
-            "conditioning": "컨디션 제어"
+            "conditioning": "컨디션 제어",
+            "strength": "강도",
+            "ramp_curve": "경사 곡선",
+            "ref_index": "참조 인덱스",
+            "channel_weights": "채널 가중치",
+            "debug": "디버그"
         },
         "widgets": {
             "strength": "강도",
             "ramp_curve": "그라데이션 곡선",
             "ref_index": "참조 인덱스",
             "channel_weights": "채널 가중치",
-            "debug": "디버그 모드"
+            "debug": "디버그 모드",
+            "Maximum correction strength. 0.3-0.6 is a good starting range. Too high and you override the model's color decisions entirely.": "최대 보정 강도. 0.3-0.6이 좋은 시작 범위입니다. 너무 높으면 모델의 색 결정을 완전히 덮어씁니다.",
+            "Controls the shape of the correction ramp. Formula: progress^(1/curve). 1.0 = linear. >1 = fast start, tapers off  (e.g. sqrt for curve=2). <1 = slow start, aggressive late  (e.g. squared for curve=0.5). For few-step schedules (4-8 steps) values of 2-4 work well because they reach useful strength quickly.": "보정 경사의 모양을 제어합니다. 공식: progress^(1/curve). 1.0 = 선형. >1 = 빨리 시작해 점점 약해짐(curve=2에서는 제곱근). <1 = 천천히 시작해 후반에 공격적(curve=0.5에서는 제곱). 스텝이 적은 스케줄(4-8 스텝)에서는 빠르게 유용한 강도에 도달하므로 2-4 값이 잘 맞습니다.",
+            "Which reference latent to anchor colors from.": "색을 고정할 레퍼런스 Latent을 지정합니다.",
+            "uniform": "균일",
+            "by_variance": "분산 기준"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "모델"
+        }
     },
     "Flux2KleinEnhancer": {
         "title": "Flux2Klein 증강기",
         "inputs": {
             "conditioning": "컨디션 제어",
-            "device": "실행 장치"
+            "device": "실행 장치",
+            "active_scale": "활성 스케일",
+            "per_token_whiten": "토큰별 화이트닝",
+            "norm_equalize": "노름 균형",
+            "early_layer_scale": "초기 레이어 스케일링",
+            "mid_layer_scale": "중간 레이어 스케일",
+            "late_layer_scale": "후기 레이어 스케일",
+            "preserve_original": "원본 유지",
+            "active_end_override": "활성 종료 덮어쓰기",
+            "debug": "디버그"
         },
         "widgets": {
             "active_scale": "활성 영역 축소·확대",
@@ -48,15 +86,35 @@
             "late_layer_scale": "깊은 층 축소·확대 계수",
             "preserve_original": "원본 데이터 유지",
             "active_end_override": "활성 종료점 덮어쓰기",
-            "debug": "디버그 모드"
+            "debug": "디버그 모드",
+            "Multiplier on every active-token embedding. 1.0 = unchanged. The model was trained on Qwen3's natural distribution; values far from 1.0 push it off-distribution.": "활성화된 각 토큰 임베딩의 배수. 1.0 = 변경 없음. 모델은 Qwen3의 자연 분포로 학습되었으며 1.0에서 멀어질수록 분포에서 벗어납니다.",
+            "Amplifies per-token deviation from the sequence mean: (x - mean)*(1+w) + mean. >0 widens spread, <0 compresses. Was called 'contrast' in v1.": "토큰이 시퀀스 평균에서 벗어난 정도를 확대: (x - mean)*(1+w) + mean. >0 = 분산 확대, <0 = 압축. v1에서는 '대비'로 불림.",
+            "Blend each token toward the per-sequence mean L2 norm. Flattens magnitude variance — fights Qwen3's natural emphasis. 0 = no effect.": "모든 토큰을 시퀀스 평균의 L2 노름 쪽으로 블렌드합니다. 진폭 분산을 평평하게 만들어 Qwen3의 자연스러운 강세를 상쇄합니다. 0 = 효과 없음.",
+            "Klein-specific. Scale the first Qwen3 layer slice (low-level / structural features). Klein conditioning stacks 3 layers along the embed dim; this targets the first.": "Klein 전용. 첫 Qwen3 레이어 슬라이스를 스케일합니다 (저수준/구조적 특징). Klein 컨디셔닝은 임베딩 차원을 따라 3개 레이어를 쌓으며, 이것은 첫 레이어를 대상으로 합니다.",
+            "Klein-specific. Scale the middle Qwen3 layer slice (intermediate semantic features).": "Klein 전용. 중간 Qwen3 레이어 슬라이스를 스케일합니다 (중급 시맨틱 특징).",
+            "Klein-specific. Scale the last Qwen3 layer slice (high-level / abstract semantic features).": "Klein 전용. 마지막 Qwen3 레이어 슬라이스를 스케일합니다 (고급/추상 시맨틱 특징).",
+            "Linear blend back the unmodified active region. 0.0 = full enhancement, 1.0 = no change.": "수정되지 않은 활성 영역을 선형 블렌드로 되돌립니다. 0.0 = 완전 강화, 1.0 = 변화 없음.",
+            "Override the active-region end. 0 = auto-detect from attention_mask, falls back to full sequence length if mask missing.": "활성 영역 종료 위치를 재정의합니다. 0 = attention_mask에서 자동 감지, 마스크가 없으면 전체 시퀀스 길이로 대체됩니다.",
+            "auto": "자동"
         },
-        "description": "Klein 컨디셔닝의 활성 영역에 순수 스칼라/화이트닝 연산을 수행하며, Klein 전용 Qwen3 층별 축소·확대 기능을 제공합니다."
+        "description": "Klein 컨디셔닝의 활성 영역에 순수 스칼라/화이트닝 연산을 수행하며, Klein 전용 Qwen3 층별 축소·확대 기능을 제공합니다.",
+        "outputs": {
+            "CONDITIONING": "컨디셔닝"
+        }
     },
     "Flux2KleinDetailController": {
         "title": "Flux2Klein 디테일 컨트롤러",
         "inputs": {
             "conditioning": "컨디션 제어",
-            "device": "실행 장치"
+            "device": "실행 장치",
+            "front_mult": "앞 구간 곱셈 계수",
+            "mid_mult": "중간 구간 배수",
+            "end_mult": "후반 구간 승수",
+            "emphasis_start": "강조 시작",
+            "emphasis_end": "강조 종료",
+            "emphasis_mult": "강조 배율",
+            "preserve_original": "원본 유지",
+            "debug": "디버그"
         },
         "widgets": {
             "front_mult": "앞부분 배율",
@@ -66,82 +124,148 @@
             "emphasis_end": "강조 종료 위치",
             "emphasis_mult": "강조 배율",
             "preserve_original": "원본 데이터 유지",
-            "debug": "디버그 모드"
+            "debug": "디버그 모드",
+            "Multiplier for the FRONT section. With Sectioned Encoder upstream this is the actual front token range; otherwise it's the first 25% of active tokens (arbitrary).": "앞 구간 곱셈 계수입니다. 상류에서 분할 인코더를 쓰면 실제 앞 구간 토큰 범위이고, 아니면 활성화 토큰의 앞 25% (임의 값)입니다.",
+            "Multiplier for the MID section.": "중간 구간 배수.",
+            "Multiplier for the END section.": "후반 구간 승수.",
+            "Custom emphasis range start (token index).": "커스텀 강조 범위 시작 (토큰 인덱스).",
+            "Custom emphasis range end (0 = disabled).": "커스텀 강조 범위 끝 (0 = 비활성화).",
+            "Multiplier applied inside [emphasis_start, emphasis_end).": "[emphasis_start, emphasis_end) 범위 내에서 적용하는 배율.",
+            "Linear blend back the unmodified active region. 0 = full effect.": "수정되지 않은 활성 영역을 선형 블렌드로 되돌립니다. 0 = 완전 효과.",
+            "auto": "자동"
         },
-        "description": "구간별 임베딩 배율 조절기.\n\n실제 모드(권장): 구간별 인코더와 함께 사용합니다. 인코더가 구간별 토큰 범위를 컨디셔닝 메타데이터 (`meta[\"klein_sections\"]`)로 생성하며, 이 노드는 사용자가 설정한 계수에 따라 해당 범위의 활성 임베딩에 배율 조정을 적용합니다.\n\n호환 모드(레거시/비권장): 구간 메타데이터가 없는 경우, 노드가 활성 영역을 자동으로 25%/50%/25%의 고정 비율로 분할합니다. 이 분할 경계는 임의의 것입니다 — Qwen3 토큰에는 고정된 위치 의미가 없습니다 — 이 노드의 v1 버전은 이 모드에서 사실상 효과가 없습니다. 이 모드는 레거시 워크플로와의 호환성을 위해 유지되며, 의미 있는 구간 인식 축소·확대 효과를 얻으려면 구간별 인코더로 전환하는 것을 권장합니다."
+        "description": "구간별 임베딩 배율 조절기.\n\n실제 모드(권장): 구간별 인코더와 함께 사용합니다. 인코더가 구간별 토큰 범위를 컨디셔닝 메타데이터 (`meta[\"klein_sections\"]`)로 생성하며, 이 노드는 사용자가 설정한 계수에 따라 해당 범위의 활성 임베딩에 배율 조정을 적용합니다.\n\n호환 모드(레거시/비권장): 구간 메타데이터가 없는 경우, 노드가 활성 영역을 자동으로 25%/50%/25%의 고정 비율로 분할합니다. 이 분할 경계는 임의의 것입니다 — Qwen3 토큰에는 고정된 위치 의미가 없습니다 — 이 노드의 v1 버전은 이 모드에서 사실상 효과가 없습니다. 이 모드는 레거시 워크플로와의 호환성을 위해 유지되며, 의미 있는 구간 인식 축소·확대 효과를 얻으려면 구간별 인코더로 전환하는 것을 권장합니다.",
+        "outputs": {
+            "CONDITIONING": "컨디셔닝"
+        }
     },
     "Flux2KleinMaskRefController": {
         "title": "Flux2Klein 마스크 참조 컨트롤러",
         "inputs": {
             "conditioning": "컨디션 제어",
-            "mask": "마스크"
+            "mask": "마스크",
+            "strength": "강도",
+            "invert_mask": "마스크 반전",
+            "feather": "페더링",
+            "reference_index": "참조 인덱스",
+            "debug": "디버그"
         },
         "widgets": {
             "strength": "강도",
             "invert_mask": "반전 마스크",
             "feather": "마스크 페더링",
             "reference_index": "참조 인덱스",
-            "debug": "디버그 모드"
+            "debug": "디버그 모드",
+            "Attenuation strength in the BLACK regions of the mask. 1.0 = black regions multiplied by 0 (full attenuation). 0.5 = black regions kept at 50% of ref strength. 0.0 = mask ignored, ref passes through everywhere.": "마스크 검은 영역의 감쇠 강도입니다. 1.0 = 검은 영역에 0을 곱해 완전히 감쇠, 0.5 = 검은 영역이 레퍼런스 강도의 50% 유지, 0.0 = 마스크를 무시하고 레퍼런스를 그대로 통과.",
+            "Flip black/white. Enable if you painted the area you want attenuated rather than preserved.": "흑백을 반전합니다. 보존할 영역이 아니라 감소시킬 영역을 그렸다면 켜세요.",
+            "Gaussian blur radius (in latent pixels) on mask edges. 0 = hard edges.": "마스크 가장자리의 가우시안 블러 반경(Latent 픽셀)입니다. 0 = 딱딱한 가장자리.",
+            "Which reference latent to attenuate when multiple are connected (0 = first).": "여러 참조를 연결한 경우 감쇠할 참조 Latent(0 = 첫 번째)."
         },
-        "description": "그린 마스크로 참조 Latent에 공간 감쇠 처리를 적용합니다.\n\n참조 Latent에 마스크로 생성된 픽셀별 스칼라를 곱합니다. 컨디셔닝 Latent가 원래 위치에서 직접 수정됩니다(meta['reference_Latents'] 교체)."
+        "description": "그린 마스크로 참조 Latent에 공간 감쇠 처리를 적용합니다.\n\n참조 Latent에 마스크로 생성된 픽셀별 스칼라를 곱합니다. 컨디셔닝 Latent가 원래 위치에서 직접 수정됩니다(meta['reference_Latents'] 교체).",
+        "outputs": {
+            "CONDITIONING": "컨디셔닝"
+        }
     },
     "Flux2KleinRefLatentController": {
         "title": "Flux2Klein 참조 Latent 컨트롤러",
         "inputs": {
             "model": "모델",
-            "conditioning": "컨디션 제어"
+            "conditioning": "컨디션 제어",
+            "strength": "강도",
+            "reference_index": "참조 인덱스",
+            "spatial_fade": "공간 감쇠",
+            "spatial_fade_strength": "공간 감쇠 강도",
+            "debug": "디버그"
         },
         "widgets": {
             "strength": "강도",
             "reference_index": "참조 인덱스",
             "spatial_fade": "공간 페이드아웃",
             "spatial_fade_strength": "공간 페이드아웃 강도",
-            "debug": "디버그 모드"
+            "debug": "디버그 모드",
+            "none": "없음",
+            "center_out": "중앙에서 바깥으로",
+            "edges_out": "가장자리에서 바깥으로",
+            "top_down": "위→아래",
+            "left_right": "왼쪽→오른쪽"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "모델",
+            "CONDITIONING": "컨디셔닝"
+        }
     },
     "Flux2KleinTextRefBalance": {
         "title": "Flux2Klein 텍스트-참조 균형기",
         "inputs": {
             "model": "모델",
-            "conditioning": "컨디션 제어"
+            "conditioning": "컨디션 제어",
+            "balance": "균형",
+            "debug": "디버그"
         },
         "widgets": {
             "balance": "균형 계수",
             "debug": "디버그 모드"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "모델",
+            "CONDITIONING": "컨디셔닝"
+        }
     },
     "Flux2KleinRefLatentWeight": {
         "title": "Flux2Klein 참조 Latent 가중치 조절기",
         "inputs": {
-            "model": "모델"
+            "model": "모델",
+            "reference_index": "참조 인덱스",
+            "weight": "가중치"
         },
         "widgets": {
             "reference_index": "참조 인덱스",
             "weight": "가중치"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "모델"
+        }
     },
     "Flux2KleinTextEnhancer": {
         "title": "Flux2Klein 텍스트 증강기",
         "inputs": {
-            "conditioning": "컨디션 제어"
+            "conditioning": "컨디션 제어",
+            "magnitude": "크기",
+            "contrast": "대비",
+            "normalize_strength": "정규화 강도",
+            "skip_bos": "BOS 토큰 건너뛰기",
+            "debug": "디버그"
         },
         "widgets": {
             "magnitude": "전역 크기",
             "contrast": "대비",
             "normalize_strength": "정규화 강도",
             "skip_bos": "시작 토큰 건너뛰기",
-            "debug": "디버그 모드"
+            "debug": "디버그 모드",
+            "Scale text embeddings. <1=weaker prompt, >1=stronger": "텍스트 임베딩 배율입니다. <1 = 프롬프트 약화, >1 = 프롬프트 강화",
+            "Token differentiation. >0=sharper, <0=blended": "토큰 변별도. >0 = 더 선명, <0 = 더 융합",
+            "Equalize token magnitudes": "균형화 토큰 진폭",
+            "Skip token 0 (BOS token with huge norm)": "0번째 토큰 건너뛰기 (BOS 토큰, 노름이 매우 큼)"
         },
-        "description": "텍스트 컨디셔닝 토큰을 수정합니다.\n\n연산 순서:\n1. 정규화: 토큰 크기 균형\n2. 대비: 토큰 간 차이 확대/축소\n3. 크기: 전체 축소·확대"
+        "description": "텍스트 컨디셔닝 토큰을 수정합니다.\n\n연산 순서:\n1. 정규화: 토큰 크기 균형\n2. 대비: 토큰 간 차이 확대/축소\n3. 크기: 전체 축소·확대",
+        "outputs": {
+            "CONDITIONING": "컨디셔닝"
+        }
     },
     "Flux2KleinSectionedEncoder": {
         "title": "Flux2Klein 구간별 인코더",
         "inputs": {
             "clip": "클립",
-            "separator": "구분자"
+            "separator": "구분자",
+            "front_text": "앞 구간 텍스트",
+            "mid_text": "중간 구간 텍스트",
+            "end_text": "후반 구간 텍스트",
+            "combined_prompt": "프롬프트 조합",
+            "show_preview": "미리보기 표시",
+            "debug": "디버그"
         },
         "widgets": {
             "front_text": "앞부분 텍스트",
@@ -149,7 +273,16 @@
             "end_text": "뒷부분 텍스트",
             "combined_prompt": "병합 프롬프트",
             "show_preview": "미리보기 표시",
-            "debug": "디버그 모드"
+            "debug": "디버그 모드",
+            "FRONT section text.": "앞 구간 텍스트입니다.",
+            "MID section text.": "중간 구간 텍스트.",
+            "END section text.": "후반 구간 텍스트.",
+            "Optional. Single prompt with [FRONT]/[MID]/[END] markers — overrides the three text boxes when non-empty and contains markers.": "선택 사항. [FRONT]/[MID]/[END] 마커가 있는 단일 프롬프트 — 비어 있지 않고 마커를 포함하면 세 텍스트 상자를 덮어씁니다.",
+            "How to join sections in the final prompt sent to Klein.": "Klein에 최종 전송되는 프롬프트에서 각 구간을 연결하는 방식.",
+            "comma": "쉼표",
+            "period": "마침표",
+            "space": "공백",
+            "newline": "줄바꿈"
         },
         "outputs": {
             "conditioning": "컨디션 제어",
@@ -163,22 +296,52 @@
     "IdentityFeatureTransfer": {
         "title": "신원 특징 전달",
         "inputs": {
-            "model": "모델"
+            "model": "모델",
+            "strength": "강도",
+            "start_block": "시작 블록",
+            "end_block": "종료 블록",
+            "mode": "모드",
+            "top_k_percent": "Top-K 백분율"
         },
         "widgets": {
             "strength": "강도",
             "start_block": "시작 블록",
             "end_block": "종료 블록",
             "mode": "모드",
-            "top_k_percent": "Top K 백분율"
+            "top_k_percent": "Top K 백분율",
+            "Requires ReferenceLatent connected. The reference must be in the image stream.": "ReferenceLatent 연결이 필요합니다. 참조는 이미지 스트림에 있어야 합니다.",
+            "Per-block blend factor. Fires at every active block so the effect is cumulative. Start at 0.10 to 0.20.": "블록당 혼합 계수. 각 활성화 블록에서 트리거되며 효과가 누적됩니다. 0.10~0.20으로 시작하는 것을 권장합니다.",
+            "First block index to apply. 0 = earliest. Index is shared across double and single blocks (resets when single blocks begin).": "적용을 시작할 블록 인덱스입니다. 0 = 가장 이른 블록. 인덱스는 이중 블록과 단일 블록 사이에서 공유되며(단일 블록 시작 시 재설정) 순서대로 적용됩니다.",
+            "Last block index to apply. Covers 8 double blocks (0-7) then 24 single blocks (index resets 0-23). Higher values extend coverage into later single blocks.": "적용하는 마지막 블록 인덱스입니다. 이중 블록 8개(0-7) 다음에 단일 블록 24개(인덱스 0-23으로 재설정)에 순서대로 적용됩니다. 값이 크면 더 뒤쪽 단일 블록까지 확장됩니다.",
+            "cosine_pull": "코사인 풀링",
+            "topk_replace": "Top-K 교체",
+            "mean_transfer": "평균 이동",
+            "topk_replace mode only. Fraction of generation tokens to affect. 0.25 = top 25%% most similar.": "topk_replace 모드 전용. 영향을 받는 생성 토큰 비율. 0.25 = 가장 유사한 앞 25%."
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "모델"
+        }
     },
     "IdentityFeatureTransferAdvanced": {
         "title": "신원 특징 전달 (고급판)",
         "inputs": {
             "model": "모델",
-            "subject_mask": "주체 마스크"
+            "subject_mask": "주체 마스크",
+            "reference_index": "참조 인덱스",
+            "mode": "모드",
+            "top_k_percent": "Top-K 백분율",
+            "double_enable": "이중 블록 활성화",
+            "double_strength": "더블 블록 강도",
+            "double_start": "더블 블록 시작",
+            "double_end": "더블 블록 종료",
+            "single_enable": "단일 블록 활성화",
+            "single_strength": "싱글 블록 강도",
+            "single_start": "싱글 블록 시작",
+            "single_end": "싱글 블록 종료",
+            "block_schedule": "블록 스케줄링",
+            "sim_floor": "유사도 하한",
+            "mask_threshold": "마스크 임계값"
         },
         "widgets": {
             "reference_index": "참조 인덱스",
@@ -194,15 +357,51 @@
             "single_end": "단일 전달 종료점",
             "block_schedule": "블록 스케줄링",
             "sim_floor": "유사도 하한",
-            "mask_threshold": "마스크 임계값"
+            "mask_threshold": "마스크 임계값",
+            "Requires ReferenceLatent connected. The reference must be in the image stream.": "ReferenceLatent 연결이 필요합니다. 참조는 이미지 스트림에 있어야 합니다.",
+            "Which reference image to draw features from when multiple are connected (0 = first).": "여러 참조를 연결한 경우에서 특성을 추출할 참조 이미지(0 = 첫 번째).",
+            "cosine_pull": "코사인 풀링",
+            "topk_replace": "Top-K 교체",
+            "mean_transfer": "평균 이동",
+            "topk_replace mode only. Fraction of generation tokens to affect.": "topk_replace 모드 전용. 영향을 받는 생성 토큰 비율.",
+            "Apply transfer on double blocks (0-7). These shape pose, color, and identity early in the network.": "블록 쌍 (0-7)에 마이그레이션을 적용합니다. 이들은 초기 네트워크에서 포즈, 색상, 신원을 형성합니다.",
+            "Per-block blend factor for double blocks. Cumulative across blocks. Raise for stronger identity guidance, especially when the reference contains multiple subjects.": "더블 블록의 블록당 블렌드 계수. 블록을 넘어 누적. 더 강한 동일성 가이드를 위해 높이고, 특히 참고에 여러 피사체가 있을 때 그렇게 하세요.",
+            "First double block to apply on (0-7).": "적용하는 첫 이중 블록(0-7).",
+            "Last double block to apply on (0-7).": "적용하는 마지막 이중 블록(0-7).",
+            "Apply transfer on single blocks (0-23). These refine style and texture later in the network.": "단일 블록 (0-23)에 마이그레이션을 적용합니다. 이들은 후기 네트워크에서 스타일과 텍스처를 다듬습니다.",
+            "Per-block blend factor for single blocks. Cumulative across blocks.": "싱글 블록의 블록당 블렌드 계수. 블록을 넘어 누적.",
+            "First single block to apply on (0-23).": "적용하는 첫 단일 블록(0-23).",
+            "Last single block to apply on (0-23).": "적용하는 마지막 단일 블록(0-23).",
+            "flat": "플랫",
+            "ramp_down": "감소",
+            "ramp_up": "증가",
+            "peak_mid": "중간 피크",
+            "Strength curve across the active block range. flat = constant. ramp_down = stronger on early blocks. ramp_up = stronger on later blocks. peak_mid = strongest in the middle.": "활성 블록 범위 안의 강도 곡선입니다. 평탄 = 일정. 감소 = 초기 블록이 더 강함. 증가 = 후기 블록이 더 강함. 중간 첨두 = 중간이 가장 강함.",
+            "Cosine similarity threshold gating which reference-to-generation matches contribute. Low (~0.05) = wide pull, tight identity lock, suited to subtle edits like outfit swaps. High = sparse pull, more freedom for broader edits.": "코사인 유사도 임계값으로, 레퍼런스→생성 매칭 중 무엇이 참여할지 조절합니다. 낮음(~0.05) = 넓은 풀링, 단단한 동일인 고정으로 의상 교체 같은 미묘한 편집에 적합. 높음 = 드문 풀링, 더 자유로운 넓은 편집.",
+            "Used only when subject_mask is connected. Reference tokens whose pooled mask value falls below this are excluded from the pull. 0.5 keeps boundary tokens; raise toward 1.0 to shrink the effective mask inward.": "subject_mask가 연결된 때만 사용. 이 값보다 풀링된 마스크가 낮은 참조 토큰은 취득에서 제외. 0.5는 경계 토큰을 보존; 실효 마스크를 안쪽으로 줄이려면 1.0까지 올리세요.",
+            "Optional subject mask for the reference image. When connected, the cosine pull samples only from masked-in reference tokens, leaving everything else out of the transfer. The conditioning latent is not modified, so the model still sees the full reference. Mask aspect must match the encoded reference aspect.": "참고 이미지의 선택적 피사체 마스크. 연결하면 코사인 풀이 마스크 내의 참고 토큰에서만 샘플링하고 나머지는 전송에서 제외. 조건 Latent는 수정되지 않아 모델은 여전히 전체 참고를 봅니다. 마스크 비율은 인코딩된 참고의 비율과 일치해야 합니다."
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "모델"
+        }
     },
     "IdentityFeatureTransferV3": {
         "title": "신원 특징 전달 V3",
         "inputs": {
             "model": "모델",
-            "subject_mask": "주체 마스크"
+            "subject_mask": "주체 마스크",
+            "preset": "프리셋",
+            "reference_index": "참조 인덱스",
+            "double_schedule": "더블 블록 스케줄",
+            "single_schedule": "싱글 블록 스케줄",
+            "double_sim": "더블 블록 유사도",
+            "single_sim": "싱글 블록 유사도",
+            "commit_margin": "커밋 여유",
+            "commit_confirm": "커밋 확인",
+            "commit_anchor": "커밋 앵커",
+            "mask_threshold": "마스크 임계값",
+            "debug": "디버그"
         },
         "widgets": {
             "preset": "프리셋",
@@ -215,9 +414,29 @@
             "commit_confirm": "커밋 확인",
             "commit_anchor": "커밋 앵커",
             "mask_threshold": "마스크 임계값",
-            "debug": "디버그 모드"
+            "debug": "디버그 모드",
+            "Connect this after your checkpoint model. ReferenceLatent must also be connected in the conditioning path.": "체크포인트 모델 뒤에 연결합니다. 컨디셔닝 경로에서도 ReferenceLatent을 연결해야 합니다.",
+            "Pick how strongly the reference should hold. Any preset except custom ignores the manual settings below.": "참고 이미지가 유지할 강도입니다. custom 외의 프리셋을 선택하면 아래 수동 설정은 무시됩니다.",
+            "MIDUM_LOCK": "중간 잠금",
+            "HARD_LOCK": "강하게 고정",
+            "SOFT_LOCK": "약하게 고정",
+            "custom": "사용자 정의",
+            "Which reference image to use. 0 means the first reference.": "사용할 레퍼런스 이미지입니다. 0은 첫 레퍼런스입니다.",
+            "Custom preset only. Double block schedule.": "커스텀 프리셋 전용: 이중 블록 스케줄링입니다.",
+            "Custom preset only. Single block schedule.": "커스텀 프리셋 전용: 단일 블록 스케줄링입니다.",
+            "Custom preset only. Higher means fewer double-block matches are allowed.": "커스텀 프리셋 전용: 값이 높을수록 허용되는 이중 블록 매칭이 적어집니다.",
+            "Custom preset only. Higher means fewer single-block matches are allowed.": "커스텀 프리셋 전용: 값이 높을수록 허용되는 단일 블록 매칭이 적어집니다.",
+            "Custom preset only. Higher means the match has to be more obvious before it locks.": "커스텀 프리셋 전용: 값이 높을수록 고정 전에 매칭이 더 뚜렷해야 합니다.",
+            "Custom preset only. How many times the same match must repeat before it locks.": "커스텀 프리셋 전용: 동일한 매칭이 몇 번 반복되어야 고정됩니다.",
+            "Custom preset only. How much pull remains after a token has locked.": "커스텀 프리셋 전용: 토큰 고정 후 남은 풀링 양입니다.",
+            "Used only when a mask is connected. Lower keeps more edge tokens. Higher keeps only the strongest mask area.": "마스크가 연결된 때만 사용. 낮을수록 가장자리 토큰을 더 보존. 높을수록 가장 강한 마스크 영역만 보존.",
+            "Print the active preset and schedules to the console.": "활성 프리셋과 스케줄을 콘솔에 출력합니다.",
+            "Optional mask for the reference image. Use it when the reference has more than one subject.": "참고 이미지의 선택적 마스크. 참고에 여러 피사체가 있을 때 사용."
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "모델"
+        }
     },
     "IdentityFeatureTransferFinal": {
         "title": "최종 신원 특징 전달",
@@ -230,7 +449,19 @@
             "subject_mask_5": "주체 마스크5",
             "subject_mask_6": "주체 마스크6",
             "subject_mask_7": "주체 마스크7",
-            "subject_mask_8": "주체 마스크8"
+            "subject_mask_8": "주체 마스크8",
+            "preset": "프리셋",
+            "enabled": "활성화",
+            "reference_index": "참조 인덱스",
+            "reference_indices": "참조 인덱스 목록",
+            "similarity_floor": "유사도 하한",
+            "softmax_temperature": "Softmax 온도",
+            "mask_threshold": "마스크 임계값",
+            "double_blocks": "듀얼 블록",
+            "single_blocks": "싱글 블록",
+            "debug": "디버그",
+            "mask_behavior": "마스크 동작",
+            "sigmas": "Sigma 스케줄링"
         },
         "widgets": {
             "preset": "프리셋",
@@ -243,23 +474,48 @@
             "double_blocks": "더블 블록 범위",
             "single_blocks": "싱글 블록 범위",
             "total_sampling_steps": "총 샘플 스텝 수",
-            "debug": "디버그 모드"
+            "debug": "디버그 모드",
+            "HARD_LOCK": "강하게 고정",
+            "MID_LOCK": "중간 잠금",
+            "SOFT_LOCK": "약하게 고정",
+            "custom": "사용자 정의",
+            "focus_only": "포커스 전용",
+            "zero_unmasked_tokens": "마스크되지 않은 토큰을 0으로",
+            "focus_only preserves the original masking behavior: the mask limits this node's reference bank while Klein still sees the complete reference. zero_unmasked_tokens blocks each wired reference's unmasked tokens as attention sources in every block. References without a wired mask remain complete and unchanged.": "포커스 전용은 원래 마스크 동작을 유지합니다. 마스크는 이 노드의 레퍼런스 라이브러리를 제한하지만 Klein은 여전히 전체 레퍼런스를 봅니다. 미마스크 토큰 초기화는 각 블록에서 연결된 각 레퍼런스의 미마스크 토큰을 어텐션 원천으로 차단합니다. 마스크가 연결되지 않은 레퍼런스는 그대로 온전히 유지됩니다.",
+            "Optional sampler sigma schedule. When connected, the existing block strengths decay per sampling step by delta_sigma_0 / delta_sigma_step.": "선택적 샘플러 Sigma 스케줄. 연결되면 기존 블록 강도가 각 샘플 스텝마다 delta_sigma_0 / delta_sigma_step 비율로 감쇠합니다."
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "모델"
+        }
     },
     "IdentityGuidance": {
         "title": "신원 특징 가이드",
         "inputs": {
             "model": "모델",
-            "identity_latent": "신원 특징 Latent"
+            "identity_latent": "신원 특징 Latent",
+            "strength": "강도",
+            "start_percent": "시작 백분율",
+            "end_percent": "종료 백분율",
+            "mode": "모드"
         },
         "widgets": {
             "strength": "강도",
             "start_percent": "적용 시작 백분율",
             "end_percent": "적용 종료 백분율",
-            "mode": "모드"
+            "mode": "모드",
+            "VAE-encoded reference image at full resolution.": "참조 이미지를 전체 해상도로 VAE 인코딩합니다.",
+            "How hard to pull toward the reference each step. 0.3 = move 30% of the distance.": "스텝마다 레퍼런도로 당기는 강도. 0.3 = 이동 거리의 30%.",
+            "When to start correcting. 0.0 = beginning of denoising.": "보정을 시작할 시점입니다. 0.0 = 노이즈 제거가 시작되는 때.",
+            "When to stop correcting. 0.8 = last 20% runs freely for texture refinement.": "보정을 멈출 시점입니다. 0.8 = 마지막 20%는 자유롭게 돌려 텍스처를 다듬습니다.",
+            "adaptive": "적응형",
+            "direct": "직접",
+            "channel_match": "채널 매칭"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "모델"
+        }
     },
     "Flux2KleinMultiReferenceLatent": {
         "title": "Flux2 Klein 다중 참조 Latent 처리",

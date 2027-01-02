@@ -1,0 +1,258 @@
+{
+    "Load Audio Separation Model": {
+        "title": "Загрузить модель разделения аудио",
+        "inputs": {
+            "model": "Модель"
+        },
+        "widgets": {
+            "Audio separation model: Hybrid Demucs (fast, accurate) or Open-Unmix (alternative)": "Модель разделения аудио: Hybrid Demucs (быстро и точно) или Open-Unmix (альтернатива)"
+        },
+        "outputs": {
+            "AUDIO_SEPARATION_MODEL": "Модель разделения аудио",
+            "audio_sep_model": "Модель разделения аудио"
+        },
+        "description": "Загружает модель разделения аудио для извлечения ударных, вокала, баса и других составляющих. Если модели нет локально, она автоматически скачивается в ComfyUI/models/audio_separation_model/. Можно выбрать между HybridDemucs (самый точный, быстрый и лёгкий) и OpenUnmix (запасная модель). Выход audio_sep_model подключается к узлам анализа аудио или аудио-микшера."
+    },
+    "Audio Analysis": {
+        "title": "Анализ аудио",
+        "inputs": {
+            "audio_sep_model": "Модель разделения аудио",
+            "batch_size": "Размер пакета",
+            "fps": "Частота кадров",
+            "audio": "Аудио",
+            "analysis_mode": "Режим анализа",
+            "threshold": "Порог",
+            "multiply": "Коэффициент увеличения"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "Загруженная модель из узла \"Загрузить модель разделения аудио\"",
+            "Number of frames to generate audio weights for": "Число кадров весов генерируемого аудио",
+            "Frames per second for audio weight calculation": "Частота кадров для расчёта весов аудио",
+            "Input audio file to analyze": "Входной аудиофайл для анализа",
+            "Audio component to analyze: Drums, Vocals, Bass, Others, or Full Audio": "Компонент аудио для анализа: ударные, вокал, бас, прочее или весь трек",
+            "Minimum weight value to pass through (0-1)": "Минимальный пропускаемый вес (0-1)",
+            "Amplification factor applied to weights before normalization": "Множитель усиления весов перед нормализацией"
+        },
+        "outputs": {
+            "AUDIO": "Аудио",
+            "FLOATS": "Список чисел с плавающей точкой",
+            "IMAGE": "Изображение",
+            "processed_audio": "Аудио после обработки",
+            "original_audio": "Исходное аудио",
+            "audio_weights": "Вес аудио",
+            "graph_audio": "График аудио"
+        },
+        "description": "Анализирует аудио для создания весов реакции и визуального графика. Может извлекать из аудио отдельные компоненты — барабаны, вокал или бас. На вход подаются audio_sep_model из узла загрузки модели разделения аудио, аудиофайл, batch_size (число кадров) и fps (кадров в секунду). analysis_mode выбирает анализируемый компонент. threshold задаёт минимальный пропускаемый вес (0.0-1.0), multiply усиливает веса до нормализации. Выходы: audio_weights (список весов реакции), processed_audio (извлечённый компонент), original_audio (немодифицированный вход) и graph_audio (визуальный график)."
+    },
+    "Audio Peaks Detection": {
+        "title": "Детекция пиков аудио",
+        "inputs": {
+            "audio_weights": "Вес аудио",
+            "peaks_threshold": "Порог пиков",
+            "min_peaks_distance": "Мин. интервал между пиками"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis node": "Аудио-веса из узла \"Анализ аудио\"",
+            "Minimum height for peak detection (0-1)": "Минимальная высота для детекции пиков (0-1)",
+            "Minimum frames between peaks (removes close unwanted peaks)": "Минимум кадров между пиками (убирает лишние пики слишком близко)"
+        },
+        "outputs": {
+            "FLOATS": "Список чисел с плавающей точкой",
+            "STRING": "Текст",
+            "INT": "INT",
+            "IMAGE": "Изображение",
+            "peaks_weights": "Вес пика",
+            "peaks_alternate_weights": "Резервный вес пика",
+            "peaks_index": "Индекс пикового кадра",
+            "peaks_count": "Число пиков",
+            "graph_peaks": "График пиков"
+        },
+        "description": "Ищет пики в аудиовесах по порогу и минимальному расстоянию между пиками. Узел находит заметные аудиособытия для запуска визуальных изменений или движений. Параметр peaks_threshold задаёт минимальную высоту для обнаружения пика (0.0–1.0), min_peaks_distance — минимальное число кадров между соседними пиками, что помогает убрать лишние близкие пики возле крупных. Выходы: peaks_weights (бинарный список, 1 на пиках, иначе 0), peaks_alternate_weights (чередующийся режим), peaks_index (номера кадров через запятую), peaks_count (всего обнаруженных пиков) и graph_peaks (визуальная накладка с отмеченными пиками)."
+    },
+    "Audio IPAdapter Transitions": {
+        "title": "Переход IPAdapter для аудио",
+        "inputs": {
+            "images": "Изображение",
+            "peaks_weights": "peaks_weights",
+            "transition_mode": "Режим перехода",
+            "transition_length": "Длина перехода",
+            "min_IPA_weight": "Мин. вес IPAdapter",
+            "max_IPA_weight": "Макс. вес IPAdapter"
+        },
+        "widgets": {
+            "Batch of images for transitions (loops if fewer than peaks)": "Пакет изображений для перехода (циклически повторяется, если меньше пикового числа)",
+            "Peak weights from Audio Peaks Detection node": "Веса пиков из узла \"Обнаружение пиков аудио\"",
+            "Blending curve between images": "Кривая смешивания между изображениями",
+            "Number of frames for each transition blend": "Кадров смешивания на переход",
+            "Minimum IPAdapter weight per frame": "Минимальный вес IPAdapter на кадр",
+            "Maximum IPAdapter weight per frame": "Максимальный вес IPAdapter на кадр"
+        },
+        "outputs": {
+            "IMAGE": "Изображение",
+            "FLOAT": "Число с плавающей точкой",
+            "image_1": "Изображение 1",
+            "weights": "Вес",
+            "image_2": "Изображение 2",
+            "weights_invert": "Инверсия весов",
+            "graph_transition": "Диаграмма переходов"
+        },
+        "description": "Управляет переходами изображений IPAdapter синхронно с пиками аудио. Использует peaks_weights из обнаружения пиков аудио для переключения изображений на обнаруженных пиках. Выводит изображения и веса смешивания для двух узлов batch IPAdapter. Вход images принимает batch изображений и зацикливает их, если изображений меньше, чем пиков. transition_mode (linear, ease_in_out, ease_in, ease_out) задаёт кривую смешивания, transition_length — число кадров смешивания. Параметры min_IPA_weight и max_IPA_weight задают диапазон веса IPAdapter на кадр. Подключите image_1 и weights к первому batch IPAdapter, а image_2 и weights_invert — ко второму, чтобы получить плавный переход в такт аудио."
+    },
+    "Audio Prompt Schedule": {
+        "title": "План промпта аудио",
+        "inputs": {
+            "peaks_index": "Индекс пика",
+            "prompts": "Промпт"
+        },
+        "widgets": {
+            "Comma-separated frame indices from Audio Peaks Detection": "Индексы кадров через запятую из узла \"Обнаружение пиков аудио\"",
+            "One prompt per line, loops if fewer prompts than peaks": "По одному промпту на строку, циклично, когда их меньше числа пиков"
+        },
+        "outputs": {
+            "STRING": "Текст",
+            "prompt_schedule": "Расписание промптов"
+        },
+        "description": "Связывает промпты с peaks_index и формирует формат расписания, совместимый с узлами пакетного планирования промптов. Вход peaks_index берётся из детекции пиков аудио (номера кадров через запятую), prompts — многострочная строка, по одному промпту на строку. Если промптов меньше, чем пиков, они используются по циклу. Для корректного формата оставляйте пустую строку между промптами. Выход prompt_schedule сопоставляет каждый индекс пикового кадра с соответствующим промптом и подключается напрямую к пакетному планировщику промптов Fizz Nodes и подобных."
+    },
+    "Edit Audio Weights": {
+        "title": "Вес редактирования аудио",
+        "inputs": {
+            "any_audio_weights": "Произвольные аудиовеса",
+            "smooth": "Сглаживание",
+            "min_range": "Минимальный диапазон",
+            "max_range": "Максимальный диапазон"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis or Audio Peaks Detection": "Аудио-веса из узлов \"Анализ аудио\" или \"Обнаружение пиков аудио\"",
+            "Smoothing factor (0=none, 1=max smoothing)": "Коэффициент сглаживания (0=без сглаживания, 1=максимум)",
+            "Minimum output value after rescaling": "Минимальное выходное значение после масштабирования",
+            "Maximum output value after rescaling": "Максимальное выходное значение после масштабирования"
+        },
+        "outputs": {
+            "FLOAT": "Число с плавающей точкой",
+            "IMAGE": "Изображение",
+            "process_weights": "Веса после обработки",
+            "graph_audio": "График аудио"
+        },
+        "description": "Сглаживает и заново масштабирует аудиовесы для управления анимацией. Подключите выход к Multival (Float List) узла AnimateDiff-Evolved, чтобы планировать движение по аудио, или к Latent Keyframe From List для планирования применения ControlNet. Параметр smooth (0.0–1.0) задаёт коэффициент сглаживания: чем больше, тем плавнее переходы. min_range и max_range определяют минимум и максимум масштабированных весов; для multival AnimateDiff лучше всего диапазон 0.9–1.3. Выходы: process_weights (сглаженные масштабированные аудиовесы, напрямую к AD multival) и graph_audio (визуализация обработанных весов)."
+    },
+    "Audio Remixer": {
+        "title": "Аудиомикшер",
+        "inputs": {
+            "audio_sep_model": "Модель разделения аудио",
+            "audio": "Аудио",
+            "drums_volume": "Громкость ударных",
+            "vocals_volume": "Громкость вокала",
+            "bass_volume": "Громкость баса",
+            "others_volume": "Громкость остального"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "Загруженная модель из узла \"Загрузить модель разделения аудио\"",
+            "Input audio file to remix": "Входной аудиофайл для микширования",
+            "Drums volume adjustment (-10=mute, 0=original, 10=boost)": "Регулировка громкости ударных (-10 = без звука, 0 = оригинал, 10 = усилено)",
+            "Vocals volume adjustment (-10=mute, 0=original, 10=boost)": "Регулировка громкости вокала (-10=тишина, 0=исходная, 10=усиленная)",
+            "Bass volume adjustment (-10=mute, 0=original, 10=boost)": "Регулировка громкости баса (-10=без звука, 0=оригинал, 10=усиление)",
+            "Other instruments volume (-10=mute, 0=original, 10=boost)": "Громкость остальных инструментов (-10=без звука, 0=исходно, 10=усилено)"
+        },
+        "outputs": {
+            "AUDIO": "Аудио",
+            "merged_audio": "Объединить аудио"
+        },
+        "description": "Изменяет входное аудио регулировкой громкости барабанов, баса, вокала или прочих компонентов. Требуются audio_sep_model из модели разделения аудио и входной аудиофайл. Громкость компонентов задаётся параметрами drums_volume, vocals_volume, bass_volume, others_volume: от -10.0 (тишина) до 10.0 (усиление), 0.0 — исходная громкость. Выход merged_audio — смешение всех разделённых дорожек с применёнными громкостями."
+    },
+    "Repeat Image To Count": {
+        "title": "Число повторов изображений",
+        "inputs": {
+            "image": "Изображение",
+            "count": "Количество"
+        },
+        "widgets": {
+            "Batch of images to repeat": "Партия изображений для повторения",
+            "Number of output images (cycles if count > batch size)": "Количество выводимых изображений (циклический повтор, если больше пакета)"
+        },
+        "outputs": {
+            "IMAGE": "Изображение",
+            "images": "Изображение"
+        },
+        "description": "Повторяет изображения пакета до указанного количества. Если количество больше числа входных изображений, узел циклически использует изображения до достижения цели. Подайте пакет изображений и укажите нужное количество (минимум 1). На выходе — пакет изображений ровно заданного размера; удобно для синхронизации изображений с числом аудиокадров или другими пакетными операциями."
+    },
+    "Invert Floats": {
+        "title": "Инверсия Float",
+        "inputs": {
+            "floats": "Число с плавающей точкой"
+        },
+        "widgets": {
+            "List of float values to invert relative to range midpoint": "Список float-значений, инвертированных относительно середины диапазона"
+        },
+        "outputs": {
+            "FLOATS": "Список чисел с плавающей точкой",
+            "inverted_floats": "Инвертировать float-значение"
+        },
+        "description": "Инвертирует каждое значение списка float относительно середины диапазона. Берёт набор вещественных значений и переворачивает их вокруг середины между минимумом и максимумом списка. Например, в диапазоне от 0.0 до 1.0 значение 0.3 станет 0.7. Подходит для инверсии весов аудио или другой float-анимации. Выход inverted_floats — инвертированный список значений."
+    },
+    "Floats Visualizer": {
+        "title": "Визуализация Float",
+        "inputs": {
+            "floats": "Число с плавающей точкой",
+            "title": "Заголовок",
+            "x_label": "Подпись оси X",
+            "y_label": "Подпись оси Y",
+            "floats_optional1": "Вторая группа вещественных значений",
+            "floats_optional2": "Третья группа вещественных значений"
+        },
+        "widgets": {
+            "Primary list of floats to visualize": "Основной список float-значений для визуализации",
+            "Title displayed at top of graph": "Заголовок, отображаемый сверху графика",
+            "Label for the horizontal axis": "Метка горизонтальной оси",
+            "Label for the vertical axis": "Метка оси Y",
+            "Second list of floats to compare (green dashed)": "Вторая группа вещественных значений для сравнения (зелёная пунктирная)",
+            "Third list of floats to compare (red dash-dot)": "Третья группа вещественных значений для сравнения (красная штрихпунктирная)"
+        },
+        "outputs": {
+            "IMAGE": "Изображение",
+            "visual_graph": "Визуализированный график"
+        },
+        "description": "Строит визуальный график из одного или нескольких списков float-значений для сравнения данных. Особенно удобен для сравнения разных аудиовесов или анализа float-данных. Основной список float подаётся входом, дополнительно можно добавить floats_optional1 и floats_optional2 для сравнения (до 3 наборов). График настраивается параметрами title, x_label, y_label. Каждый набор рисуется своим цветом и стилем линии для лёгкого различения. Выход visual_graph — изображение со всеми списками, нанесёнными на один график."
+    },
+    "Mask To Float": {
+        "title": "Маска в число с плавающей точкой",
+        "inputs": {
+            "mask": "Маска"
+        },
+        "widgets": {
+            "Batch of masks to convert to mean float values": "Партия масок для преобразования в среднее float-значение"
+        },
+        "outputs": {
+            "FLOATS": "Список чисел с плавающей точкой",
+            "floats": "Значение с плавающей точкой"
+        },
+        "description": "Преобразует пакет масок в список плавающих значений. Каждая маска пакета превращается в одно float-число усреднением значений всех её пикселей. Поддерживается одна маска или пакет масок. На вход подаётся маска (одна или пакет), на выходе floats — список по одному float на маску, отражающий её среднюю интенсивность. Можно конвертировать данные масок в веса для анимации или других float-операций."
+    },
+    "Floats To Weights Strategy": {
+        "title": "Float в стратегию весов",
+        "inputs": {
+            "floats": "Число с плавающей точкой"
+        },
+        "widgets": {
+            "List of floats to convert to IPAdapter weights strategy": "Список float-значений для преобразования в стратегию весов IPAdapter"
+        },
+        "outputs": {
+            "WEIGHTS_STRATEGY": "Стратегия весов"
+        },
+        "description": "Преобразует список плавающих значений в формат стратегии весов IPAdapter. Узел оформляет список float как словарь, совместимый с узлами IPAdapter Weights From Strategy или Prompt Schedule From Weights Strategy. На вход подаётся список float, на выходе WEIGHTS_STRATEGY — корректно сформированный словарь с весами, временной информацией, числом кадров и настройками метода, необходимые узлам конвейера IPAdapter. Позволяет использовать собственные плавающие веса в системе IPAdapter."
+    },
+    "Float to Int": {
+        "title": "Float в целое число",
+        "inputs": {
+            "floats": "Число с плавающей точкой"
+        },
+        "widgets": {
+            "List of floats to round to nearest integers": "Список float-значений для округления до целых"
+        },
+        "outputs": {
+            "INTS": "Список целых",
+            "ints": "Целочисленное значение"
+        },
+        "description": "Преобразует список значений с плавающей точкой в целые округлением. На входе любой список float, на выходе список целых (тип INTS) той же длины. Каждое значение округляется по стандартным правилам (0.5 вверх). Подходит для перевода непрерывных весов в дискретные целые индексы или счётчики для покадровых операций."
+    }
+}

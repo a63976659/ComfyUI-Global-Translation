@@ -19,7 +19,8 @@
             "file_name": "檔案名稱",
             "device": "裝置"
         },
-        "api_version": "V3"
+        "api_version": "V3",
+        "description": "從 models/embeddings 載入預先計算的文字條件。支援 Comfy 的 conditioning_data_* 檔案與管線場景嵌入（video_context / audio_context），例如 HDR IC-LoRA。"
     },
     "LTXVSaveConditioning": {
         "title": "🅛🅣🅧影片 儲存條件",
@@ -81,13 +82,16 @@
             "strength": "強度滑桿",
             "crop": "裁切參數",
             "crf": "位元率係數",
-            "blur": "模糊強度"
+            "blur": "模糊強度",
+            "The CRF value to use for preprocessing the images.": "預處理圖像所用的 CRF 值。",
+            "The blur value to use for preprocessing the images.": "預處理圖像所用的模糊值。"
         },
         "outputs": {
             "positive": "正向提示",
             "negative": "負向提示",
             "denoised_output": "降噪Latent",
-            "conditioning": "條件張量"
+            "conditioning": "條件張量",
+            "denoised": "去雜訊結果"
         }
     },
     "LTXVExtendSampler": {
@@ -106,19 +110,24 @@
             "adain_factor": "風格遷移影響",
             "optional_negative_index_latents": "負向Latent(可選)",
             "optional_negative_index": "負向索引(可選)",
-            "optional_negative_index_strength": "負向強度"
+            "optional_negative_index_strength": "負向強度",
+            "cond_image_strength": "影像條件強度"
         },
         "widgets": {
             "num_new_frames": "新增幀數",
             "frame_overlap": "幀重疊數",
             "strength": "去雜強度",
-            "adain_factor": "風格遷移滑桿"
+            "adain_factor": "風格遷移滑桿",
+            "If -1, the number of frames will be based on the number of frames in the optional_guiding_latents.": "若為 -1，影格數取自可選引導 Latent 的影格數。",
+            "The overlap region to use for conditioning the new frames on the end of the provided latents.": "新影格條件化時與所給 Latent 末尾的重疊區域。",
+            "The strength of the conditioning on the images.": "作用於圖像條件的強度。"
         },
         "outputs": {
             "positive": "正向提示",
             "negative": "負向提示",
             "denoised_output": "降噪Latent",
-            "conditioning": "條件張量"
+            "conditioning": "條件張量",
+            "denoised_video": "去雜訊影片"
         }
     },
     "LTXVInContextSampler": {
@@ -133,13 +142,15 @@
             "optional_cond_image": "條件影像(可選)"
         },
         "widgets": {
-            "num_frames": "總幀數"
+            "num_frames": "總幀數",
+            "If -1, the number of frames will be based on the number of frames in the guiding_latents.": "若為 -1，影格數取自引導 Latent 的影格數。"
         },
         "outputs": {
             "positive": "正向提示",
             "negative": "負向提示",
             "denoised_output": "降噪Latent",
-            "conditioning": "條件張量"
+            "conditioning": "條件張量",
+            "denoised_video": "去雜訊影片"
         }
     },
     "LinearOverlapLatentTransition": {
@@ -169,7 +180,10 @@
             "audio_normalization_factors": "音訊標準化影響"
         },
         "description": "",
-        "api_version": "V3"
+        "api_version": "V3",
+        "outputs": {
+            "denoised_output": "去噪輸出"
+        }
     },
     "GemmaAPITextEncode": {
         "title": "Gemma API 文字編碼",
@@ -177,7 +191,8 @@
             "api_key": "API 金鑰",
             "prompt": "提示詞",
             "enhance_prompt": "增強提示詞",
-            "ckpt_name": "模型檔案名稱"
+            "ckpt_name": "模型檔案名稱",
+            "When enabled, the prompt is enhanced using Gemma 3 before encoding": "啟用後，編碼前先用 Gemma 3 增強提示詞。"
         },
         "outputs": {
             "conditioning": "條件",
@@ -258,12 +273,17 @@
             "blur_radius": "模糊半徑",
             "interpolation": "插值方法",
             "crop": "裁切參數",
-            "strength": "轉換強度"
+            "strength": "轉換強度",
+            "CRF value for the video. Higher values mean more motion, lower values mean higher quality.": "影片的 CRF 值。數值越高動態越強，數值越低畫質越好。",
+            "Blur kernel radius size. Higher values mean more motion, lower values mean higher quality.": "模糊核半徑。數值越高動態越強，數值越低畫質越好。"
         },
         "outputs": {
             "conditioning": "視訊條件",
-            "latent": "影片Latent"
-        }
+            "latent": "影片Latent",
+            "positive": "正面條件",
+            "negative": "負面條件"
+        },
+        "description": "在索引 0 處加入條件影格或影片。用於加入應出現在生成影片索引 0 處關鍵影格或影片片段。節點會將圖像縮放到正確尺寸並套用前置處理。"
     },
     "LTXVAddGuideAdvancedAttention": {
         "title": "進階注意力引導加入",
@@ -301,7 +321,9 @@
             "negative": "負向",
             "vae": "vae",
             "latent": "Latent",
-            "image": "影像"
+            "image": "影像",
+            "use_streaming": "串流編碼",
+            "tile_frames": "分塊幀數"
         },
         "widgets": {
             "frame_idx": "幀索引",
@@ -310,7 +332,14 @@
             "crop": "裁切",
             "use_tiled_encode": "使用分塊編碼",
             "tile_size": "分塊大小",
-            "tile_overlap": "分塊重疊"
+            "tile_overlap": "分塊重疊",
+            "RoPE position of the reference, in pixel frames.\n0 aligns the reference with the generated clip. Use for video references.\n>0 places the reference at a specific pixel-frame position in the clip.\n-1 places the reference outside the generated frame range, while still using it for attention conditioning. Use for single-image references.\nFor multi-frame references, >0 values are rounded down to 1 mod 8.": "參考幀的 RoPE 位置（像素幀）。0 = 參考對齊產生片段起點，用於影片參考；大於 0 = 放置在片段內指定像素幀位置；-1 = 放置在產生幀範圍之外但仍用於注意力條件。",
+            "For IC-LoRA on small grid. 1 means original size, 2 means half size, 3 means third, etc.": "小網格 IC-LoRA 用。1 = 原始大小，2 = 一半，3 = 三分之一，以此類推。",
+            "Enable tiled VAE encoding for large resolutions/long videos to reduce memory usage.": "大解析度/長影片啟用分塊 VAE 編碼以降低 VRAM 佔用。",
+            "Spatial tile size for tiled encoding. Only used when use_tiled_encode is enabled.": "分塊編碼的空間分塊大小。僅在啟用 use_tiled_encode 時生效。",
+            "Overlap between tiles for tiled encoding. Only used when use_tiled_encode is enabled.": "分塊編碼時分塊間的重疊。僅在啟用 use_tiled_encode 時生效。",
+            "Off (default): encode the whole clip as one IC-LoRA guide. On: re-encode one fresh guide per LTXVTiledFusionSampler temporal window and write the plan the sampler reads. Set tile_frames on this node and the sampler to the same value (97 for LTX).": "關（預設）：整段作為一條 IC-LoRA 引導編碼。開：為 LTXVTiledFusionSampler 的每個時間視窗重新編碼一條新引導，並寫入採樣器讀取的計畫。本節點與採樣器的 tile_frames 需設為相同值（LTX 為 97）。",
+            "Window length in pixel frames, used only when use_streaming is on. Snapped to 8n+1. Must match LTXVTiledFusionSampler. Ignored when use_streaming is off.": "視窗長度（像素影格），僅在開啟 use_streaming 時使用。自動取整至 8n+1。必須與 LTXVTiledFusionSampler 一致。關閉 use_streaming 時忽略。"
         },
         "outputs": {
             "positive": "正向",
@@ -328,7 +357,9 @@
             "vae": "vae",
             "latent": "Latent",
             "image": "影像",
-            "attention_mask": "注意力遮罩"
+            "attention_mask": "注意力遮罩",
+            "use_streaming": "串流編碼",
+            "tile_frames": "分塊幀數"
         },
         "widgets": {
             "frame_idx": "幀索引",
@@ -338,7 +369,13 @@
             "use_tiled_encode": "使用分塊編碼",
             "tile_size": "分塊大小",
             "tile_overlap": "分塊重疊",
-            "attention_strength": "注意力強度"
+            "attention_strength": "注意力強度",
+            "RoPE position of the reference, in pixel frames.\n0 aligns the reference with the generated clip. Use for video references.\n>0 places the reference at a specific pixel-frame position in the clip.\n-1 places the reference outside the generated frame range, while still using it for attention conditioning. Use for single-image references.\nFor multi-frame references, >0 values are rounded down to 1 mod 8.": "參考幀的 RoPE 位置（像素幀）。0 = 參考對齊產生片段起點，用於影片參考；大於 0 = 放置在片段內指定像素幀位置；-1 = 放置在產生幀範圍之外但仍用於注意力條件。",
+            "For IC-LoRA on small grid. 1 = original size, 2 = half, etc.": "小網格 IC-LoRA 用。1 = 原始大小，2 = 一半，以此類推。",
+            "Controls how strongly this guide influences generation via self-attention. 1.0 = full conditioning (default), 0.0 = ignore. When an attention_mask is also provided, this multiplies the mask values.": "控制該引導透過自注意力影響生成的強度。1.0 = 完整條件（預設），0.0 = 忽略。同時提供 attention_mask 時與此相乘。",
+            "Optional pixel-space spatial mask. Shape (F, H, W) or (H, W). Values in [0, 1]. Controls per-region conditioning influence. Multiplied by attention_strength.": "可選像素空間遮罩，形狀 (F,H,W) 或 (H,W)，取值 [0,1]，控制各區域條件影響，與 attention_strength 相乘。",
+            "Off (default): whole-clip guide. On: one fresh encode per fusion temporal window. Must match the sampler's tile_frames.": "關（預設）：整段引導。開：每個融合時間視窗編碼一條新引導。必須與採樣器的 tile_frames 一致。",
+            "Used only when use_streaming is on. Snapped to 8n+1. 97 for LTX. Must match the sampler.": "僅在 use_streaming 開啟時使用。自動取整到 8n+1。LTX 為 97。必須與採樣器一致。"
         },
         "outputs": {
             "positive": "正向提示",
@@ -375,7 +412,8 @@
         },
         "outputs": {
             "latent": "選定Latent"
-        }
+        },
+        "description": "從影片 Latent 中選取一段影格區間。start_index 與 end_index 定義閉區間（含兩端）。"
     },
     "LTXVAddLatents": {
         "title": "🅛🅣🅧影片 Latent合成器",
@@ -408,7 +446,8 @@
         },
         "outputs": {
             "latent": "帶遮罩Latent"
-        }
+        },
+        "description": "為影片 Latent 套用多個遮罩。遮罩可為 2D、3D 或 4D 張量。若遮罩數少於幀數，最後一個遮罩將被重複使用。"
     },
     "LTXVDilateLatent": {
         "title": "🅛🅣🅧影片 擴大Latent",
@@ -454,7 +493,8 @@
         },
         "widgets": {
             "strength": "強度",
-            "bypass": "跳過"
+            "bypass": "跳過",
+            "Bypass the conditioning.": "跳過該條件。"
         },
         "outputs": {
             "latent": "Latent",
@@ -704,7 +744,9 @@
         },
         "widgets": {
             "trim_to_shortest": "裁切至最短",
-            "mask_low_res_dilation": "低解析度遮罩膨脹"
+            "mask_low_res_dilation": "低解析度遮罩膨脹",
+            "Trim image_a, image_b, and mask to the shortest sequence length before blending.": "混合前將 image_a、image_b 與遮罩裁剪到最短序列長度。",
+            "Downscale the mask to long side 64, dilate it spatially, then resize it back before blending.": "將遮罩降採樣至長邊 64，做空間膨脹後再縮回，然後混合。"
         },
         "outputs": {
             "image": "影像"
@@ -738,7 +780,8 @@
         "widgets": {
             "points_store": "點儲存",
             "coordinates": "座標",
-            "points_to_sample": "取樣點數"
+            "points_to_sample": "取樣點數",
+            "Number of points sampled along each spline curve.": "沿每條樣條曲線採樣的點數。"
         },
         "outputs": {
             "tracks": "軌跡"
@@ -766,7 +809,8 @@
         },
         "outputs": {
             "model": "模型"
-        }
+        },
+        "description": "定義套用 STG 的層塊。"
     },
     "STGGuiderNode": {
         "title": "🅛🅣🅧影片  STG引導器 節點",
@@ -782,7 +826,8 @@
         },
         "outputs": {
             "guider": "引導器"
-        }
+        },
+        "description": "實作時空跳過引導（STG）：免訓練方法，取樣時選擇性地跳過 Transformer 層以增強影片擴散模型畫質，不犧牲多樣性與運動保真度。參考：https://arxiv.org/abs/2411.18664"
     },
     "STGGuiderAdvancedNode": {
         "title": "進階STG引導節點",
@@ -904,7 +949,12 @@
             "temporal_overlap": "時間重疊區域",
             "last_frame_fix": "最後一幀修復",
             "working_device": "工作裝置",
-            "working_dtype": "工作資料類型"
+            "working_dtype": "工作資料類型",
+            "The number of spatial tiles to use, horizontal and vertical.": "使用的空間分塊數（水平×垂直）。",
+            "The overlap between the spatial tiles. (in latent frames)": "空間分塊之間的重疊。",
+            "The length of the temporal tile to use for the sampling, in latent frames, including the overlapping region.": "時間分塊長度（Latent 影格，含重疊區域）。",
+            "The overlap between the temporal tiles, in latent frames.": "時間分塊之間的重疊（Latent 影格）。",
+            "If true, the last frame will be repeated and discarded after the decoding.": "啟用時重複最後一個影格並在解碼後丟棄。"
         },
         "outputs": {
             "image": "影像",
@@ -941,7 +991,9 @@
         },
         "widgets": {
             "spatial_radius": "空間半徑",
-            "temporal_radius": "時間半徑"
+            "temporal_radius": "時間半徑",
+            "Half-size of the spatial dilation kernel. Kernel = 2*radius+1.": "空間膨脹核的半尺寸。核 = 2*半徑+1。",
+            "Half-size of the temporal dilation kernel. Kernel = 2*radius+1.": "時間膨脹核的半尺寸。核 = 2*半徑+1。"
         },
         "outputs": {
             "mask": "遮罩"
@@ -1221,7 +1273,8 @@
     "GuiderParameters": {
         "title": "🅛🅣🅧LTX影片 引導參數",
         "inputs": {
-            "parameters": "參數"
+            "parameters": "參數",
+            "stg": "STG 強度"
         },
         "widgets": {
             "modality": "模態",
@@ -1259,7 +1312,9 @@
         "widgets": {
             "timestep": "時間步長",
             "scale": "雜訊強度",
-            "seed": "隨機種子"
+            "seed": "隨機種子",
+            "The timestep used for decoding the noise.": "用於解碼雜訊的時間步。",
+            "The scale of the noise added to the decoder.": "解碼器新增雜訊的強度。"
         },
         "outputs": {
             "vae": "VAE"
@@ -1268,7 +1323,9 @@
     "LTXVTiledVAEDecode": {
         "title": "🅛🅣🅧分塊VAE解碼器",
         "inputs": {
-            "vae": "VAE"
+            "vae": "VAE",
+            "working_device": "工作裝置",
+            "working_dtype": "工作資料類型"
         },
         "widgets": {
             "horizontal_tiles": "水平分塊",
@@ -1340,7 +1397,11 @@
             "quantization_preset": "量化預設",
             "quantize_self_attn": "量化自注意力",
             "quantize_cross_attn": "量化交叉注意力",
-            "quantize_ffn": "量化前饋網路"
+            "quantize_ffn": "量化前饋網路",
+            "Use FP8 attention.": "使用 FP8 注意力。",
+            "Quantize Self Attention Layer": "量化自注意力層",
+            "Quantize Cross Attention Layer": "量化交叉注意力層",
+            "Quantize Feed Forward Layer": "量化前饋層"
         },
         "outputs": {
             "model": "模型"
@@ -1373,7 +1434,8 @@
         },
         "outputs": {
             "guider": "引導器"
-        }
+        },
+        "description": "實作時空跳過引導（STG）：免訓練方法，取樣時選擇性地跳過 Transformer 層以增強影片擴散模型畫質，不犧牲多樣性與運動保真度。參考：https://arxiv.org/abs/2411.18664"
     },
     "STGGuiderAdvanced": {
         "title": "🅛🅣🅧 STG 進階引導器",
@@ -1381,7 +1443,11 @@
             "model": "模型",
             "positive": "正向提示",
             "negative": "負向提示",
-            "preset": "預設設定"
+            "preset": "預設設定",
+            "apply_apg": "套用 APG",
+            "apg_cfg_scale": "APG CFG 值",
+            "eta": "Eta 參數",
+            "norm_threshold": "正規化閾值"
         },
         "widgets": {
             "skip_steps_sigma_threshold": "跳過閾值",
@@ -1390,11 +1456,21 @@
             "cfg_values": "CFG曲線",
             "stg_scale_values": "STG縮放曲線",
             "stg_rescale_values": "STG重縮放曲線",
-            "stg_layers_indices": "STG層索引"
+            "stg_layers_indices": "STG層索引",
+            "Steps with sigma greater than this values will be skipped.": "Sigma 大於此值的步將被跳過。",
+            "If true, applies the cfg star rescale, scales the negative prediction according to dot product between positive and negative.": "啟用後套用 CFG Star 重新縮放：依正向與負面預測的點積縮放負面預測。",
+            "Comma-separated list sigmas, the actual parameters will be selected according to the closest sigma from this list to current timestep sigma.": "逗號分隔的 Sigma 清單，實際參數按當前時間步 Sigma 與清單中最接近的值選取。",
+            "Comma-separated list of cfg values. Should be same length as sigmas list.": "逗號分隔的 CFG 值清單，長度須與 Sigma 清單一致。",
+            "Comma-separated list of stg scale values. Should be same length as sigmas list.": "逗號分隔的 STG 強度值清單，長度須與 Sigma 清單一致。",
+            "Comma-separated list of stg rescale values. Should be same length as sigmas list.": "逗號分隔的 STG 重縮放值清單，長度須與 Sigma 清單一致。",
+            "Comma-separated list of list of layer indices. Should be same length as sigmas list.": "逗號分隔的層索引組清單，長度須與 Sigma 清單一致。",
+            "Preset resolution and frame count. Custom allows manual input.": "預設解析度與影格數。Custom 允許手動輸入。",
+            "If true, applies the APG (Adaptive Projections Guidance) to the STG.": "啟用後對 STG 套用 APG（自適應投影引導）。"
         },
         "outputs": {
             "guider": "引導器"
-        }
+        },
+        "description": "進階 STG 引導器：由調度器定義的 Sigma 值動態對應到 CFG 與 STG（時空跳過引導）參數，建立與步數無關的獨立 Sigma 區間，可精確控制 CFG 強度、STG 強度與重縮放。"
     },
     "STGAdvancedPresets": {
         "title": "🅛🅣🅧 STG 進階預設",
@@ -1424,7 +1500,10 @@
             "optional_positive_conditionings": "正向條件(可選)",
             "optional_negative_index_latents": "負向Latent(可選)",
             "optional_negative_index": "負向索引(可選)",
-            "optional_negative_index_strength": "負向強度"
+            "optional_negative_index_strength": "負向強度",
+            "cond_image_strength": "影像條件強度",
+            "guiding_start_step": "引導起始步數",
+            "guiding_end_step": "引導結束步數"
         },
         "widgets": {
             "use_latents_to_guide": "使用Latent引導",
@@ -1437,7 +1516,24 @@
             "spatial_overlap": "空間重疊",
             "overlap": "幀重疊",
             "overlap_cond_strength": "重疊條件強度",
-            "adain_factor": "風格遷移影響"
+            "adain_factor": "風格遷移影響",
+            "The size of the temporal tile to use for the sampling, in pixel frames, in addition to the overlapping region.": "時間分塊大小（像素影格，重疊區域之外的部分）。",
+            "The overlap between the temporal tiles, in pixel frames.": "時間分塊之間的重疊（像素影格）。",
+            "The strength of the conditioning on guiding latents, when optional_guiding_latents are provided.": "提供可選引導 Latent 時，作用於引導 Latent 的條件強度。",
+            "The strength of the conditioning on the latents from the previous temporal tile.": "作用於上一個時間分塊 Latent 的條件強度。",
+            "The strength of the conditioning on the optional_cond_images.": "作用於可選條件圖像的強度。",
+            "Number of horizontal spatial tiles.": "水平空間分塊數。",
+            "Number of vertical spatial tiles.": "垂直空間分塊數。",
+            "Overlap between spatial tiles.": "空間分塊之間的重疊。",
+            "The strength of the AdaIn operation used to fix the statistics of each new generated temporal tile, to prevent accumulated oversaturation.": "AdaIn 操作強度，用於校正每個新生成時間分塊的統計量，防止累積過飽和。",
+            "The image to use for conditioning the first frame in the video (i2v setup). If not provided, the first frame will be unconditioned (t2v setup). The image will be resized to the size of the first frame.": "用於影片首影格條件化的圖像（i2v 模式）。不提供則首影格無條件（t2v 模式）。圖像會縮放到首影格尺寸。",
+            "The latents to use for guiding the sampling, typically with an IC-LoRA.": "用於引導取樣的 Latent，通常搭配 IC-LoRA 使用。",
+            "Optional way to provide changing positive prompts, one per temporal tile, using the MultiPromptProvider node.": "可選：經 MultiPromptProvider 節點提供逐時間分塊變化的正面提示詞。",
+            "Special optional latents to condition on a negative index before each new temporal tile as a way to provide long term context during video generation.": "可選：在每個新時間分塊前條件化到負索引的特殊 Latent，用於長影片生成時提供長期上下文。",
+            "The step at which the guiding latents start to be used.": "開始使用引導 Latent 的步數。",
+            "The step at which the guiding latents stop to be used.": "停止使用引導 Latent 的步數。",
+            "The indices of the keyframes to use for the sampling, separated by commas. The indices are counted from the end of the video.": "用於取樣的關鍵影格索引，逗號分隔。索引從影片末尾倒數。",
+            "The latents to use for normalizing the output latents, they will be used to normalize the output latents to the same statistics as the input latents.": "用於輸出 Latent 正規化的 Latent，使輸出統計量與輸入一致。"
         },
         "outputs": {
             "denoised_output": "降噪Latent",
@@ -1467,19 +1563,25 @@
     "LTXVHDRDecodePostprocess": {
         "title": "🅛🅣🅧 HDR 解碼後處理",
         "inputs": {
-            "image": "影像"
+            "image": "影像",
+            "transfer": "工作曲線",
+            "exr_color_space": "EXR 色彩空間"
         },
         "widgets": {
             "exposure": "曝光",
             "save_exr": "儲存.exr",
             "output_dir": "輸出目錄",
             "filename_prefix": "檔名前綴",
-            "half_precision": "半精度"
+            "half_precision": "半精度",
+            "Exposure in stops (EV). 0 = no change, +1 = 2x brighter, -1 = half brightness. Affects the tonemapped preview only.": "曝光檔數 (EV)。0 = 不變，+1 = 亮一倍，-1 = 暗一半。僅影響色調映射預覽。",
+            "Save HDR frames as an EXR sequence.": "將 HDR 影格保存為 EXR 序列。",
+            "Save EXR as float16 (half). Smaller files, negligible quality loss for most workflows.": "以 float16（半精度）儲存 EXR。檔案更小，畫質損失可忽略。"
         },
         "outputs": {
             "tonemapped": "色調映射",
             "hdr_linear": "HDR線性"
-        }
+        },
+        "description": "解壓 VAE 解碼出的 HDR（ACEScct 或舊版 LogC3），做色調映射預覽，可選寫出 EXR（linear / ACEScct / sRGB linear / ACEScg）。"
     },
     "LTXVAdainLatent": {
         "title": "🅛🅣🅧 風格遷移 Latent",
@@ -1506,7 +1608,8 @@
         "title": "🅛🅣🅧 空影片Latent 僅音訊",
         "outputs": {
             "latent": "Latent"
-        }
+        },
+        "description": "純音訊（文生音訊）產生的固定最小佔位影片 Latent——單一 64x64 影格。LTX-2 需要在輸入索引 0 處有影片 Latent，但純音訊模型從不會注意到它，因此尺寸固定且隱藏。透過 LTXVConcatAVLatent 與音訊 Latent 拼接。"
     },
     "LTXRFForwardODESampler": {
         "title": "🅛🅣🅧 Rf-Inv 前向取樣器",
@@ -1524,5 +1627,102 @@
         "outputs": {
             "sampler": "採樣器"
         }
+    },
+    "LTXVTiledFusionSampler": {
+        "title": "🅛🅣🅧分塊融合採樣器",
+        "inputs": {
+            "positive": "正面條件",
+            "negative": "負面條件",
+            "sigmas": "Sigma 序列",
+            "sampler": "採樣器",
+            "tile_width": "分塊寬度",
+            "tile_height": "分塊高度",
+            "overlap_frac": "重疊比例",
+            "blend_var": "混合變異數",
+            "grid_cycle": "網格輪換",
+            "tile_frames": "分塊幀數",
+            "canvas_device": "畫布裝置"
+        },
+        "widgets": {
+            "Positive conditioning from the IC-LoRA guide node. Must carry keyframe_idxs / guide_attention_entries so each tile can be cropped to the LoRA's trained window.": "來自 IC-LoRA 引導節點的正向條件。須攜帶 keyframe_idxs / guide_attention_entries，使每個分塊可裁剪到 LoRA 的訓練視窗。",
+            "Negative conditioning from the IC-LoRA guide node.": "來自 IC-LoRA 引導節點的負向條件。",
+            "The latent RETURNED BY the IC-LoRA guide node (it carries appended guide frames plus the noise mask). A bare empty video latent will not work.": "必須使用 IC-LoRA 引導節點回傳的 Latent（附帶引導影格與雜訊遮罩）。裸的空白影片 Latent 不可用。",
+            "Denoise schedule. Must be descending and end at 0. Fusion walks this list one step at a time.": "去雜訊計畫。必須遞減且以 0 結尾。融合按此清單逐步推進。",
+            "From KSamplerSelect (same type as SamplerCustomAdvanced). Discrete step samplers only: euler, euler_ancestral, heun, dpm_2, … History methods (DPM++ 2M, LMS) lose their multi-step memory because fusion owns the loop. Adaptive samplers cannot fuse. Ancestral methods add independent noise per tile and can seam.": "來自 KSamplerSelect（與 SamplerCustomAdvanced 同型）。僅支援離散步採樣器：euler、euler_ancestral、heun、dpm_2 等。歷史型方法（DPM++ 2M、LMS）因融合接管迴圈會丟失多步記憶。自適應採樣器無法融合。祖先型採樣器會給每個分塊加獨立雜訊。",
+            "Seed for the single shared noise field across all tiles.": "所有分塊共享的單一雜訊場種子。",
+            "Classifier-free guidance scale. Distilled models typically use 1.0.": "無分類器引導強度。蒸餾模型通常用 1.0。",
+            "Tile width in pixels, multiple of 32. Set this to the IC-LoRA's trained spatial window. Tiles smaller than the trained window make every tile see content at the wrong scale.": "分塊寬度（像素，32 的倍數）。設為 IC-LoRA 的訓練空間視窗。分塊小於訓練視窗會讓每個分塊看到錯誤尺度的內容。",
+            "Tile height in pixels, multiple of 32. Match tile_width to the IC-LoRA's trained spatial window.": "分塊高度（像素，32 的倍數）。tile_width 與之匹配 IC-LoRA 的訓練空間視窗。",
+            "Fraction of each tile overlapping its neighbor. Stay at 0.5 or above: below that a periodic grid appears on structured content.": "每個分塊與相鄰分塊的重疊比例。保持在 0.5 以上：低於此值會在結構化內容上出現週期性網格。",
+            "Variance of the Gaussian blend weights in the overlaps. Leave at 0.05 unless you are measuring seams.": "重疊區高斯混合權重的方差。除非正在測量接縫，保持 0.05。",
+            "Cycle shifted tile grids across steps. 1 = fixed grid (cheapest), 4 = thorough. Spatial only: cycling the temporal grid slides content in time.": "跨步輪換分塊網格。1 = 固定網格（最省），4 = 徹底。僅空間輪換；輪換時間網格會讓內容在時間上滑動。",
+            "Temporal window in pixel frames (97 for LTX). 0 = one extent. Other values are snapped to 8n+1. >0 needs LTXAddVideoICLoRAGuide with use_streaming on and the SAME tile_frames: that re-encodes a fresh guide per window and writes the plan this sampler reads. A whole-clip guide cannot be sliced, and windowing is disabled if the plan is missing.": "時間窗口（像素影格，LTX 為 97）。0 = 單一跨度，其他值取整到 8n+1。大於 0 需搭配 use_streaming 開啟的 LTXAddVideoICLoRAGuide 且 tile_frames 相同：每個窗口重新編碼一條新引導並寫入本採樣器讀取的計劃。整段引導無法切片。",
+            "Used to read the model's temporal and spatial downscale factors. If omitted, they are taken from the diffusion model (LTX defaults: 8 frames and 32 pixels per latent cell).": "用於讀取模型的時間與空間下取樣因子。省略時取自擴散模型（LTX 預設每 Latent 單元 8 影格、32 像素）。",
+            "Where to keep the full-canvas tensors and cached tile latents/noise/masks. auto = GPU if there is enough free memory, otherwise CPU. Processed conds stay on the GPU.": "全畫布張量與快取分塊 Latent/噪聲/遮罩的存放位置。auto = VRAM 充足用 GPU，否則 CPU。已處理的條件保持在 GPU。"
+        },
+        "outputs": {
+            "output": "輸出"
+        },
+        "description": "以分塊融合方式對超長影片逐步去噪：由 IC-LoRA 引導節點提供各分塊訓練視窗，迴圈推進 Sigma 清單並在重疊區做高斯混合。需搭配 LTXAddVideoICLoRAGuide（use_streaming 開啟）。"
+    },
+    "LTXVGetTilingSizes": {
+        "title": "🅛🅣🅧取得分塊尺寸",
+        "inputs": {
+            "frame_count": "來源影格數",
+            "tile_size": "空間分塊長邊",
+            "initial_canvas_size": "初始畫布長邊",
+            "output_size": "最終畫布"
+        },
+        "widgets": {
+            "Source width in pixels (from Load Video / Get Image Size).": "來源寬度（像素，來自 Load Video / Get Image Size）。",
+            "Source height in pixels.": "來源高度（像素）。",
+            "Source frame count. tile_frames is 8n+1, 97 or less, or up to 121 when that avoids temporal chunking.": "來源影格數。tile_frames 取 8n+1、97 及以下，或為避免時間切分最多到 121。",
+            "Spatial tile long-edge. qHD=960, HD=1280, FullHD=1920. Clamped to the initial canvas so a FullHD tile on a smaller canvas does not force tiling.": "空間分塊長邊。qHD=960，HD=1280，FullHD=1920。會被限制在初始畫布內，避免在小畫布上因 FullHD 分塊而強制切分。",
+            "Stage-1 canvas long-edge (same choices as tile size). Source within 200px of FullHD is kept instead of rescaled.": "一級畫布長邊（與 tile_size 同選項）。來源與 FullHD 相差 200px 內時保留原尺寸不重縮放。",
+            "Final canvas. FullHD is the 1920 long-edge step; 4K is 2× that; 8K is 4×. Single-stage graphs use this as the canvas. Two-stage graphs use initial canvas for stage 1 and this for stage 2.": "最終畫布。FullHD 即長邊 1920；4K 為其 2 倍；8K 為 4 倍。單級圖直接用作畫布；兩級圖一級用初始畫布、二級用本值。",
+            "Optional video/image batch. When connected, width, height, and frame_count are taken from it (Get Image Size style).": "可選影片/影像批次。連接時 width、height、frame_count 自動取自它（Get Image Size 風格）。"
+        },
+        "outputs": {
+            "initial_canvas_width": "初始畫布寬度",
+            "initial_canvas_height": "初始畫布高度",
+            "tile_width": "分塊寬度",
+            "tile_height": "分塊高度",
+            "output_width": "輸出寬度",
+            "output_height": "輸出高度",
+            "overlap_frac": "重疊比例",
+            "tile_frames": "分塊幀數",
+            "is_8k": "是否 8K",
+            "summary": "摘要"
+        },
+        "description": "依來源影片尺寸計算兩級分塊融合所需的畫布與分塊尺寸。"
+    },
+    "LTXVLoadEXRSequence": {
+        "title": "🅛🅣🅧載入 EXR 序列",
+        "inputs": {
+            "path": "EXR 路徑",
+            "frame_rate": "幀率",
+            "frame_cap": "最大幀數",
+            "trim_to_8k1": "裁剪至 8k+1",
+            "color_space": "色彩空間",
+            "frame_start": "起始畫面"
+        },
+        "widgets": {
+            "Required for EXR folders (no container fps).": "EXR 資料夾所需（無容器 fps 資訊）。",
+            "Max frames to load (0 = all). Still trimmed to 8k+1.": "最大載入影格數（0 = 全部）。仍會裁剪到 8k+1。",
+            "Trim to longest 8k+1 prefix required by the video VAE.": "裁剪到影片 VAE 所需的最長 8k+1 前綴。"
+        },
+        "outputs": {
+            "images": "影像序列",
+            "frame_rate": "幀率",
+            "width": "寬度",
+            "height": "畫布高",
+            "frame_count": "幀數",
+            "audio": "音訊"
+        },
+        "description": "原生 HDR 輸入：載入 EXR 並轉為 ACEScct [0,1] 幀供 IC-LoRA / VAE 編碼。同時輸出匹配時長的靜音 AUDIO，便於 V2V 圖像凍結音訊仍可連線。僅支援原生 EXR 路徑（非 SDR 轉 HDR IC-LoRA 攝取）。下游需設 LTXVPreprocess img_compression=0——Python 的 HDR EXR 條件跳過 JPEG/CRF；壓縮 ACEScct 編碼會使 HDR 高光變暗。"
+    },
+    "LTXVVAEForceFloat32": {
+        "title": "🅛🅣🅧VAE 強制 Float32",
+        "description": "強制影片 VAE（vae_dtype 與 first_stage_model）使用 float32，用於原生 HDR。注意：不會為輸出複製 float32 VAE——而是原地修改輸入物件並回傳同一實例。若該載入器的 VAE（或本輸出）還接入其他分支，這些節點共用被修改的模型：依執行順序可能看到 float16 或 float32（與原始載入存在競態）。"
     }
 }

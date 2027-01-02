@@ -1,0 +1,258 @@
+{
+    "Load Audio Separation Model": {
+        "title": "تحميل نموذج فصل الصوت",
+        "inputs": {
+            "model": "النموذج"
+        },
+        "widgets": {
+            "Audio separation model: Hybrid Demucs (fast, accurate) or Open-Unmix (alternative)": "نموذج فصل الصوت: Hybrid Demucs (سريع ودقيق) أو Open-Unmix (بديل)"
+        },
+        "outputs": {
+            "AUDIO_SEPARATION_MODEL": "نموذج فصل الصوت",
+            "audio_sep_model": "نموذج فصل الصوت"
+        },
+        "description": "تحميل نموذج فصل الصوت لاستخراج الطبول والغناء والباص ومكونات صوتية أخرى. إذا لم يكن النموذج موجودًا محليًا يُنزَّل تلقائيًا إلى ComfyUI/models/audio_separation_model/. يمكنك الاختيار بين HybridDemucs (الأدق والأسرع والأخف) وOpenUnmix (نموذج بديل). يجب توصيل مخرج audio_sep_model بعقدة تحليل الصوت أو بخلاط الصوت."
+    },
+    "Audio Analysis": {
+        "title": "تحليل الصوت",
+        "inputs": {
+            "audio_sep_model": "نموذج فصل الصوت",
+            "batch_size": "حجم الدفعة",
+            "fps": "معدل الإطارات",
+            "audio": "صوت",
+            "analysis_mode": "نمط التحليل",
+            "threshold": "العتبة",
+            "multiply": "معامل التكبير"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "النموذج المحمَّل من عقدة «تحميل نموذج فصل الصوت»",
+            "Number of frames to generate audio weights for": "عدد الإطارات لأوزان الصوت المولّد",
+            "Frames per second for audio weight calculation": "معدل الإطارات لحساب أوزان الصوت",
+            "Input audio file to analyze": "ملف الصوت المدخل المراد تحليله",
+            "Audio component to analyze: Drums, Vocals, Bass, Others, or Full Audio": "مكوّنات الصوت المراد تحليلها: الإيقاع، الغناء، الباس، الأخرى، أو الصوت الكامل",
+            "Minimum weight value to pass through (0-1)": "أقل قيمة وزن مسموح بمرورها (0-1)",
+            "Amplification factor applied to weights before normalization": "معامل تكبير الأوزان المطبَّق قبل التسوية"
+        },
+        "outputs": {
+            "AUDIO": "صوت",
+            "FLOATS": "قائمة أعداد عائمة",
+            "IMAGE": "صورة",
+            "processed_audio": "الصوت بعد المعالجة",
+            "original_audio": "الصوت الأصلي",
+            "audio_weights": "وزن الصوت",
+            "graph_audio": "مخططات الصوت"
+        },
+        "description": "يحليل الصوت لتوليد أوزان استجابة ورسوم بيانية. يمكن استخراج مكوّنات محددة من الصوت مثل الطبول أو الغناء أو الباص. تتطلب المدخلات audio_sep_model من عقدة تحميل نموذج فصل الصوت، وملف الصوت، وbatch_size (عدد الإطارات)، وfps (الإطارات في الثانية). يختار analysis_mode مكوّن الصوت المراد تحليله. يحدد بارمتر threshold أقل قيمة وزن مسموح بمرورها (0.0 إلى 1.0)، ويضخّم multiply الأوزان قبل التطبيع. تشمل المخرجات audio_weights (قائمة أوزان الاستجابة) وprocessed_audio (المكوّن المفصول) وoriginal_audio (المدخل دون تعديل) وgraph_audio (الرسم البياني المرئي)."
+    },
+    "Audio Peaks Detection": {
+        "title": "كشف قمم الصوت",
+        "inputs": {
+            "audio_weights": "وزن الصوت",
+            "peaks_threshold": "عتبة الذروة",
+            "min_peaks_distance": "أدنى تباعد بين القمم"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis node": "أوزان الصوت من عقدة «تحليل الصوت»",
+            "Minimum height for peak detection (0-1)": "أدنى ارتفاع لكشف القمم (0-1)",
+            "Minimum frames between peaks (removes close unwanted peaks)": "أقل عدد إطارات بين القمم (يزيل القمم المتقاربة بلا فائدة)"
+        },
+        "outputs": {
+            "FLOATS": "قائمة أعداد عائمة",
+            "STRING": "نص",
+            "INT": "INT",
+            "IMAGE": "صورة",
+            "peaks_weights": "وزن القمة",
+            "peaks_alternate_weights": "وزن القمة الاحتياطي",
+            "peaks_index": "فهرس إطار القمة",
+            "peaks_count": "عدد القمم",
+            "graph_peaks": "مخطط القمم"
+        },
+        "description": "كشف القمم في أوزان الصوت بالاعتماد على العتبة وأقل مسافة بين القمم. تُعرّف هذه العقدة أحداثًا صوتية بارزة لاستخدامها في إطلاق تغيّرات بصرية أو أفعال. يتحكّم peaks_threshold في أقل ارتفاع مطلوب لاكتشاف القمة (من 0.0 إلى 1.0)، ويحدّد min_peaks_distance أقل عدد إطارات بين القمم المتجاورة، وهو يساعد على إزالة القمم القريبة جدًا من القمم الكبيرة. تشمل المخارج peaks_weights (قائمة ثنائية: 1 عند القمة و0 في ما عداها)، وpeaks_alternate_weights (النمط المتناوب)، وpeaks_index (أرقام الإطارات مفصولة بفواصل)، وpeaks_count (إجمالي القمم المكتشَفة)، وgraph_peaks (صورة تراكب بصرية تُظهر القمم المكتشَفة)."
+    },
+    "Audio IPAdapter Transitions": {
+        "title": "انتقال الصوت مع IPAdapter",
+        "inputs": {
+            "images": "صورة",
+            "peaks_weights": "peaks_weights",
+            "transition_mode": "وضع الانتقال",
+            "transition_length": "طول الانتقال",
+            "min_IPA_weight": "أدنى وزن IPAdapter",
+            "max_IPA_weight": "أقصى وزن IPAdapter"
+        },
+        "widgets": {
+            "Batch of images for transitions (loops if fewer than peaks)": "دفعة الصور المستخدمة في الانتقال (تُدار عند نقصها عن عدد القمم)",
+            "Peak weights from Audio Peaks Detection node": "أوزان القمم من عقدة «كشف قمم الصوت»",
+            "Blending curve between images": "منحنى المزج بين الصور",
+            "Number of frames for each transition blend": "عدد إطارات المزج لكل انتقال",
+            "Minimum IPAdapter weight per frame": "أدنى وزن IPAdapter لكل إطار",
+            "Maximum IPAdapter weight per frame": "أقصى وزن IPAdapter لكل إطار"
+        },
+        "outputs": {
+            "IMAGE": "صورة",
+            "FLOAT": "عدد عشري",
+            "image_1": "صورة 1",
+            "weights": "الوزن",
+            "image_2": "صورة 2",
+            "weights_invert": "عكس الأوزان",
+            "graph_transition": "مخطط الانتقالات"
+        },
+        "description": "يتحكم في انتقال صور IPAdapter المتزامن مع قمم الصوت. يستخدم peaks_weights القادمة من كشف قمم الصوت لتبديل الصور عند القمم المكتشفة، ويُخرج صورًا وأوزان مزج لعقدتين دفعتين من IPAdapter. يقبل مدخل images دفعة صور، وإذا كان عدد الصور أقل من عدد القمم يُعيد استخدامها بالتدوير. اختر transition_mode (linear وease_in_out وease_in وease_out) للتحكم منحنى المزج، ويعرّف transition_length عدد الإطارات التي يشغلها المزج. يتحكم الوسيطَان min_IPA_weight وmax_IPA_weight في نطاق وزن IPAdapter لكل إطار. صِل image_1 وweights إلى أول IPAdapter دفعة وimage_2 وweights_invert إلى الثاني لتحصل على انتقال سلس يستجيب للصوت."
+    },
+    "Audio Prompt Schedule": {
+        "title": "خطة مطالبة الصوت",
+        "inputs": {
+            "peaks_index": "فهرس القمة",
+            "prompts": "الموجّه"
+        },
+        "widgets": {
+            "Comma-separated frame indices from Audio Peaks Detection": "فهارس إطارات مفصولة بفواصل من عقدة «كشف قمم الصوت»",
+            "One prompt per line, loops if fewer prompts than peaks": "موجه واحد في كل سطر، يدور عند نقص العدد عن عدد القمم"
+        },
+        "outputs": {
+            "STRING": "نص",
+            "prompt_schedule": "جدولة الموجّه"
+        },
+        "description": "يربط المطالبة بـ peaks_index وينتج صيغة جدول متوافقة مع عقد جدولة مطالبات الدفعات. peaks_index الداخل يأتي من كشف قمم الصوت (أرقام إطارات مفصولة بفواصل)، وprompts سلسلة متعددة الأسطر، سطر لكل مطالبة مختلفة. إذا كان عدد المطالبات أقل من عدد القمم تُعاد استخدامها بالتدوير. ضع سطرًا فارغًا بين كل مطالبة لضمان صحة الصيغة. يربط مخرج prompt_schedule فهرس إطار كل قمة بالمطالبة الموافقة، ويمكن توصيله مباشرة بجدولة مطالبات الدفعات في أدوات مثل Fizz Nodes."
+    },
+    "Edit Audio Weights": {
+        "title": "وزن الصوت للتحرير",
+        "inputs": {
+            "any_audio_weights": "أي وزن صوتي",
+            "smooth": "تنعيم",
+            "min_range": "المدى الأدنى",
+            "max_range": "المدى الأقصى"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis or Audio Peaks Detection": "أوزان الصوت من عقدة «تحليل الصوت» أو عقدة «كشف قمم الصوت»",
+            "Smoothing factor (0=none, 1=max smoothing)": "معامل التنعيم (0 = بلا تنعيم، 1 = أقصى تنعيم)",
+            "Minimum output value after rescaling": "أدنى قيمة مخرج بعد إعادة القياس",
+            "Maximum output value after rescaling": "أقصى قيمة مخرج بعد إعادة القياس"
+        },
+        "outputs": {
+            "FLOAT": "عدد عشري",
+            "IMAGE": "صورة",
+            "process_weights": "أوزان ما بعد المعالجة",
+            "graph_audio": "مخططات الصوت"
+        },
+        "description": "ينعّم أوزان الصوت ويعيد تحجيمها للتحكّم في الحركة. توصيل المخرج بـ Multival (Float List) في AnimateDiff-Evolved يشغّل الحركة بجدولة الصوت، أو وصّله بـ Latent Keyframe From List لجدولة تطبيق ControlNet. معامل smooth (من 0.0 إلى 1.0) يتحكّم في معامل التنعيم، وكلما زادت القيمة صار الانتقال أنعم. يحدّد min_range وmax_range أدنى وأعلى قيمة للأوزان بعد التحجيم، وAnimateDiff multival يعمل أفضل في المدى 0.9 إلى 1.3. تشمل المخرجات process_weights (أوزان الصوت المنعّمة والمحجّمة، قابلة للتوصيل مباشرة بـ AD multival) وgraph_audio (رسم بياني مرئي للأوزان بعد المعالجة)."
+    },
+    "Audio Remixer": {
+        "title": "خالط الصوت",
+        "inputs": {
+            "audio_sep_model": "نموذج فصل الصوت",
+            "audio": "صوت",
+            "drums_volume": "مستوى الطبول",
+            "vocals_volume": "مستوى صوت الغناء",
+            "bass_volume": "مستوى الجهير",
+            "others_volume": "مستوى صوت آخر"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "النموذج المحمَّل من عقدة «تحميل نموذج فصل الصوت»",
+            "Input audio file to remix": "ملف الصوت المدخل المراد مزجه.",
+            "Drums volume adjustment (-10=mute, 0=original, 10=boost)": "ضبط مستوى الطبول (-10 = كتم، 0 = أصلي، 10 = تعزيز)",
+            "Vocals volume adjustment (-10=mute, 0=original, 10=boost)": "ضبط مستوى صوت الغناء (-10=صمت، 0=أصلي، 10=معزز)",
+            "Bass volume adjustment (-10=mute, 0=original, 10=boost)": "ضبط مستوى الجهير (-10 = صامت، 0 = أصلي، 10 = معزَّز)",
+            "Other instruments volume (-10=mute, 0=original, 10=boost)": "ضبط مستوى أدوات أخرى (-10 = صامت، 0 = أصلي، 10 = معزّز)"
+        },
+        "outputs": {
+            "AUDIO": "صوت",
+            "merged_audio": "دمج الصوت"
+        },
+        "description": "تعديل الصوت المُدخل بضبط شدة طبول أو غيتار باص أو غناء أو غير ذلك من مكونات الصوت. يتطلب audio_sep_model من نموذج فصل الصوت المُحمَّل وملف صوت مدخل. اضبط شدة كل مكوّن بمعاملات الصوت (drums_volume، vocals_volume، bass_volume، others_volume). المدى من -10.0 (كتم) إلى 10.0 (تعزيز)، و0.0 هو الصوت الأصلي. المخرج merged_audio هو مزيج كل المسارات المفصولة بعد تعديلها بمستويات الصوت المضبوطة."
+    },
+    "Repeat Image To Count": {
+        "title": "عدد تكرار الصور",
+        "inputs": {
+            "image": "صورة",
+            "count": "العدد"
+        },
+        "widgets": {
+            "Batch of images to repeat": "دفعة الصور المراد تكرارها",
+            "Number of output images (cycles if count > batch size)": "عدد الصور الناتجة (يدور بالتكرار عند تجاوز حجم الدفعة)"
+        },
+        "outputs": {
+            "IMAGE": "صورة",
+            "images": "صورة"
+        },
+        "description": "يكرّر دفعة الصور للوصول إلى العدد المحدد. إذا كان العدد أكبر من عدد صور الإدخال، تدور العقدة على الصور حتى بلوغ العدد المطلوب. أدخل دفعة صور وحدّد العدد المطلوب (الحد الأدنى 1). المخرج دفعة صور تطابق العدد المحدد بالضبط، ويمكن استخدامها لمزامنة دفعة الصور مع عدد إطارات الصوت أو عمليات دفعات أخرى."
+    },
+    "Invert Floats": {
+        "title": "عكس عدد عشري",
+        "inputs": {
+            "floats": "عدد عشري"
+        },
+        "widgets": {
+            "List of float values to invert relative to range midpoint": "قائمة القيم العشرية المعكوسة حول منتصف المدى"
+        },
+        "outputs": {
+            "FLOATS": "قائمة أعداد عائمة",
+            "inverted_floats": "عكس القيمة العشرية"
+        },
+        "description": "عكس كل قيمة في قائمة القيم العشرية نسبةً إلى منتصف المدى. تأخذ مجموعة قيم عشرية وتقلبها حول المنتصف بين أقل قيمة وأعلاها في القائمة. مثلًا في المدى من 0.0 إلى 1.0 تتحول 0.3 إلى 0.7. يمكن استخدامها لعكس أوزان الصوت أو أي حركات معتمدة على الأعداد العشرية. المخرج inverted_floats هو قائمة القيم العشرية المعكوسة."
+    },
+    "Floats Visualizer": {
+        "title": "تصوّر الأعداد العشرية",
+        "inputs": {
+            "floats": "عدد عشري",
+            "title": "العنوان",
+            "x_label": "تسمية محور X",
+            "y_label": "تسمية محور Y",
+            "floats_optional1": "مجموعة القيم العشرية الثانية",
+            "floats_optional2": "المجموعة الثالثة من القيم العشرية"
+        },
+        "widgets": {
+            "Primary list of floats to visualize": "قائمة القيم العشرية الرئيسية المراد تصويرها",
+            "Title displayed at top of graph": "العنوان الظاهر أعلى المخطط",
+            "Label for the horizontal axis": "تسمية المحور الأفقي",
+            "Label for the vertical axis": "تسمية المحور الرأسي",
+            "Second list of floats to compare (green dashed)": "المجموعة الثانية من القيم العشرية للمقارنة (خط متقطع أخضر)",
+            "Third list of floats to compare (red dash-dot)": "المجموعة الثالثة من القيم العشرية للمقارنة (خط نقطي أحمر)"
+        },
+        "outputs": {
+            "IMAGE": "صورة",
+            "visual_graph": "مخطط مرئي"
+        },
+        "description": "توليد رسم بياني مرئي من قائمة أو أكثر من الأعداد العشرية بغرض مقارنة البيانات. مناسب جدًا لمقارنة أوزان صوتية مختلفة أو تحليل بيانات عشرية. أدخل قائمة الأعداد العشرية الرئيسية، ويمكنك إضافة floats_optional1 وfloats_optional2 للمقارنة (حتى 3 مجموعات). خصّص الرسم بالمعاملات title وx_label وy_label. كل مجموعة بيانات تُرسم بلون ونمط خط مختلفين لسهولة التمييز. والمخرج visual_graph صورة تعرض جميع القوائم العشرية مرسومة معًا."
+    },
+    "Mask To Float": {
+        "title": "تحويل القناع إلى عدد عشري",
+        "inputs": {
+            "mask": "قناع"
+        },
+        "widgets": {
+            "Batch of masks to convert to mean float values": "دفعة الأقنعة المراد تحويلها إلى قيمة عشرية متوسطة"
+        },
+        "outputs": {
+            "FLOATS": "قائمة أعداد عائمة",
+            "floats": "القيمة العشرية"
+        },
+        "description": "يحوّل دفعة الأقنعة إلى قائمة قيم عشرية. كل قناع في الدفعة يتحوّل إلى قيمة عشرية واحدة بحساب متوسط قيم كل بكسلاته. يدعم قناعًا مفردًا أو دفعة أقنعة. أدخل الأقنعة (مفردة أو دفعة)، والمخرج floats قائمة بقيمة عشرية لكل قناع تمثّل متوسط شدّته. مفيد لتحويل بيانات الأقنعة إلى رسوم متحرّكة أو إلى أوزان تحتاجها عمليات عشرية أخرى."
+    },
+    "Floats To Weights Strategy": {
+        "title": "تحويل عدد عشري إلى استراتيجية أوزان",
+        "inputs": {
+            "floats": "عدد عشري"
+        },
+        "widgets": {
+            "List of floats to convert to IPAdapter weights strategy": "قائمة القيم العشرية المراد تحويلها إلى استراتيجية أوزان IPAdapter"
+        },
+        "outputs": {
+            "WEIGHTS_STRATEGY": "استراتيجية الأوزان"
+        },
+        "description": "يحوّل قائمة القيم العشرية إلى صيغة استراتيجية أوزان IPAdapter. تنسّق هذه العقدة قائمة القيم العشرية في بنية قاموس متوافقة مع عقد IPAdapter Weights From Strategy أو Prompt Schedule From Weights Strategy. أدخل قائمة قيم عشرية، والمخرج floats هو قاموس منسّق صحّيًا يتضمن الأوزان ومعلومات التزمن وعدد الإطارات وإعدادات الطريقة التي تحتاجها عقد سير IPAdapter. يتيح استخدام أوزان عشرية مخصّصة داخل أنظمة IPAdapter."
+    },
+    "Float to Int": {
+        "title": "تحويل عدد عشري إلى عدد صحيح",
+        "inputs": {
+            "floats": "عدد عشري"
+        },
+        "widgets": {
+            "List of floats to round to nearest integers": "قائمة القيم العشرية المراد تقريبها إلى أعداد صحيحة"
+        },
+        "outputs": {
+            "INTS": "قائمة أعداد صحيحة",
+            "ints": "قيمة صحيحة"
+        },
+        "description": "تحويل قائمة القيم العشرية إلى أعداد صحيحة بالتقريب. أدخل أي قائمة عشرية لتحصل على قائمة أعداد صحيحة بعدد العناصر نفسه (نوع INTS). تُقرَّب كل قيمة عشرية بقواعد التقريب القياسية (0.5 يُقرَّب لأعلى). مفيد لتحويل قيم الأوزان المستمرة إلى فهارس أو عدّادات صحيحة منفصلة تحتاجها العمليات المبنية على الإطارات."
+    }
+}

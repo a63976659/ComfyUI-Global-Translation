@@ -1,0 +1,258 @@
+{
+    "Load Audio Separation Model": {
+        "title": "載入音訊分離模型",
+        "inputs": {
+            "model": "模型名稱"
+        },
+        "widgets": {
+            "Audio separation model: Hybrid Demucs (fast, accurate) or Open-Unmix (alternative)": "音訊分離模型：Hybrid Demucs（快速、精準）或 Open-Unmix（替代）"
+        },
+        "outputs": {
+            "AUDIO_SEPARATION_MODEL": "音訊分離模型",
+            "audio_sep_model": "音訊分離模型"
+        },
+        "description": "載入用於擷取鼓、人聲、貝斯及其他音訊成分的音訊分離模型。如果本地沒有該模型，會自動下載到 ComfyUI/models/audio_separation_model/。可在 HybridDemucs（最精準、最快且輕量）與 OpenUnmix（備選模型）之間選擇。輸出 audio_sep_model 應連接到音訊分析或音訊混音器節點。"
+    },
+    "Audio Analysis": {
+        "title": "音訊分析",
+        "inputs": {
+            "audio_sep_model": "音訊分離模型",
+            "batch_size": "批次處理大小",
+            "fps": "幀率",
+            "audio": "音訊",
+            "analysis_mode": "分析模式",
+            "threshold": "閾值",
+            "multiply": "放大倍率"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "來自\"載入音訊分離模型\"節點的已載入模型",
+            "Number of frames to generate audio weights for": "生成音訊權重的影格數",
+            "Frames per second for audio weight calculation": "音訊權重計算的影格率",
+            "Input audio file to analyze": "要分析的輸入音訊檔案",
+            "Audio component to analyze: Drums, Vocals, Bass, Others, or Full Audio": "要分析的音訊元件：鼓、人聲、貝斯、其他或完整音訊",
+            "Minimum weight value to pass through (0-1)": "允許通過的最小權重值（0-1）",
+            "Amplification factor applied to weights before normalization": "正規化前套用於權重的放大倍數"
+        },
+        "outputs": {
+            "AUDIO": "音訊",
+            "FLOATS": "浮點數清單",
+            "IMAGE": "影像",
+            "processed_audio": "處理後的音訊",
+            "original_audio": "原始音訊",
+            "audio_weights": "音訊權重",
+            "graph_audio": "音訊圖表"
+        },
+        "description": "分析音訊以生成反應權重與視覺化圖表。可從音訊中擷取鼓、人聲或貝斯等特定成分。輸入需要來自載入音訊分離模型節點的 audio_sep_model、音訊檔案、batch_size（幀數）與 fps（每秒幀數）。透過 analysis_mode 選擇要分析的音訊成分。threshold 參數設定允許通過的最小權重值（0.0 到 1.0），multiply 在正規化前放大權重。輸出包含 audio_weights（反應權重清單）、processed_audio（分離出的成分）、original_audio（未修改的輸入）與 graph_audio（視覺化圖表）。"
+    },
+    "Audio Peaks Detection": {
+        "title": "音訊峰值偵測",
+        "inputs": {
+            "audio_weights": "音訊權重",
+            "peaks_threshold": "峰值閾值",
+            "min_peaks_distance": "最小峰值間距"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis node": "來自\"音訊分析\"節點的音訊權重",
+            "Minimum height for peak detection (0-1)": "峰值檢測的最小高度（0-1）",
+            "Minimum frames between peaks (removes close unwanted peaks)": "峰值之間的最小影格數（移除間距過近的無用峰值）"
+        },
+        "outputs": {
+            "FLOATS": "浮點數清單",
+            "STRING": "文字",
+            "INT": "INT",
+            "IMAGE": "影像",
+            "peaks_weights": "峰值權重",
+            "peaks_alternate_weights": "備用峰值權重",
+            "peaks_index": "峰值影格索引",
+            "peaks_count": "峰值數量",
+            "graph_peaks": "峰值圖表"
+        },
+        "description": "基於閾值與峰值間最小距離偵測音訊權重中的峰值。此節點辨識顯著的音訊事件，用於觸發視覺變化或動作。peaks_threshold 參數控制峰值偵測所需的最小高度（0.0 到 1.0），min_peaks_distance 設定相鄰峰值之間的最小影格數，幫助移除大峰值附近不需要的過近峰值。輸出包括 peaks_weights（二值清單，峰值為 1，其餘為 0）、peaks_alternate_weights（交替模式）、peaks_index（逗號分隔的影格編號）、peaks_count（偵測到的峰值總數）與 graph_peaks（顯示偵測峰值的可視化疊加圖）。"
+    },
+    "Audio IPAdapter Transitions": {
+        "title": "音訊 IPAdapter 過渡",
+        "inputs": {
+            "images": "影像",
+            "peaks_weights": "peaks_weights",
+            "transition_mode": "過渡模式",
+            "transition_length": "過渡長度",
+            "min_IPA_weight": "最小 IPAdapter 權重",
+            "max_IPA_weight": "最大 IPAdapter 權重"
+        },
+        "widgets": {
+            "Batch of images for transitions (loops if fewer than peaks)": "用於過渡的圖像批次（少於峰值數時迴圈）",
+            "Peak weights from Audio Peaks Detection node": "來自\"音訊峰值偵測\"節點的峰值權重",
+            "Blending curve between images": "影像之間的混合曲線",
+            "Number of frames for each transition blend": "每次過渡混合的影格數",
+            "Minimum IPAdapter weight per frame": "每影格的最小 IPAdapter 權重",
+            "Maximum IPAdapter weight per frame": "每影格的最大 IPAdapter 權重"
+        },
+        "outputs": {
+            "IMAGE": "影像",
+            "FLOAT": "浮點數",
+            "image_1": "影像 1",
+            "weights": "權重",
+            "image_2": "影像 2",
+            "weights_invert": "反轉權重",
+            "graph_transition": "過渡圖表"
+        },
+        "description": "控制與音頻峰值同步的 IPAdapter 圖像過渡。使用來自音頻峰值偵測的 peaks_weights 在偵測到的峰值處切換圖像。為兩個 IPAdapter 批次節點輸出圖像和混合權重。images 輸入接受圖像批次，若圖像數少於峰值數會循環使用。選擇 transition_mode（linear、ease_in_out、ease_in、ease_out）控制混合曲線，transition_length 定義混合佔用的影格數。min_IPA_weight 和 max_IPA_weight 參數控制每影格的 IPAdapter 權重範圍。將 image_1 和 weights 連接到第一個 IPAdapter 批次，image_2 和 weights_invert 連接到第二個，即可實現流暢的音頻反應式過渡。"
+    },
+    "Audio Prompt Schedule": {
+        "title": "音訊提示詞計劃",
+        "inputs": {
+            "peaks_index": "峰值索引",
+            "prompts": "提示詞"
+        },
+        "widgets": {
+            "Comma-separated frame indices from Audio Peaks Detection": "來自\"音訊峰值偵測\"節點的逗號分隔影格索引",
+            "One prompt per line, loops if fewer prompts than peaks": "每行一個提示詞，少於峰值數時迴圈"
+        },
+        "outputs": {
+            "STRING": "文字",
+            "prompt_schedule": "提示詞調度"
+        },
+        "description": "將提示詞與 peaks_index 關聯，生成與批次提示詞調度節點兼容的調度格式。輸入 peaks_index 來自音訊峰值檢測（以逗號分隔的影格編號），prompts 是多行字符串，每行一個不同提示詞。提示詞數量少於峰值數時會迴圈使用。每個提示詞之間請加一個空行以保證格式正確。輸出 prompt_schedule 將每個峰值影格索引映射到對應提示詞，可直接連線 Fizz Nodes 等調度器的批次提示詞調度。"
+    },
+    "Edit Audio Weights": {
+        "title": "編輯音訊權重",
+        "inputs": {
+            "any_audio_weights": "任意音訊權重",
+            "smooth": "平滑度",
+            "min_range": "最小範圍",
+            "max_range": "最大範圍"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis or Audio Peaks Detection": "來自\"音訊分析\"或\"音訊峰值偵測\"節點的音訊權重",
+            "Smoothing factor (0=none, 1=max smoothing)": "平滑係數（0=無平滑，1=最大平滑）",
+            "Minimum output value after rescaling": "重新縮放後的最小輸出值",
+            "Maximum output value after rescaling": "重新縮放後的最大輸出值"
+        },
+        "outputs": {
+            "FLOAT": "浮點數",
+            "IMAGE": "影像",
+            "process_weights": "處理後權重",
+            "graph_audio": "音訊圖表"
+        },
+        "description": "平滑並重新縮放音訊權重以控制動畫。將輸出連接到 AnimateDiff-Evolved 的 Multival (Float List) 可用音訊排程運動，或連接到 Latent Keyframe From List 排程 ControlNet 應用。smooth 參數（0.0 到 1.0）控制平滑係數，值越大過渡越平滑。min_range 和 max_range 參數定義縮放後權重的最小值和最大值，AnimateDiff multival 在 0.9 到 1.3 區間效果最佳。輸出包括 process_weights（平滑縮放後的音訊權重，可直接連接 AD multival）和 graph_audio（處理後權重的視覺化圖表）。"
+    },
+    "Audio Remixer": {
+        "title": "音訊混音器",
+        "inputs": {
+            "audio_sep_model": "音訊分離模型",
+            "audio": "音訊",
+            "drums_volume": "鼓聲音量",
+            "vocals_volume": "人聲音量",
+            "bass_volume": "貝斯音量",
+            "others_volume": "其他音量"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "來自\"載入音訊分離模型\"節點的已載入模型",
+            "Input audio file to remix": "要混音的輸入音訊檔案",
+            "Drums volume adjustment (-10=mute, 0=original, 10=boost)": "鼓聲音量調整（-10=靜音，0=原始，10=增強）",
+            "Vocals volume adjustment (-10=mute, 0=original, 10=boost)": "人聲音量調整（-10=靜音，0=原始，10=增強）",
+            "Bass volume adjustment (-10=mute, 0=original, 10=boost)": "貝斯音量調整（-10=靜音，0=原始，10=增強）",
+            "Other instruments volume (-10=mute, 0=original, 10=boost)": "其他樂器音量調整（-10=靜音，0=原始，10=增強）"
+        },
+        "outputs": {
+            "AUDIO": "音訊",
+            "merged_audio": "合併音訊"
+        },
+        "description": "通過調整鼓、貝斯、人聲或其他音訊成分的強度來修改輸入音訊。需要來自加載音訊分離模型的 audio_sep_model 和音訊輸入檔案。使用音量參數（drums_volume、vocals_volume、bass_volume、others_volume）調整各成分強度。取值範圍從 -10.0（靜音）到 10.0（增強），0.0 為原始音量。輸出 merged_audio 是所有分離音軌按所設音量修改混合後的合成結果。"
+    },
+    "Repeat Image To Count": {
+        "title": "圖像重複計數",
+        "inputs": {
+            "image": "影像",
+            "count": "數量"
+        },
+        "widgets": {
+            "Batch of images to repeat": "要重複的圖像批次",
+            "Number of output images (cycles if count > batch size)": "輸出圖像數量（數量大於批次時循環）"
+        },
+        "outputs": {
+            "IMAGE": "影像",
+            "images": "影像"
+        },
+        "description": "重複圖像批次以達到指定數量。若數量大於輸入圖像數，節點會迴圈使用圖像直到達到目標數量。輸入圖像批次並指定所需數量（最小 1）。輸出是精確匹配指定數量的圖像批次，可用於將圖像批次與音訊影格數或其他批次操作同步。"
+    },
+    "Invert Floats": {
+        "title": "浮點數反轉",
+        "inputs": {
+            "floats": "浮點數"
+        },
+        "widgets": {
+            "List of float values to invert relative to range midpoint": "相對於範圍中點反轉的浮點值清單"
+        },
+        "outputs": {
+            "FLOATS": "浮點數清單",
+            "inverted_floats": "反轉浮點值"
+        },
+        "description": "相對於範圍中點反轉浮點值清單中的每個值。取一組浮點值，圍繞清單最小值與最大值之間的中點翻轉。例如範圍為 0.0 到 1.0 時，0.3 會變成 0.7。可用於反轉音訊權重或其他基於浮點數的動畫。輸出 inverted_floats 為反轉後的浮點值清單。"
+    },
+    "Floats Visualizer": {
+        "title": "浮點數視覺化",
+        "inputs": {
+            "floats": "浮點數",
+            "title": "標題",
+            "x_label": "X 軸標籤",
+            "y_label": "Y 軸標籤",
+            "floats_optional1": "第二組浮點值",
+            "floats_optional2": "第三組浮點值"
+        },
+        "widgets": {
+            "Primary list of floats to visualize": "要視覺化的主浮點值清單",
+            "Title displayed at top of graph": "圖表頂部顯示的標題",
+            "Label for the horizontal axis": "橫軸標籤",
+            "Label for the vertical axis": "縱軸標籤",
+            "Second list of floats to compare (green dashed)": "用於比較的第二組浮點值（綠色虛線）",
+            "Third list of floats to compare (red dash-dot)": "用於比較的第三組浮點值（紅色點劃線）"
+        },
+        "outputs": {
+            "IMAGE": "影像",
+            "visual_graph": "視覺化圖表"
+        },
+        "description": "從一個或多個浮點值清單產生視覺化圖表，用於資料比對。特別適合比較不同的音訊權重或分析浮點資料。輸入主浮點值清單，可選加入 floats_optional1 和 floats_optional2 進行比對（最多 3 組）。用 title、x_label、y_label 參數自訂圖表。每組資料用不同顏色和線型繪製，便於區分。輸出 visual_graph 為顯示所有浮點清單一起繪製的圖像。"
+    },
+    "Mask To Float": {
+        "title": "蒙版轉浮點數",
+        "inputs": {
+            "mask": "遮罩"
+        },
+        "widgets": {
+            "Batch of masks to convert to mean float values": "要轉換為平均浮點值的遮罩批次"
+        },
+        "outputs": {
+            "FLOATS": "浮點數清單",
+            "floats": "浮點數值"
+        },
+        "description": "將遮罩批次轉換為浮點值清單。批次中每個遮罩通過計算其所有像素值的平均值轉換為單個浮點值。支持單個遮罩或遮罩批次。輸入遮罩（單個或批次），輸出 floats 為每個遮罩對應一個浮點值的清單，表示各遮罩的平均強度。可用於將遮罩數據轉換為動畫或其他浮點操作所需的權重。"
+    },
+    "Floats To Weights Strategy": {
+        "title": "浮點數轉權重策略",
+        "inputs": {
+            "floats": "浮點數"
+        },
+        "widgets": {
+            "List of floats to convert to IPAdapter weights strategy": "要轉換為 IPAdapter 權重策略的浮點值清單"
+        },
+        "outputs": {
+            "WEIGHTS_STRATEGY": "權重策略"
+        },
+        "description": "將浮點值清單轉換為 IPAdapter 權重策略格式。該節點把浮點清單格式化為與 IPAdapter Weights From Strategy 或 Prompt Schedule From Weights Strategy 節點兼容的字典結構。輸入浮點值清單，輸出 WEIGHTS_STRATEGY 為格式正確的字典，包含 IPAdapter 流程節點所需的權重、時序資訊、影格數和方法設置。讓你可以在 IPAdapter 系統中使用自定義的浮點權重。"
+    },
+    "Float to Int": {
+        "title": "浮點數轉整數",
+        "inputs": {
+            "floats": "浮點數"
+        },
+        "widgets": {
+            "List of floats to round to nearest integers": "要四捨五入為整數的浮點值清單"
+        },
+        "outputs": {
+            "INTS": "整數列表",
+            "ints": "整數值"
+        },
+        "description": "通過四捨五入將浮點值清單轉換為整數。輸入任意浮點清單，輸出元素數量相同的整數清單（INTS 類型）。每個浮點值按標準四捨五入規則取整（0.5 進位）。可用於將連續的權重值轉換為基於影格的操作所需的離散整數索引或計數。"
+    }
+}

@@ -1,0 +1,258 @@
+{
+    "Load Audio Separation Model": {
+        "title": "Ses Ayırma Modelini Yükle",
+        "inputs": {
+            "model": "Model (Ağırlık)"
+        },
+        "widgets": {
+            "Audio separation model: Hybrid Demucs (fast, accurate) or Open-Unmix (alternative)": "Ses ayırma modeli: Hybrid Demucs (hızlı, doğru) veya Open-Unmix (alternatif)"
+        },
+        "outputs": {
+            "AUDIO_SEPARATION_MODEL": "Ses ayırma modeli",
+            "audio_sep_model": "Ses ayırma modeli"
+        },
+        "description": "Davul, vokal, bas ve diğer ses bileşenlerini ayırmak için ses ayırma modelini yükler. Model yerelde yoksa otomatik olarak ComfyUI/models/audio_separation_model/ içine indirilir. HybridDemucs (en doğru, en hızlı ve hafif) ile OpenUnmix (yedek model) arasında seçim yapılabilir. audio_sep_model çıkışı ses analizi veya ses mikseri düğümlerine bağlanmalıdır."
+    },
+    "Audio Analysis": {
+        "title": "Ses analizi",
+        "inputs": {
+            "audio_sep_model": "Ses ayırma modeli",
+            "batch_size": "Yığın boyutu",
+            "fps": "Kare hızı",
+            "audio": "Ses",
+            "analysis_mode": "Analiz modu",
+            "threshold": "Eşik",
+            "multiply": "Büyütme oranı"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "\"Ses Ayırma Modeli Yükle\" düğümünden yüklenmiş model",
+            "Number of frames to generate audio weights for": "Ses ağırlığı üretimi için kare sayısı",
+            "Frames per second for audio weight calculation": "Ses ağırlığı hesabında kullanılan kare hızı",
+            "Input audio file to analyze": "Analiz edilecek girdi ses dosyası",
+            "Audio component to analyze: Drums, Vocals, Bass, Others, or Full Audio": "Analiz edilecek ses bileşeni: davul, vokal, bas, diğer veya tüm ses",
+            "Minimum weight value to pass through (0-1)": "Geçişe izin verilen en küçük ağırlık (0-1)",
+            "Amplification factor applied to weights before normalization": "Normalleştirmeden önce ağırlıklara uygulanan büyütme çarpanı"
+        },
+        "outputs": {
+            "AUDIO": "Ses",
+            "FLOATS": "Ondalık sayı listesi",
+            "IMAGE": "Görsel",
+            "processed_audio": "İşlenmiş Ses",
+            "original_audio": "Orijinal Ses",
+            "audio_weights": "Ses ağırlığı",
+            "graph_audio": "Ses grafiği"
+        },
+        "description": "Tepki ağırlıkları ve görselleştirme grafiği üretmek için sesi analiz eder. Sesten davul, vokal veya bas gibi belirli öğeleri çıkarabilir. Girdiler: ses ayırma modeli yükleme düğümünden audio_sep_model, ses dosyası, batch_size (kare sayısı) ve fps (saniye başına kare). Analiz edilecek ses öğesini analysis_mode seçer. threshold geçen en küçük ağırlığı (0.0-1.0) belirler, multiply normalizasyon öncesi ağırlıkları büyütür. Çıktılar: audio_weights (tepkii ağırlık listesi), processed_audio (ayrıştırılan öğe), original_audio (değiştirilmemiş girdi), graph_audio (görselleştirme grafiği)."
+    },
+    "Audio Peaks Detection": {
+        "title": "Ses tepe noktası algılama",
+        "inputs": {
+            "audio_weights": "Ses ağırlığı",
+            "peaks_threshold": "Tepe eşiği",
+            "min_peaks_distance": "Asgari tepe aralığı"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis node": "\"Ses Analizi\" düğümünden ses ağırlıkları",
+            "Minimum height for peak detection (0-1)": "Tepe tespiti için asgari yükseklik (0-1)",
+            "Minimum frames between peaks (removes close unwanted peaks)": "Tepe noktaları arasındaki asgari kare sayısı (çok yakın, işe yaramaz tepeler kaldırılır)"
+        },
+        "outputs": {
+            "FLOATS": "Ondalık sayı listesi",
+            "STRING": "Metin",
+            "INT": "INT",
+            "IMAGE": "Görsel",
+            "peaks_weights": "Tepe ağırlığı",
+            "peaks_alternate_weights": "Yedek Tepe Ağırlığı",
+            "peaks_index": "Tepe kare dizini",
+            "peaks_count": "Tepe sayısı",
+            "graph_peaks": "Tepe grafiği"
+        },
+        "description": "Eşik ve tepeler arası en küçük mesafeye göre ses ağırlıklarındaki tepeleri algılar. Bu düğüm, görsel değişimleri veya eylemleri tetiklemek için belirgin ses olaylarını tanır. peaks_threshold parametresi tepe algılama için gereken en küçük yüksekliği denetler (0.0 ile 1.0), min_peaks_distance ise komşu tepeler arasındaki en küçük kare sayısını belirler; büyük tepelerin istenmeyen çok yakınındaki tepeleri elemeye yardımcı olur. Çıktılar: peaks_weights (ikili liste, tepeler 1, diğerleri 0), peaks_alternate_weights (nöbetleşe desen), peaks_index (virgülle ayrılmış kare numaraları), peaks_count (algılanan toplam tepe sayısı) ve algılanan tepeleri gösteren görsel bindirme graph_peaks."
+    },
+    "Audio IPAdapter Transitions": {
+        "title": "Ses IPAdapter Geçişi",
+        "inputs": {
+            "images": "Görsel",
+            "peaks_weights": "peaks_weights",
+            "transition_mode": "Geçiş modu",
+            "transition_length": "Geçiş uzunluğu",
+            "min_IPA_weight": "Asgari IPAdapter ağırlığı",
+            "max_IPA_weight": "Azami IPAdapter ağırlığı"
+        },
+        "widgets": {
+            "Batch of images for transitions (loops if fewer than peaks)": "Geçiş için görüntü yığını (tepe sayısından azsa döngüyle tekrarlanır)",
+            "Peak weights from Audio Peaks Detection node": "\"Ses Tepe Tespiti\" düğümünden tepe ağırlıkları",
+            "Blending curve between images": "Görüntüler arası karışım eğrisi",
+            "Number of frames for each transition blend": "Geçiş başına karıştırılan kare sayısı",
+            "Minimum IPAdapter weight per frame": "Kare başına en az IPAdapter ağırlığı",
+            "Maximum IPAdapter weight per frame": "Kare başına en fazla IPAdapter ağırlığı"
+        },
+        "outputs": {
+            "IMAGE": "Görsel",
+            "FLOAT": "Ondalık",
+            "image_1": "Görsel 1",
+            "weights": "Ağırlık",
+            "image_2": "Görsel 2",
+            "weights_invert": "Ağırlıkları ters çevir",
+            "graph_transition": "Geçiş grafiği"
+        },
+        "description": "Ses zirveleriyle senkronize IPAdapter görüntü geçişlerini denetler. Ses zirve tespitinden gelen peaks_weights ile tespit edilen zirvelerde görüntü değiştirir. İki IPAdapter topluluk düğümü için görüntü ve harmanlama ağırlıkları üretir. images girişi görüntü topluluğunu kabul eder; görüntü sayısı zirvelerden azsa döngüyle kullanılır. transition_mode (linear, ease_in_out, ease_in, ease_out) harmanlama eğrisini denetler, transition_length harmanlamanın kapladığı kare sayısını tanımlar. min_IPA_weight ve max_IPA_weight her karedeki IPAdapter ağırlık aralığını belirler. image_1 ve weights'i birinci IPAdapter topluluk düğümüne, image_2 ve weights_invert'i ikincisine bağlayarak akıcı, sese duyarlı geçişler elde edin."
+    },
+    "Audio Prompt Schedule": {
+        "title": "Ses İstem Planı",
+        "inputs": {
+            "peaks_index": "Tepe dizini",
+            "prompts": "İstem"
+        },
+        "widgets": {
+            "Comma-separated frame indices from Audio Peaks Detection": "\"Ses Tepe Tespiti\" düğümünden virgülle ayrılmış kare dizinleri",
+            "One prompt per line, loops if fewer prompts than peaks": "Satır başına bir istem; tepe sayısından azsa döngüye girer"
+        },
+        "outputs": {
+            "STRING": "Metin",
+            "prompt_schedule": "İstem Çizelgesi"
+        },
+        "description": "İstemi peaks_index ile ilişkilendirir, toplu istem zamanlama düğümleriyle uyumlu bir zamanlama biçimi üretir. peaks_index girdisi ses tepe noktası tespitinden gelir (virgülle ayrılmış kare numaraları), prompts çok satırlı bir dizidir, her satır ayrı bir istem. İstem sayısı tepe sayısından azsa döngüyle yeniden kullanılır. Biçimin doğru olması için her istemin arasına boş satır bırakın. prompt_schedule çıktısı her tepe kare dizinini karşılık gelen isteme eşler; Fizz Nodes gibi zamanlayıcıların toplu istem zamanlamasına doğrudan bağlanabilir."
+    },
+    "Edit Audio Weights": {
+        "title": "Ses düzenleme ağırlığı",
+        "inputs": {
+            "any_audio_weights": "Herhangi ses ağırlığı",
+            "smooth": "Pürüzsüzlük",
+            "min_range": "Minimum aralık",
+            "max_range": "Maksimum aralık"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis or Audio Peaks Detection": "\"Ses Analizi\" veya \"Ses Tepe Tespiti\" düğümlerinden ses ağırlıkları",
+            "Smoothing factor (0=none, 1=max smoothing)": "Yumuşatma katsayısı (0 = yumuşatma yok, 1 = en fazla yumuşatma)",
+            "Minimum output value after rescaling": "Yeniden ölçekleme sonrası en düşük çıkış değeri",
+            "Maximum output value after rescaling": "Yeniden ölçekleme sonrası en yüksek çıkış değeri"
+        },
+        "outputs": {
+            "FLOAT": "Ondalık",
+            "IMAGE": "Görsel",
+            "process_weights": "İşlem Sonrası Ağırlıklar",
+            "graph_audio": "Ses grafiği"
+        },
+        "description": "Ses ağırlıklarını yumuşatıp yeniden ölçekleyerek animasyonu kontrol eder. Çıktıyı AnimateDiff-Evolved'ın Multival (Float List) girişine bağlayarak hareketi sesle zamanlayabilir, Latent Keyframe From List'e bağlayarak ControlNet uygulamasını zamanlayabilirsiniz. smooth parametresi (0.0 ile 1.0) yumuşatma katsayısını, yani geçişin yumuşaklık derecesini kontrol eder. min_range ve max_range parametreleri ölçeklenmiş ağırlıkların en küçük ve en büyük değerlerini tanımlar; AnimateDiff multival için 0.9 ile 1.3 aralığı en iyi sonucu verir. Çıktılar process_weights (doğrudan AD multival'e bağlanabilen, yumuşatılıp ölçeklenmiş ses ağırlıkları) ve graph_audio (işlenmiş ağırlıkların görsel grafiği)."
+    },
+    "Audio Remixer": {
+        "title": "Ses mikseri",
+        "inputs": {
+            "audio_sep_model": "Ses ayırma modeli",
+            "audio": "Ses",
+            "drums_volume": "Davul volümü",
+            "vocals_volume": "Vokal Ses Seviyesi",
+            "bass_volume": "Bas ses seviyesi",
+            "others_volume": "Diğer ses seviyesi"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "\"Ses Ayırma Modeli Yükle\" düğümünden yüklenmiş model",
+            "Input audio file to remix": "Mikslenecek girdi ses dosyası",
+            "Drums volume adjustment (-10=mute, 0=original, 10=boost)": "Davul volümü ayarı (-10=sessiz, 0=orijinal, 10=güçlendirilmiş)",
+            "Vocals volume adjustment (-10=mute, 0=original, 10=boost)": "Vokal ses seviyesi ayarı (-10 = sessiz, 0 = orijinal, 10 = güçlendirilmiş)",
+            "Bass volume adjustment (-10=mute, 0=original, 10=boost)": "Bas ses seviyesi ayarı (-10=sessiz, 0=orijinal, 10=güçlendirilmiş)",
+            "Other instruments volume (-10=mute, 0=original, 10=boost)": "Diğer enstrüman ses seviyesi ayarı (-10=sessiz, 0=orijinal, 10=güçlendirilmiş)"
+        },
+        "outputs": {
+            "AUDIO": "Ses",
+            "merged_audio": "Sesi birleştir"
+        },
+        "description": "Davul, bas, vokal veya diğer ses bileşenlerinin şiddetini ayarlayarak girdi sesini değiştirir. Ses ayırma modelini yükleme düğümünden gelen audio_sep_model ve bir ses girdi dosyası gerektirir. Bileşen şiddetlerini ses parametreleriyle (drums_volume, vocals_volume, bass_volume, others_volume) ayarlayın. Aralık -10.0 (sessiz) ile 10.0 (güçlendirilmiş) arasıdır; 0.0 orijinal seviyedir. merged_audio çıkışı, ayrılan tüm parçaların verilen seviyelerle düzenlenip karıştırılmış birleşik sonucudur."
+    },
+    "Repeat Image To Count": {
+        "title": "Görüntü Yineleme Sayısı",
+        "inputs": {
+            "image": "Görsel",
+            "count": "Adet"
+        },
+        "widgets": {
+            "Batch of images to repeat": "Yinellenecek görüntü yığını",
+            "Number of output images (cycles if count > batch size)": "Çıkış görüntü sayısı (sayı yığından büyükse döngüye girer)"
+        },
+        "outputs": {
+            "IMAGE": "Görsel",
+            "images": "Görsel"
+        },
+        "description": "Görüntü yığınını belirtilen sayıya ulaşana kadar yineleyin. Sayı girdi görüntü sayısından büyükse düğüm, hedef sayıya ulaşana kadar görüntüleri döngüye alır. Görüntü yığınını girin ve istenen sayıyı belirtin (en az 1). Çıkış, belirtilen sayıyla birebir eşleşen bir görüntü yığınıdır; görüntü yığınlarını ses kare sayısıyla veya diğer yığın işlemleriyle eşitlemek için kullanılabilir."
+    },
+    "Invert Floats": {
+        "title": "Ondalık sayı ters çevirme",
+        "inputs": {
+            "floats": "Ondalık"
+        },
+        "widgets": {
+            "List of float values to invert relative to range midpoint": "Aralık ortasına göre ters çevrilmiş ondalık değer listesi"
+        },
+        "outputs": {
+            "FLOATS": "Ondalık sayı listesi",
+            "inverted_floats": "Float değeri ters çevir"
+        },
+        "description": "Ondalık değer listesindeki her değeri aralık ortasına göre ters çevirir. Bir ondalık değer grubu alır ve listenin en küçük ile en büyük değeri arasındaki orta noktaya göre yansıtır. Örneğin aralık 0.0 ile 1.0 iken 0.3, 0.7 olur. Ses ağırlıklarını veya diğer ondalık tabanlı animasyonları ters çevirmek için kullanılabilir. inverted_floats çıkışı ters çevrilmiş ondalık değer listesidir."
+    },
+    "Floats Visualizer": {
+        "title": "Ondalık sayı görselleştirme",
+        "inputs": {
+            "floats": "Ondalık",
+            "title": "Başlık",
+            "x_label": "X ekseni etiketi",
+            "y_label": "Y ekseni etiketi",
+            "floats_optional1": "İkinci grup ondalık değer",
+            "floats_optional2": "Üçüncü ondalık değer grubu"
+        },
+        "widgets": {
+            "Primary list of floats to visualize": "Görselleştirilecek ana float değer listesi",
+            "Title displayed at top of graph": "Grafiğin üstünde gösterilen başlık",
+            "Label for the horizontal axis": "Yatay eksen etiketi",
+            "Label for the vertical axis": "Dikey eksen etiketi",
+            "Second list of floats to compare (green dashed)": "Karşılaştırma için ikinci ondalık değer grubu (yeşil kesikli)",
+            "Third list of floats to compare (red dash-dot)": "Karşılaştırma için üçüncü ondalık değer grubu (kırmızı nokta-çizgi)"
+        },
+        "outputs": {
+            "IMAGE": "Görsel",
+            "visual_graph": "Görselleştirme grafiği"
+        },
+        "description": "Veri karşılaştırması için bir veya daha fazla ondalıklı değer listesinden görsel grafik üretir. Farklı ses ağırlıklarını kıyaslamak veya ondalık verileri analiz etmek için idealdir. Ana ondalık liste girin, karşılaştırma için floats_optional1 ve floats_optional2 eklenebilir (en fazla 3 grup). title, x_label, y_label parametreleriyle grafiği özelleştirin. Her grup farklı renk ve çizgi tipiyle çizilir, ayrımı kolaydır. visual_graph çıktısı tüm ondalık listelerin birlikte çizildiği görüntüdür."
+    },
+    "Mask To Float": {
+        "title": "Maskeyi float sayıya çevir",
+        "inputs": {
+            "mask": "Maske (çıktı)"
+        },
+        "widgets": {
+            "Batch of masks to convert to mean float values": "Ortalama float değerine dönüştürülecek maske yığını"
+        },
+        "outputs": {
+            "FLOATS": "Ondalık sayı listesi",
+            "floats": "Ondalık sayı değeri"
+        },
+        "description": "Maske topluluğunu kayan nokta değer listesine dönüştürür. Topluluktaki her maske, tüm piksel değerlerinin ortalaması alınarak tek bir kayan noktaya çevrilir. Tek maske veya maske topluluğunu destekler. Maske girdisi (tek veya topluluk), floats çıktısı her maskeye karşılık gelen ve o maskenin ortalama şiddetini gösteren kayan nokta listesidir. Maske verisini animasyon veya başka kayan nokta işlemlerinin istediği ağırlıklara çevirmek için kullanılabilir."
+    },
+    "Floats To Weights Strategy": {
+        "title": "Ondalık sayıdan ağırlık stratejisine",
+        "inputs": {
+            "floats": "Ondalık"
+        },
+        "widgets": {
+            "List of floats to convert to IPAdapter weights strategy": "IPAdapter ağırlık politikasına dönüştürülecek float değer listesi"
+        },
+        "outputs": {
+            "WEIGHTS_STRATEGY": "Ağırlık stratejisi"
+        },
+        "description": "Kayan nokta değer listesini IPAdapter ağırlık stratejisi biçimine dönüştürür. Bu düğüm, kayan nokta listesini IPAdapter Weights From Strategy veya Prompt Schedule From Weights Strategy düğümleriyle uyumlu sözlük yapısına biçimlendirir. Kayan nokta listesi girin; WEIGHTS_STRATEGY olarak IPAdapter akış düğümlerinin gerektirdiği ağırlıkları, zamanlama bilgisini, kare sayısını ve yöntem ayarlarını içeren doğru biçimli sözlüğü alın. IPAdapter sisteminde özel kayan nokta ağırlıkları kullanmanızı sağlar."
+    },
+    "Float to Int": {
+        "title": "Ondalıktan tamsayıya",
+        "inputs": {
+            "floats": "Ondalık"
+        },
+        "widgets": {
+            "List of floats to round to nearest integers": "Tam sayıya yuvarlanacak float değer listesi"
+        },
+        "outputs": {
+            "INTS": "Tam sayı listesi",
+            "ints": "Tam sayı değeri"
+        },
+        "description": "Ondalık değer listesini yuvarlayarak tamsayıya çevirir. Herhangi bir ondalık liste girin, aynı sayıda eleman içeren bir tamsayı listesi (INTS türü) alın. Her ondalık değer standart yuvarlama kurallarıyla (0.5 yukarı) yuvarlanır. Sürekli ağırlık değerlerini, kare tabanlı işlemlerin gerektirdiği ayrık tamsayı dizinlerine veya sayılarına dönüştürmek için kullanılabilir."
+    }
+}

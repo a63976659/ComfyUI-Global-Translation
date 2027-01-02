@@ -1,0 +1,545 @@
+{
+    "CS_MOSS_Audio_Transcribe": {
+        "title": "MOSS fala para legenda",
+        "description": "Baixa e executa o modelo MOSS oficial para transcrever a entrada de áudio padrão, retornando o texto da legenda em SRT.",
+        "inputs": {
+            "audio": "Áudio",
+            "language": "Idioma da transcrição",
+            "max_chars_per_line": "Máximo de caracteres por linha",
+            "auto_unload_model": "Descarregar o modelo após a transcrição"
+        },
+        "widgets": {
+            "Standard ComfyUI AUDIO input.": "Entrada de áudio AUDIO padrão do ComfyUI.",
+            "Unload MOSS weights after each transcription.": "Descarrega os pesos do MOSS após cada transcrição para liberar VRAM."
+        },
+        "outputs": {
+            "SRT": "Legenda SRT"
+        }
+    },
+    "CS_Color_Grade": {
+        "title": "Color grading estilo filme",
+        "description": "Balanço de branco RGB, controle de cor no estilo AFX/Nuke, controle dos canais RGB e curvas PCHIP.",
+        "inputs": {
+            "image": "Imagem",
+            "lut": "Arquivo LUT",
+            "white_point": "Ponto branco",
+            "color_temperature": "Temperatura de cor",
+            "tint": "Tom",
+            "offset": "Deslocamento",
+            "multiply": "Quantidade multiplicada",
+            "gamma": "Gama",
+            "brightness": "Brilho",
+            "contrast": "Contraste",
+            "saturation": "Saturação",
+            "rgb_offset": "Deslocamento RGB",
+            "rgb_multiply": "Multiplicador RGB",
+            "rgb_gamma": "Gama RGB",
+            "curves": "Curva",
+            "lut_strength": "Intensidade da LUT",
+            "wait_for_input_cache": "Pausar execução após o cache",
+            "mask": "Máscara de efeito"
+        },
+        "widgets": {
+            "Standard ComfyUI IMAGE. RGBA inputs ignore the fourth channel.": "Entrada de imagem IMAGE padrão do ComfyUI; entradas RGBA ignoram o quarto canal.",
+            "Optional .cube LUT from ComfyUI/models/luts; applied after the built-in curves.": "Arquivo LUT .cube opcional (diretório ComfyUI/models/luts), aplicado depois das curvas embutidas.",
+            "sRGB HEX white point converted to linear Rec.709 and normalized by channel mean.": "Ponto de branco HEX sRGB, convertido para Rec.709 linear e normalizado pela média de cada canal.",
+            "Versioned JSON control points for RGB, R, G, and B PCHIP curves.": "Pontos de controle JSON versionados das quatro curvas PCHIP: RGB, R, G e B.",
+            "Blend between the image before the external LUT (0) and the full LUT result (1).": "Mistura entre a imagem antes do LUT externo (0) e o resultado completo do LUT (1).",
+            "Interrupt execution when this node is reached after caching its input.": "Interrompe a execução ao chegar neste nó após armazenar as entradas em cache.",
+            "Optional effect mask; black keeps the source and white applies the grade.": "Máscara de efeito opcional; preto preserva a imagem original, branco aplica a correção de cor."
+        },
+        "outputs": {
+            "IMAGE": "Imagem"
+        }
+    },
+    "CS_Color_Match": {
+        "title": "Correspondência de cores",
+        "description": "Corresponde o lote IMAGE ao estilo de cor de uma única imagem de referência, preservando o brilho, o contraste, a saturação e os detalhes da fonte.",
+        "inputs": {
+            "image": "Lote de imagens de origem",
+            "reference_image": "Imagem de referência",
+            "method": "Método de transferência de cor",
+            "color_space": "Espaço de cor",
+            "match_strength": "Força de correspondência",
+            "preserve_luminance": "Preservar clareza",
+            "preserve_contrast": "Preservar contraste",
+            "preserve_saturation": "Preservar saturação",
+            "hue_strength": "Intensidade do matiz",
+            "chroma_strength": "Intensidade de croma",
+            "wait_for_input_cache": "Pausar execução após o cache"
+        },
+        "widgets": {
+            "Source IMAGE batch; a batch is processed in its original frame order.": "Lote IMAGE de origem, processado na ordem original dos quadros.",
+            "Reference IMAGE; only the first image is used.": "IMAGE de referência; usa apenas a primeira imagem.",
+            "Global color transfer method.": "Método global de transferência de cor.",
+            "Color space used for statistics and transfer.": "Espaço de cor usado para estatísticas e transferência.",
+            "Overall interpolation from the source to the matched lightness, hue, and chroma target.": "Interpolação geral da fonte até os alvos de luminância, matiz e cromaticidade após a correspondência.",
+            "0 to 1, where 1 keeps source perceptual lightness.": "0 a 1, sendo 1 a preservação total da luminância percebida da imagem de origem.",
+            "0 to 1, where 1 restores source luminance contrast.": "0 a 1, sendo 1 a restauração total do contraste de brilho da imagem de origem.",
+            "0 to 1, where 1 keeps source chroma.": "0 a 1, sendo 1 a preservação total da cromaticidade da imagem de origem.",
+            "Cache both connected input chains, then interrupt this execution for Match Preview.": "Armazena em cache as cadeias de entrada conectadas dos dois lados e interrompe esta execução para uso na pré-visualização de correspondência."
+        },
+        "outputs": {
+            "IMAGE": "Imagem"
+        }
+    },
+    "CS_Compare_Any": {
+        "title": "Visualização universal de comparação",
+        "description": "Compara dois valores ComfyUI do mesmo tipo, com pré-visualização sincronizada de mídia e diferenças de texto.",
+        "inputs": {
+            "source_a": "Valor de comparação A",
+            "source_b": "Valor de comparação B",
+            "view_port_layout": "Layout da viewport"
+        },
+        "widgets": {
+            "First value to compare.": "Primeiro valor de comparação.",
+            "Second value to compare.": "Segundo valor de comparação.",
+            "Show only the comparison viewport, or arrange the source and comparison viewports horizontally or vertically.": "Mostra só a viewport de comparação, ou organiza a fonte e a viewport de comparação na horizontal/vertical."
+        }
+    },
+    "CS_Image_Composite": {
+        "title": "Composição de imagem",
+        "description": "Compõe camadas IMAGE sobre o lote IMAGE de fundo, com transformações aceleradas por GPU e modos de mesclagem LayerStyle.",
+        "inputs": {
+            "background_image": "Imagem de fundo",
+            "layer_image": "Imagem da camada",
+            "x": "Centro X da camada",
+            "y": "Centro Y da camada",
+            "scale_x": "Escala horizontal",
+            "scale_y": "Escala vertical",
+            "sync_scale": "Escala de sincronização",
+            "rotation": "Ângulo de rotação",
+            "opacity": "Opacidade",
+            "blend_mode": "Modo de mistura",
+            "wait_for_input_cache": "Pausar execução após o cache",
+            "layer_mask": "Máscara de Camada"
+        },
+        "widgets": {
+            "Background IMAGE batch and output canvas.": "Lote IMAGE de fundo, que também serve como tela de saída.",
+            "Layer IMAGE; a single frame broadcasts to the background batch.": "Camada IMAGE; um único quadro é propagado para o lote de fundo.",
+            "Layer center X, normalized to the background canvas.": "Centro X da camada, normalizado pelo canvas de fundo.",
+            "Layer center Y, normalized to the background canvas.": "Centro Y da camada, normalizado pelo canvas de fundo.",
+            "Layer horizontal scale relative to letterbox-fit size.": "Escala horizontal da camada, relativa ao tamanho do ajuste letterbox.",
+            "Layer vertical scale relative to letterbox-fit size.": "Escala vertical da camada, relativa ao tamanho do ajuste letterbox.",
+            "Keep Scale X and Scale Y linked.": "Mantém a escala horizontal e vertical vinculadas.",
+            "Layer rotation in degrees.": "Ângulo de rotação da camada (graus).",
+            "Layer opacity, fixed for the complete batch.": "Opacidade da camada, fixa em todo o lote.",
+            "LayerStyle ImageBlendAdvance V2 blend mode; fixed for the complete batch.": "Modo de mesclagem LayerStyle ImageBlendAdvance V2, fixo para todo o lote.",
+            "Cache both image inputs and interrupt execution so Edit Timeline can inspect generated tensors.": "Armazena em cache as entradas IMAGE dos dois lados e interrompe a execução para a linha do tempo de edição inspecionar os tensores gerados.",
+            "Layer coverage mask: white (1) is visible and black (0) is hidden.": "Máscara de sobreposição da camada: branco (1) visível, preto (0) oculto."
+        },
+        "outputs": {
+            "image": "Imagem",
+            "composit_mask": "Máscara composta"
+        }
+    },
+    "CS_Mask_Grow": {
+        "title": "Expansão/redução da máscara",
+        "description": "Expansão/contração euclidiana precisa de máscara, com processamento em lotes automático de vídeos quando a VRAM é limitada.",
+        "inputs": {
+            "mask": "Máscara",
+            "grow": "Pixels de expansão",
+            "preserve_soft_edges": "Preservar bordas suaves"
+        },
+        "widgets": {
+            "Standard ComfyUI MASK tensor; video frames are processed as a batch.": "Tensor MASK padrão do ComfyUI; quadros de vídeo processados em lotes.",
+            "Positive values grow outward; negative values shrink inward, in pixels.": "Positivo expande para fora, negativo contrai para dentro, em pixels.",
+            "Keep grayscale alpha transitions. When disabled, input is binarized at gray value 128 before processing.": "Preserva a transição de alpha em tons de cinza. Desativado, a entrada é binarizada pelo cinza 128 antes do processamento."
+        },
+        "outputs": {
+            "MASK": "Máscara"
+        }
+    },
+    "CS_MatAnyone2": {
+        "title": "MatAnyone2 recorte de vídeo",
+        "description": "Gera um keying alfa individual ou conjunto a partir de sequências de IMAGE e MASK grosseiras correspondentes.",
+        "inputs": {
+            "image": "Quadros de vídeo",
+            "mask": "Máscara bruta",
+            "max_megapixels": "Mega pixels máx.",
+            "anchor_frames": "Quadro âncora",
+            "anchor_min_spacing": "Espaçamento mínimo entre âncoras",
+            "anchor_hysteresis": "Histerese da âncora",
+            "anchor_limit": "Teto de âncoras",
+            "overlap": "Quadros sobrepostos",
+            "analysis_stride": "Passo da análise",
+            "anchor_sensitivity": "Sensibilidade da âncora",
+            "mask_threshold": "Limiar da máscara",
+            "seed_morphology": "Morfologia da semente",
+            "warmup": "Quadros de aquecimento",
+            "memory_interval": "Intervalo de memória",
+            "memory_frames": "Número de quadros de memória",
+            "use_long_term": "Ativar memória de longo prazo",
+            "device": "Dispositivo de computação",
+            "model_file": "Arquivo do modelo",
+            "auto_unload_model": "Descarregar modelos ao concluir",
+            "wait_for_input_cache": "Pausar execução após o cache"
+        },
+        "widgets": {
+            "Video frames as a ComfyUI IMAGE batch.": "Quadros de vídeo como lote IMAGE do ComfyUI.",
+            "Matched per-frame coarse masks from SAM3 or another segmenter.": "Máscaras grosseiras por quadro do SAM3 ou de outro segmentador.",
+            "JSON list or comma-separated local frame numbers.": "Lista JSON ou números de quadros locais separados por vírgula.",
+            "Negative erodes; positive dilates anchor masks.": "Valores negativos corroem a máscara de ancoragem; positivos dilatam."
+        },
+        "outputs": {
+            "MASK": "Máscara",
+            "info": "Informações"
+        }
+    },
+    "CS_Preview_Any": {
+        "title": "Visualização universal",
+        "description": "Pré-visualiza mídia compatível e inspeciona qualquer valor do ComfyUI; valores latentes mostram apenas metadados.",
+        "inputs": {
+            "source": "Entrada qualquer"
+        },
+        "widgets": {
+            "Any ComfyUI value, including OUTPUT_IS_LIST values.": "Qualquer valor ComfyUI, inclusive valores OUTPUT_IS_LIST."
+        },
+        "outputs": {
+            "output": "Saída de prévia"
+        }
+    },
+    "CS_ProPainterX_Inpaint": {
+        "title": "Reparo de vídeo ProPainterX",
+        "description": "Remove as regiões marcadas por máscara no vídeo com ProPainterX e as cola de volta nos quadros de origem. A inferência roda no tamanho original; um lote cobre quantos quadros a VRAM permitir; clipes longos são processados em lotes sobrepostos e unidos com crossfade.",
+        "inputs": {
+            "image": "Quadros de vídeo",
+            "mask": "Remover máscara de região",
+            "device": "Dispositivo de computação",
+            "subvideo_length": "Duração do subclip",
+            "neighbor_length": "Quadros da vizinhança",
+            "ref_stride": "Intervalo entre quadros de referência",
+            "mask_dilation": "Dilatação da máscara",
+            "force_unload_model": "Descarregar modelos ao concluir",
+            "batch_overlap": "Quadros sobrepostos do lote"
+        },
+        "widgets": {
+            "Video frames as a ComfyUI IMAGE batch.": "Quadros de vídeo como lote IMAGE do ComfyUI.",
+            "Matched per-frame masks marking what to remove; one shared mask broadcasts to every frame.": "Máscara por quadro da área de remoção; uma única máscara é propagada para todos os quadros.",
+            "Frames the transformer stage reasons over at once. This is what sets peak VRAM, and the node lowers it automatically when memory is tight.": "Número de quadros inferidos por vez no estágio do Transformer; define o pico de VRAM. Quando a VRAM está apertada, o nó reduz esse valor automaticamente.",
+            "ProPainterX's own dilation of the removal region.": "Dilatação da própria área removida pelo ProPainterX.",
+            "Release the models when this run ends so other nodes can take the VRAM back.": "Libera o modelo ao fim do turno para que outros nós recuperem a VRAM.",
+            "Frames two consecutive passes share; they are cross-faded to hide the seam.": "Quadros compartilhados por lotes vizinhos, ocultando a emenda com crossfade."
+        },
+        "outputs": {
+            "IMAGE": "Imagem"
+        }
+    },
+    "CS_Spatial_Stabilize": {
+        "title": "Recorte da estabilização espacial",
+        "description": "Centraliza o assunto mascarado no lote IMAGE e escala com área constante, devolvendo recorte alinhado a múltiplos fixos e dados de transformação reversível.",
+        "inputs": {
+            "image": "Quadros do vídeo de origem",
+            "mask": "Lote de máscaras",
+            "multiple": "Múltiplo do tamanho",
+            "crop_margin_percent": "Porcentagem da margem de recorte",
+            "average_frames": "Janela da média móvel",
+            "mask_blur_sigma": "Sigma do desfoque da máscara"
+        },
+        "widgets": {
+            "Source video frames as a standard ComfyUI IMAGE batch.": "Quadros do vídeo de origem como lote IMAGE padrão do ComfyUI.",
+            "Corresponding MASK batch. Frames beyond the IMAGE batch are discarded; missing frames are treated as empty masks.": "Corresponde ao lote MASK. Quadros além do lote IMAGE são descartados; quadros ausentes são tratados como máscaras vazias.",
+            "Crop width and height are rounded upward to this multiple.": "Arredonda a largura e a altura do recorte para cima até esse múltiplo.",
+            "Extra margin on each side as a percentage of the maximum stabilized BBox; one multiple per side is always added first.": "Margem extra de cada lado, em % do maior BBox estável; um múltiplo é sempre adicionado primeiro a cada lado.",
+            "Centred moving-average window applied to the interpolated X, Y, and Scale values while the first and last frames remain locked; 1 disables smoothing.": "Aplica uma janela de média móvel centralizada aos valores interpolados de X, Y e Scale, mantendo o primeiro e o último quadro travados; 1 desativa o suavizante.",
+            "Gaussian sigma applied only before the > 0.5 BBox threshold. This suppresses isolated mask pixels; 0 disables pre-blur.": "Sigma gaussiano aplicado apenas antes do limiar de BBox >0.5, suprimindo pixels de máscara isolados; 0 desliga o pré-desfoque."
+        },
+        "outputs": {
+            "IMAGE": "Imagem",
+            "STABLE_DATA": "Dados estáveis",
+            "MASK": "Máscara"
+        }
+    },
+    "CS_Spatial_Restore": {
+        "title": "Reconstituição da estabilização espacial",
+        "description": "Usa os dados de transformação do recorte estável do espaço CS para compor o lote IMAGE local processado de volta ao quadro de origem original.",
+        "inputs": {
+            "source_image": "Lote de imagens de origem",
+            "stabilized_image": "Imagem processada",
+            "stable_data": "Dados estáveis",
+            "soft_border": "Largura da borda suave",
+            "mask": "Máscara local"
+        },
+        "widgets": {
+            "The same source IMAGE batch connected to CS Spatial Stabilize.": "O mesmo lote IMAGE da fonte conectada ao recorte estável em espaço CS.",
+            "Processed local IMAGE batch with unchanged crop size and frame count.": "Lote IMAGE local processado, com o mesmo recorte e o mesmo número de quadros.",
+            "Transform data produced by the matching CS Spatial Stabilize execution.": "Corresponde aos dados de transformação gerados pelo recorte estável executado no espaço CS.",
+            "Feather width measured in stabilized crop pixels. Used only when no mask is connected.": "Largura da pena medida em pixels do recorte estável; usada só quando nenhuma máscara está conectada.",
+            "Optional local MASK batch corresponding to stabilized_image. When connected, it controls the restored composite and Soft Border is ignored.": "Lote MASK local opcional correspondente às imagens processadas. Quando conectado, controla a composição de restauração e a largura da borda suave é ignorada."
+        },
+        "outputs": {
+            "IMAGE": "Imagem"
+        }
+    },
+    "CS_VFX_Beauty": {
+        "title": "Suavização de pele e embelezamento VFX",
+        "description": "Portabilidade em Torch do pipeline de suavização de pele Beauty.",
+        "inputs": {
+            "image": "Imagem de primeiro plano",
+            "colour": "Amostragem de tom de pele",
+            "weights": "Peso HSV",
+            "blur_m": "Desfoque da máscara",
+            "sigma": "Sigma do desfoque",
+            "threshold": "Limiar",
+            "r_spots_blend": "Fusão de manchas",
+            "r_h_blend": "Fusão de matiz",
+            "strength": "Intensidade do suavizar pele",
+            "blur_h": "Desfoque de matiz",
+            "blur_s": "Desfoque de saturação",
+            "o_amount": "Ajuste de opacidade",
+            "sat_amount": "Ajuste de saturação",
+            "hue_amount": "Ajuste de matiz",
+            "wait_for_input_cache": "Pausar execução após o cache",
+            "mask": "Máscara de tom de pele"
+        },
+        "widgets": {
+            "Original foreground image.": "Imagem de primeiro plano original.",
+            "Use auto for clip skin-colour estimation, or enter a #RRGGBB value to bypass automatic estimation.": "`auto` estima o tom de pele automaticamente; insira um valor #RRGGBB para ignorar a estimativa.",
+            "HSV keying weights vec3.": "Peso de recorte HSV em vec3.",
+            "Interrupt execution when this node is reached after caching its input.": "Interrompe a execução ao chegar neste nó após armazenar as entradas em cache.",
+            "Optional skin mask. When connected, it is used automatically for the beauty region and colour estimation.": "Máscara de tom de pele opcional. Quando conectada, é usada automaticamente para as áreas de embelezamento e a estimativa do tom de pele."
+        },
+        "outputs": {
+            "IMAGE": "Imagem",
+            "MASK": "Máscara"
+        }
+    },
+    "CS_Load_Video": {
+        "title": "Carregar vídeo",
+        "description": "Carrega o vídeo enviado como lote IMAGE do ComfyUI. Use a linha do tempo de edição para escolher o intervalo de quadros, o tamanho de saída e a taxa de quadros, mantendo a proporção da fonte.",
+        "inputs": {
+            "video": "Arquivo de vídeo",
+            "multiple": "Múltiplo do tamanho",
+            "start_frame": "Quadro inicial",
+            "end_frame": "Quadro final",
+            "width": "Largura de saída",
+            "height": "Altura de saída",
+            "fps": "Taxa de quadros"
+        },
+        "widgets": {
+            "Video file in the ComfyUI input directory.": "Arquivo de vídeo no diretório input do ComfyUI.",
+            "Round output dimensions to the nearest multiple.": "Arredonda as dimensões de saída para cima até o múltiplo mais próximo.",
+            "Inclusive first frame. Edit Timeline is the preferred control.": "Inclui o primeiro quadro. A linha do tempo de edição é o controle preferido.",
+            "Inclusive last frame. -1 uses the final source frame.": "Inclui o último quadro. -1 usa o último quadro do vídeo de origem.",
+            "Output width. 0 keeps the source width.": "Largura de saída. 0 mantém a largura de origem.",
+            "Output height. 0 keeps the source height.": "Altura de saída. 0 mantém a altura de origem.",
+            "Output frame rate. 0 keeps the source frame rate.": "Taxa de quadros de saída. 0 mantém a taxa de quadros de origem."
+        },
+        "outputs": {
+            "VIDEO": "Vídeo",
+            "IMAGE": "Imagem",
+            "frame_count": "Número de quadros",
+            "audio": "Áudio",
+            "video_info": "Info do Vídeo",
+            "fps": "Taxa de quadros"
+        }
+    },
+    "CS_Save_Video": {
+        "title": "Salvar vídeo",
+        "description": "Salva entradas VIDEO, IMAGE ou MASK, com chave de metadados opcional e taxa de bits H.264 explícita.",
+        "inputs": {
+            "fps": "Taxa de quadros",
+            "filename_prefix": "Prefixo do nome do arquivo",
+            "format": "Formato do contêiner",
+            "codec": "Codificação de vídeo",
+            "save_metadata": "Gravar metadados",
+            "video": "Fonte de vídeo",
+            "image": "Lote de imagens",
+            "mask": "Lote de máscaras",
+            "audio": "Áudio"
+        },
+        "widgets": {
+            "Frame rate used when saving IMAGE or MASK input. VIDEO input keeps its embedded frame rate.": "Taxa de quadros usada ao salvar entradas IMAGE ou MASK. Entradas VIDEO mantêm sua taxa embutida.",
+            "Output filename prefix; date and node widget formatting are supported.": "Prefixo do nome de arquivo de saída, com formatação de data e dos controles do nó.",
+            "The container format used for the output video.": "Formato de contêiner usado pelo vídeo de saída.",
+            "The video codec. H.264 is the default and exposes a target bitrate control.": "Codificação de vídeo. Padrão H.264, com controle de taxa de bits alvo.",
+            "When enabled, write workflow and source metadata like the official Save Video node.": "Quando ativado, grava os metadados de fluxo de trabalho e de origem como o nó Save Video oficial.",
+            "Primary video source. When connected, image, mask, audio, and FPS are ignored.": "Fonte principal de vídeo. Conectada, image, mask, audio e FPS são todos ignorados.",
+            "Optional IMAGE batch used when video is not connected.": "Lote IMAGE opcional quando video não está conectado.",
+            "Optional MASK batch converted to grayscale video when video and image are not connected.": "Lote MASK opcional, convertido em vídeo em escala de cinza, quando video e image não estão conectados.",
+            "Optional audio used with image or mask input when video is not connected.": "Áudio opcional usado com as entradas image ou mask quando video não está conectado."
+        },
+        "outputs": {
+            "video": "Vídeo"
+        }
+    },
+    "CS_Video_Segment_SAM3": {
+        "title": "Segmentação de vídeo SAM3",
+        "description": "Define semântica, máscaras, caixas delimitadoras e pontos positivos/negativos em um quadro de vídeo, com propagação para os dois lados.",
+        "inputs": {
+            "model": "Modelo SAM3",
+            "anchor_frame": "Quadro âncora",
+            "propagation_direction": "Direção de propagação",
+            "max_objects": "Número máximo de objetos",
+            "wait_for_input_cache": "Pausar execução após o cache",
+            "images": "Quadros de vídeo",
+            "video_input": "Entrada de vídeo",
+            "prompt_data": "Prompt do seletor"
+        },
+        "widgets": {
+            "Official ComfyUI SAM3/SAM3.1 model.": "Modelos SAM3/SAM3.1 oficiais do ComfyUI.",
+            "Frame where the selector prompt is defined.": "Define os quadros do prompt do seletor.",
+            "Propagate toward both sides of the anchor or only one side.": "Propaga para ambos os lados do ponto de ancoragem ou apenas para um lado.",
+            "Maximum SAM3.1 multiplex object slots.": "Limite de slots de objetos reutilizados do SAM3.1.",
+            "Interrupt execution when this node is reached after caching its input.": "Interrompe a execução ao chegar neste nó após armazenar as entradas em cache.",
+            "Video frames as an IMAGE batch. Connect CS Load Video for Selector input.": "Quadros de vídeo do lote IMAGE. Para a entrada do seletor, conecte o CS Carregar Vídeo.",
+            "Optional VIDEO input from CS Load Video.": "Entrada VIDEO opcional do CS Load Video.",
+            "Selector multi-object semantic, mask, bbox, and point prompts.": "Seletor com semântica de múltiplos objetos, máscaras, caixas delimitadoras e prompts de ponto."
+        },
+        "outputs": {
+            "MASK": "Máscara",
+            "anchor_mask": "Máscara do quadro âncora",
+            "video_info": "Info do Vídeo"
+        }
+    },
+    "CS_SeC_ModelLoader": {
+        "title": "Carregador de modelo SeC",
+        "description": "Carrega pesos SeC de arquivo único para segmentação de vídeo.",
+        "inputs": {
+            "model_file": "Arquivo do modelo",
+            "device": "Dispositivo de computação",
+            "use_flash_attn": "Ativar FlashAttention",
+            "allow_mask_overlap": "Permitir sobreposição de máscaras"
+        },
+        "widgets": {
+            "SeC single-file weights found in ComfyUI/models/sams/SeC-4B.": "Pesos do SeC em arquivo único localizados em ComfyUI/models/sams/SeC-4B."
+        },
+        "outputs": {
+            "SEC_MODEL": "Modelo SEC"
+        }
+    },
+    "CS_Video_Segment_SeC": {
+        "title": "Segmentação de vídeo SeC",
+        "description": "Faz segmentação e rastreamento no vídeo com o modelo SeC, com suporte a quadros-âncora e propagação bidirecional.",
+        "inputs": {
+            "model": "Modelo SEC",
+            "anchor_frame": "Quadro âncora",
+            "tracking_direction": "Direção de rastreamento",
+            "max_frames_to_track": "Número máximo de frames rastreados",
+            "mllm_memory_size": "Itens de memória do MLLM",
+            "offload_video_to_cpu": "Mover vídeo para a CPU",
+            "auto_unload_model": "Descarregar modelos ao concluir",
+            "wait_for_input_cache": "Pausar execução após o cache",
+            "images": "Quadros de vídeo",
+            "video_input": "Entrada de vídeo",
+            "prompt_data": "Prompt do seletor"
+        },
+        "widgets": {
+            "Loaded SeC-4B model.": "Modelo SeC-4B carregado.",
+            "Interrupt execution when this node is reached after caching its input.": "Interrompe a execução ao chegar neste nó após armazenar as entradas em cache.",
+            "Video frames as an IMAGE batch.": "Quadros de vídeo do lote IMAGE.",
+            "Optional VIDEO input.": "Entrada VIDEO opcional.",
+            "Selector multi-object mask, bbox, and point prompts.": "Seletor com máscaras de múltiplos objetos, caixas delimitadoras e prompts de ponto."
+        },
+        "outputs": {
+            "MASK": "Máscara",
+            "anchor_mask": "Máscara do quadro âncora",
+            "video_info": "Info do Vídeo"
+        }
+    },
+    "CS_Video_Subtitle": {
+        "title": "Gravação de legendas no vídeo",
+        "description": "Grava uma faixa de legendas SRT editável em vídeos padrão do ComfyUI.",
+        "inputs": {
+            "video": "Fonte de vídeo",
+            "preview_in": "Ponto de entrada da prévia",
+            "preview_out": "Ponto de saída da prévia",
+            "font": "Fonte",
+            "font_size": "Tamanho da fonte",
+            "primary_color": "Cor principal",
+            "secondary_color": "Cor secundária",
+            "gradient": "Preenchimento com gradiente",
+            "text_align": "Alinhamento do texto",
+            "italic": "Itálico",
+            "letter_spacing": "ESPAÇAMENTO ENTRE LETRAS",
+            "position_x": "Posição X",
+            "position_y": "Posição Y",
+            "outline_size": "Largura do traço",
+            "outline_color": "Cor do traço",
+            "shadow_size": "Largura da sombra",
+            "shadow_color": "Cor da sombra",
+            "wait_for_input_cache": "Pausar execução após o cache",
+            "srt": "Legenda SRT",
+            "edited_srt": "Legenda editada"
+        },
+        "widgets": {
+            "Connect any compatible VIDEO output.": "Conecte qualquer saída VIDEO compatível.",
+            "Interrupt execution when this node is reached after caching its input.": "Interrompe a execução ao chegar neste nó após armazenar as entradas em cache.",
+            "Optional STRING input containing valid SRT cues. When connected, this input takes priority over edited_srt.": "Entrada STRING opcional com legendas SRT válidas. Quando conectada, tem prioridade sobre edited_srt.",
+            "Persisted SRT text edited in Edit Timeline. Used when the optional srt input is not connected.": "Texto SRT editado e salvo na linha do tempo de edição. Usado quando a entrada srt não está conectada."
+        },
+        "outputs": {
+            "video": "Vídeo",
+            "SRT": "Legenda SRT"
+        }
+    },
+    "CS_Video_Timeline_Edit": {
+        "title": "Edição da linha do tempo do vídeo",
+        "description": "Edita vídeo sobre dois vídeos e duas faixas de áudio. O JSON da linha do tempo é salvo pelo nó; a prévia usa proxies de baixa resolução, e a execução renderiza o intervalo de entrada/saída escolhido. As entradas devem ter taxa de quadros constante.",
+        "inputs": {
+            "video": "Fonte de vídeo",
+            "width": "Largura da tela",
+            "height": "Altura da tela",
+            "multiple": "Múltiplo do tamanho",
+            "fit_mode": "Modo de ajuste",
+            "fill_color": "Cor de preenchimento",
+            "in_frame": "Quadro de entrada",
+            "out_frame": "Quadro de saída",
+            "shot_detect_threshold": "Limiar de detecção de cenas",
+            "shot_detect_min_scene_sec": "Duração mínima do plano",
+            "wait_for_input_cache": "Pausar execução após o cache",
+            "timeline_json": "JSON da linha do tempo"
+        },
+        "widgets": {
+            "Connect any standard ComfyUI VIDEO.": "Conecte qualquer VIDEO padrão do ComfyUI.",
+            "Output canvas width; -1 uses the input source width. Positive values are rounded up to the selected multiple.": "Largura da tela de saída; -1 usa a largura da fonte de entrada. Valores positivos são arredondados para cima até o múltiplo escolhido.",
+            "Output canvas height; -1 uses the input source height. Positive values are rounded up to the selected multiple.": "Altura da tela de saída; -1 usa a altura da fonte de entrada. Valores positivos são arredondados para cima até o múltiplo escolhido.",
+            "Round each output side up to this integer multiple.": "Arredonda cada lado da saída para múltiplo inteiro desse valor.",
+            "Fit each clip to the output canvas.": "Como cada clipe se ajusta à tela de saída.",
+            "Hex color for letterbox bars and empty timeline regions.": "Cor hexadecimal das barras pretas letterbox e das áreas vazias da linha do tempo.",
+            "Timeline In frame; also trims final output.": "Frame de entrada da linha do tempo; também corta a saída final.",
+            "Timeline Out frame (exclusive); -1 uses the timeline end.": "Frame de saída da linha do tempo (exclusivo); -1 usa o fim da linha do tempo.",
+            "Shot detection threshold.": "Limiar de detecção de cenas.",
+            "Minimum shot duration used by automatic detection.": "Duração mínima de plano usada pela detecção automática.",
+            "Build the timeline preview cache and pause execution.": "Cria o cache de pré-visualização da linha do tempo e pausa a execução.",
+            "Persisted timeline JSON written by Edit Timeline.": "JSON da linha do tempo escrito e salvo pelo editor de linha do tempo."
+        },
+        "outputs": {
+            "VIDEO": "Vídeo",
+            "IMAGE": "Imagem",
+            "frame_count": "Número de quadros",
+            "audio": "Áudio",
+            "video_info": "Info do Vídeo",
+            "fps": "Taxa de quadros"
+        }
+    },
+    "CS_VideoMaMa": {
+        "title": "VideoMaMa recorte de vídeo",
+        "description": "Converte máscaras binárias grosseiras quadro a quadro em recorte de vídeo suave com VideoMaMa. A inferência roda em escala de trabalho reduzida dentro da caixa delimitadora da máscara; um lote cobre quantos quadros a VRAM permitir; os lotes se unem por costuras curtas. A saída mantém o número de quadros, a ordem e a resolução da entrada.",
+        "inputs": {
+            "device": "Dispositivo de computação",
+            "seed": "Semente aleatória",
+            "image": "Quadros de vídeo",
+            "mask": "Máscara bruta",
+            "batch_overlap": "Quadros sobrepostos do lote",
+            "max_resolution": "Resolução máxima",
+            "motion_bucket_id": "Intensidade do movimento",
+            "cpu_offload": "Mover para CPU",
+            "force_unload_model": "Descarregar modelos ao concluir"
+        },
+        "widgets": {
+            "auto follows whatever device ComfyUI is currently using.": "`auto` segue o dispositivo em uso pelo ComfyUI.",
+            "Drives both the UNet noise and the VAE posterior sample, so the same seed reproduces a clip bit for bit. The global RNG is snapshotted and restored, so other nodes in the workflow are unaffected.": "Controla simultaneamente o ruído da UNet e a amostragem posterior da VAE, permitindo reproduzir o clipe bit a bit com a mesma semente. O RNG global é salvo e restaurado, sem afetar outros nós do fluxo de trabalho.",
+            "Video frames as a ComfyUI IMAGE batch.": "Quadros de vídeo como lote IMAGE do ComfyUI.",
+            "Matched per-frame coarse masks; one shared mask broadcasts to every frame. Binarised at 0.5, so feathered edges are discarded.": "Máscaras grosseiras por quadro; uma única máscara é transmitida a todos os quadros. Binariizada em 0.5; bordas desvanecidas são descartadas.",
+            "Frames two consecutive passes share. They are re-predicted from the previous pass's soft alpha, then cross-faded; 2 is enough because of that feedback. 0 disables both and leaves visible seams. Capped at half the pass length: a wider seam re-predicts more than half of every pass, which costs more than it buys.": "Quadros compartilhados por dois lotes vizinhos. Eles são re-preditos com base no alpha suave do lote anterior e depois cruzados em fade; com esse retorno, 2 já basta. Em 0, ambos são desativados e a emenda fica visível. O limite é metade do tamanho do lote: emendas mais largas fariam cada lote re-predizer mais da metade, sem vantagem.",
+            "Cap on the longest side of the region actually fed to the model. This is the main speed control, since pixel count decides how many frames fit in one pass. Output always returns to the source resolution.": "Limite real do lado mais longo da região enviada ao modelo. É o principal controle de velocidade: o número de pixels determina quantos quadros cabem em um lote. A saída sempre volta à resolução de origem.",
+            "SVD motion conditioning, not the clip's real motion. Lower (50-100) = subtle, higher (150-200) = dynamic. Leave at 127 unless edges flicker.": "Condição de movimento do SVD, não o movimento real do clipe. Baixo (50-100) = calmo, alto (150-200) = dinâmico. Mantenha 127, a menos que as bordas tremam.",
+            "Keep weights in RAM and move them per stage. Saves VRAM but costs a transfer per pass, a poor trade once a clip needs many passes.": "Os pesos ficam na memória e são movidos por estágio. Economiza VRAM, mas adiciona uma transferência por lote; perde o sentido para clipes que exigem muitos lotes.",
+            "Release the models when this run ends so other nodes can take the VRAM back. ComfyUI does not track these diffusers modules by itself.": "Libera o modelo ao fim do turno para que outros nós recuperem a VRAM. O ComfyUI não rastreia esses módulos do diffusers por conta própria."
+        },
+        "outputs": {
+            "MASK": "Máscara"
+        }
+    }
+}

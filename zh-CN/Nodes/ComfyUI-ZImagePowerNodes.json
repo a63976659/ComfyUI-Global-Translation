@@ -1,4 +1,960 @@
 {
+    "ZSamplerTurbo2Simple //ZImagePowerNodes": {
+        "title": "⚡| Z 采样器 加速 v2（精简版）",
+        "inputs": {
+            "latent_input": "Latent 输入",
+            "The initial latent image to be denoised; usually an 'Empty Latent' for text-to-image tasks or an encoded image for image-to-image processing. ": "要去噪的初始 Latent 图像；文生图任务通常使用“空 Latent”，图生图处理则使用编码后的图像。",
+            "model": "模型",
+            "The Z-Image Turbo model used for denoising the latent image. ": "用于对 Latent 图像去噪的 Z-Image 加速 模型。",
+            "positive": "正向条件",
+            "The main prompt/conditioning used to guide the generation process toward the desired content. ": "用于引导生成过程朝目标内容发展的主提示词/条件。",
+            "divider": "分隔线",
+            "positive_stg2": "第二阶段正向条件",
+            "This input is optional and can remain disconnected. It allows specifying a different prompt/conditioning for the second stage of the denoising process. ": "此输入为可选，可保持不连接。它允许为去噪过程的第二阶段指定不同的提示词/条件。",
+            "positive_stg3": "第三阶段正向条件",
+            "This input is optional and can remain disconnected. It allows specifying a different prompt/conditioning for the third stage of the denoising process. ": "此输入为可选，可保持不连接。它允许为去噪过程的第三阶段指定不同的提示词/条件。"
+        },
+        "widgets": {
+            "seed": "随机种子",
+            "The seed used for the random noise generator, ensuring the same result is produced with the same value. ": "随机噪声生成器使用的随机种子，确保使用相同数值时得到相同结果。",
+            "steps": "步数",
+            "Number of iterations to perform during the denoising process.": "去噪过程中执行的迭代次数。",
+            "ibias": "强度噪声偏置",
+            "Custom adjustment for the intensity noise bias. Usually kept at 0.0; used to fine-tune 'brightness'. Note that its effect depends heavily on the prompt and image style, so it may not always act as a simple brightness control. Adjust it within the positive or negative range until it seems right to you. ": "对强度噪声偏置的自定义调整。通常保持为 0.0；用于微调“亮度”。请注意，其效果高度依赖提示词和图像风格，因此不一定总是作为简单的亮度控制。可在正负范围内调整，直到效果合适为止。",
+            "turbo_creativity": "加速 创造力",
+            "Enables turbo creativity. This scrambles the image to boost diversity in compositions while maintaining the general style and tone color. Be aware that this may lead to hallucinations. ": "启用 加速 创造力。这会打乱图像，以在保持整体风格和色调的同时增强构图多样性。请注意，这可能导致幻觉。",
+            "old_scheduler": "旧版调度器",
+            "Enables the legacy scheduler with a different set of sigmas. Although the new scheduler is optimized for general quality, this old version may produce better results in specific cases. ": "启用使用不同 σ 值集合的旧版调度器。尽管新调度器针对整体质量进行了优化，但旧版在某些特定情况下可能产生更好的结果。",
+            "noise_injection": "噪声注入",
+            "Enables noise injection in the final stage. This can enhance fine details and realism, but may also generate artificial-looking color spots in smooth areas. ": "在最后阶段启用噪声注入。这可以增强精细细节和真实感，但也可能在平滑区域产生看起来不自然的色斑。",
+            "alternative_refiner": "替代精修器",
+            "Enables an alternative refiner using the DPM++ SDE sampler during the final stage. This enhances contrast and sharpness in fine details but increases overall processing time. ": "在最后阶段启用使用 DPM++ SDE 采样器的替代精修器。这可增强精细细节的对比度和锐度，但会增加整体处理时间。"
+        },
+        "outputs": {
+            "LATENT": "Latent",
+            "latent_output": "Latent 输出",
+            "The resulting denoised latent image, ready for decoding by a VAE or passed to another node for further processing. ": "生成的已去噪 Latent 图像，可由 VAE 解码，或传递给其他节点进行进一步处理。"
+        },
+        "description": "Z 采样器 加速（第二代）的简化版本，提供精简界面，便于快速轻松地使用，同时保留其全部功能与特性。它接收 Z-Image 加速 模型、初始 Latent 图像和提示词/条件，生成已去噪的 Latent 输出，随后可解码为最终图像。"
+    },
+    "ZSamplerTurbo2 //ZImagePowerNodes": {
+        "title": "⚡| Z 采样器 加速 v2（扩展版）",
+        "inputs": {
+            "latent_input": "Latent 输入",
+            "The initial latent image to be denoised; usually an 'Empty Latent' for text-to-image tasks or an encoded image for image-to-image processing. ": "要去噪的初始 Latent 图像；文生图任务通常使用“空 Latent”，图生图处理则使用编码后的图像。",
+            "model": "模型",
+            "The Z-Image Turbo model used for denoising the latent image. ": "用于对 Latent 图像去噪的 Z-Image 加速 模型。",
+            "positive": "正向条件",
+            "The main prompt/conditioning used to guide the generation process toward the desired content. ": "用于引导生成过程朝目标内容发展的主提示词/条件。",
+            "divider": "分隔线",
+            "divider2": "分隔线 2",
+            "positive_stg2": "第二阶段正向条件",
+            "This input is optional and can remain disconennect. It allows specifying a different prompt/conditioning for the second stage of the denoising process. ": "此输入为可选，可保持不连接。它允许为去噪过程的第二阶段指定不同的提示词/条件。",
+            "positive_stg3": "第三阶段正向条件",
+            "This input is optional and can remain disconennect. It allows specifying a different prompt/conditioning for the third stage of the denoising process. ": "此输入为可选，可保持不连接。它允许为去噪过程的第三阶段指定不同的提示词/条件。"
+        },
+        "widgets": {
+            "seed": "随机种子",
+            "The seed used for the random noise generator, ensuring the same result is produced with the same value. ": "随机噪声生成器使用的随机种子，确保使用相同数值时得到相同结果。",
+            "steps": "步数",
+            "Number of iterations to perform during the denoising process.": "去噪过程中执行的迭代次数。",
+            "denoise": "去噪强度",
+            "Denoising strength; lower values preserve more of the initial image structure, suitable for image-to-image sampling. ": "去噪强度；较低的值会保留更多初始图像结构，适合图生图采样。",
+            "initial_sample_size": "初始采样尺寸",
+            "The latent image size used for calculating the initial noise for intensity correction. While smaller sizes result in a faster first step, they can lead to a less accurate correction": "用于计算强度校正初始噪声的 Latent 图像尺寸。较小的尺寸可使第一步更快，但可能导致校正不够准确。",
+            "intensity": "强度",
+            "Initial noise amplitude used to enhance contrast and colors. A value of 0.0 is neutral; negative values create more muted images, while positive values increase contrast and saturation. This only takes effect when 'denoise' is set to 1.00 ": "用于增强对比度和色彩的初始噪声幅度。值为 0.0 时为中性；负值会使图像色彩更柔和、饱和度更低，正值则会增加对比度和饱和度。仅当“去噪”设为 1.00 时生效。",
+            "intensity_bias": "强度噪声偏置",
+            "Custom adjustment for the intensity noise bias. Usually kept at 0.0; used to fine-tune 'brightness'. Note that its effect depends heavily on the prompt and image style, so it may not always act as a simple brightness control. Adjust it within the positive or negative range until it seems right to you. ": "对强度噪声偏置的自定义调整。通常保持为 0.0；用于微调“亮度”。请注意，其效果高度依赖提示词和图像风格，因此不一定总是作为简单的亮度控制。可在正负范围内调整，直到效果合适为止。",
+            "turbo_creativity": "加速 创造力",
+            "Boosts model creativity for more diverse compositions while maintaining the general style. Be aware that this can lead to hallucinations and isn't recommended for inpainting tasks. The refined options add extra steps to try to correct the hallucinations and bring coherence to the image ": "提升模型的创造力，获得更多样的构图，同时保持整体风格。请注意，这可能导致幻觉，且不建议用于局部重绘任务。精修选项会增加额外步骤，试图纠正幻觉并使图像更连贯。"
+        },
+        "outputs": {
+            "LATENT": "Latent",
+            "latent_output": "Latent 输出",
+            "The resulting denoised latent image, ready for decoding by a VAE or passed to another node for further processing. ": "生成的已去噪 Latent 图像，可由 VAE 解码，或传递给其他节点进行进一步处理。"
+        },
+        "description": "使用专门针对“Z-Image 加速”调优的流程，高效地对 Latent 图像去噪。此节点接收 Z-Image 加速 模型、初始 Latent 图像和条件参数，并生成已去噪的 Latent 输出，可供解码为最终图像。"
+    },
+    "ZSamplerTurbo2Advanced //ZImagePowerNodes": {
+        "title": "⚡| Z 采样器 加速 v2（高级版）",
+        "inputs": {
+            "latent_input": "Latent 输入",
+            "The initial latent image to be denoised; usually an 'Empty Latent' for text-to-image tasks or an encoded image for image-to-image processing. ": "要去噪的初始 Latent 图像；文生图任务通常使用“空 Latent”，图生图处理则使用编码后的图像。",
+            "model": "模型",
+            "The Z-Image Turbo model used for denoising the latent image. ": "用于对 Latent 图像去噪的 Z-Image 加速 模型。",
+            "positive": "正向条件",
+            "The main prompt/conditioning used to guide the generation process toward the desired content. ": "用于引导生成过程朝目标内容发展的主提示词/条件。",
+            "divider": "分隔线",
+            "divider2": "分隔线 2",
+            "positive_stg2": "第二阶段正向条件",
+            "This input is optional and can remain disconennect. It allows specifying a different prompt/conditioning for the second stage of the denoising process. ": "此输入为可选，可保持不连接。它允许为去噪过程的第二阶段指定不同的提示词/条件。",
+            "positive_stg3": "第三阶段正向条件",
+            "This input is optional and can remain disconennect. It allows specifying a different prompt/conditioning for the third stage of the denoising process. ": "此输入为可选，可保持不连接。它允许为去噪过程的第三阶段指定不同的提示词/条件。"
+        },
+        "widgets": {
+            "add_noise": "添加噪声",
+            "Determines whether to add initial noise to the latent image. Recommended for most cases. Disabling this is useful for sampler chaining when the input latent already contains residual noise from a previous process. ": "确定是否向 Latent 图像添加初始噪声。大多数情况下建议启用。当输入 Latent 已包含上一流程的残余噪声时，禁用此项有利于串联采样器。",
+            "seed": "随机种子",
+            "The seed used for the random noise generator, ensuring the same result is produced with the same value.": "随机噪声生成器使用的随机种子，确保使用相同数值时得到相同结果。",
+            "steps": "步数",
+            "Number of iterations to perform during the denoising process.": "去噪过程中执行的迭代次数。",
+            "start_at_step": "起始步数",
+            "The step at which the sampling process should start, allowing for more precise control over the denoising process and enabling sampler chaining. ": "采样过程应开始的步骤，可更精确地控制去噪过程，并支持串联采样器。",
+            "end_at_step": "结束步数",
+            "The step at which the sampling process should end. allowing for more precise control over the denoising process and enabling sampler chaining. ": "采样过程应结束的步骤，可更精确地控制去噪过程，并支持串联采样器。",
+            "force_final_denoising": "强制最终去噪",
+            "Determines whether to force a full final denoising step, resulting in a output latent with no residual noise. Recommended for most cases. Disabling this is useful when residual noise is required for the next process in a sampler chain. ": "确定是否强制执行完整的最终去噪步骤，从而生成不含残余噪声的输出 Latent。大多数情况下建议启用。当串联采样器的下一流程需要残余噪声时，禁用此项很有用。",
+            "initial_sample_size": "初始采样尺寸",
+            "The latent image size used for calculating the initial noise for intensity correction. While smaller sizes result in a faster first step, they can lead to a less accurate correction": "用于计算强度校正初始噪声的 Latent 图像尺寸。较小的尺寸可使第一步更快，但可能导致校正不够准确。",
+            "intensity": "强度",
+            "Initial noise amplitude used to enhance contrast and colors. A value of 0.0 is neutral; negative values create more muted images, while positive values increase contrast and saturation. This only takes effect when 'denoise' is set to 1.00 ": "用于增强对比度和色彩的初始噪声幅度。值为 0.0 时为中性；负值会使图像色彩更柔和、饱和度更低，正值则会增加对比度和饱和度。仅当“去噪”设为 1.00 时生效。",
+            "intensity_bias": "强度噪声偏置",
+            "Custom adjustment for the intensity noise bias. Usually kept at 0.0; used to fine-tune 'brightness'. Note that its effect depends heavily on the prompt and image style, so it may not always act as a simple brightness control. Adjust it within the positive or negative range until it seems right to you. ": "对强度噪声偏置的自定义调整。通常保持为 0.0；用于微调“亮度”。请注意，其效果高度依赖提示词和图像风格，因此不一定总是作为简单的亮度控制。可在正负范围内调整，直到效果合适为止。",
+            "turbo_creativity": "加速 创造力",
+            "Boosts model creativity for more diverse compositions while maintaining the general style. Be aware that this can lead to hallucinations and isn't recommended for inpainting tasks. The refined options add extra steps to try to correct the hallucinations and bring coherence to the image ": "提升模型的创造力，获得更多样的构图，同时保持整体风格。请注意，这可能导致幻觉，且不建议用于局部重绘任务。精修选项会增加额外步骤，试图纠正幻觉并使图像更连贯。"
+        },
+        "outputs": {
+            "LATENT": "Latent",
+            "latent_output": "Latent 输出",
+            "The resulting denoised latent image, ready to be decoded by a VAE or passed to another node for further processing. ": "生成的已去噪 Latent 图像，可由 VAE 解码，或传递给其他节点进行进一步处理。"
+        },
+        "description": "使用专门针对“Z-Image 加速”调优的流程，高效地对 Latent 图像去噪。此节点接收 Z-Image 加速 模型、初始 Latent 图像和条件参数，并生成已去噪的 Latent 输出，可供解码为最终图像。此高级版本包含额外参数，可更精确地控制采样器并实现采样器串联。"
+    },
+    "StylePromptEncoder2 //ZImagePowerNodes": {
+        "title": "⚡| 风格与提示词编码器",
+        "inputs": {
+            "clip": "CLIP",
+            "The CLIP model used for encoding the text.": "用于编码文本的 CLIP 模型。",
+            "gallery": "风格画廊",
+            "Open the style gallery to see all available styles.": "打开风格画廊以查看所有可用风格。",
+            "spacer": "间隔"
+        },
+        "widgets": {
+            "style": "风格",
+            "The style you want for your image.": "你希望图像采用的风格。",
+            "text": "文本",
+            "The prompt to encode.": "要编码的提示词。",
+            "customization": "自定义",
+            "An optional multi-line string to customize existing styles. Each style definition must start with '>>>' followed by the style name, and then include its description on the next lines. The description should incorporate '{$@}' where the main text prompt will be inserted.": "可选的多行字符串，用于自定义现有风格。每个风格定义必须以“>>>”开头，后接风格名称，然后在后续行中包含其描述。描述中应加入“{$@}”，以便插入主文本提示词。"
+        },
+        "outputs": {
+            "CONDITIONING": "条件",
+            "The encoded text used to guide the image generation.": "用于引导图像生成的编码文本。",
+            "STRING": "字符串",
+            "The prompt after applying the selected visual style.": "应用所选视觉风格后的提示词。"
+        },
+        "description": "将文本提示词转换为嵌入，并自动调整提示词以匹配所选风格。此节点接收提示词，根据所选选项调整其视觉风格，然后使用所提供的文本编码器（CLIP）生成嵌入，用于引导图像生成。"
+    },
+    "StyleStringInjector2 //ZImagePowerNodes": {
+        "title": "⚡| 风格字符串注入器",
+        "widgets": {
+            "style": "风格",
+            "The visual style you want for your image.": "你希望图像采用的视觉风格。",
+            "string": "字符串",
+            "The prompt to modify.": "要修改的提示词。"
+        },
+        "inputs": {
+            "gallery": "风格画廊",
+            "Open the style gallery to see all available styles.": "打开风格画廊以查看所有可用风格。"
+        },
+        "outputs": {
+            "STRING": "字符串",
+            "The prompt after applying the selected style.": "应用所选风格后的提示词。"
+        },
+        "description": "向提示词中注入风格。此节点接收文本提示词，并根据所选风格进行修改。"
+    },
+    "MyTop10Styles //ZImagePowerNodes": {
+        "title": "⚡| 我的十大风格",
+        "widgets": {
+            "style_1": "-",
+            "style_2": "-",
+            "style_3": "-",
+            "style_4": "-",
+            "style_5": "-",
+            "style_6": "-",
+            "style_7": "-",
+            "style_8": "-",
+            "style_9": "-",
+            "style_10": "-",
+            "control_after_generate": "生成后控制",
+            "output_to": "输出目标",
+            "input": "输入",
+            "Input to chain ther top styles nodes to this one.": "用于将十大风格节点串联到此节点的输入。"
+        },
+        "inputs": {
+            "divider": "分隔线",
+            "top_styles": "十大风格",
+            "Configuration with your personal top-10 styles to show in this node.": "在此节点中显示你的个人十大风格的配置。"
+        },
+        "outputs": {
+            "STRING": "字符串",
+            "output": "输出",
+            "The prompt after applying the selected style.": "应用所选风格后的提示词。"
+        },
+        "description": "允许你从个性化的十大风格列表中选择视觉风格。此节点依赖“我的十大风格编辑器”提供你喜爱的风格列表。"
+    },
+    "MyTop10StylesEditor //ZImagePowerNodes": {
+        "title": "⚡| 我的十大风格（编辑器）",
+        "widgets": {
+            "style_1": "风格 1",
+            "style_2": "风格 2",
+            "style_3": "风格 3",
+            "style_4": "风格 4",
+            "style_5": "风格 5",
+            "style_6": "风格 6",
+            "style_7": "风格 7",
+            "style_8": "风格 8",
+            "style_9": "风格 9",
+            "style_10": "风格 10"
+        },
+        "inputs": {
+            "gallery_1": "风格画廊 1",
+            "spacer_1": "间隔 1",
+            "gallery_2": "风格画廊 2",
+            "spacer_2": "间隔 2",
+            "gallery_3": "风格画廊 3",
+            "spacer_3": "间隔 3",
+            "gallery_4": "风格画廊 4",
+            "spacer_4": "间隔 4",
+            "gallery_5": "风格画廊 5",
+            "spacer_5": "间隔 5",
+            "gallery_6": "风格画廊 6",
+            "spacer_6": "间隔 6",
+            "gallery_7": "风格画廊 7",
+            "spacer_7": "间隔 7",
+            "gallery_8": "风格画廊 8",
+            "spacer_8": "间隔 8",
+            "gallery_9": "风格画廊 9",
+            "spacer_9": "间隔 9",
+            "gallery_10": "风格画廊 10"
+        },
+        "outputs": {
+            "TOP_STYLES": "十大风格",
+            "Comma-separated string of 10 top styles.": "包含十大风格的逗号分隔字符串。"
+        },
+        "description": "允许你创建个性化的十大视觉风格列表，从所有可用选项中选择，构建理想合集。此节点旨在与“我的十大风格”配合使用，以定义并使用你的首选风格。"
+    },
+    "SaveImage //ZImagePowerNodes": {
+        "title": "⚡| 保存图像",
+        "inputs": {
+            "images": "图像",
+            "The images to save.": "要保存的图像。"
+        },
+        "widgets": {
+            "filename_prefix": "文件名前缀",
+            "The prefix for the file to save. This may include formatting information such as %date:yyyy-MM-dd% or %Empty Latent Image.width% to include values from nodes": "要保存的文件的前缀。可以包含格式信息，例如 %date:yyyy-MM-dd% 或 %Empty Latent Image.宽度%，以包含来自节点的值",
+            "civitai_compatible_metadata": "CivitAI 兼容元数据",
+            "Whether to save the image in a CivitAI compatible format. If checked, this will modify the metadata de forma que el prompt y demas parametros puedan ser leidos por CivitAI.": "是否以 CivitAI 兼容格式保存图像。勾选后，将修改元数据，使 CivitAI 能够读取提示词及其他参数。"
+        },
+        "description": "将输入图像保存到 ComfyUI 输出目录，并支持可选的 CivitAI 兼容元数据。"
+    },
+    "EmptyZImageLatentImage //ZImagePowerNodes": {
+        "title": "⚡| 空 Z-Image Latent 图像",
+        "widgets": {
+            "orientation": "方向",
+            "When enabled, the generated images will have a landscape orientation. By default, the node produces portrait images prioritizing mobile use. ": "启用后，生成的图像将采用横向构图。默认情况下，节点生成纵向图像，优先考虑移动端使用。",
+            "ratio": "宽高比",
+            "The aspect ratio for the generated images. This affects the width-to-height proportion of the image. ": "生成图像的宽高比。这会影响图像的宽高比例。",
+            "size": "尺寸",
+            "The relative size of the generated images. Larger sizes can lead to more detailed results but require more computational resources and may cause hallucinations in some cases. ": "生成图像的相对尺寸。较大的尺寸可以产生更详细的结果，但需要更多计算资源，并在某些情况下可能导致幻觉。",
+            "batch_size": "批次大小",
+            "The number of images to generate in a single processing batch.": "单次处理批次中生成的图像数量。"
+        },
+        "outputs": {
+            "LATENT": "Latent",
+            "An empty latent image generated according to the given parameters.": "根据给定参数生成的空 Latent 图像。"
+        },
+        "description": "创建一批针对 Z-Image 和 Z-Image-加速 模型优化的空 Latent 图像。根据所选宽高比和缩放系数计算分辨率，以保持与模型要求的兼容性。"
+    },
+    "VAEEncodeSoftInpainting //ZImagePowerNodes": {
+        "title": "⚡| VAE 编码（用于柔和局部重绘）",
+        "inputs": {
+            "pixels": "像素",
+            "The input image to encode": "要编码的输入图像",
+            "vae": "VAE",
+            "The VAE model to use for encoding": "用于编码的 VAE 模型",
+            "mask": "遮罩",
+            "Mask indicating the area of the image to apply inpainting.": "指示图像中要应用局部重绘区域的遮罩。"
+        },
+        "widgets": {
+            "output_size": "输出尺寸",
+            "Determines the size of the output latent space.": "确定输出 Latent 空间的大小。",
+            "mask_blur_pixels": "遮罩模糊宽度",
+            "Width in pixels for softening the mask edges. Higher values create a smoother transition with larger masked area.": "柔化遮罩边缘的像素宽度。较高的值会创建更平滑的过渡，并扩大遮罩区域。"
+        },
+        "outputs": {
+            "LATENT": "Latent",
+            "Latent space representation of the encoded image and mask.": "编码后的图像和遮罩的 Latent 空间表示。"
+        },
+        "description": "使用 VAE 模型将输入图像及其局部重绘遮罩编码到 Latent 空间中。"
+    },
+    "PhotoStylePromptEncoder //ZImagePowerNodes": {
+        "title": "❌[已弃用] 照片风格提示词编码器",
+        "inputs": {
+            "clip": "CLIP",
+            "The CLIP model used for encoding the text.": "用于编码文本的 CLIP 模型。"
+        },
+        "widgets": {
+            "style_to_apply": "要应用的风格",
+            "The style you want for your image.": "你希望图像呈现的风格。",
+            "text": "文本",
+            "The prompt to encode.": "要编码的提示词。",
+            "customization": "自定义",
+            "An optional multi-line string to customize existing styles. Each style definition must start with \">>>\" followed by the style name, and then include its description on the next lines. The description should incorporate \"{$@}\" where the main text prompt will be inserted.": "可选的多行字符串，用于自定义现有风格。每个风格定义必须以“>>>”开头，后接风格名称，然后在后续行中包含其描述。描述中应加入“{$@}”，以便插入主文本提示词。"
+        },
+        "outputs": {
+            "CONDITIONING": "条件",
+            "The encoded text used to guide the image generation.": "用于引导图像生成的编码文本。",
+            "STRING": "字符串",
+            "The prompt after applying the selected photographic style.": "应用所选摄影风格后的提示词。"
+        },
+        "description": "将文本提示词转换为嵌入，并使其适配所选摄影风格。此节点接收提示词，根据所选选项调整其视觉风格，然后使用提供的文本编码器进行编码，生成用于引导图像生成的嵌入。"
+    },
+    "IllustrationStylePromptEncoder //ZImagePowerNodes": {
+        "title": "❌[已弃用] 插画风格提示词编码器",
+        "inputs": {
+            "clip": "CLIP",
+            "The CLIP model used for encoding the text.": "用于编码文本的 CLIP 模型。"
+        },
+        "widgets": {
+            "style_to_apply": "要应用的风格",
+            "The style you want for your image.": "你希望图像呈现的风格。",
+            "text": "文本",
+            "The prompt to encode.": "要编码的提示词。",
+            "customization": "自定义",
+            "An optional multi-line string to customize existing styles. Each style definition must start with \">>>\" followed by the style name, and then include its description on the next lines. The description should incorporate \"{$@}\" where the main text prompt will be inserted.": "可选的多行字符串，用于自定义现有风格。每个风格定义必须以“>>>”开头，后接风格名称，然后在后续行中包含其描述。描述中应加入“{$@}”，以便插入主文本提示词。"
+        },
+        "outputs": {
+            "CONDITIONING": "条件",
+            "The encoded text used to guide the image generation.": "用于引导图像生成的编码文本。",
+            "STRING": "字符串",
+            "The prompt after applying the selected illustration style.": "应用所选插画风格后的提示词。"
+        },
+        "description": "将文本提示词转换为嵌入，并使其适配所选插画风格。此节点接收提示词，根据所选选项调整其视觉风格，然后使用提供的文本编码器进行编码，生成用于引导图像生成的嵌入。"
+    },
+    "StylePromptEncoder //ZImagePowerNodes": {
+        "title": "❌[已弃用] 风格与提示词编码器（旧版）",
+        "inputs": {
+            "clip": "CLIP",
+            "The CLIP model used for encoding the text.": "用于编码文本的 CLIP 模型。"
+        },
+        "widgets": {
+            "category": "类别",
+            "The category of styles you want to select from.": "要从中选择风格的类别。",
+            "style": "风格",
+            "The style you want for your image.": "你希望图像呈现的风格。",
+            "text": "文本",
+            "The prompt to encode.": "要编码的提示词。",
+            "customization": "自定义",
+            "An optional multi-line string to customize existing styles. Each style definition must start with \">>>\" followed by the style name, and then include its description on the next lines. The description should incorporate \"{$@}\" where the main text prompt will be inserted.": "可选的多行字符串，用于自定义现有风格。每个风格定义必须以“>>>”开头，后接风格名称，然后在后续行中包含其描述。描述中应加入“{$@}”，以便插入主文本提示词。"
+        },
+        "outputs": {
+            "CONDITIONING": "条件",
+            "The encoded text used to guide the image generation.": "用于引导图像生成的编码文本。",
+            "STRING": "字符串",
+            "The prompt after applying the selected visual style.": "应用所选视觉风格后的提示词。"
+        },
+        "description": "将文本提示词转换为嵌入，并自动调整提示词以匹配所选风格。此节点接收提示词，根据所选选项调整其视觉风格，然后使用提供的文本编码器（CLIP）进行编码，生成用于引导图像生成的嵌入。"
+    },
+    "StyleStringInjector //ZImagePowerNodes": {
+        "title": "❌[已弃用] 风格字符串注入器（旧版）",
+        "widgets": {
+            "category": "类别",
+            "The category of styles you want to select from.": "要从中选择风格的类别。",
+            "style": "风格",
+            "The style you want for your image.": "你希望图像呈现的风格。",
+            "string": "字符串",
+            "The prompt to modify.": "要修改的提示词。"
+        },
+        "outputs": {
+            "STRING": "字符串",
+            "The prompt after applying the selected style.": "应用所选风格后的提示词。"
+        },
+        "description": "向提示词中注入一种风格。此节点接收文本提示词，并根据所选风格对其进行修改。"
+    },
+    "ZSamplerTurbo //ZImagePowerNodes": {
+        "title": "❌[已弃用] Z 采样器 加速 v1",
+        "inputs": {
+            "model": "模型",
+            "The model used for generating the latent images.": "用于生成 Latent 图像的模型。",
+            "positive": "正向条件",
+            "The conditioning used to guide the generation process toward the desired content.": "用于引导生成过程获得所需内容的条件。",
+            "latent_input": "Latent 输入",
+            "The initial latent image to be modified; typically an 'Empty Latent' for text-to-image or an encoded image for img2img.": "要去噪的初始 Latent 图像；文生图任务通常使用“空 Latent”，图生图处理则使用编码后的图像。",
+            "divider": "分隔符"
+        },
+        "widgets": {
+            "seed": "随机种子",
+            "The seed used for the random noise generator, ensuring the same result is produced with the same value.": "用于随机噪声生成器的随机种子，确保使用相同值时产生相同结果。",
+            "steps": "步数",
+            "The number of iterations to be performed during the sampling process.": "采样过程中要执行的迭代次数。",
+            "denoise": "去噪",
+            "The amount of denoising applied, lower values will maintain the structure of the initial image allowing for image to image sampling.": "应用的去噪量；较低的值会保留初始图像的结构，从而支持图生图采样。",
+            "initial_noise_calibration": "初始噪声校准",
+            "The amount of adjustment applied to the initial noise. This typically enhances image contrast and saturation, higher values increase these effects more significantly. ": "应用于初始噪声的调整量。这通常会增强图像对比度和饱和度，数值越高，效果越明显。",
+            "lowres_bias": "低分辨率偏置",
+            "When enabled, it use a smaller latent image to calculate the initial noise bias, accelerating the first step. Otherwise the full size of the input image is used. ": "启用时，使用较小的 Latent 图像来计算初始噪声偏置，从而加快第一步。否则使用输入图像的完整尺寸。"
+        },
+        "outputs": {
+            "LATENT": "Latent",
+            "latent_output": "Latent 输出",
+            "The resulting denoised latent image, ready to be decoded by a VAE or passed to another sampler.": "生成去噪后的 Latent 图像，可由 VAE 解码或传递给另一个采样器。"
+        },
+        "description": "高效地对 Latent 图像去噪，专为“Z-Image 加速”模型调优。此节点接收 Z-Image 加速 模型、初始 Latent 图像和条件参数，并生成去噪后的输出，以便进一步处理或解码。"
+    },
+    "ZSamplerTurboAdvanced //ZImagePowerNodes": {
+        "title": "❌[已弃用] Z 采样器 加速 v1（高级版）",
+        "inputs": {
+            "model": "模型",
+            "The model used for generating the latent images.": "用于生成 Latent 图像的模型。",
+            "positive": "正向条件",
+            "The conditioning used to guide the generation process toward the desired content.": "用于引导生成过程获得所需内容的条件。",
+            "latent_input": "Latent 输入",
+            "The initial latent image to be modified; typically an 'Empty Latent' for text-to-image or an encoded image for img2img.": "要去噪的初始 Latent 图像；文生图任务通常使用“空 Latent”，图生图处理则使用编码后的图像。",
+            "divider": "分隔符"
+        },
+        "widgets": {
+            "seed": "随机种子",
+            "The seed used for the random noise generator, ensuring the same result is produced with the same value.": "用于随机噪声生成器的随机种子，确保使用相同值时产生相同结果。",
+            "steps": "步数",
+            "The number of iterations to be performed during the sampling process.": "采样过程中要执行的迭代次数。",
+            "denoise": "去噪",
+            "The amount of denoising applied, lower values will maintain the structure of the initial image allowing for image to image sampling.": "应用的去噪量；较低的值会保留初始图像的结构，从而支持图生图采样。",
+            "initial_noise_calibration": "初始噪声校准",
+            "The amount of adjustment applied to the initial noise (0 means no adjustment). This typically enhances image contrast and saturation, higher values increase these effects more significantly.": "应用于初始噪声的调整量（0 表示不进行调整）。这通常会增强图像对比度和饱和度，数值越高，效果越明显。",
+            "noise_bias_estimation": "噪声偏置估计",
+            "Method used to estimate the bias in each channel of the initial noise. `experimental`: Calculate the bias by denoising a latent image with minimal noise. `accurate`: Calculate the bias by denoising a fully noisy latent image. ": "用于估计初始噪声各通道偏置的方法。`experimental`：通过对噪声极小的 Latent 图像进行去噪来计算偏置。`accurate`：通过对完全含噪的 Latent 图像进行去噪来计算偏置。",
+            "noise_bias_sample_size": "噪声偏置采样尺寸",
+            "The size of the latent image used to calculate the bias. The smaller the image size, the faster the calculation of the first step. ": "用于计算偏置的 Latent 图像尺寸。图像尺寸越小，第一步计算越快。",
+            "noise_bias_scale": "噪声偏置缩放",
+            "The level of adjustament from the calculated noise bias to apply before the first denoising step. (0.0 means no bias adjustment; 1.0 means using the calculated bias).": "在第一次去噪步骤之前，应用所计算噪声偏置的调整程度。（0.0 表示不进行偏置调整；1.0 表示使用计算出的偏置。）",
+            "noise_overdose": "噪声过量",
+            "The amount of overamplitude in the initial noise generation. (negative values will reduce the amplitude).": "初始噪声生成中的过量幅度。（负值会减小幅度。）"
+        },
+        "outputs": {
+            "LATENT": "Latent",
+            "latent_output": "Latent 输出",
+            "The resulting denoised latent image, ready to be decoded by a VAE or passed to another sampler.": "生成去噪后的 Latent 图像，可由 VAE 解码或传递给另一个采样器。"
+        },
+        "description": "高效地对 Latent 图像去噪，专为“Z-Image 加速”模型调优。此节点接收 Z-Image 加速 模型、初始 Latent 图像和条件参数，并生成去噪后的输出，以便进一步处理或解码。"
+    },
+    "ZSamplerTurbo2Laboratory //ZImagePowerNodes": {
+        "title": "❌[已弃用] Z 采样器 加速 v2（实验室版）",
+        "inputs": {
+            "model": "模型",
+            "The model used for generating the latent images.": "用于生成 Latent 图像的模型。",
+            "positive": "正向条件",
+            "The conditioning used to guide the generation process toward the desired content.": "用于引导生成过程获得所需内容的条件。",
+            "latent_input": "Latent 输入",
+            "The initial latent image to be modified; typically an 'Empty Latent' for text-to-image or an encoded image for img2img.": "要去噪的初始 Latent 图像；文生图任务通常使用“空 Latent”，图生图处理则使用编码后的图像。",
+            "divider1": "分隔符1",
+            "divider2": "分隔符2",
+            "divider3": "分隔符3",
+            "divider4": "分隔符4"
+        },
+        "widgets": {
+            "seed": "随机种子",
+            "The seed used for the random noise generator, ensuring the same result is produced with the same value.": "用于随机噪声生成器的随机种子，确保使用相同值时产生相同结果。",
+            "steps": "步数",
+            "The number of iterations to be performed during the sampling process.": "采样过程中要执行的迭代次数。",
+            "denoise": "去噪",
+            "The amount of denoising applied, lower values will maintain the structure of the initial image allowing for image to image sampling.": "应用的去噪量；较低的值会保留初始图像的结构，从而支持图生图采样。",
+            "initial_noise_bias_level": "初始噪声偏置级别",
+            "The level of adjustament from the calculated noise bias to apply before the first denoising step. (0.0 means no noise bias adjustment; 1.0 means using the calculated noise bias).": "在第一次去噪步骤之前，应用所计算噪声偏置的调整程度。（0.0 表示不调整噪声偏置；1.0 表示使用计算出的噪声偏置。）",
+            "initial_noise_overdose": "初始噪声过量",
+            "The amount of over-amplitude in the initial noise generation. (negative values ​​will reduce any excessive amplitude).": "初始噪声生成中的过量幅度。（负值会减小过量的幅度。）",
+            "noise_est_sample_size": "噪声估计采样尺寸",
+            "The size of the latent image used to calculate the initial noise. The smaller the image size, the faster the calculation of the first step. ": "用于计算初始噪声的 Latent 图像尺寸。图像尺寸越小，第一步计算越快。",
+            "extra_noise_freq1": "额外噪声频率1",
+            "The frequency at which extra noise is injected into the latent during the first stage. A value of 1024 means noise in injected into every pixel, a value of 512 means noise is injected every second pixel, with intermediate pixels being interpolated. ": "第一阶段向 Latent 中注入额外噪声的频率。值为 1024 表示向每个像素注入噪声，值为 512 表示每隔一个像素注入噪声，中间像素通过插值处理。",
+            "extra_noise_scale1": "额外噪声强度1",
+            "The amount of noise to be injected into the latent image during the first stage. A value of 0 means that no noise will be injected. ": "第一阶段向 Latent 图像中注入的噪声量。值为 0 表示不注入噪声。",
+            "extra_noise_freq2": "额外噪声频率2",
+            "The frequency at which extra noise is injected into the latent during the second stage. A value of 1024 means noise in injected into every pixel, a value of 512 means noise is injected every second pixel, with intermediate pixels being interpolated. ": "第二阶段向 Latent 中注入额外噪声的频率。值为 1024 表示向每个像素注入噪声，值为 512 表示每隔一个像素注入噪声，中间像素通过插值处理。",
+            "extra_noise_scale2": "额外噪声强度2",
+            "The amount of noise to be injected into the latent image during the second stage. A value of 0 means that no noise will be injected. ": "第二阶段向 Latent 图像中注入的噪声量。值为 0 表示不注入噪声。",
+            "extra_noise_freq3": "额外噪声频率3",
+            "The frequency at which extra noise is injected into the latent during the third stage. A value of 1024 means noise in injected into every pixel, a value of 512 means noise is injected every second pixel, with intermediate pixels being interpolated. ": "第三阶段向 Latent 中注入额外噪声的频率。值为 1024 表示向每个像素注入噪声，值为 512 表示每隔一个像素注入噪声，中间像素通过插值处理。",
+            "extra_noise_scale3": "额外噪声强度3",
+            "The amount of noise to be injected into the latent image during the third stage. A value of 0 means that no noise will be injected. ": "第三阶段向 Latent 图像中注入的噪声量。值为 0 表示不注入噪声。",
+            "scramble_left_count": "左侧打乱次数",
+            "Number of times to scramble the latent image with left side fragments. A value of 0 means no scrambling will be done, while negative values enable random flipping.": "使用左侧片段打乱 Latent 图像的次数。值为 0 表示不打乱，负值则启用随机翻转。",
+            "scramble_top_count": "顶部打乱次数",
+            "Number of times to scramble the latent image with top side fragments. A value of 0 means no scrambling will be done, while negative values enable random flipping.": "使用顶部片段打乱 Latent 图像的次数。值为 0 表示不打乱，负值则启用随机翻转。",
+            "scramble_right_count": "右侧打乱次数",
+            "Number of times to scramble the latent image with right side fragments. A value of 0 means no scrambling will be done, while negative values enable random flipping.": "使用右侧片段打乱 Latent 图像的次数。值为 0 表示不打乱，负值则启用随机翻转。",
+            "scramble_bottom_count": "底部打乱次数",
+            "Number of times to scramble the latent image with bottom side fragments. A value of 0 means no scrambling will be done, while negative values enable random flipping.": "使用底部片段打乱 Latent 图像的次数。值为 0 表示不打乱，负值则启用随机翻转。",
+            "stage2_preproc_steps": "第二阶段预处理步数",
+            "Number of extra steps to perform as pre-processing in the second stage, this can improve coherence and reduce hallucination. ": "第二阶段作为预处理执行的额外步数，这可以提高连贯性并减少幻觉。",
+            "sigma_preset_name": "Sigma 预设名称",
+            "The set of predefined sigma values that are used during the denoise process. ": "去噪过程中使用的预定义 Sigma 值集合。",
+            "sigma1_off": "Sigma1 偏移",
+            "Offset that will be applied to the value of sigma1. ": "将应用于 sigma1 值的偏移量。",
+            "sigma2_off": "Sigma2 偏移",
+            "Offset that will be applied to the value of sigma2. ": "将应用于 sigma2 值的偏移量。",
+            "sigma3_off": "Sigma3 偏移",
+            "Offset that will be applied to the value of sigma3. ": "将应用于 sigma3 值的偏移量。",
+            "sigma4_off": "Sigma4 偏移",
+            "Offset that will be applied to the value of sigma4. ": "将应用于 sigma4 值的偏移量。",
+            "sigma5_off": "Sigma5 偏移",
+            "Offset that will be applied to the value of sigma5. ": "将应用于 sigma5 值的偏移量。",
+            "sigma6_off": "Sigma6 偏移",
+            "Offset that will be applied to the value of sigma6. ": "将应用于 sigma6 值的偏移量。",
+            "sigma7_off": "Sigma7 偏移",
+            "Offset that will be applied to the value of sigma7. ": "将应用于 sigma7 值的偏移量。",
+            "sigma8_off": "Sigma8 偏移",
+            "Offset that will be applied to the value of sigma8. ": "将应用于 sigma8 值的偏移量。",
+            "sigma9_off": "Sigma9 偏移",
+            "Offset that will be applied to the value of sigma9. ": "将应用于 sigma9 值的偏移量。",
+            "sigma10_off": "Sigma10 偏移",
+            "Offset that will be applied to the value of sigma10. ": "将应用于 sigma10 值的偏移量。"
+        },
+        "outputs": {
+            "LATENT": "Latent",
+            "latent_output": "Latent 输出",
+            "The resulting denoised latent image, ready for decoding by a VAE or passed to another node for further processing. ": "生成去噪后的 Latent 图像，可由 VAE 解码，或传递给其他节点进行进一步处理。"
+        },
+        "description": "高效地对 Latent 图像去噪，专为“Z-Image 加速”模型调优。此节点允许直接修改 zsample_turbo_core(...) 方法的内部参数，并在开发期间用于测试和校准。"
+    },
+    "ImageLabeler //ZImagePowerNodes": {
+        "title": "❌[已弃用] 图像标签器（旧版）",
+        "inputs": {
+            "image": "图像",
+            "Input image to which the label will be added. ": "要添加标签的输入图像。"
+        },
+        "widgets": {
+            "text": "文本",
+            "Text to be displayed in the label. ": "标签中显示的文本。",
+            "text_color": "文本颜色",
+            "Color of the label text in hexadecimal format (e.g. #FFFFFF for white). ": "标签文本的颜色，使用十六进制格式（例如 #FFFFFF 表示白色）。",
+            "background_color": "背景颜色",
+            "Background color of the label in hexadecimal format (e.g. #000000 for black). ": "标签的背景颜色，使用十六进制格式（例如 #000000 表示黑色）。",
+            "font_name": "字体名称",
+            "The font to be used for the label text. ": "标签文本使用的字体。",
+            "font_size": "字号",
+            "Size of the font used for the label text, the final size will be adjusted automatically in relation to the image height. ": "标签文本使用的字体大小，最终大小将根据图像高度自动调整。",
+            "font_scale": "字体缩放",
+            "Position of the label on the image, specifying the corner or edge alignment. ": "标签在图像上的位置，指定角落或边缘对齐方式。",
+            "label_position": "标签位置",
+            "label_padding": "标签内边距",
+            "Padding around the label text, measured in pixels. Set this value to -1 for automatic padding adjustment based on font size. ": "标签文本周围的内边距，以像素为单位。将此值设为 -1 可根据字体大小自动调整内边距。",
+            "min_label_width": "标签最小宽度",
+            "Minimum width of the label area in pixels, ensuring the label has enough width even if the text is so short. ": "标签区域的最小宽度（以像素为单位），确保即使文本很短，标签也有足够的宽度。",
+            "min_label_height": "标签最小高度",
+            "Minimum height of the label area in pixels, ensuring the label has enough height even if the font is so small. ": "标签区域的最小高度（以像素为单位），确保即使字体很小，标签也有足够的高度。"
+        },
+        "outputs": {
+            "IMAGE": "图像",
+            "Output image with the added label containing the specified text. ": "添加了包含指定文本的标签后的输出图像。"
+        },
+        "description": "向图像添加带有自定义文本的标签。"
+    },
+    "StylePromptEncoderX21 //ZImagePowerNodes": {
+        "title": "❌[已弃用] 风格 + 提示词编码器 ^X2.1",
+        "inputs": {
+            "clip": "CLIP",
+            "The CLIP model used for encoding the text.": "用于编码文本的 CLIP 模型。",
+            "style": "风格",
+            "The visual style to apply to the prompt. ": "应用于提示词的视觉风格。",
+            "palette": "调色板",
+            "The color palette to use to enhance the prompt's visual description. ": "用于增强提示词视觉描述的调色板。"
+        },
+        "widgets": {
+            "text": "文本",
+            "The base text prompt to be encoded and styled. ": "待编码并应用风格的基础文本提示词。",
+            "customization": "自定义",
+            "An optional multi-line string to customize existing styles. Each style definition must start with '>>>' followed by the style name, and then include its description on the next lines. The description should incorporate '{$@}' where the main text prompt will be inserted.": "可选的多行字符串，用于自定义现有风格。每个风格定义必须以“>>>”开头，后接风格名称，然后在后续行中包含其描述。描述中应加入“{$@}”，以便插入主文本提示词。"
+        },
+        "outputs": {
+            "CONDITIONING": "条件",
+            "Final encoded text that will guide the image generation process.": "将用于引导图像生成过程的最终编码文本。",
+            "STRING": "字符串",
+            "PROMPT": "提示词",
+            "Final prompt after applying the selected visual style and color palette.": "应用所选视觉风格和调色板后的最终提示词。",
+            "style_name": "风格名称",
+            "Name of the visual style that was applied to the prompt.": "已应用于提示词的视觉风格名称。",
+            "palette_name": "调色板名称",
+            "Name of the color palette that was applied to the prompt.": "已应用于提示词的调色板名称。",
+            "original_prompt": "原始提示词",
+            "The original text input before any modifications or style adaptations.": "在任何修改或风格适配之前的原始文本输入。"
+        },
+        "description": "将文本提示词转换为嵌入，自动调整提示词以匹配所选风格，并在提供调色板时应用所选调色板。此节点接收一个提示词，根据所选选项调整其视觉风格（如果提供了调色板则应用该调色板），然后使用提供的 CLIP 模型进行编码，生成将引导图像生成的嵌入。"
+    },
+    "CustomStylePromptEncoderX21 //ZImagePowerNodes": {
+        "title": "❌[已弃用] 自定义风格 + 提示词编码器 ^X2.1",
+        "inputs": {
+            "clip": "CLIP",
+            "The CLIP model used for encoding the text.": "用于编码文本的 CLIP 模型。",
+            "custom_style": "自定义风格",
+            "The visual style to be applied to the input prompt. ": "要应用于输入提示词的视觉风格。",
+            "palette": "调色板",
+            "An optional color palette to use to enhance the prompt's visual description.": "用于增强提示词视觉描述的可选调色板。"
+        },
+        "widgets": {
+            "custom_styles": "自定义风格",
+            "A multi-line string defining custom styles. Each definition must start with '>>>' followed by the style name, and then the style description on the next lines. Include '{$@}' in the description where the base prompt should be inserted.": "定义自定义风格的多行字符串。每个定义必须以“>>>”开头，后接风格名称，然后在后续行中包含风格描述。请在描述中加入“{$@}”，以便插入基础提示词。",
+            "prompt": "提示词",
+            "The base text prompt to be encoded and styled. ": "待编码并应用风格的基础文本提示词。"
+        },
+        "outputs": {
+            "CONDITIONING": "条件",
+            "The final encoded conditioning that will guide the image generation process.": "将用于引导图像生成过程的最终编码条件。",
+            "STRING": "字符串",
+            "PROMPT": "提示词",
+            "The processed prompt after applying the selected visual style and color palette.": "应用所选视觉风格和调色板后得到的提示词。",
+            "style_name": "风格名称",
+            "The name of the visual style applied.": "所应用的视觉风格名称。",
+            "palette_name": "调色板名称",
+            "The name of the color palette applied.": "所应用的调色板名称。",
+            "original_prompt": "原始提示词",
+            "The original text input before any modifications.": "在任何修改之前的原始文本输入。"
+        },
+        "description": "通过自动将文本提示词调整为符合所选自定义风格（以及可选的色彩调色板），再将其编码为嵌入向量，并由 CLIP 模型处理，生成引导图像生成的条件。"
+    },
+    "ImageFilter //ZImagePowerNodes": {
+        "title": "❌[已弃用] 图像滤镜堆栈【旧版 HSV】",
+        "inputs": {
+            "images": "图像",
+            "divider1": "分隔符 1",
+            "divider2": "分隔符 2",
+            "divider3": "分隔符 3"
+        },
+        "widgets": {
+            "enable_auto_contrast": "启用自动对比度",
+            "When enabled, automatically adjusts the dynamic range of the image to fix washed-out tones and optimize contrast boundaries.": "启用后，自动调整图像的动态范围，修正泛白的色调并优化对比边界。",
+            "enable_effects": "启用效果",
+            "When enabled, applies the color correction effects configured below. If disabled, all effect selections and adjustments are bypassed.": "启用后，应用下方配置的色彩校正效果。禁用时，将绕过所有效果选择和调整。",
+            "effect_1": "效果 1",
+            "The first color correction effect to apply to the resulting image.": "应用于结果图像的第一种色彩校正效果。",
+            "effect_1_tweak": "效果 1 微调",
+            "The fine-tuning control for the filter effect. Range is -0.5 to 0.5, with 0.0 as the ideal baseline balance. ": "滤镜效果的微调控制。范围为 -0.5 到 0.5，其中 0.0 为理想的基准平衡值。",
+            "effect_2": "效果 2",
+            "The second color correction effect to apply to the resulting image.": "应用于结果图像的第二种色彩校正效果。",
+            "effect_2_tweak": "效果 2 微调",
+            "effect_3": "效果 3",
+            "The third color correction effect to apply to the resulting image.": "应用于结果图像的第三种色彩校正效果。",
+            "effect_3_tweak": "效果 3 微调"
+        },
+        "outputs": {
+            "IMAGE": "图像",
+            "The final filtered image.": "最终滤镜处理后的图像。"
+        },
+        "description": "提供一组用于生成后色彩校正和色调调整的图像处理效果。支持最多三个同时运行的滤镜层，每层可独立缩放强度，并可选执行一次自动对比度标准化处理。"
+    },
+    "LoadZImageModel //ZImagePowerNodes": {
+        "title": "⚗️🔬| 加载 Z-Image 模型（safetensors / GGUF）",
+        "widgets": {
+            "checkpoint": "检查点",
+            "The Z-Image generative diffusion model checkpoint.": "Z-Image 生成式扩散模型检查点。",
+            "file_filter": "文件过滤器",
+            "If True, all available checkpoints will be listed, including those that may not be compatible.": "若启用，将列出所有可用的检查点，包括可能不兼容的检查点。"
+        },
+        "outputs": {
+            "MODEL": "模型",
+            "The loaded Z-Image diffusion model.": "已加载的 Z-Image 扩散模型。"
+        },
+        "description": "以 safetensors 和 GGUF 格式加载 Z-Image 扩散模型。请注意，必须安装 city96 的“ComfyUI-GGUF”自定义节点，此节点才能检测到 GGUF 文件。\n⚠️ 由于此节点为实验性节点，其参数、行为或可用性可能随时更改或完全移除，恕不另行通知。"
+    },
+    "LoadQwen34bModel //ZImagePowerNodes": {
+        "title": "⚗️🔬| 加载 Qwen3-4B 模型（safetensors / GGUF）",
+        "widgets": {
+            "checkpoint": "检查点",
+            "The text encoder checkpoint, typically a variant of Qwen3-4B model.": "文本编码器检查点，通常是 Qwen3-4B 模型的变体。",
+            "file_filter": "文件过滤器",
+            "If True, all available checkpoints will be listed, including those that may not be compatible.": "若启用，将列出所有可用的检查点，包括可能不兼容的检查点。",
+            "run_on_gpu": "在 GPU 上运行",
+            "If enabled, the text encoder will be executed on the CPU rather than the GPU. This will consume less VRAM but will be significantly slower.": "启用后，文本编码器将在 CPU 而非 GPU 上运行。这会占用更少的 VRAM，但速度会显著变慢。"
+        },
+        "outputs": {
+            "CLIP": "CLIP",
+            "The loaded text-encoder model for encoding text prompts.": "用于编码文本提示词的已加载文本编码器模型。"
+        },
+        "description": "以 safetensors 或 GGUF 格式加载 Z-Image 文本编码器（Qwen3-4B）。请注意，必须安装 city96 的“ComfyUI-GGUF”自定义节点，此节点才能检测到 GGUF 文件。\n⚠️ 由于此节点为实验性节点，其参数、行为或可用性可能随时更改或完全移除，恕不另行通知。"
+    },
+    "ZSamplerTurboX21 //ZImagePowerNodes": {
+        "title": "⚗️🔬| Z-采样器 加速 ^X2.1",
+        "inputs": {
+            "latent_input": "Latent 输入",
+            "The initial latent image to be denoised; usually an 'Empty Latent' for text-to-image tasks or an encoded image for image-to-image processing. ": "要去噪的初始 Latent 图像；在文生图任务中通常是“空 Latent”，在图生图处理中则是编码后的图像。",
+            "model": "模型",
+            "The Z-Image Turbo model used for denoising the latent image. ": "用于对 Latent 图像进行去噪的 Z-Image 加速 模型。",
+            "positive": "正向条件",
+            "The main prompt/conditioning used to guide the generation process toward the desired content. ": "用于引导生成过程获得所需内容的主提示词/条件。",
+            "divider1": "分隔符 1",
+            "positive_stg2": "正向条件（第二阶段）",
+            "This input is optional and can remain disconnected. It allows specifying a different prompt/conditioning for the second stage of the denoising process. ": "此输入为可选，可保持不连接。它允许为去噪过程的第二阶段指定不同的提示词/条件。",
+            "positive_stg3": "正向条件（第三阶段）",
+            "This input is optional and can remain disconnected. It allows specifying a different prompt/conditioning for the third stage of the denoising process. ": "此输入为可选，可保持不连接。它允许为去噪过程的第三阶段指定不同的提示词/条件。"
+        },
+        "widgets": {
+            "seed": "随机种子",
+            "The seed used for the random noise generator, ensuring the same result is produced with the same value. ": "用于随机噪声生成器的随机种子，确保使用相同值时产生相同结果。",
+            "steps": "步数",
+            "Number of iterations to perform during the denoising process.": "去噪过程中执行的迭代次数。",
+            "initial_bias": "初始偏置",
+            "Custom adjustment for initial noise bias, usually kept at 0.0; Positive values amplify dominant prompt features (e.g., making bright scenes brighter or dark scenes darker), while negative values temper them. Keep in mind it reacts differently to every prompt, it's not a simple brightness control. ": "对初始噪声偏置的自定义调整，通常保持为 0.0；正值会增强提示词中的主导特征（例如让明亮场景更亮或黑暗场景更暗），负值则会减弱这些特征。请注意，它对每个提示词的反应都不同，并不是简单的亮度控制。",
+            "latent_scaling": "Latent 缩放",
+            "Determines the resolution scale applied to latents during each sampling stage. 'Max Speed' uses lower internal scaling for faster generation, while 'Max Quality' employs higher scaling to preserve finer details and structural integrity at the cost of processing time. ": "确定每个采样阶段应用于 Latent 的分辨率缩放比例。“最高速度”使用较低的内部缩放以加快生成速度，而“最高质量”采用较高的缩放，以保留更精细的细节和结构完整性，但会增加处理时间。",
+            "spectral_tilt": "频谱倾斜",
+            "Applies a frequency-based bias to the noise across sampling stages. Early stages amplify low-frequency noise to establish composition, while later stages shift focus to high-frequency components to sharpen fine details. Each preset defines which stages (1, 2, or 3) receive this spectral modification and the intensity of the adjustment. ": "在各采样阶段对噪声施加基于频率的偏置。早期阶段放大低频噪声以建立构图，后期阶段则转向高频成分以锐化精细细节。每个预设定义哪些阶段（1、2 或 3）接受这种频谱修改以及调整强度。",
+            "turbo_creativity": "加速 创造力",
+            "Enables turbo creativity. This scrambles the image to boost diversity in compositions while maintaining the general style and tone color. Be aware that this may lead to hallucinations. ": "启用 加速 创造力。这会打乱图像，以在保持整体风格和色调的同时增强构图多样性。请注意，这可能导致幻觉。",
+            "detailed_refiner": "细节精修器",
+            "Enables an alternative refiner using the DPM++ SDE sampler during the final stage. This enhances contrast and sharpness in fine details but increases overall processing time. ": "在最后阶段启用使用 DPM++ SDE 采样器的替代精修器。这可增强精细细节的对比度和锐度，但会增加整体处理时间。",
+            "new_scheduler": "新版调度器",
+            "Enables the optimized scheduler with an updated set of sigmas for superior general quality. Disabling this switches back to the legacy version, which may still perform better in specific edge cases.": "启用使用更新 σ 值集合的优化调度器，以获得更出色的整体质量。禁用此项将切回旧版调度器，旧版在某些特定边界情况下仍可能表现更好。"
+        },
+        "outputs": {
+            "LATENT": "Latent",
+            "latent_output": "Latent 输出",
+            "The resulting denoised latent image, ready for decoding by a VAE or passed to another node for further processing. ": "生成的去噪 Latent 图像，可由 VAE 解码，或传递给另一个节点进行进一步处理。"
+        },
+        "description": "Z-Sampler 加速 的实验性新版本。它接收 Z-Image 加速 模型、初始 Latent 图像和提示词/条件，生成去噪后的 Latent 输出，随后可将其解码为最终图像。\n⚠️ 由于此节点为实验性节点，其参数、行为或可用性可能随时更改或完全移除，恕不另行通知。"
+    },
+    "StylePromptEncoderX22Advanced //ZImagePowerNodes": {
+        "title": "⚗️🔬| 风格 + 提示词编码器 ^X2.2（高级）",
+        "inputs": {
+            "clip": "CLIP",
+            "The CLIP model used for encoding the text.": "用于编码文本的 CLIP 模型。",
+            "style": "风格",
+            "The visual style to be applied to the input prompt. ": "要应用于输入提示词的视觉风格。",
+            "palette": "调色板"
+        },
+        "widgets": {
+            "prompt": "提示词",
+            "The base text prompt to be encoded and styled. ": "待编码并应用风格的基础文本提示词。",
+            "user_styles": "用户风格",
+            "An optional multi-line string to customize existing styles. Each style definition must start with '>>>' followed by the style name, and then include its description on the next lines. The description should incorporate '{$@}' where the main text prompt will be inserted.": "可选的多行字符串，用于自定义现有风格。每个风格定义必须以“>>>”开头，后接风格名称，然后在后续行中包含其描述。描述中应加入“{$@}”，以便插入主文本提示词。",
+            "user_palettes": "用户调色板"
+        },
+        "outputs": {
+            "CONDITIONING": "条件",
+            "Final encoded text that will guide the image generation process.": "将用于引导图像生成过程的最终编码文本。",
+            "STRING": "字符串",
+            "PROMPT": "提示词",
+            "Final prompt after applying the selected visual style and color palette.": "应用所选视觉风格和调色板后的最终提示词。",
+            "style_name": "风格名称",
+            "Name of the visual style that was applied to the prompt.": "已应用于提示词的视觉风格名称。",
+            "palette_name": "调色板名称",
+            "Name of the color palette that was applied to the prompt.": "已应用于提示词的调色板名称。",
+            "original_prompt": "原始提示词",
+            "The original text input before any modifications or style adaptations.": "在任何修改或风格适配之前的原始文本输入。"
+        },
+        "description": "将文本提示词转换为嵌入，自动调整提示词以匹配所选风格和所选调色板。\n⚠️ 由于此节点为实验性节点，其参数、行为或可用性可能随时更改或完全移除，恕不另行通知。"
+    },
+    "AdvancedVAEDecoderX21 //ZImagePowerNodes": {
+        "title": "⚗️🔬| 高级 VAE 解码器 ^X2.1",
+        "inputs": {
+            "samples": "样本",
+            "The latent representation to be decoded into an image.": "要解码为图像的 Latent 表示。",
+            "vae": "VAE",
+            "The VAE model used to decode the latent input.": "用于解码 Latent 输入的 VAE 模型。"
+        },
+        "widgets": {
+            "allow_extended_range": "允许扩展范围",
+            "When enabled, the standard numerical clamping on the VAE output is bypassed, permitting pixel values to exist outside the typical [0.0, 1.0] range, which could be beneficial for preserving high dynamic range data. Disable if image artifacts or distortion appear.": "启用后，将绕过 VAE 输出上的标准数值钳制，允许像素值超出通常的 [0.0, 1.0] 范围，这可能有助于保留高动态范围数据。如果出现图像伪影或失真，请禁用此项。",
+            "low_vram_mode": "低显存模式",
+            "When enabled, force the VAE decoding process to be split into smaller tiles. While this significantly reduces VRAM usage on large images, it results in slower processing speeds and a slight reduction in final image quality. This option should remain disabled unless you are operating under severe GPU memory constraints.": "启用后，强制将 VAE 解码过程拆分为较小的图块。这虽然能显著降低大图像处理时的 VRAM 占用，但会降低处理速度，并略微降低最终图像质量。除非受到严重的 GPU 显存限制，否则应保持禁用此选项。"
+        },
+        "outputs": {
+            "IMAGE": "图像",
+            "The decoded image.": "解码后的图像。"
+        },
+        "description": "原生 ComfyUI VAEDecode 节点的实验性替代方案。它提供了绕过标准输出钳制的选项，使像素值可以超出 [0.0, 1.0] 范围，并可强制使用分块解码来降低大图像处理时的 VRAM 占用。\n⚠️ 由于此节点为实验性节点，其参数、行为或可用性可能随时更改或完全移除，恕不另行通知。"
+    },
+    "StyleLibraryV10 //ZImagePowerNodes": {
+        "title": "⚗️🔬| 风格库 v1.0",
+        "inputs": {
+            "style": "风格",
+            "The visual style to apply to the prompt. ": "应用于提示词的视觉风格。"
+        },
+        "outputs": {
+            "ZIPN_STYLE": "ZIPN 风格",
+            "STYLE": "风格",
+            "The selected visual style.": "所选的视觉风格。"
+        },
+        "description": "提供选择界面，可从包含大量预设视觉风格的库中进行选择。\n⚠️ 由于此节点为实验性节点，其参数、行为或可用性可能随时更改或完全移除，恕不另行通知。"
+    },
+    "PaletteLibraryV20 //ZImagePowerNodes": {
+        "title": "⚗️🔬| 调色板库 v2.0",
+        "inputs": {
+            "palette": "调色板",
+            "The color palette to use to enhance the prompt's visual description. ": "用于增强提示词视觉描述的调色板。"
+        },
+        "outputs": {
+            "ZIPN_PALETTE": "ZIPN 调色板",
+            "PALETTE": "调色板",
+            "The selected color palette.": "所选的调色板。"
+        },
+        "description": "提供选择界面，可从包含大量（？）预设调色板的库中进行选择。\n⚠️ 由于此节点为实验性节点，其参数、行为或可用性可能随时更改或完全移除，恕不另行通知。"
+    },
+    "InjectStyleAndPaletteIntoText //ZImagePowerNodes": {
+        "title": "⚗️🔬| 将风格/调色板注入文本",
+        "inputs": {
+            "style": "风格",
+            "The visual style to be injected to the prompt. ": "要注入提示词的视觉风格。",
+            "palette": "调色板",
+            "The color palette to be injected to the prompt. ": "要注入提示词的调色板。"
+        },
+        "widgets": {
+            "respect_short_prompts": "短提示词适配",
+            "When enabled, short prompts are treated without applying the full style intensity. This keeps short prompts from being cluttered with details the user never asked for. Disable it to always apply the full style.": "启用后，处理短提示词时不应用完整的风格强度。这可避免短提示词被用户并未要求的细节弄得过于繁杂。禁用后则始终应用完整风格。",
+            "prompt": "提示词",
+            "The base text describing the image to generate. It is enriched with the selected style and palette to build the final text that is sent to the model. ": "描述要生成图像的基础文本。它会加入所选风格和调色板，构建发送给模型的最终文本。",
+            "user_styles": "用户风格",
+            "An optional multi-line string defining custom styles. Each style starts with a line containing '>>>' + the style name, followed by the style template on the next lines. The template must include the placeholder '{$@}', which is replaced by the user prompt text.": "可选的多行字符串，用于定义自定义风格。每种风格以包含“>>>” + 风格名称的行开始，后续行包含风格模板。模板必须包含占位符“{$@}”，该占位符会被用户提示词文本替换。",
+            "user_palettes": "用户调色板",
+            "An optional multi-line string defining custom palettes. Each palette starts with a line containing '>>>' + the palette name, followed by one line per color. Colors must be listed from the brightest to the darkest.": "可选的多行字符串，用于定义自定义调色板。每种调色板以包含“>>>” + 调色板名称的行开始，随后每种颜色占一行。颜色必须按从最亮到最暗的顺序列出。"
+        },
+        "outputs": {
+            "STRING": "字符串",
+            "The final text with the selected style and palette applied to the prompt.": "将所选风格和调色板应用于提示词后的最终文本。",
+            "str_for_stage1": "第一阶段字符串",
+            "Text variant to use in stage 1. If the style defines per-stage slices, this is the stage 1 version; otherwise it is identical to STRING.": "第一阶段使用的文本变体。如果风格定义了按阶段划分的片段，则为第一阶段版本；否则与 字符串 输出相同。",
+            "str_for_stage3": "第三阶段字符串",
+            "Text variant to use in stage 3. If the style defines per-stage slices, this is the stage 3 version; otherwise it is identical to STRING.": "第三阶段使用的文本变体。如果风格定义了按阶段划分的片段，则为第三阶段版本；否则与 字符串 输出相同。",
+            "style_name": "风格名称",
+            "Name of the visual style applied to the prompt (empty if no style was selected).": "应用于提示词的视觉风格名称（如果未选择风格，则为空）。",
+            "palette_name": "调色板名称",
+            "Name of the color palette applied to the prompt (empty if no palette was selected).": "应用于提示词的调色板名称（如果未选择调色板，则为空）。",
+            "original_prompt": "原始提示词",
+            "The text prompt exactly as it was received, before any style or palette injection.": "在注入任何风格或调色板之前收到的原始文本提示词。"
+        },
+        "description": "将视觉风格和调色板注入你的基础文本，构建内容丰富、可直接使用的提示词。\n\n返回最终提示词及其第一阶段和第三阶段变体，以及一些关于已应用内容的其他有用信息。\n⚠️ 由于此节点为实验性节点，其参数、行为或可用性可能随时更改或完全移除，恕不另行通知。"
+    },
+    "ImageFilterStackLAB //ZImagePowerNodes": {
+        "title": "⚡| 图像滤镜堆叠 [LAB]",
+        "inputs": {
+            "image": "图像",
+            "divider": "分隔线",
+            "spacer1": "占位符1",
+            "spacer2": "占位符2",
+            "spacer3": "占位符3",
+            "spacer4": "占位符4",
+            "spacer5": "占位符5",
+            "spacer6": "占位符6"
+        },
+        "widgets": {
+            "enable_auto_contrast": "启用自动对比度",
+            "When enabled, automatically adjusts the dynamic range of the image to fix washed-out tones and optimize contrast boundaries.": "启用后，自动调整图像的动态范围，修正泛白的色调并优化对比度边界。",
+            "enable_filters": "启用滤镜",
+            "When enabled, applies the color correction filters configured below. If disabled, all filter selections and adjustments are bypassed.": "启用后，应用下方配置的色彩校正滤镜。禁用后，将绕过所有滤镜选择和调整。",
+            "filter1": "滤镜1",
+            "The first color correction filter to apply to the resulting image.": "要应用于结果图像的第一个色彩校正滤镜。",
+            "filter1_tweak": "滤镜1微调",
+            "The fine-tuning control for the filter. Range is -0.5 to 0.5, with 0.0 as the ideal baseline balance. ": "滤镜的微调控制项。范围为 -0.5 至 0.5，其中 0.0 是理想的基础平衡值。 ",
+            "filter2": "滤镜2",
+            "The second color correction filter to apply to the resulting image.": "要应用于结果图像的第二个色彩校正滤镜。",
+            "filter2_tweak": "滤镜2微调",
+            "filter3": "滤镜3",
+            "The third color correction filter to apply to the resulting image.": "要应用于结果图像的第三个色彩校正滤镜。",
+            "filter3_tweak": "滤镜3微调",
+            "filter4": "滤镜4",
+            "The fourth color correction filter to apply to the resulting image.": "要应用于结果图像的第四个色彩校正滤镜。",
+            "filter4_tweak": "滤镜4微调",
+            "filter5": "滤镜5",
+            "The fifth color correction filter to apply to the resulting image.": "要应用于结果图像的第五个色彩校正滤镜。",
+            "filter5_tweak": "滤镜5微调",
+            "filter6": "滤镜6",
+            "The sixth color correction filter to apply to the resulting image.": "要应用于结果图像的第六个色彩校正滤镜。",
+            "filter6_tweak": "滤镜6微调",
+            "settings": "设置",
+            "A string listing variables and their values for each filter you wish to customize.": "一个字符串，列出希望自定义的各个滤镜的变量及其值。"
+        },
+        "outputs": {
+            "IMAGE": "图像",
+            "The final filtered image.": "最终经过滤镜处理的图像。"
+        },
+        "description": "应用一组图像处理滤镜，用于生成后的色彩校正和色调调整。支持最多六个同时启用的滤镜层，并按顺序执行。此外，还包含可选的自动对比度标准化处理。注意：此版本的节点在 LAB 色彩空间中执行内部运算，这通常能产生更出色的色彩效果。"
+    },
+    "ImageLabeler2 //ZImagePowerNodes": {
+        "title": "⚡| 图像标注器",
+        "inputs": {
+            "image": "图像",
+            "Input image to which the label will be added. ": "将要添加标签的输入图像。 ",
+            "divider1": "分隔线1"
+        },
+        "widgets": {
+            "enable_label": "启用标签",
+            "When enabled, applies the label configuration to the image. If disabled, the image will be displayed without label.": "启用后，将标签配置应用到图像。禁用后，图像将不显示标签。",
+            "text": "文本",
+            "Text to be displayed in the label. ": "要在标签中显示的文本。 ",
+            "text_color": "文本颜色",
+            "Color of the label text in hexadecimal format (e.g. #FFFFFF for white). ": "标签文本的颜色，使用十六进制格式（例如 #FFFFFF 表示白色）。 ",
+            "background_color": "背景颜色",
+            "Background color of the label in hexadecimal format (e.g. #000000 for black). ": "标签的背景颜色，使用十六进制格式（例如 #000000 表示黑色）。 ",
+            "font_name": "字体名称",
+            "The font to be used for the label text. ": "用于标签文本的字体。 ",
+            "font_size": "字体大小",
+            "Size of the font used for the label text, the final size will be adjusted automatically in relation to the image height. ": "标签文本所用字体的大小，最终大小将根据图像高度自动调整。 ",
+            "font_scale": "字体缩放",
+            "Position of the label on the image, specifying the corner or edge alignment. ": "标签在图像上的位置，用于指定角点或边缘对齐。 ",
+            "label_position": "标签位置",
+            "label_padding": "标签内边距",
+            "Padding around the label text, measured in pixels. Set this value to -1 for automatic padding adjustment based on font size. ": "标签文本周围的内边距，以像素为单位。设为 -1 可根据字体大小自动调整内边距。 ",
+            "min_label_width": "标签最小宽度",
+            "Minimum width of the label area in pixels, ensuring the label has enough width even if the text is so short. ": "标签区域的最小宽度，以像素为单位，确保即使文本很短，标签也有足够的宽度。 ",
+            "min_label_height": "标签最小高度",
+            "Minimum height of the label area in pixels, ensuring the label has enough height even if the font is so small. ": "标签区域的最小高度，以像素为单位，确保即使字体很小，标签也有足够的高度。 "
+        },
+        "outputs": {
+            "IMAGE": "图像",
+            "Output image with the added label containing the specified text. ": "带有添加标签的输出图像，标签中包含指定文本。 "
+        },
+        "description": "向图像添加带有自定义文本的标签。"
+    },
+    "ImageGridBuilder //ZImagePowerNodes": {
+        "title": "⚡| 图像网格构建器",
+        "inputs": {
+            "images": "图像"
+        },
+        "widgets": {
+            "banner": "横幅",
+            "Choose to add a header, footer, or no banner to the grid. ": "选择在网格中添加页眉、页脚，或不添加横幅。 ",
+            "banner_height": "横幅高度",
+            "The height of the banner in pixels. ": "横幅的高度，以像素为单位。 ",
+            "text": "文本",
+            "The text to be displayed in the header or footer. ": "要在页眉或页脚中显示的文本。 ",
+            "text_color": "文本颜色",
+            "The color of the text in the banner, expressed in hexadecimal format (e.g., #FFFFFF for white). ": "横幅中文本的颜色，使用十六进制格式表示（例如 #FFFFFF 表示白色）。 ",
+            "lines_color": "线条颜色",
+            "The color of the lines in the grid, expressed in hexadecimal format (e.g., #000000 for black). ": "网格中线条的颜色，使用十六进制格式表示（例如 #000000 表示黑色）。 ",
+            "banner_color": "横幅颜色",
+            "The background color of the banner, expressed in hexadecimal format (e.g., #FFFFFF for white). ": "横幅的背景颜色，使用十六进制格式表示（例如 #FFFFFF 表示白色）。 ",
+            "font_name": "字体名称",
+            "The font to be used for the banner text. ": "用于横幅文本的字体。 ",
+            "font_size": "字体大小",
+            "Size of the font used for the banner text. ": "横幅文本所用字体的大小。 ",
+            "columns": "列数",
+            "The number of columns in the grid. Set to 0 for unlimited columns, arranging images horizontally. ": "网格中的列数。设为 0 表示不限制列数，图像将水平排列。 ",
+            "image_scale": "图像缩放",
+            "Adjust the scale of the images in the grid. ": "调整网格中图像的缩放比例。 ",
+            "image_spacing": "图像间距",
+            "The spacing between images in the grid. ": "网格中图像之间的间距。 "
+        },
+        "outputs": {
+            "IMAGE": "图像",
+            "Output image with the grid and the optional banner text. ": "带有网格及可选横幅文本的输出图像。 "
+        },
+        "description": "生成一个包含所有作为输入传入的图像的网格。 "
+    },
+    "ComfyKitchenAttentionEnabler //ZImagePowerNodes": {
+        "title": "⚡| Comfy-Kitchen 注意力启用器",
+        "inputs": {
+            "model": "模型"
+        },
+        "widgets": {
+            "comfy_kitchen_attention": "Comfy-Kitchen 注意力",
+            "If enabled, attempts to apply the Comfy-Kitchen attention optimization. The optimization will only take effect if your current ComfyUI version supports it.": "启用后，尝试应用 Comfy-Kitchen 注意力优化。仅当你当前的 ComfyUI 版本支持该优化时，它才会生效。"
+        },
+        "outputs": {
+            "MODEL": "模型",
+            "The patched model with comfy-kitchen attention enabled if possible": "已应用补丁的模型，并在可能的情况下启用了 Comfy-Kitchen 注意力。"
+        },
+        "description": "在支持的情况下，为模型打补丁以使用经过优化的 Comfy-Kitchen 注意力机制。通过在不支持该机制的旧版 ComfyUI 中回退到标准注意力，确保向后兼容性，同时不会中断工作流程。"
+    },
     "AdvancedVAEDecoderX21": {
         "title": "高级VAE解码器 ^G2.1",
         "inputs": {},
@@ -495,196 +1451,6 @@
         "outputs": {},
         "description": "高效对 Latent 图像进行去噪，专门针对\"Z-Image Turbo\"模型优化。该节点允许直接修改zsample_turbo_core(...)方法中的内部参数，在开发过程中用于测试和校准。"
     },
-    "ZSamplerTurbo2Simple //ZImagePowerNodes": {
-        "title": "⚡| Z-采样器 Turbo ^G2 (简单版)",
-        "inputs": {
-            "latent_input": "Latent 输入",
-            "model": "模型",
-            "positive": "正向条件",
-            "positive_stg2": "正向提示词 阶段2",
-            "positive_stg3": "正向提示词 阶段3"
-        },
-        "widgets": {
-            "seed": "随机种子",
-            "steps": "采样步数",
-            "ibias": "初始偏差",
-            "turbo_creativity": "Turbo 创造力",
-            "old_scheduler": "旧调度器",
-            "noise_injection": "噪声注入",
-            "alternative_refiner": "替代精修器"
-        },
-        "outputs": {
-            "latent_output": "Latent 输出"
-        },
-        "description": "一个基于 Turbo 的采样器节点，支持多阶段正向提示词输入，包含生成后控制、步数设置、初始偏差调整以及多种增强选项（如创造力增强、旧调度器、噪声注入和替代精修器）。"
-    },
-    "ImageGridBuilder //ZImagePowerNodes": {
-        "title": "图像网格构建器",
-        "inputs": {
-            "images0": "图像",
-            "images1": "图像1",
-            "images2": "图像2",
-            "images3": "图像3",
-            "images4": "图像4",
-            "images5": "图像5",
-            "images6": "图像6",
-            "images7": "图像7",
-            "images8": "图像8",
-            "images9": "图像9",
-            "images10": "图像10",
-            "images11": "图像11",
-            "images12": "图像12",
-            "images13": "图像13",
-            "images14": "图像14",
-            "images15": "图像15",
-            "images16": "图像16"
-        },
-        "widgets": {
-            "banner": "横幅",
-            "banner_height": "横幅高度",
-            "text": "文本",
-            "text_color": "文本颜色",
-            "lines_color": "线条颜色",
-            "banner_color": "横幅颜色",
-            "font_name": "字体名称",
-            "font_size": "字体大小",
-            "columns": "列数",
-            "image_scale": "图像缩放",
-            "image_spacing": "图像间距"
-        },
-        "outputs": {},
-        "description": "图像网格排列。",
-        "api_version": "V3"
-    },
-    "ImageLabeler //ZImagePowerNodes": {
-        "title": "图像标签器",
-        "inputs": {
-            "image": "图像"
-        },
-        "widgets": {
-            "text": "文本",
-            "text_color": "文本颜色",
-            "background_color": "背景颜色",
-            "font_name": "字体名称",
-            "font_size": "字体大小",
-            "font_scale": "字体缩放",
-            "label_position": "标签位置",
-            "label_padding": "标签内边距",
-            "min_label_width": "最小标签宽度",
-            "min_label_height": "最小标签高度"
-        },
-        "outputs": {},
-        "description": "图像添加自定义文字标签。",
-        "api_version": "V3"
-    },
-    "ZSamplerTurbo2 //ZImagePowerNodes": {
-        "title": "⚡| Z-采样器 涡轮增压",
-        "inputs": {
-            "latent_input": "Latent 输入",
-            "model": "模型",
-            "positive": "正向条件",
-            "positive_stg2": "第二阶段正向条件",
-            "positive_stg3": "第三阶段正向条件"
-        },
-        "widgets": {
-            "seed": "随机种子",
-            "steps": "步骤数",
-            "denoise": "去噪强度",
-            "z_vibrance": "Z-鲜艳度",
-            "mode": "模式",
-            "lowres_sample": "低分辨率 采样"
-        },
-        "outputs": {
-            "latent_output": "Latent 输出"
-        },
-        "description": "使用特定于“Z-图像涡轮”的过程高效地去除隐空间图像中的噪声。此节点接收一个 Z-图像涡轮模型、初始隐空间图像以及调节参数，并产生一个可用于解码为最终图像的去噪隐空间输出。",
-        "api_version": "V3"
-    },
-    "ZSamplerTurbo2Advanced //ZImagePowerNodes": {
-        "title": "⚡| Z-采样器 涡轮增压 高级版",
-        "inputs": {
-            "latent_input": "Latent 输入",
-            "model": "模型",
-            "positive": "正向条件",
-            "positive_stg2": "第二阶段正向条件",
-            "positive_stg3": "第三阶段正向条件"
-        },
-        "widgets": {
-            "add_noise": "添加噪声",
-            "seed": "随机种子",
-            "steps": "步骤数",
-            "start_at_step": "从第几步开始",
-            "end_at_step": "到第几步结束",
-            "force_final_denoising": "强制最终去噪",
-            "divider": "分割符",
-            "z_vibrance": "Z-鲜艳度",
-            "initial_bias_level": "初始偏差级别",
-            "initial_sample_size": "初始样本大小"
-        },
-        "outputs": {
-            "latent_output": "Latent 输出"
-        },
-        "description": "高效地去除隐像中的噪声，并针对“Z-图像加速器”进行了专门调优。此节点接受一个Z-图像加速器模型、初始隐像和条件参数，并生成一个可用于解码最终图像的去噪隐像输出。高级版本包括额外参数以实现更精确的控制和采样器链式连接。",
-        "api_version": "V3"
-    },
-    "ZSamplerTurbo2Laboratory //ZImagePowerNodes": {
-        "title": "⚡| Z-采样器 涡轮增压 实验室版",
-        "inputs": {
-            "model": "模型",
-            "positive": "正向条件",
-            "latent_input": "Latent 输入"
-        },
-        "widgets": {
-            "seed": "随机种子",
-            "steps": "步骤数",
-            "denoise": "去噪强度",
-            "divider1": "分割符1",
-            "initial_noise_bias_level": "初始噪声偏差级别",
-            "initial_noise_overdose": "初始噪声过量",
-            "noise_est_sample_size": "噪声估计样本大小",
-            "noise_est_sample_bias": "噪声估计样本偏差",
-            "noise_est_sample_scale": "噪声估计样本缩放",
-            "divider2": "分割符2",
-            "inject_noise_st1": "第一阶段注入噪声",
-            "inject_freq_st1": "第一阶段注入频率",
-            "inject_noise_st2": "第二阶段注入噪声",
-            "inject_freq_st2": "第二阶段注入频率",
-            "inject_noise_st3": "第三阶段注入噪声",
-            "inject_freq_st3": "第三阶段注入频率",
-            "divider3": "分割符3",
-            "sigma_preset_name": "预设σ名称",
-            "sigma0_off": "σ0 偏移",
-            "sigma1_off": "σ1 偏移",
-            "sigma2_off": "σ2 偏移",
-            "sigma3_off": "σ3 偏移",
-            "sigma4_off": "σ4 偏移",
-            "sigma5_off": "σ5 偏移",
-            "sigma6_off": "σ6 偏移",
-            "sigma7_off": "σ7 偏移",
-            "sigma8_off": "σ8 偏移",
-            "sigma9_off": "σ9 偏移",
-            "sigma10_off": "σ10 偏移"
-        },
-        "outputs": {
-            "latent_output": "Latent 输出"
-        },
-        "description": "高效地去除 Latent 中的噪声，并特别针对“Z-图像加速器”模型进行了优化。此节点接受一个Z-图像加速器模型、Latent 输入和条件参数，并生成一个可用于进一步处理或解码的去噪输出。",
-        "api_version": "V3"
-    },
-    "IllustrationStylePromptEncoder //ZImagePowerNodes": {
-        "title": "❌插图风格提示编码器",
-        "inputs": {
-            "clip": "CLIP",
-            "customization": "自定义选项"
-        },
-        "widgets": {
-            "style_to_apply": "要应用的风格",
-            "text": "文本提示"
-        },
-        "outputs": {},
-        "description": "将文本提示转换为嵌入，适应所选的插图风格。此节点接收一个提示，根据选定的选项调整其视觉样式，然后使用提供的文本编码器将其编码为一个引导图像生成的嵌入。",
-        "api_version": "V3"
-    },
     "PhotoStylePromptEncoder //ZImagePowerNode": {
         "title": "❌照片风格 提示编码器",
         "inputs": {
@@ -698,223 +1464,5 @@
         "outputs": {},
         "description": "将文本提示转换为嵌入，适应所选的照片风格。此节点接收一个提示，根据选定的选项调整其视觉样式，然后使用提供的文本编码器将其编码为一个引导图像生成的嵌入。",
         "api_version": "V3"
-    },
-    "EmptyZImageLatentImage //ZImagePowerNodes": {
-        "title": "⚡| 空 Latent Z 图像",
-        "inputs": {},
-        "widgets": {
-            "landscape": "切换横竖屏模式",
-            "ratio": "宽高比",
-            "size": "尺寸",
-            "batch_size": "批次大小"
-        },
-        "outputs": {
-            "latent": "Latent"
-        }
-    },
-    "SaveImage //ZImagePowerNodes": {
-        "title": "⚡| 保存图片",
-        "inputs": {
-            "images": "图像"
-        },
-        "widgets": {
-            "filename_prefix": "文件名前缀",
-            "civitai_compatible_metadata": "Civitai 兼容元数据"
-        },
-        "outputs": {
-            "int": "整数",
-            "float": "浮点数",
-            "latent": "Latent"
-        }
-    },
-    "StylePromptEncoder //ZImagePowerNodes": {
-        "title": "⚡| 风格与提示词 编辑",
-        "inputs": {
-            "clip": "CLIP",
-            "customization": "定制化"
-        },
-        "widgets": {
-            "category": "类别",
-            "style": "风格"
-        },
-        "outputs": {
-            "CONDITIONS": "条件",
-            "STRING": "字符串"
-        }
-    },
-    "StyleStringInjector //ZImagePowerNodes": {
-        "title": "⚡| 风格 注入字符串",
-        "inputs": {
-            "string": "字符串"
-        },
-        "widgets": {
-            "🖼️ Select Style ...": "🖼️选择风格",
-            "style": "风格"
-        },
-        "outputs": {
-            "CONDITIONS": "条件",
-            "STRING": "字符串"
-        }
-    },
-    "StylePromptEncoder2 //ZImagePowerNodes": {
-        "title": "⚡| 风格 &提示词 编辑",
-        "inputs": {
-            "clip": "CLIP",
-            "customization": "自定义"
-        },
-        "widgets": {
-            "style": "风格",
-            "🖼️ Select Style ...": "🖼️选择风格",
-            "text": "文本",
-            "gallery": "画廊",
-            "spacer": "间隔"
-        },
-        "outputs": {
-            "CONDITIONS": "条件",
-            "STRING": "字符串"
-        },
-        "description": "将文本提示转换为嵌入物，自动适应提示以匹配所选风格。此节点将提示调整为所选选项的视觉风格，并使用提供的文本编码器对其进行编码，以生成引导图像生成的嵌入物。"
-    },
-    "StyleStringInjector2 //ZImagePowerNodes": {
-        "title": "⚡| 风格 注入字符串",
-        "inputs": {
-            "string": "字符串"
-        },
-        "widgets": {
-            "style": "风格",
-            "🖼️ Select Style ...": "🖼️选择风格",
-            "gallery": "画廊"
-        },
-        "outputs": {
-            "STRING": "字符串"
-        },
-        "description": "向您的提示中注入一种风格。此节点将文本提示根据所选风格进行修改。"
-    },
-    "ZSamplerTurboAdvanced //ZImagePowerNodes": {
-        "title": "⚡| Z-采样器 Turbo（高级版）",
-        "inputs": {
-            "model": "模型",
-            "positive": "正向条件",
-            "latent_input": "Latent 输入"
-        },
-        "widgets": {
-            "seed": "随机种子",
-            "steps": "步骤",
-            "denoise": "去噪强度",
-            "initial_noise_calibration": "初始噪声校准",
-            "noise_bias_estimation": "噪声偏差估计",
-            "noise_bias_sample_size": "噪声偏差样本大小",
-            "noise_bias_scale": "噪声偏差缩放",
-            "noise_overdose": "噪声过载",
-            "divider": "分割"
-        },
-        "outputs": {
-            "latent_output": "Latent 输出",
-            "latent": "Latent"
-        },
-        "description": "高效地去噪潜在图像，特别针对 'Z-图像 Turbo' 模型进行了优化。此节点接受一个 Z-图像 Turbo 模型、一个初始潜在图像以及条件参数，产生一个准备进一步处理或解码的去噪输出。"
-    },
-    "MyTop10Styles //ZImagePowerNodes": {
-        "title": "⚡| 我的10种风格",
-        "inputs": {
-            "input": "输入",
-            "top_styles": "流行风格",
-            "divider": "分割"
-        },
-        "widgets": {
-            "style_1": "风格1",
-            "style_2": "风格2",
-            "style_3": "风格3",
-            "style_4": "风格4",
-            "style_5": "风格5",
-            "style_6": "风格6",
-            "style_7": "风格7",
-            "style_8": "风格8",
-            "style_9": "风格9",
-            "style_10": "风格10",
-            "control_after_generate": "生成后控制",
-            "output_to": "输出至"
-        },
-        "outputs": {
-            "output": "输出"
-        },
-        "description": "允许您从您的个性化前10种列表中选择一种视觉风格。此节点依赖于 '我的前10种风格编辑器' 来提供您最喜欢的风格列表。"
-    },
-    "MyTop10StylesEditor //ZImagePowerNodes": {
-        "title": "⚡| 我的10种风格（编辑器）",
-        "inputs": {
-            "gallery_1": "画廊1",
-            "spacer_1": "间隔1",
-            "gallery_2": "画廊2",
-            "spacer_2": "间隔2",
-            "gallery_3": "画廊3",
-            "spacer_3": "间隔3",
-            "gallery_4": "画廊4",
-            "spacer_4": "间隔4",
-            "gallery_5": "画廊5",
-            "spacer_5": "间隔5",
-            "gallery_6": "画廊6",
-            "spacer_6": "间隔6",
-            "gallery_7": "画廊7",
-            "spacer_7": "间隔7",
-            "gallery_8": "画廊8",
-            "spacer_8": "间隔8",
-            "gallery_9": "画廊9",
-            "spacer_9": "间隔9",
-            "gallery_10": "画廊10"
-        },
-        "widgets": {
-            "🖼️ Select Style ...": "🖼️选择风格",
-            "style_1": "风格1",
-            "style_2": "风格2",
-            "style_3": "风格3",
-            "style_4": "风格4",
-            "style_5": "风格5",
-            "style_6": "风格6",
-            "style_7": "风格7",
-            "style_8": "风格8",
-            "style_9": "风格9",
-            "style_10": "风格10"
-        },
-        "outputs": {
-            "TOP_STYLES": "流行风格"
-        },
-        "description": "允许您创建一个个性化的前10种视觉风格列表，从所有可用选项中选择以构建您的理想收藏。此节点设计用于与 '我的前10种风格' 一起工作，定义和利用您偏好的风格。"
-    },
-    "VAEEncodeSoftInpainting //ZImagePowerNodes": {
-        "title": "⚡| VAE 编码（用于软修复）",
-        "inputs": {
-            "pixels": "像素",
-            "vae": "vae",
-            "mask": "遮罩"
-        },
-        "widgets": {
-            "output_size": "输出大小",
-            "mask_blur_pixels": "遮罩模糊像素"
-        },
-        "outputs": {
-            "latent_output": "Latent 输出",
-            "latent": "Latent"
-        },
-        "description": "使用 VAE 模型将输入图像及其修复遮罩编码到 Latent。"
-    },
-    "ZSamplerTurbo //ZImagePowerNodes": {
-        "title": "⚡| Z采样器 加速",
-        "inputs": {
-            "model": "模型",
-            "latent_input": "Latent 输入",
-            "positive": "正向条件"
-        },
-        "widgets": {
-            "seed": "随机种子",
-            "steps": "步数",
-            "denoise": "去噪强度",
-            "initial_noise_calibration": "初始噪声校准",
-            "lowres_bias": "低分辨率偏差"
-        },
-        "outputs": {
-            "latent_output": "Latent 输出",
-            "latent": "Latent"
-        }
     }
 }

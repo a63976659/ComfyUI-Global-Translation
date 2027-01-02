@@ -31,7 +31,11 @@
             "custom_prompt": "사용자 정의 프롬프트",
             "max_tokens": "최대 Token 수",
             "keep_model_loaded": "모델 로드 유지",
-            "seed": "시드"
+            "seed": "시드",
+            "Maximum number of new tokens to decode. Larger values yield longer answers but consume more time and memory.": "새로 생성할 최대 token 수. 값이 클수록 답변이 길어지고 시간과 VRAM도 더 필요.",
+            "Keeps the model resident in VRAM/RAM after the run so the next prompt skips loading.": "실행 후 모델을 VRAM/메모리에 남겨 두어 다음 요청 시 로드를 생략합니다.",
+            "Optional override—when filled it completely replaces the preset template.": "선택적 덮어쓰기 항목 — 입력하면 프리셋 템플릿을 완전히 대체합니다.",
+            "Seed controlling sampling and frame picking; reuse it to reproduce results.": "샘플링과 프레임 추출의 랜덤 시드 제어; 같은 값을 재사용하면 결과를 복제할 수 있습니다."
         },
         "outputs": {
             "RESPONSE": "응답"
@@ -41,7 +45,10 @@
         "title": "QwenVL 고급 (GGUF)",
         "inputs": {
             "image": "이미지",
-            "video": "비디오"
+            "video": "비디오",
+            "top_p": "Top-P핵 샘플링",
+            "top_k": "Top-K 후보",
+            "video_frame_size": "비디오 프레임 크기"
         },
         "widgets": {
             "model_name": "모델 이름",
@@ -70,7 +77,10 @@
         "title": "QwenVL 고급",
         "inputs": {
             "image": "이미지",
-            "video": "비디오"
+            "video": "비디오",
+            "top_p": "Top-P핵 샘플링",
+            "top_k": "Top-K 후보",
+            "video_frame_size": "비디오 프레임 크기"
         },
         "widgets": {
             "model_name": "모델 이름",
@@ -87,7 +97,23 @@
             "repetition_penalty": "반복 페널티",
             "frame_count": "프레임 수",
             "keep_model_loaded": "모델 로드 유지",
-            "seed": "시드"
+            "seed": "시드",
+            "Pick the Qwen-VL checkpoint. First run downloads weights into models/LLM/Qwen-VL, so leave disk space.": "Qwen-VL 모델 체크포인트를 선택하세요. 첫 실행 시 가중치가 models/LLM/Qwen-VL로 다운로드되므로 디스크 공간을 확보하세요.",
+            "Precision vs VRAM. FP16 gives the best quality if memory allows; 8-bit suits 8–16 GB GPUs; 4-bit fits 6 GB or lower but is slower.": "정확도와 VRAM의 트레이드오프입니다. VRAM이 충분하면 FP16이 최상의 품질이고, 8-bit는 8-16 GB 그래픽 카드에, 4-bit는 6 GB 이하에 적합하지만 속도가 더 느립니다.",
+            "auto tries flash-attn v2 when installed and falls back to SDPA. Only override when debugging attention backends.": "auto는 flash-attn v2가 설치되면 사용하려고 시도하고 SDPA로 폴백합니다. 어텐션 백엔드 디버깅 시에만 오버라이드가 필요합니다.",
+            "Enable torch.compile('reduce-overhead') on supported CUDA/Torch 2.1+ builds for extra throughput after the first compile.": "지원되는 CUDA/Torch 2.1+ 환경에서 torch.compile (reduce-overhead)을 활성화해 첫 컴파일 후 처리량을 높입니다.",
+            "Choose where to run the model: auto, cpu, mps, or cuda:x for multi-GPU systems.": "모델 실행 위치 선택: auto, cpu, mps, 또는 멀티 GPU 시스템의 cuda:x.",
+            "Built-in instruction describing how Qwen-VL should analyze the media input.": "Qwen-VL이 입력 미디어를 어떻게 분석할지 설명하는 기본 지시문입니다.",
+            "Optional override—when filled it completely replaces the preset template.": "선택적 덮어쓰기 항목 — 입력하면 프리셋 템플릿을 완전히 대체합니다.",
+            "Maximum number of new tokens to decode. Larger values yield longer answers but consume more time and memory.": "새로 생성할 최대 token 수. 값이 클수록 답변이 길어지고 시간과 VRAM도 더 필요.",
+            "Sampling randomness when num_beams == 1. 0.2–0.4 is focused, 0.7+ is creative.": "num_beams가 1일 때 샘플링 무작위성. 0.2-0.4는 보수적이고, 0.7 이상은 더 창의적입니다.",
+            "Nucleus sampling cutoff when num_beams == 1. Lower values keep only top tokens; 0.9–0.95 allows more variety.": "num_beams가 1일 때 nucleus 샘플링 컷오프. 값이 낮을수록 우선 순위 token만 남깁니다; 0.9-0.95는 변화가 더 큽니다.",
+            "Beam-search width. Values >1 disable temperature/top_p and trade speed for more stable answers.": "빔 서치 폭. 1보다 크면 temperature/top_p를 비활성화하고 속도와 맞바꿔 더 안정적인 응답을 얻습니다.",
+            "Values >1 (e.g., 1.1–1.3) penalize repeated phrases; 1.0 leaves logits untouched.": "1보다 크면 (예: 1.1-1.3) 반복 문구를 처벌하며; 1.0은 조정 없음.",
+            "Number of frames extracted from video inputs before prompting Qwen-VL. More frames provide context but cost time.": "입력 비디오를 Qwen-VL에 넘기기 전에 추출할 프레임 수. 프레임이 많을수록 컨텍스트가 풍부해지고 시간도 오래 걸립니다.",
+            "Control the maximum resolution for video frames. 'auto' computes safe budget to prevent OOM/overflow while keeping small videos untouched.": "비디오 프레임의 최대 해상도를 제어합니다. auto는 VRAM 오버플로를 막는 안전한 예산을 계산하며, 작은 비디오는 원본을 유지합니다.",
+            "Keeps the model resident in VRAM/RAM after the run so the next prompt skips loading.": "실행 후 모델을 VRAM/메모리에 남겨 두어 다음 요청 시 로드를 생략합니다.",
+            "Seed controlling sampling and frame picking; reuse it to reproduce results.": "샘플링과 프레임 추출의 랜덤 시드 제어; 같은 값을 재사용하면 결과를 복제할 수 있습니다."
         },
         "outputs": {
             "RESPONSE": "응답"
@@ -109,10 +135,19 @@
             "top_p": "Top-P",
             "repetition_penalty": "반복 페널티",
             "keep_model_loaded": "모델 로드 유지",
-            "seed": "시드"
+            "seed": "시드",
+            "Pick the Qwen-VL checkpoint. First run downloads weights into models/LLM/Qwen-VL, so leave disk space.": "Qwen-VL 모델 체크포인트를 선택하세요. 첫 실행 시 가중치가 models/LLM/Qwen-VL로 다운로드되므로 디스크 공간을 확보하세요.",
+            "Precision vs VRAM. FP16 gives the best quality if memory allows; 8-bit suits 8–16 GB GPUs; 4-bit fits 6 GB or lower but is slower.": "정확도와 VRAM의 트레이드오프입니다. VRAM이 충분하면 FP16이 최상의 품질이고, 8-bit는 8-16 GB 그래픽 카드에, 4-bit는 6 GB 이하에 적합하지만 속도가 더 느립니다.",
+            "auto tries flash-attn v2 when installed and falls back to SDPA. Only override when debugging attention backends.": "auto는 flash-attn v2가 설치되면 사용하려고 시도하고 SDPA로 폴백합니다. 어텐션 백엔드 디버깅 시에만 오버라이드가 필요합니다.",
+            "Enable torch.compile('reduce-overhead') on supported CUDA/Torch 2.1+ builds for extra throughput after the first compile.": "지원되는 CUDA/Torch 2.1+ 환경에서 torch.compile (reduce-overhead)을 활성화해 첫 컴파일 후 처리량을 높입니다."
         },
         "outputs": {
             "ENHANCED_OUTPUT": "증강 출력"
+        },
+        "inputs": {
+            "top_p": "Top-P핵 샘플링",
+            "top_k": "Top-K 후보",
+            "video_frame_size": "비디오 프레임 크기"
         }
     },
     "AILab_QwenVL_GGUF_PromptEnhancer": {
@@ -128,10 +163,136 @@
             "repetition_penalty": "반복 페널티",
             "english_output": "영어 출력",
             "device": "장치",
-            "seed": "시드"
+            "seed": "시드",
+            "GGUF model entry defined in gguf_models.json.": "gguf_models.json에 정의된 GGUF 모델 항목.",
+            "Prompt text to enhance. Leave blank to just emit the preset instruction.": "다듬을 프롬프트 텍스트. 비우면 사전 설정 지시문만 출력합니다.",
+            "Force final output in English using translation prompt.": "번역 프롬프트로 최종 출력을 영어로 강제합니다.",
+            "Select device; auto prefers GPU when available.": "모델 실행 위치 선택: auto, cpu, mps, 또는 멀티 GPU 시스템의 cuda:x."
         },
         "outputs": {
             "ENHANCED_OUTPUT": "증강 출력"
+        },
+        "inputs": {
+            "top_p": "Top-P핵 샘플링",
+            "top_k": "Top-K 후보",
+            "video_frame_size": "비디오 프레임 크기"
+        }
+    },
+    "QwenVL HuggingFace Downloader 📥": {
+        "title": "QwenVL HuggingFace 다운로더 📥",
+        "inputs": {
+            "mmproj_filename": "mmproj 파일명",
+            "Optional: Specific mmproj file to download (leave empty to auto-detect mmproj from repo)": "선택: 다운로드할 mmproj 파일(비워 두면 저장소에서 자동 감지)"
+        },
+        "widgets": {
+            "repo_id": "저장소 ID",
+            "HuggingFace Repo ID (e.g., Qwen/Qwen2.5-VL-3B-Instruct or unsloth/Qwen3.8-27B-GGUF)": "HuggingFace 저장소 ID (예: Qwen/Qwen2.5-VL-3B-Instruct 또는 unsloth/Qwen3.8-27B-GGUF)",
+            "filename": "파일명",
+            "Specific filename to download (e.g., Qwen3.8-27B-UD-Q3_K_XL.gguf). Leave empty to download the entire repository.": "다운받을 특정 파일명(예: Qwen3.8-27B-UD-Q3_K_XL.gguf). 비우면 전체 저장소를 다운로드합니다.",
+            "download_source": "다운로드 소스",
+            "Download source endpoint. Choose hf-mirror for fast acceleration in mainland China.": "다운로드 소스 엔드포인트. 중국 본토에서는 hf-mirror로 가속 가능.",
+            "save_folder": "저장 디렉터리",
+            "Destination folder. 'auto' automatically saves GGUF to models/LLM/GGUF and Transformers to models/LLM.": "타깃 디렉터리. 'auto'면 GGUF를 models/LLM/GGUF에, Transformers를 models/LLM에 자동 저장합니다.",
+            "auto": "자동",
+            "checkpoints": "체크포인트",
+            "auto_add_to_custom_models": "다운로드 후 custom_models.json에 자동 추가",
+            "Automatically add this model to custom_models.json upon download completion": "다운로드 완료 후 이 모델을 custom_models.json에 자동 추가",
+            "model_category": "모델 분류",
+            "Category to place in custom_models.json": "custom_models.json에 넣을 분류",
+            "vision_language": "비전 언어",
+            "text_only": "평문"
+        },
+        "outputs": {
+            "MODEL_INFO": "모델 정보"
+        }
+    },
+    "QwenVL": {
+        "inputs": {
+            "image": "이미지",
+            "video": "비디오"
+        },
+        "widgets": {
+            "model_name": "모델 이름",
+            "Pick the Qwen-VL checkpoint. First run downloads weights into models/LLM/Qwen-VL, so leave disk space.": "Qwen-VL 체크포인트를 선택하세요. 첫 실행 시 가중치가 models/LLM/Qwen-VL로 다운로드되므로 디스크 공간을 확보하세요.",
+            "quantization": "양자화",
+            "Precision vs VRAM. FP16 gives the best quality if memory allows; 8-bit suits 8–16 GB GPUs; 4-bit fits 6 GB or lower but is slower.": "정확도와 VRAM의 트레이드오프입니다. VRAM이 허용하면 FP16이 최상의 품질이고, 8-bit는 8–16 GB 그래픽 카드에, 4-bit는 6 GB 이하에 적합하지만 더 느립니다.",
+            "4-bit (VRAM-friendly)": "4비트 (VRAM 절약)",
+            "8-bit (Balanced)": "8비트 (균형)",
+            "None (FP16)": "없음(FP16)",
+            "attention_mode": "어텐션 모드",
+            "auto tries flash-attn v2 when installed and falls back to SDPA. Only override when debugging attention backends.": "auto는 flash-attn v2가 설치되면 우선 사용하고, 그렇지 않으면 SDPA로 폴백합니다. 어텐션 백엔드 디버깅 시에만 수동으로 지정하세요.",
+            "preset_prompt": "프리셋 프롬프트",
+            "Built-in instruction describing how Qwen-VL should analyze the media input.": "Qwen-VL이 미디어 입력을 어떻게 분석할지 설명하는 내장 지침.",
+            "🖼️ Tags": "🖼️ 태그",
+            "🖼️ Simple Description": "🖼️ 간단한 설명",
+            "🖼️ Detailed Description": "🖼️ 상세 설명",
+            "🖼️ Ultra Detailed Description": "🖼️ 초상세 설명",
+            "🎬 Cinematic Description": "🎬 시네마틱 설명",
+            "🖼️ Detailed Analysis": "🖼️ 상세 분석",
+            "📹 Video Summary": "📹 비디오 요약",
+            "📖 Short Story": "📖 짧은 이야기",
+            "🪄 Prompt Refine & Expand": "🪄 프롬프트 최적화 및 확장",
+            "custom_prompt": "사용자 정의 프롬프트",
+            "Optional override—when filled it completely replaces the preset template.": "선택적 덮어쓰기 — 입력하면 프리셋 템플릿을 완전히 대체합니다.",
+            "max_tokens": "최대 토큰 수",
+            "Maximum number of new tokens to decode. Larger values yield longer answers but consume more time and memory.": "디코딩할 최대 새 토큰 수. 값이 클수록 답변이 길어지지만 시간과 메모리가 더 듭니다.",
+            "keep_model_loaded": "모델 로드 유지",
+            "Keeps the model resident in VRAM/RAM after the run so the next prompt skips loading.": "실행 후 모델을 VRAM/메모리에 계속 상주시켜 다음 프롬프트에서 로드를 건너뜁니다.",
+            "seed": "랜덤 시드",
+            "Seed controlling sampling and frame picking; reuse it to reproduce results.": "샘플링과 프레임 선택의 시드 제어; 재사용하면 결과를 복제할 수 있습니다."
+        },
+        "outputs": {
+            "RESPONSE": "응답"
+        }
+    },
+    "QwenVL (GGUF)": {
+        "inputs": {
+            "image": "이미지",
+            "video": "비디오"
+        },
+        "widgets": {
+            "model_name": "모델 이름",
+            "preset_prompt": "프리셋 프롬프트",
+            "🖼️ Tags": "🖼️ 태그",
+            "🖼️ Simple Description": "🖼️ 간단한 설명",
+            "🖼️ Detailed Description": "🖼️ 상세 설명",
+            "🖼️ Ultra Detailed Description": "🖼️ 초상세 설명",
+            "🎬 Cinematic Description": "🎬 시네마틱 설명",
+            "🖼️ Detailed Analysis": "🖼️ 상세 분석",
+            "📹 Video Summary": "📹 비디오 요약",
+            "📖 Short Story": "📖 짧은 이야기",
+            "🪄 Prompt Refine & Expand": "🪄 프롬프트 최적화 및 확장",
+            "custom_prompt": "사용자 정의 프롬프트",
+            "max_tokens": "최대 토큰 수",
+            "keep_model_loaded": "모델 로드 유지",
+            "seed": "랜덤 시드"
+        },
+        "outputs": {
+            "RESPONSE": "응답"
+        }
+    },
+    "AILab_HuggingFaceDownloader": {
+        "title": "HuggingFace 다운로더",
+        "inputs": {
+            "repo_id": "저장소 ID",
+            "filename": "파일명",
+            "download_source": "다운로드 소스",
+            "save_folder": "저장 폴더",
+            "auto_add_to_custom_models": "커스텀 모델에 자동 추가",
+            "model_category": "모델 범주",
+            "mmproj_filename": "mmproj 파일명"
+        },
+        "widgets": {
+            "HuggingFace Repo ID (e.g., Qwen/Qwen2.5-VL-3B-Instruct or unsloth/Qwen3.8-27B-GGUF)": "HuggingFace 저장소 ID (예: Qwen/Qwen2.5-VL-3B-Instruct 또는 unsloth/Qwen3.8-27B-GGUF)",
+            "Specific filename to download (e.g., Qwen3.8-27B-UD-Q3_K_XL.gguf). Leave empty to download the entire repository.": "다운받을 특정 파일명(예: Qwen3.8-27B-UD-Q3_K_XL.gguf). 비우면 전체 저장소를 다운로드합니다.",
+            "Download source endpoint. Choose hf-mirror for fast acceleration in mainland China.": "다운로드 소스 엔드포인트. 중국 본토에서 가속하려면 hf-mirror를 선택하세요.",
+            "Destination folder. 'auto' automatically saves GGUF to models/LLM/GGUF and Transformers to models/LLM.": "타깃 폴더. 'auto'면 GGUF를 models/LLM/GGUF에, Transformers를 models/LLM에 자동 저장합니다.",
+            "Automatically add this model to custom_models.json upon download completion": "다운로드 완료 후 이 모델을 custom_models.json에 자동 추가",
+            "Category to place in custom_models.json": "custom_models.json 내 분류",
+            "Optional: Specific mmproj file to download (leave empty to auto-detect mmproj from repo)": "선택: 다운로드할 특정 mmproj 파일(비워 두면 저장소에서 mmproj를 자동 감지)"
+        },
+        "outputs": {
+            "MODEL_INFO": "모델 정보"
         }
     }
 }

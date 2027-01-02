@@ -1,0 +1,545 @@
+{
+    "CS_MOSS_Audio_Transcribe": {
+        "title": "MOSS: речь в субтитры",
+        "description": "Скачать и запустить официальную модель MOSS для транскрипции стандартного аудио-входа; вернуть текст субтитров SRT.",
+        "inputs": {
+            "audio": "Аудио",
+            "language": "Язык транскрипции",
+            "max_chars_per_line": "Максимум символов на строку",
+            "auto_unload_model": "Выгрузить модель после транскрипции"
+        },
+        "widgets": {
+            "Standard ComfyUI AUDIO input.": "Стандартный вход AUDIO ComfyUI.",
+            "Unload MOSS weights after each transcription.": "Выгружать веса MOSS после каждой транскрипции, освобождая VRAM."
+        },
+        "outputs": {
+            "SRT": "Субтитры SRT"
+        }
+    },
+    "CS_Color_Grade": {
+        "title": "Цветокоррекция под кино",
+        "description": "Баланс белого RGB, цветокоррекция в стиле AFX/Nuke, управление каналами RGB и кривые PCHIP.",
+        "inputs": {
+            "image": "Изображение",
+            "lut": "Файл LUT",
+            "white_point": "Белая точка",
+            "color_temperature": "Цветовая температура",
+            "tint": "Тональность",
+            "offset": "Смещение",
+            "multiply": "Величина умножения",
+            "gamma": "Гамма-функция",
+            "brightness": "Яркость",
+            "contrast": "Контраст",
+            "saturation": "Насыщенность",
+            "rgb_offset": "Смещение RGB",
+            "rgb_multiply": "Множитель RGB",
+            "rgb_gamma": "Гамма RGB",
+            "curves": "Кривая",
+            "lut_strength": "Сила LUT",
+            "wait_for_input_cache": "Пауза выполнения после кэширования",
+            "mask": "Маска эффекта"
+        },
+        "widgets": {
+            "Standard ComfyUI IMAGE. RGBA inputs ignore the fourth channel.": "Стандартный вход IMAGE ComfyUI; для RGBA четвёртый канал игнорируется.",
+            "Optional .cube LUT from ComfyUI/models/luts; applied after the built-in curves.": "Необязательный файл LUT .cube (каталог ComfyUI/models/luts), применяется после встроенной кривой.",
+            "sRGB HEX white point converted to linear Rec.709 and normalized by channel mean.": "Белая точка sRGB HEX, преобразуется в линейный Rec.709 и нормализуется по среднему каналов.",
+            "Versioned JSON control points for RGB, R, G, and B PCHIP curves.": "Версионируемые JSON-контрольные точки четырёх кривых PCHIP: RGB, R, G, B.",
+            "Blend between the image before the external LUT (0) and the full LUT result (1).": "Смесь между изображением до внешней LUT (0) и полным результатом LUT (1).",
+            "Interrupt execution when this node is reached after caching its input.": "После кэширования входов прерывает выполнение на этом узле.",
+            "Optional effect mask; black keeps the source and white applies the grade.": "Необязательная маска эффекта; чёрный сохраняет оригинал, белый применяет цветокоррекцию."
+        },
+        "outputs": {
+            "IMAGE": "Изображение"
+        }
+    },
+    "CS_Color_Match": {
+        "title": "Сопоставление цвета",
+        "description": "Приводит пакет IMAGE к цветовому стилю одного референсного изображения, сохраняя светлоту, контраст, насыщенность и детали источника.",
+        "inputs": {
+            "image": "Пакет исходных изображений",
+            "reference_image": "Опорное изображение",
+            "method": "Метод переноса цвета",
+            "color_space": "Цветовое пространство",
+            "match_strength": "Сила подгонки",
+            "preserve_luminance": "Сохранять светлоту",
+            "preserve_contrast": "Сохранять контраст",
+            "preserve_saturation": "Сохранять насыщенность",
+            "hue_strength": "Интенсивность оттенка",
+            "chroma_strength": "Интенсивность хроматичности",
+            "wait_for_input_cache": "Пауза выполнения после кэширования"
+        },
+        "widgets": {
+            "Source IMAGE batch; a batch is processed in its original frame order.": "Исходный пакет IMAGE, обрабатывается в исходном порядке кадров.",
+            "Reference IMAGE; only the first image is used.": "Референс IMAGE, используется только первое изображение.",
+            "Global color transfer method.": "Глобальный метод переноса цвета.",
+            "Color space used for statistics and transfer.": "Цветовое пространство для статистики и переноса.",
+            "Overall interpolation from the source to the matched lightness, hue, and chroma target.": "Общая интерполяция от источника к согласованным целевым яркости, оттенку и насыщенности.",
+            "0 to 1, where 1 keeps source perceptual lightness.": "От 0 до 1; 1 = полностью сохранить воспринимаемую светлоту исходного изображения.",
+            "0 to 1, where 1 restores source luminance contrast.": "От 0 до 1; 1 = полностью вернуть контраст яркости исходного изображения.",
+            "0 to 1, where 1 keeps source chroma.": "От 0 до 1; 1 = полностью сохранить хроматичность исходного изображения.",
+            "Cache both connected input chains, then interrupt this execution for Match Preview.": "Кэширует подключённые входные цепочки обеих сторон, затем прерывает текущее выполнение для предпросмотра совпадения."
+        },
+        "outputs": {
+            "IMAGE": "Изображение"
+        }
+    },
+    "CS_Compare_Any": {
+        "title": "Универсальное сравнительное превью",
+        "description": "Сравнивает два значения ComfyUI одного типа, показывая синхронный предпросмотр медиа и различий текста.",
+        "inputs": {
+            "source_a": "Сравниваемое значение A",
+            "source_b": "Сравниваемое значение B",
+            "view_port_layout": "Раскладка вьюпорта"
+        },
+        "widgets": {
+            "First value to compare.": "Первое сравниваемое значение.",
+            "Second value to compare.": "Второе сравниваемое значение.",
+            "Show only the comparison viewport, or arrange the source and comparison viewports horizontally or vertically.": "Либо показывать только окно сравнения, либо разместить источник и окно сравнения горизонтально/вертикально."
+        }
+    },
+    "CS_Image_Composite": {
+        "title": "Составление изображений",
+        "description": "Композитинг слоя IMAGE поверх фонового пакета IMAGE, с ускоренным на GPU преобразованием и режимами смешивания LayerStyle.",
+        "inputs": {
+            "background_image": "Фоновое изображение",
+            "layer_image": "Изображение слоя",
+            "x": "Центр слоя X",
+            "y": "Центр слоя Y",
+            "scale_x": "Горизонтальное масштабирование",
+            "scale_y": "Вертикальное масштабирование",
+            "sync_scale": "Синхронное масштабирование",
+            "rotation": "Угол поворота",
+            "opacity": "Непрозрачность",
+            "blend_mode": "Режим смешивания",
+            "wait_for_input_cache": "Пауза выполнения после кэширования",
+            "layer_mask": "Маски слоёв"
+        },
+        "widgets": {
+            "Background IMAGE batch and output canvas.": "Пакет IMAGE фона, одновременно служащий выходным холстом.",
+            "Layer IMAGE; a single frame broadcasts to the background batch.": "Слой IMAGE; одиночный кадр рассылается (broadcast) на весь фон пакета.",
+            "Layer center X, normalized to the background canvas.": "Центр слоя X, нормирован по фоновому холсту.",
+            "Layer center Y, normalized to the background canvas.": "Центр слоя Y, нормирован по фоновому холсту.",
+            "Layer horizontal scale relative to letterbox-fit size.": "Горизонтальный масштаб слоя относительно размера fit-письма.",
+            "Layer vertical scale relative to letterbox-fit size.": "Вертикальный масштаб слоя относительно размера fit-письма.",
+            "Keep Scale X and Scale Y linked.": "Связать горизонтальное и вертикальное масштабирование.",
+            "Layer rotation in degrees.": "Угол поворота слоя (в градусах).",
+            "Layer opacity, fixed for the complete batch.": "Непрозрачность слоя, фиксированная для всего пакета.",
+            "LayerStyle ImageBlendAdvance V2 blend mode; fixed for the complete batch.": "Режим смешивания LayerStyle ImageBlendAdvance V2, фиксированный для всего пакета.",
+            "Cache both image inputs and interrupt execution so Edit Timeline can inspect generated tensors.": "Кэширует входные изображения обеих сторон и прерывает выполнение, чтобы таймлайн редактирования мог проверить сгенерированные тензоры.",
+            "Layer coverage mask: white (1) is visible and black (0) is hidden.": "Маска наложения слоя: белое (1) видимо, чёрное (0) скрыто."
+        },
+        "outputs": {
+            "image": "Изображение",
+            "composit_mask": "Составная маска"
+        }
+    },
+    "CS_Mask_Grow": {
+        "title": "Расширение/сжатие маски",
+        "description": "Точное евклидово расширение/сжатие маски, видео автоматически обрабатывается пакетами при нехватке VRAM.",
+        "inputs": {
+            "mask": "Маска",
+            "grow": "Расширить пиксели",
+            "preserve_soft_edges": "Сохранять мягкие края"
+        },
+        "widgets": {
+            "Standard ComfyUI MASK tensor; video frames are processed as a batch.": "Стандартный тензор MASK ComfyUI; кадры видео обрабатываются пакетами.",
+            "Positive values grow outward; negative values shrink inward, in pixels.": "Положительные значения расширяют наружу, отрицательные сжимают внутрь, в пикселях.",
+            "Keep grayscale alpha transitions. When disabled, input is binarized at gray value 128 before processing.": "Сохранять плавные альфа-переходы из оттенков серого. Если выключено, вход сначала бинаризуется по порогу 128."
+        },
+        "outputs": {
+            "MASK": "Маска"
+        }
+    },
+    "CS_MatAnyone2": {
+        "title": "MatAnyone2: выделение переднего плана видео",
+        "description": "Строит альфа-матирование одного человека или группы по согласованным последовательностям IMAGE и грубым MASK.",
+        "inputs": {
+            "image": "Кадры видео",
+            "mask": "Грубая маска",
+            "max_megapixels": "Макс. мегапикселей",
+            "anchor_frames": "Кадр-якорь",
+            "anchor_min_spacing": "Минимальный интервал якорей",
+            "anchor_hysteresis": "Гистерезис якорей",
+            "anchor_limit": "Лимит якорей",
+            "overlap": "Перекрытие кадров",
+            "analysis_stride": "Шаг анализа",
+            "anchor_sensitivity": "Чувствительность якорей",
+            "mask_threshold": "Порог маски",
+            "seed_morphology": "Морфология зерна",
+            "warmup": "Прогревочные кадры",
+            "memory_interval": "Интервал памяти",
+            "memory_frames": "Кадров памяти",
+            "use_long_term": "Включить долговременную память",
+            "device": "Вычислительное устройство",
+            "model_file": "Файл модели",
+            "auto_unload_model": "Выгрузить модели после завершения",
+            "wait_for_input_cache": "Пауза выполнения после кэширования"
+        },
+        "widgets": {
+            "Video frames as a ComfyUI IMAGE batch.": "Кадры видео как партия IMAGE ComfyUI.",
+            "Matched per-frame coarse masks from SAM3 or another segmenter.": "Грубые покадровые маски из SAM3 или другого сегментатора.",
+            "JSON list or comma-separated local frame numbers.": "Список JSON или разделённые запятыми локальные номера кадров.",
+            "Negative erodes; positive dilates anchor masks.": "Отрицательные значения сужают маску якоря, положительные — расширяют."
+        },
+        "outputs": {
+            "MASK": "Маска",
+            "info": "Информация"
+        }
+    },
+    "CS_Preview_Any": {
+        "title": "Универсальное превью",
+        "description": "Предпросмотр поддерживаемых медиа и проверка любых значений ComfyUI; для латентных значений показываются только метаданные.",
+        "inputs": {
+            "source": "Произвольный вход"
+        },
+        "widgets": {
+            "Any ComfyUI value, including OUTPUT_IS_LIST values.": "Любое значение ComfyUI, включая значения OUTPUT_IS_LIST."
+        },
+        "outputs": {
+            "output": "Выход предпросмотра"
+        }
+    },
+    "CS_ProPainterX_Inpaint": {
+        "title": "Инпейнтинг видео ProPainterX",
+        "description": "Удаляет помеченные маской области видео с помощью ProPainterX и вставляет обратно в исходные кадры. Вывод идёт в исходном размере; один пакет покрывает столько кадров, сколько позволяет VRAM; длинные фрагменты обрабатываются перекрывающимися пакетами и склеиваются кросс-фейдом.",
+        "inputs": {
+            "image": "Кадры видео",
+            "mask": "Удалить маску области",
+            "device": "Вычислительное устройство",
+            "subvideo_length": "Длина подфрагмента",
+            "neighbor_length": "Кадров окрестности",
+            "ref_stride": "Интервал референсных кадров",
+            "mask_dilation": "Расширение маски",
+            "force_unload_model": "Выгрузить модели после завершения",
+            "batch_overlap": "Перекрываемые кадры пакета"
+        },
+        "widgets": {
+            "Video frames as a ComfyUI IMAGE batch.": "Кадры видео как партия IMAGE ComfyUI.",
+            "Matched per-frame masks marking what to remove; one shared mask broadcasts to every frame.": "Покадровая маска удаляемой области; одна маска транслируется на все кадры.",
+            "Frames the transformer stage reasons over at once. This is what sets peak VRAM, and the node lowers it automatically when memory is tight.": "Число кадров на один проход этапа Transformer; определяет пик VRAM. При нехватке VRAM узел автоматически снижает его.",
+            "ProPainterX's own dilation of the removal region.": "Дилатация области удаления самим ProPainterX.",
+            "Release the models when this run ends so other nodes can take the VRAM back.": "Освободить модель в конце раунда, чтобы другие узлы получили освободившуюся VRAM.",
+            "Frames two consecutive passes share; they are cross-faded to hide the seam.": "Число кадров, разделяемых двумя соседними пакетами; перекрёстное затухание скрывает шов."
+        },
+        "outputs": {
+            "IMAGE": "Изображение"
+        }
+    },
+    "CS_Spatial_Stabilize": {
+        "title": "Кроп пространственной стабилизации",
+        "description": "Центрирует закрытый объект внутри пакета IMAGE и масштабирует с сохранением площади, возвращая кроп, выровненный по фиксированному кратному, и обратимые данные трансформации.",
+        "inputs": {
+            "image": "Кадры исходного видео",
+            "mask": "Пакет масок",
+            "multiple": "Кратность размеров",
+            "crop_margin_percent": "Процент поля обреза",
+            "average_frames": "Окно скользящего среднего",
+            "mask_blur_sigma": "Сигма размытия маски"
+        },
+        "widgets": {
+            "Source video frames as a standard ComfyUI IMAGE batch.": "Кадры исходного видео как стандартный пакет IMAGE ComfyUI.",
+            "Corresponding MASK batch. Frames beyond the IMAGE batch are discarded; missing frames are treated as empty masks.": "Соответствует пакету MASK. Кадры сверх пакета IMAGE отбрасываются; отсутствующие кадры считаются пустыми масками.",
+            "Crop width and height are rounded upward to this multiple.": "Ширина и высота обреза округляются вверх до этого кратного значения.",
+            "Extra margin on each side as a percentage of the maximum stabilized BBox; one multiple per side is always added first.": "Дополнительное поле с каждой стороны в процентах от максимального стабильного BBox; сначала с каждой стороны всегда добавляется одна кратная величина.",
+            "Centred moving-average window applied to the interpolated X, Y, and Scale values while the first and last frames remain locked; 1 disables smoothing.": "Применяет к интерполированным X, Y, Scale скользящее среднее с центрированием; первый и последний кадры закреплены; 1 = сглаживание выключено.",
+            "Gaussian sigma applied only before the > 0.5 BBox threshold. This suppresses isolated mask pixels; 0 disables pre-blur.": "Гауссова Sigma, применяемая только до порога BBox >0.5, для подавления одиночных пикселей маски; 0 — предварительное размытие выкл."
+        },
+        "outputs": {
+            "IMAGE": "Изображение",
+            "STABLE_DATA": "Стабильные данные",
+            "MASK": "Маска"
+        }
+    },
+    "CS_Spatial_Restore": {
+        "title": "Восстановление пространственной стабилизации",
+        "description": "Использует данные трансформации стабилизации кропа из CS-пространства, чтобы собрать обработанные локальные пакеты IMAGE обратно в исходный кадр.",
+        "inputs": {
+            "source_image": "Пакет исходных изображений",
+            "stabilized_image": "Обработанное изображение",
+            "stable_data": "Стабильные данные",
+            "soft_border": "Ширина мягкого края",
+            "mask": "Локальная маска"
+        },
+        "widgets": {
+            "The same source IMAGE batch connected to CS Spatial Stabilize.": "Тот же исходный пакет IMAGE, что подключён к стабилизированному крою в пространстве CS.",
+            "Processed local IMAGE batch with unchanged crop size and frame count.": "Обработанная локальная партия IMAGE с неизменными размером обреза и числом кадров.",
+            "Transform data produced by the matching CS Spatial Stabilize execution.": "Соответствует данным трансформаций, полученным при выполнении устойчивого кадрирования в пространстве CS.",
+            "Feather width measured in stabilized crop pixels. Used only when no mask is connected.": "Ширина растушёвки в стабильных пикселях кропа; используется, только если маска не подключена.",
+            "Optional local MASK batch corresponding to stabilized_image. When connected, it controls the restored composite and Soft Border is ignored.": "Необязательный пакет локальных MASK, соответствующих обработанным изображениям. При подключении композиция восстановления управляется им, а ширина мягкого края игнорируется."
+        },
+        "outputs": {
+            "IMAGE": "Изображение"
+        }
+    },
+    "CS_VFX_Beauty": {
+        "title": "VFX: разглаживание кожи и улучшение лица",
+        "description": "Порт на Torch конвейера сглаживания кожи Beauty.",
+        "inputs": {
+            "image": "Изображение переднего плана",
+            "colour": "Выборка тона кожи",
+            "weights": "Веса HSV",
+            "blur_m": "Размытие маски",
+            "sigma": "Сигма размытия",
+            "threshold": "Порог",
+            "r_spots_blend": "Слияние пятен",
+            "r_h_blend": "Смешивание оттенка",
+            "strength": "Интенсивность шлифовки кожи",
+            "blur_h": "Размытие оттенка",
+            "blur_s": "Насыщенное размытие",
+            "o_amount": "Регулировка непрозрачности",
+            "sat_amount": "Регулировка насыщенности",
+            "hue_amount": "Настройка оттенка",
+            "wait_for_input_cache": "Пауза выполнения после кэширования",
+            "mask": "Маска тона кожи"
+        },
+        "widgets": {
+            "Original foreground image.": "Исходное изображение переднего плана.",
+            "Use auto for clip skin-colour estimation, or enter a #RRGGBB value to bypass automatic estimation.": "auto автоматически оценивает тон кожи, либо введите значение #RRGGBB, чтобы обойти автооценку.",
+            "HSV keying weights vec3.": "Вектор vec3 весов HSV-прорезания.",
+            "Interrupt execution when this node is reached after caching its input.": "После кэширования входов прерывает выполнение на этом узле.",
+            "Optional skin mask. When connected, it is used automatically for the beauty region and colour estimation.": "Необязательная маска тона кожи. При подключении автоматически используется для области улучшения кожи и оценки её тона."
+        },
+        "outputs": {
+            "IMAGE": "Изображение",
+            "MASK": "Маска"
+        }
+    },
+    "CS_Load_Video": {
+        "title": "Загрузить видео",
+        "description": "Загружает отправленное видео как пакет IMAGE ComfyUI. Выберите диапазон кадров, размеры вывода и частоту кадров в редакторе таймлайна, сохраняя пропорции источника.",
+        "inputs": {
+            "video": "Видеофайл",
+            "multiple": "Кратность размеров",
+            "start_frame": "Начальный кадр",
+            "end_frame": "Конечный кадр",
+            "width": "Ширина вывода",
+            "height": "Высота вывода",
+            "fps": "Частота кадров"
+        },
+        "widgets": {
+            "Video file in the ComfyUI input directory.": "Видеофайл в каталоге input ComfyUI.",
+            "Round output dimensions to the nearest multiple.": "Размер вывода округляется вверх до ближайшего кратного.",
+            "Inclusive first frame. Edit Timeline is the preferred control.": "Включать первый кадр. Редактирование таймлайна — предпочтительный способ управления.",
+            "Inclusive last frame. -1 uses the final source frame.": "Включать последний кадр. -1 берёт последний кадр исходного видео.",
+            "Output width. 0 keeps the source width.": "Ширина вывода. 0 сохраняет исходную ширину.",
+            "Output height. 0 keeps the source height.": "Высота вывода. 0 сохраняет исходную высоту.",
+            "Output frame rate. 0 keeps the source frame rate.": "Частота кадров вывода. 0 сохраняет исходную частоту."
+        },
+        "outputs": {
+            "VIDEO": "Видео",
+            "IMAGE": "Изображение",
+            "frame_count": "Количество кадров",
+            "audio": "Аудио",
+            "video_info": "Информация о видео",
+            "fps": "Частота кадров"
+        }
+    },
+    "CS_Save_Video": {
+        "title": "Сохранить видео",
+        "description": "Сохраняет вход VIDEO, IMAGE или MASK; опциональные переключатели метаданных и явный битрейт H.264.",
+        "inputs": {
+            "fps": "Частота кадров",
+            "filename_prefix": "Префикс имени файла",
+            "format": "Формат контейнера",
+            "codec": "Кодек видео",
+            "save_metadata": "Запись метаданных",
+            "video": "Источник видео",
+            "image": "Пакет изображений",
+            "mask": "Пакет масок",
+            "audio": "Аудио"
+        },
+        "widgets": {
+            "Frame rate used when saving IMAGE or MASK input. VIDEO input keeps its embedded frame rate.": "Частота кадров, используемая при сохранении входа IMAGE или MASK. Вход VIDEO сохраняет встроенную частоту кадров.",
+            "Output filename prefix; date and node widget formatting are supported.": "Префикс имени файла вывода с форматированием дат и виджетов узла.",
+            "The container format used for the output video.": "Формат контейнера для выводимого видео.",
+            "The video codec. H.264 is the default and exposes a target bitrate control.": "Кодирование видео. По умолчанию H.264 с управлением целевым битрейтом.",
+            "When enabled, write workflow and source metadata like the official Save Video node.": "При включении записывает метаданные рабочего процесса и источника, как официальный узел Save Video.",
+            "Primary video source. When connected, image, mask, audio, and FPS are ignored.": "Основной источник видео. После подключения image, mask, audio и FPS полностью игнорируются.",
+            "Optional IMAGE batch used when video is not connected.": "Необязательный пакет IMAGE, когда video не подключено.",
+            "Optional MASK batch converted to grayscale video when video and image are not connected.": "Необязательный пакет MASK, когда video и image не подключены; конвертирует в чёрно-белое видео.",
+            "Optional audio used with image or mask input when video is not connected.": "Необязательное аудио, используемое с входами image или mask, когда video не подключено."
+        },
+        "outputs": {
+            "video": "Видео"
+        }
+    },
+    "CS_Video_Segment_SAM3": {
+        "title": "Сегментация видео SAM3",
+        "description": "Определяет семантику, маски, ограничивающие рамки и положительные/отрицательные точечные подсказки на любом кадре видео, затем распространяет в обе стороны.",
+        "inputs": {
+            "model": "Модель SAM3",
+            "anchor_frame": "Кадр-якорь",
+            "propagation_direction": "Направление распространения",
+            "max_objects": "Максимальное количество объектов",
+            "wait_for_input_cache": "Пауза выполнения после кэширования",
+            "images": "Кадры видео",
+            "video_input": "Видеовход",
+            "prompt_data": "Подсказка селектора"
+        },
+        "widgets": {
+            "Official ComfyUI SAM3/SAM3.1 model.": "Официальные модели ComfyUI SAM3/SAM3.1.",
+            "Frame where the selector prompt is defined.": "Определяет кадры для подсказки селектора.",
+            "Propagate toward both sides of the anchor or only one side.": "Распространять в обе стороны от якоря или только в одну.",
+            "Maximum SAM3.1 multiplex object slots.": "Лимит слотов переиспользуемых объектов SAM3.1.",
+            "Interrupt execution when this node is reached after caching its input.": "После кэширования входов прерывает выполнение на этом узле.",
+            "Video frames as an IMAGE batch. Connect CS Load Video for Selector input.": "Видеокадры пакета IMAGE. К входу селектора подключите загрузку видео CS.",
+            "Optional VIDEO input from CS Load Video.": "Дополнительный вход VIDEO из «CS: загрузить видео».",
+            "Selector multi-object semantic, mask, bbox, and point prompts.": "Селектор семантики нескольких объектов, масок, ограничивающих рамок и точечных подсказок."
+        },
+        "outputs": {
+            "MASK": "Маска",
+            "anchor_mask": "Маска кадра-якоря",
+            "video_info": "Информация о видео"
+        }
+    },
+    "CS_SeC_ModelLoader": {
+        "title": "Загрузчик моделей SeC",
+        "description": "Загружает однофайловые веса SeC для сегментации видео.",
+        "inputs": {
+            "model_file": "Файл модели",
+            "device": "Вычислительное устройство",
+            "use_flash_attn": "Включить FlashAttention",
+            "allow_mask_overlap": "Разрешить наложение масок"
+        },
+        "widgets": {
+            "SeC single-file weights found in ComfyUI/models/sams/SeC-4B.": "Однофайловые веса SeC в ComfyUI/models/sams/SeC-4B."
+        },
+        "outputs": {
+            "SEC_MODEL": "Модель SEC"
+        }
+    },
+    "CS_Video_Segment_SeC": {
+        "title": "Сегментация видео SeC",
+        "description": "Сегментное отслеживание видео моделью SeC с опорными кадрами и двунаправленным распространением.",
+        "inputs": {
+            "model": "Модель SEC",
+            "anchor_frame": "Кадр-якорь",
+            "tracking_direction": "Направление отслеживания",
+            "max_frames_to_track": "Макс. число отслеживаемых кадров",
+            "mllm_memory_size": "Число записей памяти MLLM",
+            "offload_video_to_cpu": "Перенос видео на CPU",
+            "auto_unload_model": "Выгрузить модели после завершения",
+            "wait_for_input_cache": "Пауза выполнения после кэширования",
+            "images": "Кадры видео",
+            "video_input": "Видеовход",
+            "prompt_data": "Подсказка селектора"
+        },
+        "widgets": {
+            "Loaded SeC-4B model.": "Загруженная модель SeC-4B.",
+            "Interrupt execution when this node is reached after caching its input.": "После кэширования входов прерывает выполнение на этом узле.",
+            "Video frames as an IMAGE batch.": "Видеокадры пакета IMAGE.",
+            "Optional VIDEO input.": "Необязательный вход VIDEO.",
+            "Selector multi-object mask, bbox, and point prompts.": "Селектор масок нескольких объектов, ограничивающих рамок и точечных подсказок."
+        },
+        "outputs": {
+            "MASK": "Маска",
+            "anchor_mask": "Маска кадра-якоря",
+            "video_info": "Информация о видео"
+        }
+    },
+    "CS_Video_Subtitle": {
+        "title": "Вжигание субтитров в видео",
+        "description": "Вжигает редактируемую дорожку субтитров SRT в обычное видео ComfyUI.",
+        "inputs": {
+            "video": "Источник видео",
+            "preview_in": "Точка входа предпросмотра",
+            "preview_out": "Точка выхода предпросмотра",
+            "font": "Шрифт",
+            "font_size": "Размер шрифта",
+            "primary_color": "Основной цвет",
+            "secondary_color": "Вторичный цвет",
+            "gradient": "Заливка градиентом",
+            "text_align": "Выравнивание текста",
+            "italic": "Курсив",
+            "letter_spacing": "Межбуквенный интервал",
+            "position_x": "Позиция X",
+            "position_y": "Позиция Y",
+            "outline_size": "Ширина обводки",
+            "outline_color": "Цвет обводки",
+            "shadow_size": "Ширина теней",
+            "shadow_color": "Цвет тени",
+            "wait_for_input_cache": "Пауза выполнения после кэширования",
+            "srt": "Субтитры SRT",
+            "edited_srt": "Субтитры после редактирования"
+        },
+        "widgets": {
+            "Connect any compatible VIDEO output.": "Подключите любой совместимый выход VIDEO.",
+            "Interrupt execution when this node is reached after caching its input.": "После кэширования входов прерывает выполнение на этом узле.",
+            "Optional STRING input containing valid SRT cues. When connected, this input takes priority over edited_srt.": "Необязательный вход STRING с валидными субтитрами SRT. При подключении имеет приоритет над edited_srt.",
+            "Persisted SRT text edited in Edit Timeline. Used when the optional srt input is not connected.": "Текст SRT, отредактированный и сохранённый в таймлайне редактирования. Используется, когда вход srt не подключён."
+        },
+        "outputs": {
+            "video": "Видео",
+            "SRT": "Субтитры SRT"
+        }
+    },
+    "CS_Video_Timeline_Edit": {
+        "title": "Монтаж на видеотаймлайне",
+        "description": "Монтирует видео на двух дорожках видео и двух дорожках звука. JSON таймлайна сохраняется узлом; предпросмотр использует прокси низкого разрешения, при выполнении рендерится выбранный диапазон входа-выхода. Вход должен иметь постоянную частоту кадров.",
+        "inputs": {
+            "video": "Источник видео",
+            "width": "Ширина холста",
+            "height": "Высота холста",
+            "multiple": "Кратность размеров",
+            "fit_mode": "Способ подгонки",
+            "fill_color": "Цвет заливки",
+            "in_frame": "Кадр входа",
+            "out_frame": "Кадр выхода",
+            "shot_detect_threshold": "Порог определения кадров",
+            "shot_detect_min_scene_sec": "Мин. длительность плана",
+            "wait_for_input_cache": "Пауза выполнения после кэширования",
+            "timeline_json": "JSON таймлайна"
+        },
+        "widgets": {
+            "Connect any standard ComfyUI VIDEO.": "Подключите любой стандартный VIDEO ComfyUI.",
+            "Output canvas width; -1 uses the input source width. Positive values are rounded up to the selected multiple.": "Ширина выводимого холста; -1 использует ширину входного источника. Положительные значения округляются вверх до выбранного кратного.",
+            "Output canvas height; -1 uses the input source height. Positive values are rounded up to the selected multiple.": "Высота выводимого холста; -1 использует высоту входного источника. Положительные значения округляются вверх до выбранного кратного.",
+            "Round each output side up to this integer multiple.": "Каждая сторона выхода округляется вверх до кратности этому целому числу.",
+            "Fit each clip to the output canvas.": "Как каждый клип подгоняется под выходной холст.",
+            "Hex color for letterbox bars and empty timeline regions.": "Hex-цвет letterbox-полос и пустых областей таймлайна.",
+            "Timeline In frame; also trims final output.": "Начальный кадр таймлайна, также обрезает итоговый вывод.",
+            "Timeline Out frame (exclusive); -1 uses the timeline end.": "Конечный кадр таймлайна (не включается); -1 — использовать конец таймлайна.",
+            "Shot detection threshold.": "Порог определения кадров.",
+            "Minimum shot duration used by automatic detection.": "Минимальная длительность кадра (плана) для автоопределения.",
+            "Build the timeline preview cache and pause execution.": "Строит кэш предпросмотра таймлайна и приостанавливает выполнение.",
+            "Persisted timeline JSON written by Edit Timeline.": "JSON временной шкалы, который таймлайн редактирования записывает и сохраняет."
+        },
+        "outputs": {
+            "VIDEO": "Видео",
+            "IMAGE": "Изображение",
+            "frame_count": "Количество кадров",
+            "audio": "Аудио",
+            "video_info": "Информация о видео",
+            "fps": "Частота кадров"
+        }
+    },
+    "CS_VideoMaMa": {
+        "title": "VideoMaMa маттинг видео",
+        "description": "VideoMaMa превращает покадровые грубые бинарные маски в мягкое видео-кеингование. Вывод выполняется внутри ограничивающих рамок масок в уменьшенном рабочем размере; один пакет покрывает столько кадров, сколько позволяет VRAM, между пакетами — короткие стыки. Вывод сохраняет число кадров, порядок и разрешение входа.",
+        "inputs": {
+            "device": "Вычислительное устройство",
+            "seed": "Зерно",
+            "image": "Кадры видео",
+            "mask": "Грубая маска",
+            "batch_overlap": "Перекрываемые кадры пакета",
+            "max_resolution": "Максимальное разрешение",
+            "motion_bucket_id": "Интенсивность движения",
+            "cpu_offload": "Выгрузка в CPU",
+            "force_unload_model": "Выгрузить модели после завершения"
+        },
+        "widgets": {
+            "auto follows whatever device ComfyUI is currently using.": "auto следует устройству, которое ComfyUI использует сейчас.",
+            "Drives both the UNet noise and the VAE posterior sample, so the same seed reproduces a clip bit for bit. The global RNG is snapshotted and restored, so other nodes in the workflow are unaffected.": "Управляет одновременно шумом UNet и апостериорной выборкой VAE; то же зерно воспроизводит сегмент побитово. Глобальный RNG снимается в снапшот и восстанавливается, не влияя на другие узлы рабочего процесса.",
+            "Video frames as a ComfyUI IMAGE batch.": "Кадры видео как партия IMAGE ComfyUI.",
+            "Matched per-frame coarse masks; one shared mask broadcasts to every frame. Binarised at 0.5, so feathered edges are discarded.": "Покадровая грубая маска; одна маска транслируется на все кадры. Бинаризуется по 0.5, растушёванные края отбрасываются.",
+            "Frames two consecutive passes share. They are re-predicted from the previous pass's soft alpha, then cross-faded; 2 is enough because of that feedback. 0 disables both and leaves visible seams. Capped at half the pass length: a wider seam re-predicts more than half of every pass, which costs more than it buys.": "Число кадров, разделяемых двумя соседними пакетами. Они предсказываются заново от предыдущего пакета через мягкий alpha, затем перетекают; из-за этой обратной связи достаточно 2. При 0 отключается и то и другое, оставляя видимый шов. Предел — половина длины пакета: более широкий шов заставляет каждый пакет предсказывать заново больше половины, что не окупается.",
+            "Cap on the longest side of the region actually fed to the model. This is the main speed control, since pixel count decides how many frames fit in one pass. Output always returns to the source resolution.": "Верхний предел длинной стороны областей, реально подаваемых в модель. Это основной контроль скорости; число пикселей определяет, сколько кадров помещается в пакет. Вывод всегда возвращается к исходному разрешению.",
+            "SVD motion conditioning, not the clip's real motion. Lower (50-100) = subtle, higher (150-200) = dynamic. Leave at 127 unless edges flicker.": "Условие движения SVD, а не реальное движение фрагмента. Низкое (50-100) = спокойное, высокое (150-200) = динамичное. Держите 127, если только края не мерцают.",
+            "Keep weights in RAM and move them per stage. Saves VRAM but costs a transfer per pass, a poor trade once a clip needs many passes.": "Веса удерживаются в памяти и переносятся по этапам. Экономит VRAM, но добавляет одну передачу на пакет; при фрагментах из нескольких пакетов выигрыш теряется.",
+            "Release the models when this run ends so other nodes can take the VRAM back. ComfyUI does not track these diffusers modules by itself.": "Освободить модель в конце раунда, чтобы другие узлы получили освободившуюся VRAM. ComfyUI сам не отслеживает эти модули diffusers."
+        },
+        "outputs": {
+            "MASK": "Маска"
+        }
+    }
+}

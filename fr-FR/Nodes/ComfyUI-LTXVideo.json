@@ -19,7 +19,8 @@
             "file_name": "Nom de fichier",
             "device": "Appareil"
         },
-        "api_version": "V3"
+        "api_version": "V3",
+        "description": "Charge depuis models/embeddings des conditions de texte pré-calculées. Prend en charge les fichiers conditioning_data_* de Comfy et les embeddings de scène de pipeline (video_context / audio_context), par exemple HDR IC-LoRA."
     },
     "LTXVSaveConditioning": {
         "title": "🅛🅣🅧Vidéo Enregistrer la condition",
@@ -81,13 +82,16 @@
             "strength": "Curseur d'intensité",
             "crop": "Paramètres de recadrage",
             "crf": "Facteur de débit",
-            "blur": "Intensité du flou"
+            "blur": "Intensité du flou",
+            "The CRF value to use for preprocessing the images.": "Valeur CRF utilisée pour prétraiter les images.",
+            "The blur value to use for preprocessing the images.": "Valeur de flou utilisée pour prétraiter les images."
         },
         "outputs": {
             "positive": "Prompt positif",
             "negative": "Prompt négatif",
             "denoised_output": "Latent débruité",
-            "conditioning": "Tenseur de condition"
+            "conditioning": "Tenseur de condition",
+            "denoised": "Résultat du débruitage"
         }
     },
     "LTXVExtendSampler": {
@@ -106,19 +110,24 @@
             "adain_factor": "Effet de transfert de style",
             "optional_negative_index_latents": "Latents négatifs (facultatifs)",
             "optional_negative_index": "Index négatif (facultatif)",
-            "optional_negative_index_strength": "Intensité négative"
+            "optional_negative_index_strength": "Intensité négative",
+            "cond_image_strength": "Intensité des conditions d'images"
         },
         "widgets": {
             "num_new_frames": "Nombre de trames ajoutées",
             "frame_overlap": "Nombre de trames en chevauchement",
             "strength": "Intensité de débruitage",
-            "adain_factor": "Curseur de transfert de style"
+            "adain_factor": "Curseur de transfert de style",
+            "If -1, the number of frames will be based on the number of frames in the optional_guiding_latents.": "Si -1, le nombre d'images est repris du latent de guidage optionnel.",
+            "The overlap region to use for conditioning the new frames on the end of the provided latents.": "Zone de chevauchement avec la fin du Latent fourni lors du conditionnement des nouvelles images.",
+            "The strength of the conditioning on the images.": "Force appliquée au conditionnement d'image."
         },
         "outputs": {
             "positive": "Prompt positif",
             "negative": "Prompt négatif",
             "denoised_output": "Latent débruité",
-            "conditioning": "Tenseur de condition"
+            "conditioning": "Tenseur de condition",
+            "denoised_video": "Vidéo débruitée"
         }
     },
     "LTXVInContextSampler": {
@@ -133,13 +142,15 @@
             "optional_cond_image": "Images de condition (facultatives)"
         },
         "widgets": {
-            "num_frames": "Nombre total de trames"
+            "num_frames": "Nombre total de trames",
+            "If -1, the number of frames will be based on the number of frames in the guiding_latents.": "Si -1, le nombre d'images est repris du latent de guidage."
         },
         "outputs": {
             "positive": "Prompt positif",
             "negative": "Prompt négatif",
             "denoised_output": "Latent débruité",
-            "conditioning": "Tenseur de condition"
+            "conditioning": "Tenseur de condition",
+            "denoised_video": "Vidéo débruitée"
         }
     },
     "LinearOverlapLatentTransition": {
@@ -169,7 +180,10 @@
             "audio_normalization_factors": "Effet de normalisation audio"
         },
         "description": "",
-        "api_version": "V3"
+        "api_version": "V3",
+        "outputs": {
+            "denoised_output": "Sortie débruitée"
+        }
     },
     "GemmaAPITextEncode": {
         "title": "Encodage texte via l'API Gemma",
@@ -177,7 +191,8 @@
             "api_key": "Clé API",
             "prompt": "Prompt (texte)",
             "enhance_prompt": "Amélioration du prompt",
-            "ckpt_name": "Nom de fichier du modèle"
+            "ckpt_name": "Nom de fichier du modèle",
+            "When enabled, the prompt is enhanced using Gemma 3 before encoding": "Lorsqu'activé, le prompt est d'abord enrichi par Gemma 3 avant l'encodage."
         },
         "outputs": {
             "conditioning": "Condition",
@@ -258,12 +273,17 @@
             "blur_radius": "Rayon de flou",
             "interpolation": "Méthode d'interpolation",
             "crop": "Paramètres de recadrage",
-            "strength": "Intensité de conversion"
+            "strength": "Intensité de conversion",
+            "CRF value for the video. Higher values mean more motion, lower values mean higher quality.": "Valeur CRF de la vidéo. Une valeur plus élevée donne plus de dynamisme, une valeur plus basse une meilleure qualité.",
+            "Blur kernel radius size. Higher values mean more motion, lower values mean higher quality.": "Rayon du noyau de flou. Plus la valeur est élevée, plus le mouvement est fort ; plus elle est basse, meilleure est la qualité."
         },
         "outputs": {
             "conditioning": "Condition vidéo",
-            "latent": "Latent vidéo"
-        }
+            "latent": "Latent vidéo",
+            "positive": "Condition positive",
+            "negative": "Condition négative"
+        },
+        "description": "Ajoute une image condition ou une vidéo à l'indice 0. Sert à ajouter des images clés ou des segments vidéo qui doivent apparaître à l'indice 0 de la vidéo générée. Le nœud met l'image à l'échelle vers la bonne taille et applique le prétraitement."
     },
     "LTXVAddGuideAdvancedAttention": {
         "title": "Ajout de guidage d'attention avancé",
@@ -301,7 +321,9 @@
             "negative": "Négatif",
             "vae": "vae",
             "latent": "Latent",
-            "image": "Image (entrée)"
+            "image": "Image (entrée)",
+            "use_streaming": "Encodage en flux",
+            "tile_frames": "Images par tuile"
         },
         "widgets": {
             "frame_idx": "Index de frame",
@@ -310,7 +332,14 @@
             "crop": "Recadrage",
             "use_tiled_encode": "Utiliser l'encodage en tuiles",
             "tile_size": "Taille du bloc",
-            "tile_overlap": "Chevauchement des tuiles"
+            "tile_overlap": "Chevauchement des tuiles",
+            "RoPE position of the reference, in pixel frames.\n0 aligns the reference with the generated clip. Use for video references.\n>0 places the reference at a specific pixel-frame position in the clip.\n-1 places the reference outside the generated frame range, while still using it for attention conditioning. Use for single-image references.\nFor multi-frame references, >0 values are rounded down to 1 mod 8.": "Position RoPE de l'image de référence (images de pixels). 0 = la référence s'aligne sur le début du segment généré, pour une référence vidéo ; supérieur à 0 = placée à l'image de pixels indiquée dans le segment ; -1 = placée hors de la plage d'images générées mais participant quand même à la condition d'attention.",
+            "For IC-LoRA on small grid. 1 means original size, 2 means half size, 3 means third, etc.": "Pour IC-LoRA de petites grilles. 1 = taille d'origine, 2 = moitié, 3 = tiers, ainsi de suite.",
+            "Enable tiled VAE encoding for large resolutions/long videos to reduce memory usage.": "Activez l'encodage VAE par blocs pour les hautes résolutions ou les vidéos longues afin de réduire l'occupation de la VRAM.",
+            "Spatial tile size for tiled encoding. Only used when use_tiled_encode is enabled.": "Taille spatiale des tuiles pour l'encodage en tuiles. Actif uniquement quand use_tiled_encode est activé.",
+            "Overlap between tiles for tiled encoding. Only used when use_tiled_encode is enabled.": "Chevauchement entre tuiles lors de l'encodage en tuiles. Actif uniquement quand use_tiled_encode est activé.",
+            "Off (default): encode the whole clip as one IC-LoRA guide. On: re-encode one fresh guide per LTXVTiledFusionSampler temporal window and write the plan the sampler reads. Set tile_frames on this node and the sampler to the same value (97 for LTX).": "Désactivé (par défaut) : tout le segment est encodé comme une seule guidance IC-LoRA. Activé : une nouvelle guidance est ré-encodée pour chaque fenêtre temporelle de LTXVTiledFusionSampler et écrite dans le plan lu par l'échantillonneur. tile_frames de ce nœud et de l'échantillonneur doivent avoir la même valeur (97 pour LTX).",
+            "Window length in pixel frames, used only when use_streaming is on. Snapped to 8n+1. Must match LTXVTiledFusionSampler. Ignored when use_streaming is off.": "Longueur de la fenêtre (pixels-images), utilisée uniquement quand use_streaming est activé. Arrondie automatiquement à 8n+1. Doit correspondre à LTXVTiledFusionSampler. Ignorée quand use_streaming est désactivé."
         },
         "outputs": {
             "positive": "Positif",
@@ -328,7 +357,9 @@
             "vae": "vae",
             "latent": "Latent",
             "image": "Image (entrée)",
-            "attention_mask": "Masque d'attention"
+            "attention_mask": "Masque d'attention",
+            "use_streaming": "Encodage en flux",
+            "tile_frames": "Images par tuile"
         },
         "widgets": {
             "frame_idx": "Index de frame",
@@ -338,7 +369,13 @@
             "use_tiled_encode": "Utiliser l'encodage en tuiles",
             "tile_size": "Taille du bloc",
             "tile_overlap": "Chevauchement des tuiles",
-            "attention_strength": "Intensité de l'attention"
+            "attention_strength": "Intensité de l'attention",
+            "RoPE position of the reference, in pixel frames.\n0 aligns the reference with the generated clip. Use for video references.\n>0 places the reference at a specific pixel-frame position in the clip.\n-1 places the reference outside the generated frame range, while still using it for attention conditioning. Use for single-image references.\nFor multi-frame references, >0 values are rounded down to 1 mod 8.": "Position RoPE de l'image de référence (images de pixels). 0 = la référence s'aligne sur le début du segment généré, pour une référence vidéo ; supérieur à 0 = placée à l'image de pixels indiquée dans le segment ; -1 = placée hors de la plage d'images générées mais participant quand même à la condition d'attention.",
+            "For IC-LoRA on small grid. 1 = original size, 2 = half, etc.": "Pour IC-LoRA de petites grilles. 1 = taille d'origine, 2 = moitié, ainsi de suite.",
+            "Controls how strongly this guide influences generation via self-attention. 1.0 = full conditioning (default), 0.0 = ignore. When an attention_mask is also provided, this multiplies the mask values.": "Force avec laquelle ce guidage influe sur la génération par l'auto-attention. 1.0 = conditionnement complet (par défaut), 0.0 = ignoré. Multiplié par cette valeur si attention_mask est fourni en plus.",
+            "Optional pixel-space spatial mask. Shape (F, H, W) or (H, W). Values in [0, 1]. Controls per-region conditioning influence. Multiplied by attention_strength.": "Masque facultatif en espace de pixels, de forme (F,H,W) ou (H,W), valeurs [0,1], contrôlant l'influence du conditionnement par zone ; multiplié avec attention_strength.",
+            "Off (default): whole-clip guide. On: one fresh encode per fusion temporal window. Must match the sampler's tile_frames.": "Désactivé (par défaut) : guidance sur tout le segment. Activé : une nouvelle guidance est encodée pour chaque fenêtre de fusion. Doit correspondre au tile_frames de l'échantillonneur.",
+            "Used only when use_streaming is on. Snapped to 8n+1. 97 for LTX. Must match the sampler.": "Utilisé uniquement quand use_streaming est activé. Arrondi automatique à 8n+1. 97 pour LTX. Doit correspondre à l'échantillonneur."
         },
         "outputs": {
             "positive": "Prompt positif",
@@ -375,7 +412,8 @@
         },
         "outputs": {
             "latent": "Latent sélectionné"
-        }
+        },
+        "description": "Sélectionne une plage d'images dans un Latent vidéo. start_index et end_index définissent un intervalle fermé (bornes incluses)."
     },
     "LTXVAddLatents": {
         "title": "🅛🅣🅧Vidéo Synthétiseur de Latent",
@@ -408,7 +446,8 @@
         },
         "outputs": {
             "latent": "Latent avec masque"
-        }
+        },
+        "description": "Applique plusieurs masques à un Latent vidéo. Les masques peuvent être des tenseurs 2D, 3D ou 4D. S'il y a moins de masques que d'images, le dernier masque est réutilisé."
     },
     "LTXVDilateLatent": {
         "title": "🅛🅣🅧Vidéo Agrandir le Latent",
@@ -454,7 +493,8 @@
         },
         "widgets": {
             "strength": "Intensité",
-            "bypass": "Ignorer"
+            "bypass": "Ignorer",
+            "Bypass the conditioning.": "Ignore cette condition."
         },
         "outputs": {
             "latent": "Latent",
@@ -704,7 +744,9 @@
         },
         "widgets": {
             "trim_to_shortest": "Recadrer sur le plus court",
-            "mask_low_res_dilation": "Dilatation du masque en basse résolution"
+            "mask_low_res_dilation": "Dilatation du masque en basse résolution",
+            "Trim image_a, image_b, and mask to the shortest sequence length before blending.": "Recadre image_a, image_b et le masque sur la longueur de séquence la plus courte avant le mélange.",
+            "Downscale the mask to long side 64, dilate it spatially, then resize it back before blending.": "Sous-échantillonne le masque jusqu'à 64 sur le côté long, dilate spatialement, rétrécit, puis fusionne."
         },
         "outputs": {
             "image": "Image (entrée)"
@@ -738,7 +780,8 @@
         "widgets": {
             "points_store": "Stockage des points",
             "coordinates": "Coordonnées",
-            "points_to_sample": "Nombre de points d'échantillonnage"
+            "points_to_sample": "Nombre de points d'échantillonnage",
+            "Number of points sampled along each spline curve.": "Nombre de points échantillonnés le long de chaque courbe splines."
         },
         "outputs": {
             "tracks": "Trajectoire"
@@ -766,7 +809,8 @@
         },
         "outputs": {
             "model": "Modèle"
-        }
+        },
+        "description": "Définit le bloc de couches où STG est appliqué."
     },
     "STGGuiderNode": {
         "title": "🅛🅣🅧Vidéo  Nœud de guidage STG",
@@ -782,7 +826,8 @@
         },
         "outputs": {
             "guider": "Guideur"
-        }
+        },
+        "description": "Met en œuvre le guidage par saut spatio-temporel (STG) : méthode sans entraînement qui saute sélectivement des couches Transformer pendant l'échantillonnage pour améliorer la qualité des modèles de diffusion vidéo, sans sacrifier la diversité ni la fidélité du mouvement. Référence : https://arxiv.org/abs/2411.18664"
     },
     "STGGuiderAdvancedNode": {
         "title": "Nœud de guidage STG avancé",
@@ -904,7 +949,12 @@
             "temporal_overlap": "Zone de chevauchement temporel",
             "last_frame_fix": "Retouche de la dernière trame",
             "working_device": "Appareil de travail",
-            "working_dtype": "Type de données de travail"
+            "working_dtype": "Type de données de travail",
+            "The number of spatial tiles to use, horizontal and vertical.": "Nombre de tuiles spatiales (horizontal × vertical).",
+            "The overlap between the spatial tiles. (in latent frames)": "Chevauchement entre les blocs spatiaux.",
+            "The length of the temporal tile to use for the sampling, in latent frames, including the overlapping region.": "Longueur des blocs temporels (images latent, zone de chevauchement incluse).",
+            "The overlap between the temporal tiles, in latent frames.": "Chevauchement entre les blocs temporels (images latent).",
+            "If true, the last frame will be repeated and discarded after the decoding.": "Lorsqu'activé, duplique la dernière image puis la supprime après le décodage."
         },
         "outputs": {
             "image": "Image (entrée)",
@@ -941,7 +991,9 @@
         },
         "widgets": {
             "spatial_radius": "Rayon spatial",
-            "temporal_radius": "Rayon temporel"
+            "temporal_radius": "Rayon temporel",
+            "Half-size of the spatial dilation kernel. Kernel = 2*radius+1.": "Demi-taille du noyau de dilatation spatiale. Noyau = 2*rayon+1.",
+            "Half-size of the temporal dilation kernel. Kernel = 2*radius+1.": "Demi-taille du noyau de dilatation temporelle. Noyau = 2*rayon+1."
         },
         "outputs": {
             "mask": "Masque"
@@ -1221,7 +1273,8 @@
     "GuiderParameters": {
         "title": "🅛🅣🅧Vidéo LTX Paramètres de guidage",
         "inputs": {
-            "parameters": "Paramètres"
+            "parameters": "Paramètres",
+            "stg": "Intensité STG"
         },
         "widgets": {
             "modality": "Modalité",
@@ -1259,7 +1312,9 @@
         "widgets": {
             "timestep": "Pas de temps",
             "scale": "Intensité du bruit",
-            "seed": "Graine aléatoire"
+            "seed": "Graine aléatoire",
+            "The timestep used for decoding the noise.": "Pas temporel du bruit utilisé pour le décodage.",
+            "The scale of the noise added to the decoder.": "Force du bruit ajouté par le décodeur."
         },
         "outputs": {
             "vae": "VAE"
@@ -1268,7 +1323,9 @@
     "LTXVTiledVAEDecode": {
         "title": "🅛🅣🅧Décodeur VAE par tuiles",
         "inputs": {
-            "vae": "VAE"
+            "vae": "VAE",
+            "working_device": "Appareil de travail",
+            "working_dtype": "Type de données de travail"
         },
         "widgets": {
             "horizontal_tiles": "Tuiles horizontales",
@@ -1340,7 +1397,11 @@
             "quantization_preset": "Préréglage de quantification",
             "quantize_self_attn": "Quantification de l'auto-attention",
             "quantize_cross_attn": "Quantification de l'attention croisée",
-            "quantize_ffn": "Quantification du réseau feed-forward"
+            "quantize_ffn": "Quantification du réseau feed-forward",
+            "Use FP8 attention.": "Utiliser l'attention FP8.",
+            "Quantize Self Attention Layer": "Quantifier les couches d'auto-attention",
+            "Quantize Cross Attention Layer": "Quantifier les couches d'attention croisée",
+            "Quantize Feed Forward Layer": "Quantifier les couches feed-forward"
         },
         "outputs": {
             "model": "Modèle"
@@ -1373,7 +1434,8 @@
         },
         "outputs": {
             "guider": "Guideur"
-        }
+        },
+        "description": "Met en œuvre le guidage par saut spatio-temporel (STG) : méthode sans entraînement qui saute sélectivement des couches Transformer pendant l'échantillonnage pour améliorer la qualité des modèles de diffusion vidéo, sans sacrifier la diversité ni la fidélité du mouvement. Référence : https://arxiv.org/abs/2411.18664"
     },
     "STGGuiderAdvanced": {
         "title": "🅛🅣🅧 Guidage STG avancé",
@@ -1381,7 +1443,11 @@
             "model": "Modèle",
             "positive": "Prompt positif",
             "negative": "Prompt négatif",
-            "preset": "Configuration de préréglage"
+            "preset": "Configuration de préréglage",
+            "apply_apg": "Appliquer APG",
+            "apg_cfg_scale": "Valeur CFG APG",
+            "eta": "Paramètre Eta",
+            "norm_threshold": "Seuil de normalisation"
         },
         "widgets": {
             "skip_steps_sigma_threshold": "Seuil de saut",
@@ -1390,11 +1456,21 @@
             "cfg_values": "Courbe CFG",
             "stg_scale_values": "Courbe d'échelle STG",
             "stg_rescale_values": "Courbe de rescale STG",
-            "stg_layers_indices": "Indices de couches STG"
+            "stg_layers_indices": "Indices de couches STG",
+            "Steps with sigma greater than this values will be skipped.": "Les pas dont le Sigma dépasse cette valeur seront ignorés.",
+            "If true, applies the cfg star rescale, scales the negative prediction according to dot product between positive and negative.": "Applique la re-mise à l'échelle CFG Star lorsqu'activé : la prédiction négative est mise à l'échelle selon le produit scalaire des prédictions positive et négative.",
+            "Comma-separated list sigmas, the actual parameters will be selected according to the closest sigma from this list to current timestep sigma.": "Liste de Sigma séparés par des virgules ; les paramètres réels sont pris au plus proche de la valeur du Sigma courant à chaque pas de temps.",
+            "Comma-separated list of cfg values. Should be same length as sigmas list.": "Liste de valeurs CFG séparées par des virgules, dont la longueur doit correspondre à celle de la liste de Sigma.",
+            "Comma-separated list of stg scale values. Should be same length as sigmas list.": "Liste de valeurs de force STG séparées par des virgules, dont la longueur doit correspondre à celle de la liste de Sigma.",
+            "Comma-separated list of stg rescale values. Should be same length as sigmas list.": "Liste de valeurs de redimensionnement STG séparées par des virgules, dont la longueur doit correspondre à celle de la liste de Sigma.",
+            "Comma-separated list of list of layer indices. Should be same length as sigmas list.": "Liste de groupes d'index de couches séparés par des virgules, dont la longueur doit correspondre à celle de la liste de Sigma.",
+            "Preset resolution and frame count. Custom allows manual input.": "Résolution et nombre d'images préréglés. Custom permet une saisie manuelle.",
+            "If true, applies the APG (Adaptive Projections Guidance) to the STG.": "Applique APG (guidage par projection adaptative) au STG lorsqu'activé."
         },
         "outputs": {
             "guider": "Guideur"
-        }
+        },
+        "description": "Guide STG avancé : les valeurs Sigma définies par le planificateur sont mappées dynamiquement vers les paramètres CFG et STG (guidage par évitement spatio-temporel), établissant des intervalles Sigma indépendants du nombre de pas pour contrôler précisément l'intensité CFG, l'intensité STG et le re-scaling."
     },
     "STGAdvancedPresets": {
         "title": "🅛🅣🅧 Préréglage STG avancé",
@@ -1424,7 +1500,10 @@
             "optional_positive_conditionings": "Conditions positives (facultatives)",
             "optional_negative_index_latents": "Latents négatifs (facultatifs)",
             "optional_negative_index": "Index négatif (facultatif)",
-            "optional_negative_index_strength": "Intensité négative"
+            "optional_negative_index_strength": "Intensité négative",
+            "cond_image_strength": "Intensité des conditions d'images",
+            "guiding_start_step": "Étape de début de guidage",
+            "guiding_end_step": "Étape de fin de guidage"
         },
         "widgets": {
             "use_latents_to_guide": "Utiliser le guidage par Latent",
@@ -1437,7 +1516,24 @@
             "spatial_overlap": "Chevauchement spatial",
             "overlap": "Chevauchement de trames",
             "overlap_cond_strength": "Intensité de condition de chevauchement",
-            "adain_factor": "Effet de transfert de style"
+            "adain_factor": "Effet de transfert de style",
+            "The size of the temporal tile to use for the sampling, in pixel frames, in addition to the overlapping region.": "Taille des blocs temporels (images en pixels, hors zone de chevauchement).",
+            "The overlap between the temporal tiles, in pixel frames.": "Chevauchement entre les blocs temporels (images en pixels).",
+            "The strength of the conditioning on guiding latents, when optional_guiding_latents are provided.": "Force de conditionnement appliquée au latent de guidage lorsqu'un latent de guidage facultatif est fourni.",
+            "The strength of the conditioning on the latents from the previous temporal tile.": "Force de la condition agissant sur le Latent du bloc temporel précédent.",
+            "The strength of the conditioning on the optional_cond_images.": "Force appliquée à l'image de condition facultative.",
+            "Number of horizontal spatial tiles.": "Nombre de blocages spatiaux horizontaux.",
+            "Number of vertical spatial tiles.": "Nombre de blocs verticaux.",
+            "Overlap between spatial tiles.": "Chevauchement entre les blocs spatiaux.",
+            "The strength of the AdaIn operation used to fix the statistics of each new generated temporal tile, to prevent accumulated oversaturation.": "Force de l'opération AdaIn, utilisée pour corriger les statistiques de chaque nouveau bloc temporel généré et empêcher la sursaturation cumulative.",
+            "The image to use for conditioning the first frame in the video (i2v setup). If not provided, the first frame will be unconditioned (t2v setup). The image will be resized to the size of the first frame.": "Image pour conditionner la première image de la vidéo (mode i2v). Sans elle, la première image est inconditionnelle (mode t2v). L'image est redimensionnée à la taille de la première image.",
+            "The latents to use for guiding the sampling, typically with an IC-LoRA.": "Latent servant à guider l'échantillonnage, généralement utilisé avec IC-LoRA.",
+            "Optional way to provide changing positive prompts, one per temporal tile, using the MultiPromptProvider node.": "Facultatif : prompt positif variant bloc par bloc, fourni via un nœud MultiPromptProvider.",
+            "Special optional latents to condition on a negative index before each new temporal tile as a way to provide long term context during video generation.": "Facultatif : latent spécial auquel se conditionner, sur un index négatif, avant chaque nouveau bloc temporel, afin de fournir un contexte à long terme lors de la génération de vidéos longues.",
+            "The step at which the guiding latents start to be used.": "Étape à partir de laquelle utiliser le latent de guidage.",
+            "The step at which the guiding latents stop to be used.": "Étape à laquelle cesse l'utilisation du Latent de guidage.",
+            "The indices of the keyframes to use for the sampling, separated by commas. The indices are counted from the end of the video.": "Indices des images clés à échantillonner, séparés par des virgules. Les indices sont comptés à rebours depuis la fin de la vidéo.",
+            "The latents to use for normalizing the output latents, they will be used to normalize the output latents to the same statistics as the input latents.": "Latent servant à normaliser le Latent de sortie afin que ses statistiques correspondent à celles de l'entrée."
         },
         "outputs": {
             "denoised_output": "Latent débruité",
@@ -1467,19 +1563,25 @@
     "LTXVHDRDecodePostprocess": {
         "title": "🅛🅣🅧 Post-traitement de décodage HDR",
         "inputs": {
-            "image": "Image (entrée)"
+            "image": "Image (entrée)",
+            "transfer": "Courbe de travail",
+            "exr_color_space": "Espace colorimétrique EXR"
         },
         "widgets": {
             "exposure": "Exposition",
             "save_exr": "Enregistrer .exr",
             "output_dir": "Répertoire de sortie",
             "filename_prefix": "Préfixe du nom de fichier",
-            "half_precision": "Demi-précision"
+            "half_precision": "Demi-précision",
+            "Exposure in stops (EV). 0 = no change, +1 = 2x brighter, -1 = half brightness. Affects the tonemapped preview only.": "Étapes d'exposition (EV). 0 = inchangé, +1 = deux fois plus lumineux, -1 = deux fois plus sombre. Affecte uniquement l'aperçu de tone mapping.",
+            "Save HDR frames as an EXR sequence.": "Enregistre les images HDR en séquence EXR.",
+            "Save EXR as float16 (half). Smaller files, negligible quality loss for most workflows.": "Sauvegarde l'EXR en float16 (demi-précision). Fichier plus petit, perte de qualité négligeable."
         },
         "outputs": {
             "tonemapped": "Tonmapping",
             "hdr_linear": "Linéaire HDR"
-        }
+        },
+        "description": "Décompresser le HDR décodé par le VAE (ACEScct ou LogC3 ancien), appliquer un tone mapping pour l'aperçu, avec écriture EXR facultative (linear / ACEScct / sRGB linear / ACEScg)."
     },
     "LTXVAdainLatent": {
         "title": "🅛🅣🅧 Transfert de style Latent",
@@ -1506,7 +1608,8 @@
         "title": "🅛🅣🅧 Latent vidéo vide, audio uniquement",
         "outputs": {
             "latent": "Latent"
-        }
+        },
+        "description": "Latent vidéo minimal fixe servant de placeholder pour la génération purement audio (texte vers audio) — une seule image de 64x64. LTX-2 exige un latent vidéo à l'index d'entrée 0, mais un modèle purement audio ne le consulte jamais, donc sa taille est fixe et masquée. Assemblé avec le latent audio via LTXVConcatAVLatent."
     },
     "LTXRFForwardODESampler": {
         "title": "🅛🅣🅧 Échantillonneur direct Rf-Inv",
@@ -1524,5 +1627,102 @@
         "outputs": {
             "sampler": "Échantillonneur"
         }
+    },
+    "LTXVTiledFusionSampler": {
+        "title": "🅛🅣🅧Sampler à fusion par blocs",
+        "inputs": {
+            "positive": "Condition positive",
+            "negative": "Condition négative",
+            "sigmas": "Séquence Sigma",
+            "sampler": "Échantillonneur",
+            "tile_width": "Largeur de la tuile",
+            "tile_height": "Hauteur de la tuile",
+            "overlap_frac": "Ratio de chevauchement",
+            "blend_var": "Variance de mélange",
+            "grid_cycle": "Rotation de grille",
+            "tile_frames": "Images par tuile",
+            "canvas_device": "Périphérique du canevas"
+        },
+        "widgets": {
+            "Positive conditioning from the IC-LoRA guide node. Must carry keyframe_idxs / guide_attention_entries so each tile can be cropped to the LoRA's trained window.": "Condition positive issue du nœud de guidage IC-LoRA. Elle doit porter keyframe_idxs / guide_attention_entries, afin que chaque bloc puisse être recadré sur la fenêtre d'entraînement du LoRA.",
+            "Negative conditioning from the IC-LoRA guide node.": "Condition négative issue du nœud de guidage IC-LoRA.",
+            "The latent RETURNED BY the IC-LoRA guide node (it carries appended guide frames plus the noise mask). A bare empty video latent will not work.": "Doit utiliser le latent renvoyé par le nœud de guidage IC-LoRA (avec images de guidage et masque de bruit). Un latent vidéo vide brut est inutilisable.",
+            "Denoise schedule. Must be descending and end at 0. Fusion walks this list one step at a time.": "Plan de débruitage. Doit être décroissant et finir par 0. La fusion avance étape par étape selon cette liste.",
+            "From KSamplerSelect (same type as SamplerCustomAdvanced). Discrete step samplers only: euler, euler_ancestral, heun, dpm_2, … History methods (DPM++ 2M, LMS) lose their multi-step memory because fusion owns the loop. Adaptive samplers cannot fuse. Ancestral methods add independent noise per tile and can seam.": "Issu de KSamplerSelect (même forme que SamplerCustomAdvanced). Seuls les échantillonneurs à pas discrets sont pris en charge : euler, euler_ancestral, heun, dpm_2, etc. Les méthodes historiques (DPM++ 2M, LMS) perdent la mémoire multi-pas à cause de la boucle de reprise en fusion. Les échantillonneurs adaptatifs ne peuvent pas être fusionnés. Les échantillonneurs ancestraux ajoutent un bruit indépendant à chaque bloc.",
+            "Seed for the single shared noise field across all tiles.": "Graine unique du champ de bruit partagée par toutes les tuiles.",
+            "Classifier-free guidance scale. Distilled models typically use 1.0.": "Force du guidage sans classifieur. Les modèles distillés utilisent généralement 1.0.",
+            "Tile width in pixels, multiple of 32. Set this to the IC-LoRA's trained spatial window. Tiles smaller than the trained window make every tile see content at the wrong scale.": "Largeur des tuiles (pixels, multiple de 32). À régler sur la fenêtre spatiale d'entraînement de l'IC-LoRA. Des tuiles plus petites que la fenêtre d'entraînement font voir à chaque tuile un contenu à la mauvaise échelle.",
+            "Tile height in pixels, multiple of 32. Match tile_width to the IC-LoRA's trained spatial window.": "Hauteur des tuiles (pixels, multiple de 32). tile_width et elle doivent correspondre à la fenêtre spatiale d'entraînement de l'IC-LoRA.",
+            "Fraction of each tile overlapping its neighbor. Stay at 0.5 or above: below that a periodic grid appears on structured content.": "Proportion de chevauchement de chaque bloc avec ses voisins. Restez au-dessus de 0,5 : en dessous, des grilles périodiques apparaissent sur le contenu structuré.",
+            "Variance of the Gaussian blend weights in the overlaps. Leave at 0.05 unless you are measuring seams.": "Variance des poids de mélange gaussien dans la zone de chevauchement. Gardez 0.05 sauf si vous mesurez les coutures.",
+            "Cycle shifted tile grids across steps. 1 = fixed grid (cheapest), 4 = thorough. Spatial only: cycling the temporal grid slides content in time.": "Fait tourner la grille de découpage à chaque pas. 1 = grille fixe (plus économe), 4 = rotation complète. Rotation spatiale uniquement ; faire tourner la grille temporelle ferait glisser le contenu dans le temps.",
+            "Temporal window in pixel frames (97 for LTX). 0 = one extent. Other values are snapped to 8n+1. >0 needs LTXAddVideoICLoRAGuide with use_streaming on and the SAME tile_frames: that re-encodes a fresh guide per window and writes the plan this sampler reads. A whole-clip guide cannot be sliced, and windowing is disabled if the plan is missing.": "Fenêtre temporelle (images en pixels, 97 pour LTX). 0 = une seule portée ; les autres valeurs sont arrondies à 8n+1. Une valeur > 0 exige LTXAddVideoICLoRAGuide avec use_streaming activé et le même tile_frames : chaque fenêtre réencode une nouvelle guidance et écrit le plan lu par cet échantillonneur. La guidance complète ne peut pas être découpée en tuiles.",
+            "Used to read the model's temporal and spatial downscale factors. If omitted, they are taken from the diffusion model (LTX defaults: 8 frames and 32 pixels per latent cell).": "Facteurs de sous-échantillonnage temporel et spatial lus depuis le modèle. S'ils sont omis, ils proviennent du modèle de diffusion (LTX : par défaut 8 images et 32 pixels par unité Latent).",
+            "Where to keep the full-canvas tensors and cached tile latents/noise/masks. auto = GPU if there is enough free memory, otherwise CPU. Processed conds stay on the GPU.": "Emplacement des tenseurs de plein canvas et des Latent/bruit/masques de tuiles en cache. auto = GPU si la VRAM suffit, sinon CPU. Les conditionnements déjà traités restent sur le GPU."
+        },
+        "outputs": {
+            "output": "Sortie"
+        },
+        "description": "Débruite par fusion de blocs les vidéos très longues : le nœud de guidage IC-LoRA fournit les fenêtres d'entraînement de chaque bloc, la liste Sigma avance en boucle et un mélange gaussien opère dans les chevauchements. Requiert LTXAddVideoICLoRAGuide (use_streaming activé)."
+    },
+    "LTXVGetTilingSizes": {
+        "title": "🅛🅣🅧Obtenir la taille des blocs",
+        "inputs": {
+            "frame_count": "Nombre d'images source",
+            "tile_size": "Côté long des blocs spatiaux",
+            "initial_canvas_size": "Côté long initial du canvas",
+            "output_size": "Canevas final."
+        },
+        "widgets": {
+            "Source width in pixels (from Load Video / Get Image Size).": "Largeur source (pixels, issue de Load Video / Get Image Size).",
+            "Source height in pixels.": "Hauteur source (pixels).",
+            "Source frame count. tile_frames is 8n+1, 97 or less, or up to 121 when that avoids temporal chunking.": "Nombre d'images source. tile_frames accepte 8n+1, 97 et moins, ou jusqu'à 121 au maximum pour éviter la découpe temporelle.",
+            "Spatial tile long-edge. qHD=960, HD=1280, FullHD=1920. Clamped to the initial canvas so a FullHD tile on a smaller canvas does not force tiling.": "Côté long des blocs spatiaux. qHD=960, HD=1280, FullHD=1920. Borné à la taille du canevas initial pour éviter qu'un découpage FullHD force une division sur un petit canevas.",
+            "Stage-1 canvas long-edge (same choices as tile size). Source within 200px of FullHD is kept instead of rescaled.": "Côté long du canevas de premier niveau (mêmes choix que tile_size). Quand la source diffère de la FullHD de moins de 200 px, sa taille d'origine est conservée sans rééchantillonnage.",
+            "Final canvas. FullHD is the 1920 long-edge step; 4K is 2× that; 8K is 4×. Single-stage graphs use this as the canvas. Two-stage graphs use initial canvas for stage 1 and this for stage 2.": "Canevas final. FullHD signifie un côté long de 1920 ; 4K est deux fois plus ; 8K quatre fois plus. Un graphe à un étage l'utilise directement comme canevas ; un graphe à deux étages utilise le canevas initial pour le premier étage et cette valeur pour le second.",
+            "Optional video/image batch. When connected, width, height, and frame_count are taken from it (Get Image Size style).": "Lot vidéo/images facultatif. Une fois connecté, width, height et frame_count en proviennent automatiquement (à la manière de Get Image Size)."
+        },
+        "outputs": {
+            "initial_canvas_width": "Largeur initiale du canvas",
+            "initial_canvas_height": "Hauteur initiale du canvas",
+            "tile_width": "Largeur de la tuile",
+            "tile_height": "Hauteur de la tuile",
+            "output_width": "Largeur de sortie",
+            "output_height": "Hauteur de sortie",
+            "overlap_frac": "Ratio de chevauchement",
+            "tile_frames": "Images par tuile",
+            "is_8k": "8K ou non",
+            "summary": "Résumé"
+        },
+        "description": "Calcule la taille du canevas et des blocs nécessaires à la fusion en deux niveaux, à partir des dimensions de la vidéo source."
+    },
+    "LTXVLoadEXRSequence": {
+        "title": "🅛🅣🅧Charger une séquence EXR",
+        "inputs": {
+            "path": "Chemin EXR",
+            "frame_rate": "Fréquence d'images",
+            "frame_cap": "Nombre max. de trames",
+            "trim_to_8k1": "Recadrer à 8k+1",
+            "color_space": "Espace couleur",
+            "frame_start": "Image de début"
+        },
+        "widgets": {
+            "Required for EXR folders (no container fps).": "Requis pour le dossier EXR (pas d'informations fps dans le conteneur).",
+            "Max frames to load (0 = all). Still trimmed to 8k+1.": "Nombre maximal d'images chargées (0 = tout). Toujours rogné à 8k+1.",
+            "Trim to longest 8k+1 prefix required by the video VAE.": "Recadrage au plus long préfixe 8k+1 requis par le VAE vidéo."
+        },
+        "outputs": {
+            "images": "Séquence d'images",
+            "frame_rate": "Fréquence d'images",
+            "width": "Largeur",
+            "height": "Hauteur",
+            "frame_count": "Nombre de trames",
+            "audio": "Signal audio"
+        },
+        "description": "Entrée HDR native : charge l'EXR et le convertit en images ACEScct [0,1] pour l'encodage IC-LoRA / VAE. Sort aussi un AUDIO muet de durée correspondante pour que le gel audio d'un graphe V2V puisse rester connecté. Seul le chemin EXR natif est pris en charge (pas l'ingestion HDR IC-LoRA depuis SDR). En aval, réglez LTXVPreprocess img_compression=0 : la condition HDR EXR côté Python ignore JPEG/CRF, et compresser l'encodage ACEScct assombrit les hautes lumières HDR."
+    },
+    "LTXVVAEForceFloat32": {
+        "title": "🅛🅣🅧VAE Float32 forcé",
+        "description": "Forcer le VAE vidéo (vae_dtype et first_stage_model) en float32 pour le HDR natif. Attention : le VAE float32 n'est pas cloné pour la sortie — l'objet d'entrée est modifié sur place et la même instance est renvoyée. Si le VAE de ce chargeur (ou cette sortie) alimente d'autres branches, ces nœuds partagent le modèle modifié : selon l'ordre d'exécution, vous verrez float16 ou float32 (course avec le chargement d'origine)."
     }
 }

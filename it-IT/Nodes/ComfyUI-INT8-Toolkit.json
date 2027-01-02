@@ -1,0 +1,322 @@
+{
+    "OTUNetLoaderW8A8": {
+        "title": "Carica modello di diffusione quantizzato",
+        "inputs": {
+            "unet_name": "Modello",
+            "weight_dtype": "Tipo di dati dei pesi",
+            "model_type": "Preset architettura",
+            "on_the_fly_quantization": "Quantizzazione in tempo reale",
+            "quantization_mode": "Modalità di quantizzazione",
+            "int4_mixed_ratio": "Rapporto di miscelazione INT4",
+            "small_batch_fallback": "Fallback per batch piccoli",
+            "runtime_backend": "Backend runtime",
+            "prepack_weights": "Pesi pre-imballati"
+        },
+        "widgets": {
+            "default": "Predefinito",
+            "only_small_layers": "Solo layer piccoli",
+            "always": "Sempre",
+            "never": "Mai",
+            "as_needed": "Su Richiesta",
+            "bypass": "Salta",
+            "auto": "Automatico",
+            "true": "Attiva",
+            "false": "Disattiva",
+            "Stochastic": "Casuale",
+            "Dynamic": "Dinamico",
+            "Standard": "Standard (predefinito)",
+            "max-autotune": "Auto-tuning massimo",
+            "max-autotune-no-cudagraphs": "Auto-tuning massimo (senza CUDA graph)",
+            "reduce-overhead": "riduci overhead",
+            "Diffusion model checkpoint to load from ComfyUI's diffusion_models folder.": "Checkpoint di modello di diffusion caricato dalla cartella diffusion_models di ComfyUI.",
+            "Requested source weight dtype passed to ComfyUI during model construction. INT8 checkpoints still load as INT8 when weight_scale tensors are present.": "Tipo di dati dei pesi richiesto a ComfyUI durante la costruzione del modello. Quando sono presenti tensori weight_scale, i checkpoint INT8 vengono comunque caricati come INT8.",
+            "Architecture preset. Known quality-sensitive or unsafe layers remain floating-point in every mode. flux2_fast_unsafe is opt-in and less conservative.": "Preset architettura. I layer sensibili alla qualita' o noti come insicuri restano in floating point in ogni modalita'. flux2_fast_unsafe e' abilitato opzionalmente ed e' meno conservativo.",
+            "Quantize eligible float or FP8 weights using the selected mode during loading. Leave off for checkpoints that already contain native quantization metadata.": "Durante il caricamento, quantizza i pesi float o FP8 idonei con la modalità selezionata. Per i checkpoint che contengono già metadati di quantizzazione nativi, disattiva questa voce.",
+            "Quantization mode. int4_mixed and int4_full use W4A4; w4a8 and w4a8_mixed use 4-bit weights with ConvRot INT8 activations; w6a8 uses 6-bit weights. All low-bit modes preserve keep-float layers.": "Modalita' di quantizzazione. int4_mixed e int4_full usano W4A4; w4a8 e w4a8_mixed usano pesi a 4 bit e attivazioni ConvRot INT8; w6a8 usa pesi a 6 bit. Tutte le modalita' a bassa precisione conservano i livelli keep-float.",
+            "Fraction of W4-compatible eligible linears kept in ConvRot INT8 for int4_mixed or w4a8_mixed. Architecture-specific sensitive layers are prioritized; the remaining budget is distributed deterministically. 0 uses the aggressive mode's full low-bit target and 1 keeps all compatible linears in INT8.": "In int4_mixed o w4a8_mixed, le layer lineari idonee compatibili con W4 restano in proporzione a INT8 in ConvRot. Le layer sensibili specifiche dell'architettura hanno la priorità; il budget rimanente è assegnato in modo deterministico. 0 significa l'obiettivo completo a bit bassi della modalità aggressiva, 1 significa tenere tutte le lineari compatibili a INT8.",
+            "Controls the fp16/bf16 fallback for very small activation batches on Toolkit W8A8 layers. It does not alter native W4A4 or W4A8 execution. only_small_layers is the default; always can help tiny row counts but often slows larger layers; never forces the INT8 backend.": "Controlla il fallback fp16/bf16 per batch di attivazioni minuscoli sui livelli Toolkit W8A8. Non cambia l'esecuzione nativa W4A4 o W4A8. only_small_layers è il default; always può aiutare i livelli con pochissime righe ma di solito rallenta quelli grandi; never forza il backend INT8.",
+            "Backend for non-ConvRot INT8 linear layers. int8_convrot always uses Comfy-Kitchen's native fused runtime. torch_int_mm is the default for other INT8 modes; triton may be faster on some shapes; triton_legacy_unsafe is diagnostic only and may be incorrect on tail shapes.": "Backend per i livelli lineari non-ConvRot INT8. int8_convrot usa sempre il runtime fuso nativo di Comfy-Kitchen. torch_int_mm e' il default per le altre modalita' INT8; triton puo' essere piu' veloce su certe shape; triton_legacy_unsafe serve solo alla diagnostica e puo' essere errato sulle shape finali.",
+            "Experimental runtime weight prepacking. This currently applies only to Triton INT8 layers, where it keeps an extra transposed weight buffer so output columns are read contiguously. It may improve speed but adds roughly one extra INT8 copy of each affected weight.": "Pre-imballaggio sperimentale dei pesi a runtime. Al momento vale solo per i layer Triton INT8, che mantengono un buffer di pesi trasposto aggiuntivo così che le colonne di output vengano lette in modo contiguo. Può velocizzare, ma aggiunge circa una copia INT8 extra per ogni peso interessato."
+        },
+        "outputs": {
+            "MODEL": "Modello"
+        },
+        "description": "Carica checkpoint nativi W8A8, W4A4, W4A8 o W6A8, oppure quantizza al volo modelli di diffusione in float e FP8."
+    },
+    "INT8ModelAdapter": {
+        "title": "Abilita la quantizzazione del modello",
+        "inputs": {
+            "model": "Modello",
+            "enable_quantization": "Abilita la quantizzazione",
+            "model_type": "Preset architettura",
+            "quantization_mode": "Modalità di quantizzazione",
+            "int4_mixed_ratio": "Rapporto di miscelazione INT4",
+            "small_batch_fallback": "Fallback per batch piccoli",
+            "runtime_backend": "Backend runtime",
+            "prepack_weights": "Pesi pre-imballati",
+            "bake_loaded_loras": "Esegui il baking dei LoRA caricati",
+            "log_progress": "Registra avanzamento"
+        },
+        "widgets": {
+            "default": "Predefinito",
+            "only_small_layers": "Solo layer piccoli",
+            "always": "Sempre",
+            "never": "Mai",
+            "as_needed": "Su Richiesta",
+            "bypass": "Salta",
+            "auto": "Automatico",
+            "true": "Attiva",
+            "false": "Disattiva",
+            "Stochastic": "Casuale",
+            "Dynamic": "Dinamico",
+            "Standard": "Standard (predefinito)",
+            "max-autotune": "Auto-tuning massimo",
+            "max-autotune-no-cudagraphs": "Auto-tuning massimo (senza CUDA graph)",
+            "reduce-overhead": "riduci overhead",
+            "The stock-loaded diffusion model to convert to the selected quantization mode.": "Modello di diffusione caricato normalmente da convertire nella modalita' di quantizzazione selezionata.",
+            "as_needed converts FP8 and floating-point inputs, but leaves MODEL inputs containing Toolkit-supported INT8, W4A4, W4A8, or W6A8 layers unchanged. always converts remaining eligible layers; bypass returns the MODEL unchanged.": "as_needed converte gli input FP8 e in punto mobile ma lascia invariati gli input MODEL che contengono strati INT8, W4A4, W4A8 o W6A8 supportati da Toolkit. always converte anche gli strati idonei rimanenti; bypass restituisce MODEL così com'è.",
+            "Architecture preset. Known quality-sensitive or unsafe layers remain floating-point in every mode. Auto inspects the loaded MODEL. flux2_fast_unsafe is opt-in and uses less defensive targeting. Use none only for experiments.": "Preset architettura. I layer sensibili alla qualita' o noti come insicuri restano in floating point in ogni modalita'. Auto controlla il MODEL caricato. flux2_fast_unsafe e' abilitato opzionalmente e usa obiettivi meno difensivi. Usa none solo per esperimenti.",
+            "Quantization mode. int4_mixed and int4_full use W4A4; w4a8 and w4a8_mixed use 4-bit weights with ConvRot INT8 activations; w6a8 uses 6-bit weights. All low-bit modes preserve keep-float layers.": "Modalita' di quantizzazione. int4_mixed e int4_full usano W4A4; w4a8 e w4a8_mixed usano pesi a 4 bit e attivazioni ConvRot INT8; w6a8 usa pesi a 6 bit. Tutte le modalita' a bassa precisione conservano i livelli keep-float.",
+            "Fraction of W4-compatible eligible linears kept in ConvRot INT8 for int4_mixed or w4a8_mixed. Architecture-specific sensitive layers are prioritized; the remaining budget is distributed deterministically. 0 uses the aggressive mode's full low-bit target and 1 keeps all compatible linears in INT8.": "In int4_mixed o w4a8_mixed, le layer lineari idonee compatibili con W4 restano in proporzione a INT8 in ConvRot. Le layer sensibili specifiche dell'architettura hanno la priorità; il budget rimanente è assegnato in modo deterministico. 0 significa l'obiettivo completo a bit bassi della modalità aggressiva, 1 significa tenere tutte le lineari compatibili a INT8.",
+            "Controls the fp16/bf16 fallback for very small activation batches on Toolkit W8A8 layers. It does not alter native W4A4 or W4A8 execution. only_small_layers is the default; always can help tiny row counts but often slows larger layers; never forces the INT8 backend.": "Controlla il fallback fp16/bf16 per batch di attivazioni minuscoli sui livelli Toolkit W8A8. Non cambia l'esecuzione nativa W4A4 o W4A8. only_small_layers è il default; always può aiutare i livelli con pochissime righe ma di solito rallenta quelli grandi; never forza il backend INT8.",
+            "Backend for non-ConvRot INT8 linear layers. int8_convrot always uses Comfy-Kitchen's native fused runtime. torch_int_mm is the default for other INT8 modes; triton may be faster on some shapes; triton_legacy_unsafe is diagnostic only and may be incorrect on tail shapes.": "Backend per i livelli lineari non-ConvRot INT8. int8_convrot usa sempre il runtime fuso nativo di Comfy-Kitchen. torch_int_mm e' il default per le altre modalita' INT8; triton puo' essere piu' veloce su certe shape; triton_legacy_unsafe serve solo alla diagnostica e puo' essere errato sulle shape finali.",
+            "Experimental runtime weight prepacking. This currently applies only to Triton INT8 layers, where it keeps an extra transposed weight buffer so output columns are read contiguously. It may improve speed but adds roughly one extra INT8 copy of each affected weight.": "Pre-imballaggio sperimentale dei pesi a runtime. Al momento vale solo per i layer Triton INT8, che mantengono un buffer di pesi trasposto aggiuntivo così che le colonne di output vengano lette in modo contiguo. Può velocizzare, ma aggiunge circa una copia INT8 extra per ogni peso interessato.",
+            "Apply existing stock LoRA weight patches, including sliced patches, before quantization, then remove the consumed patches to avoid applying them twice. If disabled, layers with pending patches are left unquantized.": "Applica prima della quantizzazione le patch di pesi LoRA ordinarie già presenti (incluse le patch a fetta), poi rimuovi le patch consumate per evitare riapplicazioni. Se disabilitato, i layer con patch in sospeso restano non quantizzati.",
+            "Log quantization progress and layer counts to the ComfyUI console.": "Registra nella console di ComfyUI l'avanzamento della quantizzazione e il numero di layer.",
+            "enable_quantization": "\"Su richiesta\": converte FP8 e input in virgola mobile ma lascia invariate le layer INT8/W4A4/W4A8/W6A8 supportate da Toolkit. \"Sempre\": converte tutte le layer idonee; \"Salta\": lascia il modello così com'è.",
+            "model_type": "Preset architettura. In tutte le modalita', i layer sensibili alla qualita' o noti come insicuri restano in floating point. Auto rileva il modello automaticamente. flux2_fast_unsafe e' un'attivazione opzionale con obiettivi meno difensivi. none solo per esperimenti.",
+            "quantization_mode": "Modalita' di quantizzazione. int4_mixed e int4_full usano W4A4; w4a8 e w4a8_mixed usano pesi a 4-bit e attivazioni ConvRot INT8; w6a8 usa pesi a 6-bit. Tutte le modalita' a basso bit mantengono i livelli in float.",
+            "small_batch_fallback": "Controlla il fallback fp16/bf16 dei livelli Toolkit W8A8 con batch di attivazioni minuscoli. Non influisce sull'esecuzione nativa W4A4/W4A8. Default «solo livelli piccoli»; «sempre» può aiutare righe molto poche ma spesso rallenta i livelli grandi; «mai» forza il backend INT8.",
+            "runtime_backend": "Backend per i livelli lineari non-ConvRot INT8. int8_convrot usa sempre Comfy-Kitchen"
+        },
+        "outputs": {
+            "MODEL": "Modello"
+        },
+        "description": "Converte un modello di diffusione caricato standard in Toolkit W8A8, ConvRot nativo W4A4, W4A8 o W6A8. Posizionalo dopo 'Carica LoRA', così i LoRA caricati vengono cotti nella fusione prima della quantizzazione."
+    },
+    "INT8ModelSave": {
+        "title": "Salva modello quantizzato (sicuro per VRAM dinamica)",
+        "inputs": {
+            "model": "Modello",
+            "filename_prefix": "Prefisso del nome file"
+        },
+        "description": "Salva l'uscita del modello contenente i layer Toolkit INT8, o i ConvRot nativi W4A4, W4A8 o W6A8, usando il percorso di salvataggio sicuro DynamicVRAM."
+    },
+    "INT8LazyTorchCompile": {
+        "title": "Compilazione pigra Torch per la quantizzazione",
+        "inputs": {
+            "model": "Modello",
+            "backend": "Backend di elaborazione",
+            "fullgraph": "Grafico completo",
+            "mode": "Modalità di ottimizzazione",
+            "dynamic_shape_tracing": "Tracciamento forma dinamica",
+            "compile_transformer_blocks_only": "Compila solo i blocchi transformer",
+            "dynamo_cache_size_limit": "Limite superiore delle dimensioni della cache Dynamo",
+            "use_guard_filter": "Usa il filtro di protezione",
+            "disable_dynamic_vram": "Disabilita VRAM dinamica",
+            "verbose": "Output dettagliato"
+        },
+        "widgets": {
+            "default": "Predefinito",
+            "always": "Sempre",
+            "never": "Mai",
+            "as_needed": "Su Richiesta",
+            "bypass": "Salta",
+            "auto": "Automatico",
+            "true": "Attiva",
+            "false": "Disattiva",
+            "Stochastic": "Casuale",
+            "Dynamic": "Dinamico",
+            "Standard": "Standard (predefinito)",
+            "max-autotune": "Auto-tuning massimo",
+            "max-autotune-no-cudagraphs": "Auto-tuning massimo (senza CUDA graph)",
+            "reduce-overhead": "riduci overhead",
+            "Model to compile lazily at first sampling call, after Comfy object patches such as INT8 module replacement are active.": "Modelli compilati in modo lazy alla prima chiamata di campionamento, quando le patch degli oggetti Comfy (come la sostituzione dei moduli INT8) sono già in vigore.",
+            "torch.compile backend.": "Backend torch.compile.",
+            "Require a single full graph. Usually leave off for Comfy workflows.": "Richiede un'immagine intera singola. Di solito disattivato nei workflow Comfy.",
+            "torch.compile optimization mode.": "Modalità di ottimizzazione torch.compile.",
+            "Use dynamic shape tracing. true is often safer for changing image sizes; false may be faster for fixed shapes.": "Usa il tracciamento a forma dinamica. true è generalmente più sicuro con dimensioni variabili delle immagini; false può essere più veloce con forme fisse.",
+            "Compile recognized transformer block lists instead of the entire diffusion model.": "Compila solo l'elenco dei blocchi transformer riconosciuti, non l'intero modello di diffusione.",
+            "torch._dynamo.config.cache_size_limit for this process.": "torch._dynamo.config.cache_size_limit di questo processo.",
+            "Ignore volatile transformer_options guards, matching Comfy's stock TorchCompileModel behavior. Disabling this can retrace every transformer block and every LoRA change.": "Ignora la protezione variabile di transformer_options, allineandosi al comportamento nativo di TorchCompileModel di Comfy. Disattivarla causa un ritracciamento a ogni modifica dei blocchi transformer e dei LoRA.",
+            "Demote only this MODEL output to ComfyUI's non-dynamic patcher, matching the stock Torch Compile node. This does not disable Dynamic VRAM globally.": "Degrada solo questa uscita MODELLO al patcher non-dinamico di ComfyUI, allineandosi al nodo Torch Compile nativo. Non disabilita globalmente la VRAM dinamica.",
+            "Log compile preparation, graph-cache growth, dispatch timing, and Dynamo guard-failure diagnostics.": "Registra la diagnostica di preparazione della compilazione, crescita della cache dei grafi, tempi di scheduling e fallimenti delle protezioni Dynamo."
+        },
+        "outputs": {
+            "MODEL": "Modello"
+        },
+        "description": "Ritarda l'applicazione di torch.compile alla prima chiamata di campionamento (dopo che le patch degli oggetti Comfy sono state installate)."
+    },
+    "INT8LoraLoader": {
+        "title": "Carica LoRA (quantizzato)",
+        "inputs": {
+            "mode": "Modalità",
+            "model": "Modello",
+            "lora_name": "File LoRA",
+            "strength": "Intensità"
+        },
+        "widgets": {
+            "Stochastic": "Casuale",
+            "Dynamic": "Dinamico",
+            "Standard": "Standard (predefinito)",
+            "Standard uses ComfyUI's regular MODEL patch path. Stochastic requantizes patched low-bit weights. Dynamic applies runtime deltas to INT8/W4A4 and falls back to Standard with a warning for W4A8/W6A8.": "Standard usa il normale percorso di patch MODEL di ComfyUI. Stochastic ri-quantizza i pesi a bassa precisione già patchati. Dynamic applica incrementi runtime a INT8/W4A4; su W4A8/W6A8 emette un avviso prima di ripiegare su Standard.",
+            "Quantized or float diffusion model to receive the LoRA patch.": "Modello di diffusione quantizzato o in float che riceve le patch LoRA.",
+            "LoRA file from ComfyUI's loras folder.": "File LoRA nella cartella loras di ComfyUI.",
+            "LoRA strength for the diffusion model. Negative values invert the LoRA effect.": "Intensita' del LoRA sul modello di diffusione. I valori negativi invertono l'effetto del LoRA.",
+            "mode": "Modalita' standard: usa le patch predefinite di ComfyUI."
+        },
+        "outputs": {
+            "MODEL": "Modello"
+        },
+        "description": "Carica un singolo LoRA, con patch che tengono conto del formato per i modelli Toolkit W8A8 e ConvRot nativi W4A4, W4A8 e W6A8."
+    },
+    "INT8LoraLoaderStack": {
+        "title": "Carica stack LoRA (quantizzato)",
+        "inputs": {
+            "mode": "Modalità",
+            "model": "Modello"
+        },
+        "widgets": {
+            "lora_1": "Slot LoRA 1",
+            "lora_2": "Slot LoRA 2",
+            "lora_3": "Slot LoRA 3",
+            "lora_4": "Slot LoRA 4",
+            "lora_5": "Slot LoRA 5",
+            "lora_6": "Slot LoRA 6",
+            "lora_7": "Slot LoRA 7",
+            "lora_8": "Slot LoRA 8",
+            "lora_9": "Slot LoRA 9",
+            "lora_10": "Slot LoRA 10",
+            "strength_1": "Intensita' slot 1",
+            "strength_2": "Intensita' slot 2",
+            "strength_3": "Intensita' slot 3",
+            "strength_4": "Intensita' slot 4",
+            "strength_5": "Intensita' slot 5",
+            "strength_6": "Intensita' slot 6",
+            "strength_7": "Intensita' slot 7",
+            "strength_8": "Intensita' slot 8",
+            "strength_9": "Intensita' slot 9",
+            "strength_10": "Intensita' slot 10",
+            "Stochastic": "Casuale",
+            "Dynamic": "Dinamico",
+            "Standard": "Standard (predefinito)",
+            "Standard uses ComfyUI patching. Stochastic combines and requantizes patched weights. Dynamic preserves runtime deltas for INT8/W4A4 and falls back to Standard with a warning for W4A8/W6A8.": "Standard usa le patch di ComfyUI. Stochastic fonde e ri-quantizza i pesi già patchati. Dynamic conserva gli incrementi runtime per INT8/W4A4 e, su W4A8/W6A8, avvisa prima di ripiegare su Standard.",
+            "Quantized or float diffusion model to receive the LoRA stack.": "Modello di diffusione quantizzato o in float che riceve lo stack di LoRA.",
+            "Optional LoRA slot 1. Choose None to leave this slot unused.": "Slot LoRA 1 opzionale. Scegli None per non usare questo slot.",
+            "Strength for LoRA slot 1. Ignored when the slot is None or strength is 0.": "Intensità dello slot 1. Ignorata quando lo slot è None o l'intensità è 0.",
+            "Optional LoRA slot 2. Choose None to leave this slot unused.": "Slot LoRA 2 opzionale. Scegli None per non usare questo slot.",
+            "Strength for LoRA slot 2. Ignored when the slot is None or strength is 0.": "Intensità dello slot 2. Ignorata quando lo slot è None o l'intensità è 0.",
+            "Optional LoRA slot 3. Choose None to leave this slot unused.": "Slot LoRA 3 opzionale. Scegli None per non usare questo slot.",
+            "Strength for LoRA slot 3. Ignored when the slot is None or strength is 0.": "Intensità dello slot 3. Ignorata quando lo slot è None o l'intensità è 0.",
+            "Optional LoRA slot 4. Choose None to leave this slot unused.": "Slot LoRA 4 opzionale. Scegli None per non usare questo slot.",
+            "Strength for LoRA slot 4. Ignored when the slot is None or strength is 0.": "Intensità dello slot 4. Ignorata quando lo slot è None o l'intensità è 0.",
+            "Optional LoRA slot 5. Choose None to leave this slot unused.": "Slot LoRA 5 opzionale. Scegli None per non usare questo slot.",
+            "Strength for LoRA slot 5. Ignored when the slot is None or strength is 0.": "Intensità dello slot 5. Ignorata quando lo slot è None o l'intensità è 0.",
+            "Optional LoRA slot 6. Choose None to leave this slot unused.": "Slot LoRA 6 opzionale. Scegli None per non usare questo slot.",
+            "Strength for LoRA slot 6. Ignored when the slot is None or strength is 0.": "Intensità dello slot 6. Ignorata quando lo slot è None o l'intensità è 0.",
+            "Optional LoRA slot 7. Choose None to leave this slot unused.": "Slot LoRA 7 opzionale. Scegli None per non usare questo slot.",
+            "Strength for LoRA slot 7. Ignored when the slot is None or strength is 0.": "Intensità dello slot 7. Ignorata quando lo slot è None o l'intensità è 0.",
+            "Optional LoRA slot 8. Choose None to leave this slot unused.": "Slot LoRA 8 opzionale. Scegli None per non usare questo slot.",
+            "Strength for LoRA slot 8. Ignored when the slot is None or strength is 0.": "Intensità dello slot 8. Ignorata quando lo slot è None o l'intensità è 0.",
+            "Optional LoRA slot 9. Choose None to leave this slot unused.": "Slot LoRA 9 opzionale. Scegli None per non usare questo slot.",
+            "Strength for LoRA slot 9. Ignored when the slot is None or strength is 0.": "Intensità dello slot 9. Ignorata quando lo slot è None o l'intensità è 0.",
+            "Optional LoRA slot 10. Choose None to leave this slot unused.": "Slot LoRA 10 opzionale. Scegli None per non usare questo slot.",
+            "Strength for LoRA slot 10. Ignored when the slot is None or strength is 0.": "Intensità dello slot 10. Ignorata quando lo slot è None o l'intensità è 0.",
+            "mode": "Standard: usa le patch di ComfyUI. Random: combina e ri-quantizza i pesi delle patch. Dinamico: mantiene incrementi runtime per INT8/W4A4; per W4A8/W6A8 ripiega sulla modalita' standard con un avvertimento."
+        },
+        "outputs": {
+            "MODEL": "Modello"
+        },
+        "description": "Applica stack LoRA ai modelli Toolkit W8A8 e ai modelli nativi ConvRot W4A4, W4A8 e W6A8."
+    },
+    "QuantizedLoraConfig": {
+        "title": "Voci dello stack LoRA (quantizzato)",
+        "inputs": {
+            "path": "Percorso",
+            "strength": "Intensità"
+        },
+        "widgets": {
+            "LoRA path relative to ComfyUI's loras folder.": "Percorso LoRA relativo alla cartella loras di ComfyUI.",
+            "LoRA strength. Set to 0 or bypass this node to disable the LoRA.": "Intensità LoRA. Imposta 0 o bypassa questo nodo per disabilitare la LoRA."
+        },
+        "outputs": {
+            "lora": "LoRA"
+        },
+        "description": "Configura una LoRA per \"Applica stack LoRA (quantizzato)\" senza caricare né modificare il MODELLO."
+    },
+    "QuantizedLoraGate": {
+        "title": "Gating LoRA (quantizzato)",
+        "inputs": {
+            "lora": "LoRA",
+            "active_steps": "Passi attivi"
+        },
+        "widgets": {
+            "Active for the first N intervals of the sampler's actual sigma schedule. 0 disables this entry. Each sampling invocation starts a fresh gate; intermediate solver evaluations use the same sigma boundary.": "Attivo nelle prime N fasce del piano sigma effettivo del campionatore. 0 disabilita questa voce. Ogni chiamata di avvio del campionatore crea un nuovo gating; le valutazioni intermedie del solver usano gli stessi confini sigma."
+        },
+        "outputs": {
+            "lora": "LoRA"
+        },
+        "description": "Applica una voce dello stack solo sopra i confini sigma dopo il numero di passi di campionamento scelto. Le voci gateate usano la LoRA a runtime qualunque sia la modalità dello stack; supporta le normali LoRA lineari, incluse le layer a precisione mista."
+    },
+    "QuantizedLoraPatcher": {
+        "title": "Applica Stack LoRA (quantizzato)",
+        "inputs": {
+            "mode": "Modalità",
+            "pool_stochastic_stacks": "Stack casuale di pool",
+            "model": "Modello",
+            "loras": "LoRA"
+        },
+        "widgets": {
+            "Stochastic": "Casuale",
+            "Dynamic": "Dinamico",
+            "Standard": "Standard (predefinito)",
+            "Standard uses ComfyUI patching. Stochastic requantizes patched weights. Dynamic preserves runtime deltas on INT8/W4A4 and warns before using Standard fallback on W4A8/W6A8.": "Standard usa le patch di ComfyUI. Stochastic ri-quantizza i pesi già patchati. Dynamic conserva gli incrementi runtime su INT8/W4A4 e avvisa prima di usare il ripiego Standard su W4A8/W6A8.",
+            "Off quantizes this stack independently, as before. On defers the merge: candidates from every pooled Apply LoRA Stack are combined and requantized once, just before inference. Stochastic mode only.": "Se disattivato, quantizza questo stack in modo indipendente come in passato. Se attivo, ritarda l'unione: i candidati di «Applica stack LoRA» da ogni pool vengono uniti e ri-quantizzati una sola volta prima dell'inferenza. Solo modalità casuale.",
+            "Quantized or floating-point diffusion model to receive the LoRAs.": "Modello di diffusione quantizzato o in float che riceve queste LoRA.",
+            "Connect LoRA Stack Entry (Quantized) outputs; another input appears as each one is connected.": "Collega l'uscita di «Voce stack LoRA (quantizzata)»; ogni collegamento fa comparire un nuovo input."
+        },
+        "outputs": {
+            "MODEL": "Modello"
+        },
+        "description": "Applica patch a un MODEL di diffusione quantizzato o in floating point con un numero qualsiasi di LoRA configurati."
+    },
+    "INT8KernelConfigTuner": {
+        "title": "Configurazione kernel INT8",
+        "inputs": {
+            "model": "Modello",
+            "run_microbench": "Esegui micro-benchmark",
+            "block_m": "Blocco BLOCK_M",
+            "block_n": "Blocco BLOCK_N",
+            "block_k": "Blocco BLOCK_K",
+            "group_size_m": "Raggruppamento GROUP_SIZE_M",
+            "num_warps": "Numero di warp",
+            "num_stages": "Numero di fasi della pipeline",
+            "bench_m": "Dimensione M di base",
+            "bench_k": "Dimensione K di base",
+            "bench_n": "Dimensione N di base",
+            "bench_warmup": "Iterazioni di riscaldamento",
+            "bench_iterations": "Iterazioni cronometrate",
+            "bench_include_scalar": "Includi kernel a pesi scalari"
+        },
+        "widgets": {
+            "INT8 model whose Triton kernel settings should be synchronized during sampling.": "Modelli INT8 le cui impostazioni dei kernel Triton devono essere sincronizzate durante il campionamento.",
+            "Benchmark candidate kernel settings now and use the fastest result for this model.": "Esegui subito il benchmark delle configurazioni kernel candidate e usa il risultato piu' veloce per questo modello.",
+            "Triton BLOCK_M tile size for fixed INT8 matmul kernels.": "Dimensione del blocco BLOCK_M Triton nel kernel di moltiplicazione di matrici INT8 fisso.",
+            "Triton BLOCK_N tile size for fixed INT8 matmul kernels.": "Dimensione del blocco BLOCK_N Triton nel kernel di moltiplicazione di matrici INT8 fisso.",
+            "Triton BLOCK_K reduction tile size for fixed INT8 matmul kernels.": "Dimensione del blocco di riduzione BLOCK_K Triton nel kernel di moltiplicazione di matrici INT8 fisso.",
+            "Triton GROUP_SIZE_M launch grouping value for fixed INT8 matmul kernels.": "Valore GROUP_SIZE_M Triton per il raggruppamento dei launch nel kernel di moltiplicazione di matrici INT8 fisso.",
+            "Number of Triton warps per program for fixed INT8 matmul kernels.": "Numero di warp Triton per programma nel kernel di moltiplicazione di matrici INT8 fisso.",
+            "Number of Triton pipeline stages for fixed INT8 matmul kernels.": "Numero di stadi di pipeline Triton nel kernel di moltiplicazione di matrici INT8 fisso.",
+            "M dimension used by the optional synthetic kernel microbenchmark.": "Dimensione M usata nel micro-benchmark del kernel sintetico.",
+            "K dimension used by the optional synthetic kernel microbenchmark.": "Dimensione K usata nel micro-benchmark del kernel sintetico.",
+            "N dimension used by the optional synthetic kernel microbenchmark.": "Dimensione N usata nel micro-benchmark del kernel sintetico.",
+            "Warmup iterations before timing each candidate kernel config.": "Iterazioni di riscaldamento prima di cronometrare ciascuna configurazione candidate del kernel.",
+            "Timed iterations per candidate kernel config.": "Iterazioni di timing per ogni configurazione di kernel candidada.",
+            "Include scalar-weight kernel candidates in the benchmark. Usually leave off for per-row INT8 models.": "Includi nel benchmark i candidati con kernel a pesi scalari. Tipicamente disattivato per i modelli INT8 row-wise."
+        },
+        "outputs": {
+            "MODEL": "Modello"
+        },
+        "description": "Applica la configurazione dei kernel Triton INT8. Puo' eseguire micro-benchmark on-demand e registrare le variabili d'ambiente consigliate."
+    }
+}

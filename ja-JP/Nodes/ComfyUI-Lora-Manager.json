@@ -3,30 +3,56 @@
         "title": "LoRAローダー (Loraマネージャー)",
         "inputs": {
             "model": "モデル",
-            "lora_stack": "loraスタック"
+            "lora_stack": "loraスタック",
+            "text": "テキスト"
         },
         "outputs": {
             "trigger_words": "トリガーワード",
-            "loaded_loras": "読み込み済みLora"
+            "loaded_loras": "読み込み済みLora",
+            "MODEL": "モデル",
+            "CLIP": "CLIP モデル"
+        },
+        "widgets": {
+            "Format: <lora:lora_name:strength> separated by spaces or punctuation": "形式：<lora:lora_name:strength>。空白または句読点で区切ります。"
         }
     },
     "TriggerWord Toggle (LoraManager)": {
         "title": "トリガーワード切り替え (Loraマネージャー)",
         "inputs": {
-            "trigger_words": "トリガーワード"
+            "trigger_words": "トリガーワード",
+            "group_mode": "グループモード",
+            "default_active": "デフォルトで有効",
+            "allow_strength_adjustment": "強度調整を許可"
         },
         "widgets": {
             "group_mode": "グループモード",
-            "default_active": "デフォルトで有効"
+            "default_active": "デフォルトで有効",
+            "allow_strength_adjustment": "強度調整を許可",
+            "When enabled, treats each group of trigger words as a single toggleable unit.": "有効時、各トリガーワードのグループを切り替え可能な 1 単位として扱います。",
+            "Sets the default initial state (active or inactive) when trigger words are added.": "トリガーワード追加時の既定の初期状態（アクティブ/非アクティブ）を設定します。",
+            "Enable mouse wheel adjustment of each trigger word's strength.": "マウスホイールで各トリガーワードの強度を調整できるようにします。"
         },
         "outputs": {
             "filtered_trigger_words": "フィルタ済みトリガーワード"
-        }
+        },
+        "description": "トリガーワードの有効/無効状態を切り替えます。"
     },
     "Save Image (LoraManager)": {
         "title": "画像保存 (Loraマネージャー)",
         "inputs": {
-            "images": "画像"
+            "images": "画像",
+            "filename_prefix": "ファイル名プレフィックス",
+            "file_format": "ファイル形式",
+            "metadata": "メタデータ",
+            "lossless_webp": "可逆 WebP",
+            "quality": "品質",
+            "webp_method": "WebP 方式",
+            "jpeg_subsampling": "JPEG サブサンプリング",
+            "embed_workflow": "ワークフローを埋め込み",
+            "save_with_metadata": "メタデータを保存",
+            "add_loras_to_prompt": "LoRA をプロンプトに追加",
+            "add_counter_to_filename": "ファイル名へカウンターを追加",
+            "save_as_recipe": "レシピとして保存"
         },
         "widgets": {
             "filename_prefix": "ファイル名プレフィックス",
@@ -34,27 +60,313 @@
             "lossless_webp": "ロスレスWebp",
             "quality": "品質",
             "embed_workflow": "ワークフローを埋め込み",
-            "add_counter_to_filename": "ファイル名にカウントを追加"
+            "add_counter_to_filename": "ファイル名にカウントを追加",
+            "webp_method": "WebP 方式",
+            "jpeg_subsampling": "JPEG サブサンプリング",
+            "save_with_metadata": "メタデータを保存",
+            "add_loras_to_prompt": "プロンプトに Lora を追加",
+            "save_as_recipe": "レシピとして保存",
+            "Base filename for saved images. Supports format patterns like %seed%, %width%, %height%, %model%, etc.": "画像保存のベースファイル名。%seed%、%width%、%height%、%model% などの形式プレースホルダーに対応します。",
+            "Image format to save as. PNG preserves quality, JPEG is smaller, WebP balances size and quality.": "保存する画像の形式。PNG は劣化なし、JPEG はより小さく、WebP はサイズと品質のバランスが取れています。",
+            "Optional metadata input from a Metadata Overwrite (LoraManager) node. When connected, that node's values override the automatically collected metadata for this Save node only.": "「メタデータ上書き（Loraマネージャ）」ノードからの省略可能なメタデータ入力。接続すると、そのノードの値がこの保存ノードが自動収集したメタデータのみを上書きします。",
+            "When enabled, saves WebP images with lossless compression. Results in larger files but no quality loss.": "有効時は WebP 画像を可逆圧縮で保存します。ファイルは大きくなりますが品質劣化はありません。",
+            "Compression quality for JPEG and lossy WebP formats (1-100). Higher values mean better quality but larger files.": "JPEG と可逆でない WebP 形式の圧縮品質 (1-100)。値が高いほど品質は良くなりますがファイルは大きくなります。",
+            "WebP compression method (0-6). 0=fastest/largest, 6=slowest/smallest. Only applies when file_format is 'webp'.": "WebP 圧縮方式（0-6）。0=最速/最大、6=最遅/最小。file_format が webp の場合のみ有効。",
+            "JPEG chroma subsampling level. 0=4:4:4 (best quality), 1=4:2:2, 2=4:2:0 (smallest files). Only applies when file_format is 'jpeg'.": "JPEG 色度サブサンプリングレベル。0=4:4:4 (最高品質)、1=4:2:2、2=4:2:0 (最小ファイル)。file_format が jpeg の場合のみ有効。",
+            "When enabled, saved images store the complete workflow. Drag the image back into ComfyUI to restore the original node graph. PNG and WebP only.": "有効時、保存画像には完全なワークフローが格納されます。ComfyUI へドラッグ＆ドロップするだけで元のノードグラフを復元できます。PNG と WebP のみ対応。",
+            "When enabled, embeds generation parameters into the saved image metadata. Disable to skip writing generation metadata.": "有効時、生成パラメータを保存画像のメタデータへ埋め込みます。無効にすると生成メタデータの書き込みをスキップします。",
+            "When enabled, appends the LoRA syntax line (e.g. <lora:name:strength>) after the positive prompt in the saved metadata.": "有効時、メタデータ内のポジティブプロンプトの後へ LoRA 構文行（例：<lora:name:strength>）を追加します。",
+            "Adds an incremental counter to filenames to prevent overwriting previous images.": "ファイル名にインクリメントカウンターを追加し、以前の画像の上書きを防ぎます。",
+            "Also saves each generated image as a LoRA Manager recipe.": "生成された各画像を LoRA マネージャーのレシピとしても保存します。"
         },
         "outputs": {
             "images": "画像"
-        }
+        },
+        "description": "生成メタデータを互換形式で埋め込んで画像を保存します。"
     },
     "Debug Metadata (LoraManager)": {
         "title": "デバッグメタデータ (Loraマネージャー)",
         "inputs": {
             "images": "画像"
-        }
+        },
+        "description": "メタデータプロセッサ機能の検証用デバッグノード。"
     },
     "Lora Stacker (LoraManager)": {
         "title": "LORAスタック作成 (Loraマネージャー)",
         "inputs": {
-            "lora_stack": "loraスタック"
+            "lora_stack": "loraスタック",
+            "text": "テキスト"
         },
         "outputs": {
             "LORA_STACK": "loraスタック",
             "trigger_words": "トリガーワード",
             "active_loras": "アクティブなloras"
+        },
+        "widgets": {
+            "Format: <lora:lora_name:strength> separated by spaces or punctuation": "形式：<lora:lora_name:strength>。空白または句読点で区切ります。"
         }
+    },
+    "Prompt (LoraManager)": {
+        "title": "プロンプト (Lora マネージャー)",
+        "inputs": {
+            "text": "テキスト",
+            "clip": "CLIP モデル",
+            "seed": "シード",
+            "trigger_words1": "トリガーワード 1"
+        },
+        "widgets": {
+            "The text to be encoded. Wildcard references inserted with /wildcard are expanded at runtime.": "エンコードするテキスト。/wildcard で挿入されたワイルドカード参照は実行時に展開されます。",
+            "The CLIP model used for encoding the text.": "テキストのエンコードに使用する CLIP モデル。",
+            "Optional seed for wildcard generation. Leave unconnected for non-deterministic wildcard expansion.": "ワイルドカード生成用の任意のランダムシード。未接続の場合、ワイルドカード展開は非決定的になります。",
+            "Trigger words to prepend. Connect to add more inputs.": "前置するトリガーワード。接続すると追加入力になります。"
+        },
+        "outputs": {
+            "CONDITIONING": "条件付け"
+        },
+        "description": "CLIP モデルでテキストプロンプトを埋め込みベクトルにエンコードし、拡散モデルによる特定画像生成のガイドに使用します。ダイナミックなトリガーワード入力と実行時ワイルドカードに対応。"
+    },
+    "Text (LoraManager)": {
+        "title": "テキスト (Lora マネージャー)",
+        "inputs": {
+            "text": "テキスト",
+            "seed": "シード"
+        },
+        "widgets": {
+            "The text output. Wildcard references inserted with /wildcard are expanded at runtime.": "テキスト出力。/wildcard で挿入したワイルドカード参照は実行時に展開されます。",
+            "Optional seed for wildcard generation. Leave unconnected for non-deterministic wildcard expansion.": "ワイルドカード生成用の任意のランダムシード。未接続の場合、ワイルドカード展開は非決定的になります。"
+        },
+        "outputs": {
+            "STRING": "テキスト"
+        },
+        "description": "タグ、スタイル、ワイルドカードの自動補完に対応したシンプルなテキスト入力ノードです。"
+    },
+    "LoRA Text Loader (LoraManager)": {
+        "title": "LoRA テキストローダー (Lora マネージャー)",
+        "inputs": {
+            "model": "モデル",
+            "lora_syntax": "LoRA 構文",
+            "clip": "CLIP モデル",
+            "lora_stack": "LoRA スタック"
+        },
+        "widgets": {
+            "Format: <lora:lora_name:strength> separated by spaces or punctuation": "形式：<lora:lora_name:strength>。空白または句読点で区切ります。"
+        },
+        "outputs": {
+            "MODEL": "モデル",
+            "CLIP": "CLIP モデル",
+            "trigger_words": "トリガーワード",
+            "loaded_loras": "LoRA を読み込み済み"
+        }
+    },
+    "Checkpoint Loader (LoraManager)": {
+        "title": "チェックポイントローダー (Loraマネージャ)",
+        "inputs": {
+            "ckpt_name": "チェックポイント名",
+            "base_model": "ベースモデル"
+        },
+        "widgets": {
+            "The name of the checkpoint (model) to load. Use control_after_generate to pick a random model on every run.": "読み込むチェックポイント（モデル）名。control_after_generate で実行ごとにランダム選択できます。",
+            "Restrict the random selection pool to this base model. 'Any' uses the full pool.": "ランダム選択プールをこのベースモデルに制限します。'Any' は全プールを使用します。"
+        },
+        "outputs": {
+            "MODEL": "モデル",
+            "CLIP": "CLIP モデル"
+        }
+    },
+    "Unet Loader (LoraManager)": {
+        "title": "UNet ローダー（LoRA マネージャー）",
+        "inputs": {
+            "unet_name": "UNet 名前",
+            "weight_dtype": "重みデータ型",
+            "base_model": "ベースモデル"
+        },
+        "widgets": {
+            "The name of the diffusion model to load. Use control_after_generate to pick a random model on every run.": "読み込む拡散モデル名。control_after_generate で実行ごとにランダム選択できます。",
+            "The dtype to use for the model weights.": "モデルの重みが使うデータ型。",
+            "Restrict the random selection pool to this base model. 'Any' uses the full pool.": "ランダム選択プールをこのベースモデルに制限します。'Any' は全プールを使用します。"
+        },
+        "outputs": {
+            "MODEL": "モデル"
+        }
+    },
+    "Lora Stack Combiner (LoraManager)": {
+        "title": "Lora スタック結合器 (Lora マネージャー)",
+        "inputs": {
+            "lora_stack1": "LoRA スタック 1",
+            "lora_stack2": "LoRA スタック 2"
+        },
+        "widgets": {
+            "A LoRA stack to combine. Connect to add more inputs.": "マージする LoRA スタック。接続すると追加入力になります。"
+        },
+        "outputs": {
+            "LORA_STACK": "LoRA スタック"
+        },
+        "description": "複数の LoRA スタックを1つのスタックへ統合します。動的入力をサポート: lora_stack 入力を追加接続すると拡張されます。"
+    },
+    "WanVideo Lora Select (LoraManager)": {
+        "title": "WanVideo Lora セレクター (LoRA マネージャー)",
+        "inputs": {
+            "low_mem_load": "低メモリ読み込み",
+            "merge_loras": "LoRA マージ",
+            "text": "テキスト"
+        },
+        "widgets": {
+            "Load LORA models with less VRAM usage, slower loading. This affects ALL LoRAs, not just the current ones. No effect if merge_loras is False": "より低い VRAM 使用量で LoRA モデルを読み込みます。読み込みは遅くなり、現在のものだけでなく全 LoRA に影響します。merge_loras が False なら効果なし。",
+            "Merge LoRAs into the model, otherwise they are loaded on the fly. Always disabled for GGUF and scaled fp8 models. This affects ALL LoRAs, not just the current one": "LoRA をモデルにマージします。それ以外の場合はオンデマンドでロードします。GGUF とスケーリング済み fp8 モデルでは常に無効です。これは現在の LoRA だけでなくすべての LoRA に影響します。",
+            "Format: <lora:lora_name:strength> separated by spaces or punctuation": "形式：<lora:lora_name:strength>。空白または句読点で区切ります。"
+        },
+        "outputs": {
+            "trigger_words": "トリガーワード",
+            "active_loras": "有効な LoRA"
+        }
+    },
+    "WanVideo Lora Select From Text (LoraManager)": {
+        "title": "WanVideo Lora テキストセレクター (LoRA マネージャー)",
+        "inputs": {
+            "low_mem_load": "低メモリ読み込み",
+            "merge_lora": "LoRA マージ",
+            "lora_syntax": "LoRA 構文",
+            "prev_lora": "前の LoRA",
+            "blocks": "ブロック"
+        },
+        "widgets": {
+            "Load LORA models with less VRAM usage, slower loading. This affects ALL LoRAs, not just the current ones. No effect if merge_loras is False": "より低い VRAM 使用量で LoRA モデルを読み込みます。読み込みは遅くなり、現在のものだけでなく全 LoRA に影響します。merge_loras が False なら効果なし。",
+            "Merge LoRAs into the model, otherwise they are loaded on the fly. Always disabled for GGUF and scaled fp8 models. This affects ALL LoRAs, not just the current one": "LoRA をモデルにマージします。それ以外の場合はオンデマンドでロードします。GGUF とスケーリング済み fp8 モデルでは常に無効です。これは現在の LoRA だけでなくすべての LoRA に影響します。",
+            "Connect a TEXT output for LoRA syntax: <lora:name:strength>": "TEXT 出力を接続して LoRA 構文を提供します：<lora:name:strength>。"
+        },
+        "outputs": {
+            "trigger_words": "トリガーワード",
+            "active_loras": "有効な LoRA"
+        }
+    },
+    "Lora Pool (LoraManager)": {
+        "title": "Lora プール (Lora マネージャー)",
+        "inputs": {
+            "pool_config": "プール設定"
+        },
+        "outputs": {
+            "POOL_CONFIG": "プール設定"
+        }
+    },
+    "Lora Randomizer (LoraManager)": {
+        "title": "Lora ランダム化器 (Lora マネージャー)",
+        "inputs": {
+            "randomizer_config": "マシン構成に追随",
+            "loras": "Lora リスト",
+            "pool_config": "プール設定"
+        },
+        "outputs": {
+            "LORA_STACK": "LoRA スタック"
+        }
+    },
+    "Lora Cycler (LoraManager)": {
+        "title": "Lora ルーパー (Lora マネージャー)",
+        "inputs": {
+            "cycler_config": "ルーパ設定",
+            "pool_config": "プール設定"
+        },
+        "outputs": {
+            "LORA_STACK": "LoRA スタック"
+        }
+    },
+    "Lora Info (LoraManager)": {
+        "title": "Lora 情報 (Lora マネージャー)",
+        "description": "選択中の LoRA 情報（ファイル名、備考）を表示します。lora_stack または loras を接続すると自動更新されます。"
+    },
+    "LoRA Syntax → Path (LoraManager)": {
+        "title": "LoRA 構文→パス (Lora マネージャー)",
+        "inputs": {
+            "lora_syntax": "LoRA 構文"
+        },
+        "widgets": {
+            "<lora:name:strength> formatted text from loaded_loras / active_loras output": "loaded_loras / active_loras 出力からの <lora:name:strength> 形式テキスト。"
+        },
+        "outputs": {
+            "paths": "パス"
+        }
+    },
+    "Create Hook LoRA (LoraManager)": {
+        "title": "Hook LoRA を作成 (Lora マネージャー)",
+        "inputs": {
+            "text": "テキスト"
+        },
+        "widgets": {
+            "Search and select LoRAs. Each LoRA gets its own model/clip strength. Hooks chain with prev_hooks.": "LoRA を検索して選択します。各 LoRA にモデル/CLIP の強度を個別に設定できます。フックは prev_hooks で連鎖します。"
+        },
+        "outputs": {
+            "HOOKS": "フック",
+            "trigger_words": "トリガーワード",
+            "active_loras": "有効な LoRA"
+        }
+    },
+    "Metadata Overwrite (LoraManager)": {
+        "title": "メタデータ上書き (Lora マネージャー)",
+        "inputs": {
+            "prompt": "プロンプト",
+            "negative_prompt": "ネガティブプロンプト",
+            "seed": "シード",
+            "steps": "ステップ数",
+            "cfg_scale": "CFG スケール",
+            "sampler": "サンプラー",
+            "scheduler": "スケジューラ",
+            "model": "モデル",
+            "size": "サイズ",
+            "clip_skip": "CLIPスキップレイヤー",
+            "additional_data": "追加データ"
+        },
+        "widgets": {
+            "Positive prompt. Only overwrites when non-empty.": "ポジティブプロンプト。空でない場合のみ上書きします。",
+            "Negative prompt. Only overwrites when non-empty.": "ネガティブプロンプト。空でない場合のみ上書きします。",
+            "Seed value. Only overwrites when > 0.": "ランダムシード値。> 0 の場合のみ上書きします。",
+            "Number of steps. Only overwrites when > 0.": "ステップ数。0 より大きい場合のみ上書きします。",
+            "CFG scale. Only overwrites when > 0.": "CFG スケール。> 0 の場合のみ上書きします。",
+            "Sampler name. Fill in the name manually or connect a SAMPLER output (e.g. KSamplerSelect) — the sampler name is then extracted automatically. Note: ddim is recorded as euler (ComfyUI internal representation). Only overwrites when non-empty.": "サンプラー名。手動入力も可能で、SAMPLER 出力（KSamplerSelect など）を接続すると自動抽出されます。注意：ddim は内部的に euler として記録されます（ComfyUI の内部表現）。空でない場合のみ上書きします。",
+            "Scheduler name. Only overwrites when non-empty.": "スケジューラ名。空でない場合のみ上書きします。",
+            "The checkpoint or diffusion model (UNet) used for generation. Fill in the name manually or connect a MODEL output — the model name is then extracted automatically. Only overwrites when non-empty.": "生成に使用するチェックポイントまたは拡散モデル（UNet）。手入力も可能で、MODEL 出力を接続するとモデル名が自動抽出されます。空でない場合のみ上書きします。",
+            "LoRA syntax, e.g. <lora:name:strength> or <lora:name:model_strength:clip_strength>, separated by spaces. Only overwrites when non-empty.": "LoRA 構文。<lora:name:strength> や <lora:name:model_strength:clip_strength> の形式でスペース区切り。空でない場合のみ上書きします。",
+            "Image size in WIDTHxHEIGHT format (e.g. 512x768). Only overwrites when non-empty.": "画像サイズ、形式は 幅x高さ（例 512x768）。空でない場合のみ上書きします。",
+            "Clip skip (ComfyUI: -24..-1, A1111: 1+). Default -25 means not set — any other value overwrites.": "CLIPスキップ（ComfyUI：-24..-1、A1111：1+）。既定値 -25 は未設定を意味し、それ以外の値はすべて上書きされます。",
+            "Additional data to embed in the image metadata. Inserted between Clip skip and Model hash in the A1111-compatible parameters string. Example: \"Copyright\": \"Some license info\"": "画像メタデータ埋め込み用の追加データ。A1111 互換のパラメータ文字列では、Clip skip と Model hash の間に挿入されます。例: \"Copyright\": \"Some license info\"。"
+        },
+        "outputs": {
+            "metadata": "メタデータ"
+        },
+        "description": "生成パラメータを手動指定し、自動収集したメタデータを上書きします。"
+    },
+    "Load Image Metadata (LoraManager)": {
+        "title": "画像メタデータを読み込み (LoRA マネージャー)",
+        "inputs": {
+            "image": "画像",
+            "sampler_node_id": "サンプラーノード ID",
+            "missing_settings": "欠損設定",
+            "overrides_json": "オーバーライド JSON",
+            "prefer_saved_image_metadata": "保存済み画像メタデータを優先"
+        },
+        "widgets": {
+            "Leave empty for a single sampler. Subgraphs: use the full API ID, e.g. 1481:1783 (or 1481/1783). A container or leaf ID works only when unique.": "単一サンプラーなら空にしてください。サブグラフ：完全な API ID を使用（例 1481:1783 または 1481/1783）。コンテナまたはリーフ ID は一意な場合のみ有効です。",
+            "Extraction errors always return defaults and an ERROR report, including for saved strict settings. Unresolved files are listed in missing_files.": "抽出エラー時は保存済みの厳格設定も含め、常にデフォルト値と ERROR レポートを返します。解析できなかったファイルは missing_files に列挙されます。",
+            "Explicit replacements, e.g. {\"scheduler\":\"normal\", \"model_name\":\"folder/model.safetensors\"}. Use \"loras\": [] to clear the recovered stack.": "{\"scheduler\":\"normal\", \"model_name\":\"folder/model.safetensors\"} のような明示的な置換。復元されたスタックの消去には \"loras\": [] を使用します。",
+            "Prefer saved A1111-style generation parameters. Disable to select an active workflow sampler; muted/bypassed samplers are excluded.": "保存済み A1111 スタイルの生成パラメータを優先使用。無効時はアクティブなワークフローのサンプラーを選択; ミュート/バイパスされたサンプラーは除外されます。"
+        },
+        "outputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "positive": "ポジティブプロンプト",
+            "negative": "ネガティブプロンプト",
+            "model_name": "モデル名",
+            "lora_stack": "LoRA スタック",
+            "lora_stack_text": "LoRA スタックテキスト",
+            "seed": "シード",
+            "steps": "ステップ数",
+            "sampler_name": "サンプラー",
+            "scheduler": "スケジューラ",
+            "width": "幅",
+            "height": "高さ",
+            "denoise": "ノイズ除去",
+            "report": "レポート",
+            "readable_report": "可読レポート",
+            "missing_files": "欠損ファイル"
+        },
+        "description": "画像を読み込み、そのメタデータからプロンプト、LoRA、サンプリング設定を復元します。"
     }
 }

@@ -1,0 +1,322 @@
+{
+    "OTUNetLoaderW8A8": {
+        "title": "تحميل نموذج انتشار كمّي",
+        "inputs": {
+            "unet_name": "النموذج",
+            "weight_dtype": "نوع بيانات الأوزان",
+            "model_type": "إعداد مسبق للبنية المعمارية",
+            "on_the_fly_quantization": "تكميم حيّ",
+            "quantization_mode": "وضع التكميم",
+            "int4_mixed_ratio": "نسبة المزج INT4",
+            "small_batch_fallback": "تراجع الدفعة الصغيرة",
+            "runtime_backend": "خلفية وقت التشغيل",
+            "prepack_weights": "أوزان معبّأة مسبقا"
+        },
+        "widgets": {
+            "default": "افتراضي",
+            "only_small_layers": "الطبقات الصغيرة فقط",
+            "always": "دائمًا",
+            "never": "أبدًا",
+            "as_needed": "عند الطلب",
+            "bypass": "تخطٍّ",
+            "auto": "تلقائي",
+            "true": "مفعّل",
+            "false": "تعطيل",
+            "Stochastic": "عشوائي",
+            "Dynamic": "ديناميكي",
+            "Standard": "قياسي",
+            "max-autotune": "أقصى ضبط تلقائي",
+            "max-autotune-no-cudagraphs": "أقصى ضبط تلقائي (بدون رسوم CUDA)",
+            "reduce-overhead": "تقليل النفقة",
+            "Diffusion model checkpoint to load from ComfyUI's diffusion_models folder.": "نقطة تحوّل نموذج الانتشار المحمّل من مجلد diffusion_models في ComfyUI.",
+            "Requested source weight dtype passed to ComfyUI during model construction. INT8 checkpoints still load as INT8 when weight_scale tensors are present.": "نوع بيانات أوزان المصدر الذي يُطلب من ComfyUI أثناء بناء النموذج. عند وجود مصفوفات weight_scale تُحمَّل نقاط تفتيش INT8 بصيغة INT8 مع ذلك.",
+            "Architecture preset. Known quality-sensitive or unsafe layers remain floating-point in every mode. flux2_fast_unsafe is opt-in and less conservative.": "إعداد مسبق للبنية المعمارية. تبقى الطبقات المعروفة بحساسيتها للجودة أو عدم أمانها نقطية عائمة في كل وضع. وضع flux2_fast_unsafe اختياروي التفعيل وهو أقل تحفظًا.",
+            "Quantize eligible float or FP8 weights using the selected mode during loading. Leave off for checkpoints that already contain native quantization metadata.": "أثناء التحميل، كمِّم الأوزان العائمة أو FP8 المؤهَّلة بالوضع المختار. أوقف هذا الخيار لنقاط التفتيش التي تحتوي أصلًا بيانات وصفية للتكميم.",
+            "Quantization mode. int4_mixed and int4_full use W4A4; w4a8 and w4a8_mixed use 4-bit weights with ConvRot INT8 activations; w6a8 uses 6-bit weights. All low-bit modes preserve keep-float layers.": "نمط التكميم. يستخدم int4_mixed وint4_full صيغة W4A4؛ ويستخدم w4a8 وw4a8_mixed أوزانا بـ 4 بت وتنشيطات ConvRot INT8؛ ويستخدم w6a8 أوزانا بـ 6 بت. جميع الأنماط منخفضة البت تحفظ طبقات keep-float.",
+            "Fraction of W4-compatible eligible linears kept in ConvRot INT8 for int4_mixed or w4a8_mixed. Architecture-specific sensitive layers are prioritized; the remaining budget is distributed deterministically. 0 uses the aggressive mode's full low-bit target and 1 keeps all compatible linears in INT8.": "في int4_mixed أو w4a8_mixed، النسبة التي تبقى عندها الطبقات الخطية المؤهَّلة المتوافقة مع W4 بصيغة ConvRot INT8. الطبقات الحسّاسة الخاصة بالمعمارية تُعالَج أولًا؛ وتُوزَّع الميزانية المتبقية بطريقة حتمية. القيمة 0 تعني الهدف الكامل منخفض الدقة في الوضع العدواني، والقيمة 1 تُبقي كل الطبقات الخطية المتوافقة بصيغة INT8.",
+            "Controls the fp16/bf16 fallback for very small activation batches on Toolkit W8A8 layers. It does not alter native W4A4 or W4A8 execution. only_small_layers is the default; always can help tiny row counts but often slows larger layers; never forces the INT8 backend.": "يتحكم في تراجع fp16/bf16 لأحجام التنشيط الصغيرة جدًا على طبقات Toolkit W8A8. لا يغيّر تنفيذ W4A4 أو W4A8 الأصليين. القيمة only_small_layers هي الافتراضية؛ وalways قد تساعد الطبقات ذات الصفوف القليلة جدًا لكنها غالبًا تبطئ الطبقات الأكبر؛ وnever تفرض استخدام خلفية INT8.",
+            "Backend for non-ConvRot INT8 linear layers. int8_convrot always uses Comfy-Kitchen's native fused runtime. torch_int_mm is the default for other INT8 modes; triton may be faster on some shapes; triton_legacy_unsafe is diagnostic only and may be incorrect on tail shapes.": "الخلفية للطبقات الخطية غير ConvRot INT8. يستخدم int8_convrot دائمًا التشغيل المدمج الأصلي في Comfy-Kitchen. torch_int_mm هو الافتراضي لبقية أنماط INT8؛ وقد يكون triton أسرع على بعض الأشكال؛ أما triton_legacy_unsafe فللشخص فقط وقد لا يكون صحيحا على الأشكال الذيلية.",
+            "Experimental runtime weight prepacking. This currently applies only to Triton INT8 layers, where it keeps an extra transposed weight buffer so output columns are read contiguously. It may improve speed but adds roughly one extra INT8 copy of each affected weight.": "تعبئة مسبقة تجريبية للأوزان وقت التشغيل. تنطبق حاليا فقط على طبقات Triton INT8، وتحفظ مخزنا إضافيا منقولا للأوزان ليُقرأ عمود الناتج بشكل متتابع. قد ترفع السرعة لكنها تضيف نحو نسخة INT8 إضافية لكل وزن متأثّر."
+        },
+        "outputs": {
+            "MODEL": "النموذج"
+        },
+        "description": "تحميل نقاط تفتيش أصلية W8A8 أو W4A4 أو W4A8 أو W6A8، أو تكميم فوري لنماذج الانتشار العائمة وFP8."
+    },
+    "INT8ModelAdapter": {
+        "title": "تفعيل التكميم للنموذج",
+        "inputs": {
+            "model": "النموذج",
+            "enable_quantization": "تفعيل التبنيط",
+            "model_type": "إعداد مسبق للبنية المعمارية",
+            "quantization_mode": "وضع التكميم",
+            "int4_mixed_ratio": "نسبة المزج INT4",
+            "small_batch_fallback": "تراجع الدفعة الصغيرة",
+            "runtime_backend": "خلفية وقت التشغيل",
+            "prepack_weights": "أوزان معبّأة مسبقا",
+            "bake_loaded_loras": "خبز نماذج LoRA المحمَّلة",
+            "log_progress": "تسجيل التقدّم"
+        },
+        "widgets": {
+            "default": "افتراضي",
+            "only_small_layers": "الطبقات الصغيرة فقط",
+            "always": "دائمًا",
+            "never": "أبدًا",
+            "as_needed": "عند الطلب",
+            "bypass": "تخطٍّ",
+            "auto": "تلقائي",
+            "true": "مفعّل",
+            "false": "تعطيل",
+            "Stochastic": "عشوائي",
+            "Dynamic": "ديناميكي",
+            "Standard": "قياسي",
+            "max-autotune": "أقصى ضبط تلقائي",
+            "max-autotune-no-cudagraphs": "أقصى ضبط تلقائي (بدون رسوم CUDA)",
+            "reduce-overhead": "تقليل النفقة",
+            "The stock-loaded diffusion model to convert to the selected quantization mode.": "نموذج الانتشار المحمّل عاديا والمراد تحويله إلى نمط التكميم المختار.",
+            "as_needed converts FP8 and floating-point inputs, but leaves MODEL inputs containing Toolkit-supported INT8, W4A4, W4A8, or W6A8 layers unchanged. always converts remaining eligible layers; bypass returns the MODEL unchanged.": "يحوّل as_needed مدخلات FP8 والعائمة، لكنه يبقي مدخلات MODEL غير المتغيّرة إذا احتوت طبقات INT8 أو W4A4 أو W4A8 أو W6A8 يدعمها Toolkit. يحوّل always بقية الطبقات المؤهلة؛ ويعيد bypass MODEL كما هي.",
+            "Architecture preset. Known quality-sensitive or unsafe layers remain floating-point in every mode. Auto inspects the loaded MODEL. flux2_fast_unsafe is opt-in and uses less defensive targeting. Use none only for experiments.": "إعداد مسبق للبنية المعمارية. تبقى الطبقات المعروفة بحساسيتها للجودة أو عدم أمانها نقطية عائمة في كل وضع. يفحص وضع Auto النموذج MODEL المحمَّل. وضع flux2_fast_unsafe اختياروي التفعيل ويستخدم أهدافًا أقل تحفظًا. لا تستخدم none إلا للتجارب.",
+            "Quantization mode. int4_mixed and int4_full use W4A4; w4a8 and w4a8_mixed use 4-bit weights with ConvRot INT8 activations; w6a8 uses 6-bit weights. All low-bit modes preserve keep-float layers.": "نمط التكميم. يستخدم int4_mixed وint4_full صيغة W4A4؛ ويستخدم w4a8 وw4a8_mixed أوزانا بـ 4 بت وتنشيطات ConvRot INT8؛ ويستخدم w6a8 أوزانا بـ 6 بت. جميع الأنماط منخفضة البت تحفظ طبقات keep-float.",
+            "Fraction of W4-compatible eligible linears kept in ConvRot INT8 for int4_mixed or w4a8_mixed. Architecture-specific sensitive layers are prioritized; the remaining budget is distributed deterministically. 0 uses the aggressive mode's full low-bit target and 1 keeps all compatible linears in INT8.": "في int4_mixed أو w4a8_mixed، النسبة التي تبقى عندها الطبقات الخطية المؤهَّلة المتوافقة مع W4 بصيغة ConvRot INT8. الطبقات الحسّاسة الخاصة بالمعمارية تُعالَج أولًا؛ وتُوزَّع الميزانية المتبقية بطريقة حتمية. القيمة 0 تعني الهدف الكامل منخفض الدقة في الوضع العدواني، والقيمة 1 تُبقي كل الطبقات الخطية المتوافقة بصيغة INT8.",
+            "Controls the fp16/bf16 fallback for very small activation batches on Toolkit W8A8 layers. It does not alter native W4A4 or W4A8 execution. only_small_layers is the default; always can help tiny row counts but often slows larger layers; never forces the INT8 backend.": "يتحكم في تراجع fp16/bf16 لأحجام التنشيط الصغيرة جدًا على طبقات Toolkit W8A8. لا يغيّر تنفيذ W4A4 أو W4A8 الأصليين. القيمة only_small_layers هي الافتراضية؛ وalways قد تساعد الطبقات ذات الصفوف القليلة جدًا لكنها غالبًا تبطئ الطبقات الأكبر؛ وnever تفرض استخدام خلفية INT8.",
+            "Backend for non-ConvRot INT8 linear layers. int8_convrot always uses Comfy-Kitchen's native fused runtime. torch_int_mm is the default for other INT8 modes; triton may be faster on some shapes; triton_legacy_unsafe is diagnostic only and may be incorrect on tail shapes.": "الخلفية للطبقات الخطية غير ConvRot INT8. يستخدم int8_convrot دائمًا التشغيل المدمج الأصلي في Comfy-Kitchen. torch_int_mm هو الافتراضي لبقية أنماط INT8؛ وقد يكون triton أسرع على بعض الأشكال؛ أما triton_legacy_unsafe فللشخص فقط وقد لا يكون صحيحا على الأشكال الذيلية.",
+            "Experimental runtime weight prepacking. This currently applies only to Triton INT8 layers, where it keeps an extra transposed weight buffer so output columns are read contiguously. It may improve speed but adds roughly one extra INT8 copy of each affected weight.": "تعبئة مسبقة تجريبية للأوزان وقت التشغيل. تنطبق حاليا فقط على طبقات Triton INT8، وتحفظ مخزنا إضافيا منقولا للأوزان ليُقرأ عمود الناتج بشكل متتابع. قد ترفع السرعة لكنها تضيف نحو نسخة INT8 إضافية لكل وزن متأثّر.",
+            "Apply existing stock LoRA weight patches, including sliced patches, before quantization, then remove the consumed patches to avoid applying them twice. If disabled, layers with pending patches are left unquantized.": "طبّق رقع الأوزان العادية الموجودة لـ LoRA (بما فيها رقع الأجزاء) قبل التكميم، ثم أزل الرقع المستهلكة لمنع تطبيقها مرتين. عند التعطيل تبقى الطبقات التي لها رقع معلّقة بلا تكميم.",
+            "Log quantization progress and layer counts to the ComfyUI console.": "يسجّل تقدّم التكميم وعدد الطبقات في طرفية ComfyUI.",
+            "enable_quantization": "«عند الطلب»: يحوّل FP8 ومدخلات الفاصلة العائمة لكنه يبقي طبقات INT8/W4A4/W4A8/W6A8 المدعومة من Toolkit دون تغيير. «دائمًا»: يحوّل كل الطبقات المؤهلة؛ «تخطي»: يبقي النموذج كما هو.",
+            "model_type": "إعداد مسبق للبنية المعمارية. في جميع الأوضاع تبقى الطبقات المعروفة بحساسيتها للجودة أو عدم أمانها نقطية عائمة. يكتشف وضع Auto النموذج تلقائيًا. وضع flux2_fast_unsafe تفعيله اختياري ويعتمد أهدافًا أقل تحفظًا. وضع none للتجارب فقط.",
+            "quantization_mode": "نمط التكميم. يستخدم int4_mixed وint4_full صيغة W4A4؛ ويستخدم w4a8 وw4a8_mixed أوزانا بـ 4-bit وتنشيطات ConvRot INT8؛ ويستخدم w6a8 أوزانا بـ 6-bit. جميع الأنماط منخفضة البت تحفظ الطبقات العشرية.",
+            "small_batch_fallback": "يتحكم في تراجع fp16/bf16 في طبقات Toolkit W8A8 عند أحجام التنشيط الصغيرة جدًا. لا يؤثر على تنفيذ W4A4/W4A8 الأصلي. الافتراضي «الطبقات الصغيرة فقط»؛ و«دائمًا» يساعد الصفوف القليلة جدًا لكنه غالبًا يبطئ الطبقات الكبيرة؛ و«أبدًا» يفرض استخدام خلفية INT8.",
+            "runtime_backend": "الخلفية للطبقات الخطية غير ConvRot INT8. يستخدم int8_convrot دائمًا Comfy-Kitchen"
+        },
+        "outputs": {
+            "MODEL": "النموذج"
+        },
+        "description": "يحوّل نموذج الانتشار المحمَّل قياسيًا إلى Toolkit W8A8 أو ConvRot الأصلي W4A4 أو W4A8 أو W6A8. ضعه بعد «تحميل LoRA» ليُخبز ما حُمِّل من LoRA قبل التكميم."
+    },
+    "INT8ModelSave": {
+        "title": "حفظ النموذج المكمّم (آمن مع الذاكرة الديناميكية)",
+        "inputs": {
+            "model": "النموذج",
+            "filename_prefix": "بادئة اسم الملف"
+        },
+        "description": "حفظ مخرجات النماذج الحاوية على Toolkit INT8 أو طبقات ConvRot الأصلية W4A4 أو W4A8 أو W6A8، بمسار حفظ آمن مع DynamicVRAM."
+    },
+    "INT8LazyTorchCompile": {
+        "title": "تكميم ترجمة Torch الكسولة",
+        "inputs": {
+            "model": "النموذج",
+            "backend": "الخلفية",
+            "fullgraph": "رسم كامل",
+            "mode": "وضع التحسين",
+            "dynamic_shape_tracing": "تتبّع الأشكال الديناميكية",
+            "compile_transformer_blocks_only": "تجميع كتل transformer فقط",
+            "dynamo_cache_size_limit": "الحد الأقصى لحجم ذاكرة Dynamo المؤقتة",
+            "use_guard_filter": "استخدام مرشح الحماية",
+            "disable_dynamic_vram": "تعطيل ذاكرة الفيديو الديناميكية",
+            "verbose": "المخرجات التفصيلية"
+        },
+        "widgets": {
+            "default": "افتراضي",
+            "always": "دائمًا",
+            "never": "أبدًا",
+            "as_needed": "عند الطلب",
+            "bypass": "تخطٍّ",
+            "auto": "تلقائي",
+            "true": "مفعّل",
+            "false": "تعطيل",
+            "Stochastic": "عشوائي",
+            "Dynamic": "ديناميكي",
+            "Standard": "قياسي",
+            "max-autotune": "أقصى ضبط تلقائي",
+            "max-autotune-no-cudagraphs": "أقصى ضبط تلقائي (بدون رسوم CUDA)",
+            "reduce-overhead": "تقليل النفقة",
+            "Model to compile lazily at first sampling call, after Comfy object patches such as INT8 module replacement are active.": "النماذج التي تُجمَّع بتكاسل عند أول استدلال عينات، بعدما تكون رقع كائنات Comfy (مثل استبدال وحدات INT8) قد سرَت.",
+            "torch.compile backend.": "الخلفية الخادمة لـ torch.compile.",
+            "Require a single full graph. Usually leave off for Comfy workflows.": "يفرض صورة كاملة واحدة. يُعطَّل عادة في سير عمل Comfy.",
+            "torch.compile optimization mode.": "وضع تحسين torch.compile.",
+            "Use dynamic shape tracing. true is often safer for changing image sizes; false may be faster for fixed shapes.": "استخدام تتبع الأشكال الديناميكي. ‏true أكثر أمانًا عادةً لأحجام الصور المتغيرة؛ وfalse قد يكون أسرع للأشكال الثابتة.",
+            "Compile recognized transformer block lists instead of the entire diffusion model.": "يصرف قائمة كتل transformer المحددة بالاسم بدل نموذج الانتشار بأكمله.",
+            "torch._dynamo.config.cache_size_limit for this process.": "قيمة torch._dynamo.config.cache_size_limit لهذه العملية.",
+            "Ignore volatile transformer_options guards, matching Comfy's stock TorchCompileModel behavior. Disabling this can retrace every transformer block and every LoRA change.": "تجاهل حماية transformer_options المتقلبة ليطابق السلوك الأصلي في TorchCompileModel في Comfy. تعطيل هذا الخيار يعيد التتبع عند كل تغيير في كتل transformer وكل تغيير في LoRA.",
+            "Demote only this MODEL output to ComfyUI's non-dynamic patcher, matching the stock Torch Compile node. This does not disable Dynamic VRAM globally.": "تخفض مخرج MODEL هذا إلى الرقيق غير الديناميكي في ComfyUI فقط، بما يطابق عقدة Torch Compile الأصلية. لا يعطل الذاكرة الديناميكية على مستوى النظام كله.",
+            "Log compile preparation, graph-cache growth, dispatch timing, and Dynamo guard-failure diagnostics.": "يسجّل تجهيز التصريف، ونموّ تخزين الرسم المؤقت، وتزمن الجدولة، وتشخيصات إخفاق حمايات Dynamo."
+        },
+        "outputs": {
+            "MODEL": "النموذج"
+        },
+        "description": "تأجيل تطبيق torch.compile إلى أول استدلال أخذ عينات (يُنفَّذ بعد تثبيت رقع كائنات Comfy)."
+    },
+    "INT8LoraLoader": {
+        "title": "تحميل LoRA (كمّي)",
+        "inputs": {
+            "mode": "الوضع",
+            "model": "النموذج",
+            "lora_name": "ملف LoRA",
+            "strength": "قوة"
+        },
+        "widgets": {
+            "Stochastic": "عشوائي",
+            "Dynamic": "ديناميكي",
+            "Standard": "قياسي",
+            "Standard uses ComfyUI's regular MODEL patch path. Stochastic requantizes patched low-bit weights. Dynamic applies runtime deltas to INT8/W4A4 and falls back to Standard with a warning for W4A8/W6A8.": "يستخدم Standard مسار رقعات MODEL المعتاد في ComfyUI. يعيد Stochastic تكميم الأوزان المرقَّعة منخفضة الدقة. يطبّق Dynamic فروقًا وقت التشغيل على INT8/W4A4، ويحذّر قبل التراجع إلى Standard على W4A8/W6A8.",
+            "Quantized or float diffusion model to receive the LoRA patch.": "نموذج انتشار مُكمَّم أو عائم يستقبل رقعات LoRA.",
+            "LoRA file from ComfyUI's loras folder.": "عقد رؤية Qwen في ComfyUI",
+            "LoRA strength for the diffusion model. Negative values invert the LoRA effect.": "شدة LoRA لنموذج الانتشار. القيم السالبة تعكس أثر LoRA.",
+            "mode": "الوضع القياسي: استخدام الرقع الافتراضية في ComfyUI."
+        },
+        "outputs": {
+            "MODEL": "النموذج"
+        },
+        "description": "تحميل LoRA مفرد، مع دعم ترقيعات تراعي الصيغة لنماذج Toolkit W8A8 وأصلي ConvRot W4A4 وW4A8 وW6A8."
+    },
+    "INT8LoraLoaderStack": {
+        "title": "تحميل مكدّس LoRA (كمّي)",
+        "inputs": {
+            "mode": "الوضع",
+            "model": "النموذج"
+        },
+        "widgets": {
+            "lora_1": "فتحة LoRA 1",
+            "lora_2": "فتحة LoRA 2",
+            "lora_3": "فتحة LoRA 3",
+            "lora_4": "فتحة LoRA 4",
+            "lora_5": "فتحة LoRA 5",
+            "lora_6": "فتحة LoRA 6",
+            "lora_7": "فتحة LoRA 7",
+            "lora_8": "فتحة LoRA 8",
+            "lora_9": "فتحة LoRA 9",
+            "lora_10": "فتحة LoRA 10",
+            "strength_1": "شدة الخانة 1",
+            "strength_2": "شدة الخانة 2",
+            "strength_3": "شدة الخانة 3",
+            "strength_4": "شدة الخانة 4",
+            "strength_5": "شدة الخانة 5",
+            "strength_6": "شدة الخانة 6",
+            "strength_7": "شدة الخانة 7",
+            "strength_8": "شدة الخانة 8",
+            "strength_9": "شدة الخانة 9",
+            "strength_10": "شدة الخانة 10",
+            "Stochastic": "عشوائي",
+            "Dynamic": "ديناميكي",
+            "Standard": "قياسي",
+            "Standard uses ComfyUI patching. Stochastic combines and requantizes patched weights. Dynamic preserves runtime deltas for INT8/W4A4 and falls back to Standard with a warning for W4A8/W6A8.": "يستخدم Standard رقعات ComfyUI. يدمج Stochastic الأوزان المرقَّعة ويعيد تكميمها. يحتفظ Dynamic بفروق وقت التشغيل على INT8/W4A4، ويحذّر قبل التراجع إلى Standard على W4A8/W6A8.",
+            "Quantized or float diffusion model to receive the LoRA stack.": "نموذج انتشار مُكمَّم أو عائم يستقبل مكدّس LoRA.",
+            "Optional LoRA slot 1. Choose None to leave this slot unused.": "خانة LoRA الاختيارية 1. اختر None لعدم استخدام هذه الخانة.",
+            "Strength for LoRA slot 1. Ignored when the slot is None or strength is 0.": "شدة فتحة LoRA 1. تُتجاهل عندما تكون الفتحة None أو الشدة 0.",
+            "Optional LoRA slot 2. Choose None to leave this slot unused.": "خانة LoRA الاختيارية 2. اختر None لعدم استخدام هذه الخانة.",
+            "Strength for LoRA slot 2. Ignored when the slot is None or strength is 0.": "شدة فتحة LoRA 2. تُتجاهل عندما تكون الفتحة None أو الشدة 0.",
+            "Optional LoRA slot 3. Choose None to leave this slot unused.": "خانة LoRA الاختيارية 3. اختر None لعدم استخدام هذه الخانة.",
+            "Strength for LoRA slot 3. Ignored when the slot is None or strength is 0.": "شدة فتحة LoRA 3. تُتجاهل عندما تكون الفتحة None أو الشدة 0.",
+            "Optional LoRA slot 4. Choose None to leave this slot unused.": "خانة LoRA الاختيارية 4. اختر None لعدم استخدام هذه الخانة.",
+            "Strength for LoRA slot 4. Ignored when the slot is None or strength is 0.": "شدة فتحة LoRA 4. تُتجاهل عندما تكون الفتحة None أو الشدة 0.",
+            "Optional LoRA slot 5. Choose None to leave this slot unused.": "خانة LoRA الاختيارية 5. اختر None لعدم استخدام هذه الخانة.",
+            "Strength for LoRA slot 5. Ignored when the slot is None or strength is 0.": "شدة فتحة LoRA 5. تُتجاهل عندما تكون الفتحة None أو الشدة 0.",
+            "Optional LoRA slot 6. Choose None to leave this slot unused.": "خانة LoRA الاختيارية 6. اختر None لعدم استخدام هذه الخانة.",
+            "Strength for LoRA slot 6. Ignored when the slot is None or strength is 0.": "شدة فتحة LoRA 6. تُتجاهل عندما تكون الفتحة None أو الشدة 0.",
+            "Optional LoRA slot 7. Choose None to leave this slot unused.": "خانة LoRA الاختيارية 7. اختر None لعدم استخدام هذه الخانة.",
+            "Strength for LoRA slot 7. Ignored when the slot is None or strength is 0.": "شدة فتحة LoRA 7. تُتجاهل عندما تكون الفتحة None أو الشدة 0.",
+            "Optional LoRA slot 8. Choose None to leave this slot unused.": "خانة LoRA الاختيارية 8. اختر None لعدم استخدام هذه الخانة.",
+            "Strength for LoRA slot 8. Ignored when the slot is None or strength is 0.": "شدة فتحة LoRA 8. تُتجاهل عندما تكون الفتحة None أو الشدة 0.",
+            "Optional LoRA slot 9. Choose None to leave this slot unused.": "خانة LoRA الاختيارية 9. اختر None لعدم استخدام هذه الخانة.",
+            "Strength for LoRA slot 9. Ignored when the slot is None or strength is 0.": "شدة فتحة LoRA 9. تُتجاهل عندما تكون الفتحة None أو الشدة 0.",
+            "Optional LoRA slot 10. Choose None to leave this slot unused.": "خانة LoRA الاختيارية 10. اختر None لعدم استخدام هذه الخانة.",
+            "Strength for LoRA slot 10. Ignored when the slot is None or strength is 0.": "شدة فتحة LoRA 10. تُتجاهل عندما تكون الفتحة None أو الشدة 0.",
+            "mode": "قياسي: يستخدم رقاع ComfyUI. عشوائي: يدمج ويعيد تكمية أوزان الرقع. ديناميكي: يحتفظ بفروق وقت التشغيل لصيغ INT8/W4A4، أما W4A8/W6A8 فيعود إلى الوضع القياسي مع إصدار تحذير."
+        },
+        "outputs": {
+            "MODEL": "النموذج"
+        },
+        "description": "تطبيق مكدس LoRA على نماذج Toolkit W8A8 ونماذج ConvRot الأصلية W4A4 وW4A8 وW6A8."
+    },
+    "QuantizedLoraConfig": {
+        "title": "عناصر تكديس LoRA (مكمَّاة)",
+        "inputs": {
+            "path": "المسار",
+            "strength": "قوة"
+        },
+        "widgets": {
+            "LoRA path relative to ComfyUI's loras folder.": "مسار LoRA نسبيًا إلى مجلد loras في ComfyUI.",
+            "LoRA strength. Set to 0 or bypass this node to disable the LoRA.": "شدة LoRA. اضبطها على 0 أو تجاوز هذه العقدة لتعطيل هذا LoRA."
+        },
+        "outputs": {
+            "lora": "LoRA"
+        },
+        "description": "تهيئة LoRA لعقدة «تطبيق مكدس LoRA (مكمّى)» دون تحميل MODEL أو تعديله."
+    },
+    "QuantizedLoraGate": {
+        "title": "بوّابة LoRA (مكمَّاة)",
+        "inputs": {
+            "lora": "LoRA",
+            "active_steps": "عدد الخطوات المفعَّلة"
+        },
+        "widgets": {
+            "Active for the first N intervals of the sampler's actual sigma schedule. 0 disables this entry. Each sampling invocation starts a fresh gate; intermediate solver evaluations use the same sigma boundary.": "التفعيل داخل أول N فترة من جدول sigma الفعلي لأداة أخذ العينات. القيمة 0 تعطّل هذا العنصر. يبدأ كل استدلال عينات بوابة جديدة؛ وتقييمات المحاّل الوسطية تستخدم حدود sigma نفسها."
+        },
+        "outputs": {
+            "lora": "LoRA"
+        },
+        "description": "تطبق بنود المكدس فقط فوق حدود sigma التالية لعدد خطوات العينات المختار. البنود البوابية تستخدم LoRA وقت التشغيل مهما كان وضع المكدس؛ وتدعم LoRA الخطية العادية بما فيها طبقات الدقة المختلطة."
+    },
+    "QuantizedLoraPatcher": {
+        "title": "تطبيق حزمة LoRA (كمّاء)",
+        "inputs": {
+            "mode": "الوضع",
+            "pool_stochastic_stacks": "مكدس التجميع العشوائي",
+            "model": "النموذج",
+            "loras": "LoRA"
+        },
+        "widgets": {
+            "Stochastic": "عشوائي",
+            "Dynamic": "ديناميكي",
+            "Standard": "قياسي",
+            "Standard uses ComfyUI patching. Stochastic requantizes patched weights. Dynamic preserves runtime deltas on INT8/W4A4 and warns before using Standard fallback on W4A8/W6A8.": "يستخدم Standard رقعات ComfyUI. يعيد Stochastic تكميم الأوزان المرقَّعة. يحتفظ Dynamic بفروق وقت التشغيل على INT8/W4A4، ويحذّر قبل استخدام التراجع Standard على W4A8/W6A8.",
+            "Off quantizes this stack independently, as before. On defers the merge: candidates from every pooled Apply LoRA Stack are combined and requantized once, just before inference. Stochastic mode only.": "عند الإيقاف تُكمّى هذه المكدّسة بشكل مستقل كما سابقا. عند التفعيل يؤجَّل الدمج: تُدمج مرشحات «تطبيق مكدّسة LoRA» من كل مجمّع وتُكمّى من جديد مرة واحدة قبل الاستدلال. نمط العشوائية فقط.",
+            "Quantized or floating-point diffusion model to receive the LoRAs.": "نموذج انتشار مُكمَّم أو عائم يستقبل هذه LoRA.",
+            "Connect LoRA Stack Entry (Quantized) outputs; another input appears as each one is connected.": "وصل خرج «عناصر مكدس LoRA (كمّاء)»؛ يظهر مدخل جديد مع كل وصلة."
+        },
+        "outputs": {
+            "MODEL": "النموذج"
+        },
+        "description": "يطبّق ترقيعات على أي عدد من وحدات LoRA المهيّأة داخل MODEL انتشاري كمّي أو عائم."
+    },
+    "INT8KernelConfigTuner": {
+        "title": "تكوين النواة INT8",
+        "inputs": {
+            "model": "النموذج",
+            "run_microbench": "تشغيل اختبار أداء مصغّر",
+            "block_m": "حجم كتلة BLOCK_M",
+            "block_n": "حجم كتلة BLOCK_N",
+            "block_k": "حجم كتلة BLOCK_K",
+            "group_size_m": "مجموعة GROUP_SIZE_M",
+            "num_warps": "عدد الالتواءات",
+            "num_stages": "عدد مراحل خط الإنتاج",
+            "bench_m": "البُعد M المرجعي",
+            "bench_k": "البُعد K المرجعي",
+            "bench_n": "البُعد N المرجعي",
+            "bench_warmup": "عدد دورات الإحماء",
+            "bench_iterations": "عدد تكرارات التوقيت",
+            "bench_include_scalar": "تضمين نواة الأعداد القياسية"
+        },
+        "widgets": {
+            "INT8 model whose Triton kernel settings should be synchronized during sampling.": "نماذج INT8 التي يجب مزامنة إعدادات نواتها من Triton أثناء أخذ العينات.",
+            "Benchmark candidate kernel settings now and use the fastest result for this model.": "إجراء اختبار معايير فوري لإعدادات النواة المرشّحة واستخدام أسرع نتيجة لهذا النموذج.",
+            "Triton BLOCK_M tile size for fixed INT8 matmul kernels.": "حجم الكتلة BLOCK_M في Triton لنواة ضرب المصفوفات INT8 الثابتة.",
+            "Triton BLOCK_N tile size for fixed INT8 matmul kernels.": "حجم الكتلة BLOCK_N في Triton لنواة ضرب المصفوفات INT8 الثابتة.",
+            "Triton BLOCK_K reduction tile size for fixed INT8 matmul kernels.": "حجم كتلة الاختزال BLOCK_K في Triton لنواة ضرب المصفوفات INT8 الثابتة.",
+            "Triton GROUP_SIZE_M launch grouping value for fixed INT8 matmul kernels.": "قيمة تجميع الإقلاع GROUP_SIZE_M في Triton لنواة ضرب المصفوفات INT8 الثابتة.",
+            "Number of Triton warps per program for fixed INT8 matmul kernels.": "عدد الالتفافات warp في Triton لكل برنامج من نواة ضرب المصفوفات INT8 الثابتة.",
+            "Number of Triton pipeline stages for fixed INT8 matmul kernels.": "عدد مراحل خط الإنتاج Triton لنواة ضرب المصفوفات INT8 الثابتة.",
+            "M dimension used by the optional synthetic kernel microbenchmark.": "البعد M المستخدم في الاختبار المجهري لنوى الاصطناعية الاختيارية.",
+            "K dimension used by the optional synthetic kernel microbenchmark.": "البعد K المستخدم في الاختبار المجهري لنوى الاصطناعية الاختيارية.",
+            "N dimension used by the optional synthetic kernel microbenchmark.": "البعد N المستخدم في الاختبار المجهري لنوى الاصطناعية الاختيارية.",
+            "Warmup iterations before timing each candidate kernel config.": "عدد تكرارات الإحماء قبل قياس زمن كل تكوين نوى مُرشّح.",
+            "Timed iterations per candidate kernel config.": "عدد تكرارات قياس الزمن لكل إعداد نواة مرشح.",
+            "Include scalar-weight kernel candidates in the benchmark. Usually leave off for per-row INT8 models.": "أدرج مرشّحي نواة الأوزان العددية في الاختبار المرجعي. عادةً يكون مغلقًا لنماذج INT8 المعالجة صفًّا صفًّا."
+        },
+        "outputs": {
+            "MODEL": "النموذج"
+        },
+        "description": "تطبيق إعداد نواة INT8 Triton. يمكن اختياريًا تشغيل اختبارات مرجعية دقيقة عند الطلب وتسجيل متغيرات البيئة الموصى بها."
+    }
+}

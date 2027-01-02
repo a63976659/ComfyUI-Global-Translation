@@ -1969,7 +1969,8 @@
             "color_match": "Renk eşleştirme yöntemi"
         },
         "outputs": {
-            "image": "Bitmiş görsel"
+            "image": "Bitmiş görsel",
+            "diagnostics": "Teşhis bilgileri"
         }
     },
     "QG_ColorImage": {
@@ -2592,7 +2593,8 @@
             "sharpen_sigma": "Keskinliği koruma yarıçapı",
             "color_align": "Renk hizalama",
             "multi_gpu": "İki GPU ile paralel işleme",
-            "timestep_override": "Zaman adımını geçersiz kılma"
+            "timestep_override": "Zaman adımını geçersiz kılma",
+            "kernels": "Kaynaştırma çekirdeği arka ucu"
         },
         "outputs": {
             "image": "Görüntü"
@@ -2612,7 +2614,8 @@
             "feather": "Kenar yumuşatma",
             "overlap": "Örtüşme",
             "tile_batch": "Parça grubu boyutu",
-            "timestep_override": "Zaman adımını geçersiz kılma"
+            "timestep_override": "Zaman adımını geçersiz kılma",
+            "kernels": "Kaynaştırma çekirdeği arka ucu"
         },
         "outputs": {
             "image": "Görüntü"
@@ -2707,8 +2710,324 @@
             "preview": "Önizleme görüntüsü",
             "bboxes": "Piksel koordinatlı kutular",
             "mask": "Maske",
-            "h3_prompt": "Ana istem metni"
+            "h3_prompt": "Ana istem metni",
+            "elements": "Öğeler"
         },
         "description": "Çizim tahtası veya arka plan görüntüsü üzerinde sürükleyerek kutular çiz ve her kutuya bir açıklama ya da görüntü üzerinde gösterilecek metin yaz. Tek seferde dört çıktı üretir: önizleme görüntüsü, piksel koordinatlı kutular, maske ve ana istem metni. Dört hedef model biçimi yerleşiktir (MiniMax H3 / FLUX3 / MOSS / Ideogram 4.6); genel açıklama kutu açıklamalarından otomatik oluşturulur. Hem klasik ön yüzde hem de Nodes 2.0 ile kullanılabilir."
+    },
+    "QG_TiledSquareUpscale": {
+        "title": "Kare parçalara bölüp büyütme (çözünürlük)",
+        "description": "Görseli eşit kenarlı kare tiles'lara böler (varsayılan 2048×2048); sonuç oranı korur, parça biçimi sabit kalır. Parçalar / Dikişleyici / Karşılaştırma görseli / Genişlik / Yükseklik / Rapor çıktıları verir ve doğrudan parça birleştirme düğümüne bağlanabilir.",
+        "inputs": {
+            "image": "Görsel",
+            "megapixels": "Hedef megapiksel",
+            "upscale_model": "Süper çözünürlük modeli",
+            "tile_size": "Parça kenar uzunluğu",
+            "overlap": "Örtüşme pikseli",
+            "multiple": "Tam bölünen sayı",
+            "max_growth": "Yeniden boyama üst sınırı"
+        },
+        "outputs": {
+            "tiles": "Parçalar",
+            "stitcher": "Dikişleyici",
+            "before": "Karşılaştırma görseli",
+            "width": "Genişlik",
+            "height": "Yükseklik",
+            "report": "Rapor"
+        }
+    },
+    "QG_TileMerge": {
+        "title": "Parçaları birleştir (gelişmiş)",
+        "description": "QG parçalı yeniden boyamanın bloklarını bitmiş görselde birleştirir; harmanlama / renk düzeltme / kayıt hizalama / dikiş / kenar onarımı gibi gelişmiş parametreleri açar ve dikiş puanı verir; Dikişleyici zorunludur.",
+        "inputs": {
+            "tiles": "Yeniden boyanan parçalar",
+            "stitcher": "Dikişleyici",
+            "blend_mode": "Harmanlama yöntemi",
+            "color_fit": "Renk düzeltme yöntemi",
+            "color_strength": "Renk düzeltme şiddeti",
+            "blend_strength": "Harmanlama şiddeti",
+            "final_wavelet": "Tüm görselde renk hizalama",
+            "align_mode": "Kayıt hizalama yöntemi",
+            "max_align_shift": "En büyük kayıt kaydırması",
+            "seam_mode": "Dikiş yöntemi",
+            "blend_band": "Dikiş geçiş şeridi genişliği",
+            "edge_fix": "Kenar koyu şerit onarımı"
+        },
+        "outputs": {
+            "image": "Bitmiş görsel",
+            "diagnostics": "Teşhis bilgileri",
+            "seam_score": "Dikiş puanı"
+        }
+    },
+    "QG_TileSeamMetrics": {
+        "title": "Dikiş değerlendirmesi",
+        "description": "Referanssız dikiş kalitesi değerlendirmesi: dikiş endeksi (düşük daha iyi) ve rapor verir; isteğe bağlı olarak Dikişleyici bağlanırsa gerçek ızgarayı kullanır, referans görsel bağlanırsa PSNR / MAE üretir.",
+        "inputs": {
+            "image": "Görsel",
+            "reference": "Referans görsel",
+            "tile_size": "Tek parça kenar uzunluğu",
+            "overlap": "Örtüşme pikseli",
+            "stitcher": "Dikişleyici"
+        },
+        "outputs": {
+            "score": "Dikiş puanı",
+            "report": "Değerlendirme raporu"
+        }
+    },
+    "QG_Text": {
+        "title": "Metin kartı",
+        "description": "Kart biçiminde çok satırlı metin kutusu: istem, altyazı veya ortak yazıyı olduğu gibi bir STRING olarak çıkarır; sağ tık menüsünden normal / büyük yazı görünümüne geçilir.",
+        "inputs": {
+            "text": "Metin"
+        },
+        "outputs": {
+            "text": "Metin"
+        }
+    },
+    "QG_EditLock": {
+        "title": "Düzenlemeyi kilitle",
+        "description": "Düzenlerken değişmeyen bölgeleri kilitler: model örnekleme sırasında orijinal görselle karşılaştırır ve değişmeyen yerleri orijinale geri çevirir; kod çözmeden sonra “Düzenleme kilidini geri yükle” düğümüne bağlanarak orijinal pikseller geri yapıştırılır.",
+        "inputs": {
+            "model": "Model (Ağırlık)",
+            "image": "Görsel",
+            "lock": "Kilitle",
+            "tolerance": "Tolerans",
+            "mask": "Maske"
+        },
+        "outputs": {
+            "model": "Model (Ağırlık)",
+            "edit_lock": "Düzenleme kilidi"
+        }
+    },
+    "QG_EditLockRestore": {
+        "title": "Düzenleme kilidini geri yükle",
+        "description": "Orijinal görselin piksellerini değişmeyen bölgelere geri yapıştırır; “Düzenlemeyi kilitle” düğümünün düzenleme kilidine bağlanır, kod çözmeden sonra kullanılır ve tüm görseldeki soluk pembe renk kaymasını giderir.",
+        "inputs": {
+            "image": "Görsel",
+            "edit_lock": "Düzenleme kilidi",
+            "feather": "Tüyleme",
+            "remove_tint": "Renk kaymasını gider"
+        },
+        "outputs": {
+            "image": "Görsel",
+            "edit_mask": "Düzenleme maskesi",
+            "report": "Rapor"
+        }
+    },
+    "QG_KeepDetail": {
+        "title": "Ayrıntıları koru",
+        "description": "Orijinal görselin ince dokusunu (cilt, kumaş, gren) düzenlenmiş görüntüye geri getirir: düzenlenmiş görsel biçimi, ışığı ve rengi korur, yalnızca Ayrıntı boyutu'ndan küçük ayrıntılar taşınır. İki görselin hizalı olması gerekir; Yalnızca ışık-gölge rengi değiştirmez, Renk + ışık-gölge ayrıntının rengini de geri getirir.",
+        "inputs": {
+            "image": "Görsel",
+            "detail_from": "Ayrıntı kaynağı",
+            "detail_size": "Ayrıntı boyutu",
+            "strength": "Şiddet",
+            "color_detail": "Renk ayrıntısı",
+            "edge_safe": "Kenarları koru",
+            "mask": "Maske",
+            "preview": "Önizleme"
+        },
+        "outputs": {
+            "image": "Görsel"
+        }
+    },
+    "QG_CanvasSize": {
+        "title": "Tuval boyutu",
+        "description": "Tuval boyutu seçici: oran düğmeleriyle biçimi seç, canlı tuvale dikdörtgenin kenarlarını ve köşelerini sürükleyerek boyutu ayarla; boyut kademesi, seçili oran için ızgaraya hizalı boyutları listeler ve VAE dostu katlara yuvarlar; oran kilitliyken hem hassas hem ızgara hizalı olur. Genişlik ve Yükseklik INT ile o boyutta bir Boş LATENT verir, doğrudan örnekleyiciye bağlanabilir; latent türü (SD3 / Flux / Krea 2 / Qwen / Z-Image için 16 kanal, SD1.5 / SDXL için 4 kanal, Flux 2 Klein için 128 kanal) ve yığın boyutu panelin dişlisinden ayarlanır.",
+        "inputs": {
+            "width": "Genişlik",
+            "height": "Yükseklik",
+            "batch_size": "Yığın boyutu",
+            "workflow_sizes": "Workflow boyutları"
+        },
+        "outputs": {
+            "width": "Genişlik",
+            "height": "Yükseklik"
+        },
+        "ui": {
+            "Snap step": "Tutunma adımı",
+            "Grid for stage gestures and the size ladder. Typed values are never snapped.": "Sahne sürüklemeleri ve boyut kademesi için ızgara; elle girilen boyutlar asla tutundurulmaz.",
+            "Chips keep current budget": "Oran düğmeleri mevcut piksel bütçesini korusun",
+            "On: ratio chips keep your current megapixels. Off: a chip jumps to that ratio's ~1MP size.": "Açık: oran düğmelerine basmak mevcut megapikseli korur. Kapalı: o oranın ~1MP boyutuna atlar.",
+            "Ratio chips": "Oran düğmeleri",
+            "Which ratios show as chips. Switch them on or off, or add your own, like 21:9.": "Hangi oranların düğme olarak görüneceğini seç; özelleştirilebilir, örneğin 21:9.",
+            "Latent output": "Latent çıkışı",
+            "Latent family": "Latent ailesi",
+            "16ch: SD3, Flux 1, Krea 2, Qwen, Z-Image. 4ch: SD 1.5, SDXL. 128ch: Flux 2 Klein. Stored on this node.": "16ch: SD3, Flux 1, Krea 2, Qwen, Z-Image. 4ch: SD 1.5, SDXL. 128ch: Flux 2 Klein. Bu düğümde saklanır.",
+            "Batch size": "Yığın boyutu",
+            "Latents in the batch. Stored on this node.": "Kaç Boş Latent üretileceği. Bu düğümde saklanır.",
+            "Panel": "Kontrol paneli",
+            "MP cost curves": "Megapiksel eşdeğer bütçe eğrileri",
+            "Equal-cost curves on the stage at 0.5 / 1 / 2 MP.": "Sahnede 0.5 / 1 / 2 MP eşdeğer bütçe eğrileri.",
+            "Dot grid": "Noktalı ızgara",
+            "The stage's dotted texture.": "Sahnenin noktalı dokusu.",
+            "custom": "Özel",
+            "No on-grid sizes for this ratio at this snap — try a finer snap.": "Bu oran ve bu adımda ızgaraya hizalı boyut yok; daha ince bir tutunma adımı dene.",
+            "Workflow resolutions": "Workflow boyutları",
+            "One width × height per line. These quick picks are saved with this node.": "Her satıra bir “Genişlik × Yükseklik”; bu hızlı seçimler workflow ile birlikte saklanır.",
+            " Limit choices to this list": " Yalnızca listedeki boyutlar seçilebilir",
+            "Only listed sizes and their exact aspect ratios can be selected. Linked dimensions are checked when the workflow runs.": "Açıkken yalnızca listedeki boyutlar ve bunların tam oranları seçilebilir; bağlı genişlik-yükseklik değerleri workflow çalışırken doğrulanır.",
+            "Cancel": "İptal",
+            "Save sizes": "Boyutları kaydet",
+            "Add a resolution, or turn off the limit to allow any size.": "Bir çözünürlük ekle ya da kısıtı kapatıp her boyuta izin ver.",
+            "Ticked ratios show as chips on every Canvas Size node. The flip button on the node turns any of them portrait.": "Seçilen oranlar her “Tuval boyutu” düğümünde düğme olarak görünür; düğümün solundaki çevirme düğmesi onları dikeye çevirir.",
+            "Add a ratio, like 21:9": "Oran ekle, örneğin 21:9",
+            "New ratio": "Yeni oran",
+            "Add": "Ekle",
+            "Type a ratio as two whole numbers, like 21:9 or 5:4.": "İki tam sayıyla bir oran yaz, örneğin 21:9 veya 5:4.",
+            "Reset to defaults": "Varsayılanlara sıfırla",
+            "Save": "Kaydet",
+            "Keep at least one ratio switched on.": "En az bir oran açık kalsın.",
+            "Workflow ratios": "Workflow oranları",
+            "square · chips portrait": "Kare · oran düğmeleri dikey",
+            "square · chips landscape": "Kare · oran düğmeleri yatay",
+            "portrait": "Dikey",
+            "landscape": "Yatay",
+            "Square canvas: the ratio chips land portrait. Click to switch.": "Kare tuval: oran düğmeleri dikey sıralanır. Tıklayınca değişir.",
+            "Square canvas: the ratio chips land landscape. Click to switch.": "Kare tuval: oran düğmeleri yatay sıralanır. Tıklayınca değişir.",
+            "Flip to landscape": "Yataya çevir",
+            "Flip to portrait": "Dikeye çevir",
+            "Invalid list · edit in settings": "Geçersiz liste · dişliden düzenle",
+            "Linked size checked at run": "Bağlı boyut çalışırken doğrulanır",
+            "Workflow recommendations": "Workflow önerileri",
+            "Shape": "Şekil",
+            "Toggle landscape or portrait": "Yatay veya dikeye geç",
+            "Choose from the workflow's ratio and size buttons.": "Workflow oran ve boyut düğmelerinden birini seç.",
+            "Off the snap grid - gestures snap, typed values stay exact.": "Tutunma ızgarasında değil: sürüklemeler tutunur, elle girilen değerler hassas kalır.",
+            "Drag both (ratio locked) - Shift frees, Alt unsnaps, Esc cancels": "Oran kilitliyken iki yöne sürükle; Shift oranı çözer, Alt tutunmayı çözer, Esc iptal eder",
+            "Drag width - Alt unsnaps, Esc cancels": "Genişliği sürükle; Alt tutunmayı çözer, Esc iptal eder",
+            "Drag height - Alt unsnaps, Esc cancels": "Yüksekliği sürükle; Alt tutunmayı çözer, Esc iptal eder",
+            "Size & budget": "Boyut ve bütçe",
+            "Swap width and height": "Genişlik ve yüksekliği değiştir",
+            "Megapixels. Scrub or type a budget; the canvas keeps its ratio.": "Megapiksel. Bütçeyi sürükle ya da yaz; tuval mevcut oranını korur.",
+            "Canvas Size settings": "Tuval boyutu ayarları",
+            "This workflow": "Bu workflow",
+            "Edit list": "Listeyi düzenle",
+            "Sizes": "Boyut kademesi"
+        }
+    },
+    "QG_AlignImage": {
+        "title": "Görseli ızgaraya hizala",
+        "description": "Görselin genişlik ve yüksekliğini istenen çarpana (8, 16, 32 vb.) tutundurur: Ölçekle en yakın çarpana ölçekler, Kırp aşağı kırpar, Doldur yukarı tamamlar. Görseli ayrıca Genişlik/Yükseklik INT çıktıları verir; doğrudan Boş Latent veya ölçekleme düğümüne bağlanabilir.",
+        "inputs": {
+            "image": "Görsel",
+            "multiple": "Çarpan",
+            "mode": "Mod",
+            "crop_position": "Çapa",
+            "pad_position": "Çapa",
+            "pad_fill": "Dolgu",
+            "pad_color": "Renk"
+        },
+        "outputs": {
+            "image": "Görsel",
+            "width": "Genişlik",
+            "height": "Yükseklik"
+        },
+        "ui": {
+            "Crop": "Kırp",
+            "Pad": "Doldur",
+            "Mode": "Mod",
+            "Multiple": "Çarpan",
+            "Anchor": "Çapa",
+            "Pad fill": "Dolgu",
+            "Pad color": "Renk",
+            "Edge": "Kenar",
+            "Color": "Düz renk",
+            "center": "Ortala",
+            "top": "Üst",
+            "bottom": "Alt",
+            "left": "Sol",
+            "right": "Sağ"
+        }
+    },
+    "QG_IgnoreGroups": {
+        "title": "Birden çok grubu yok say",
+        "description": "Tuval gruplama anahtar paneli: workflow'daki tüm boş olmayan grupları listeler, her satırda bir anahtar bulunur; tek tıkla bütün grup düğümlerini “Geri yükle”, “Baypas (mode=4)” veya “Devre dışı (mode=2)” durumları arasında değiştirir, tek tek kutu seçimi yapmana gerek kalmaz. Varsayılan, Her zaman 1 açık ve En fazla 1 açık olmak üzere üç dışlayıcı modu destekler; başlık çubuğundaki dişliden baypas/devre dışı yönlendirmesi, anahtar kelime filtresi, istenen grupların hızlı seçimi, konuma veya ada göre sıralama, arayüz boyutu ve metin rengi ayarlanır; arayüzün açıklık-koyuluk düzeyi QG renk düzenini izler. Düğüm durumu Ctrl+B / Ctrl+M ya da başka bir eklentiyle dışarıdan değiştirildiğinde anahtarlar kendiliğinden geri eşitlenir. Girdisi de çıktısı da yoktur; ayarlar workflow kaydıyla birlikte saklanır.",
+        "ui": {
+            "Settings": "Ayar",
+            "No matching non-empty groups": "Eşleşen boş olmayan grup yok, filtre ayarlarını denetle",
+            "Ignore Groups Settings": "Birden çok grubu yok say ayarları",
+            "Route control": "Yönlendirme denetimi",
+            "Bypass (ctrl+b)": "Baypas (ctrl+b)",
+            "Disable (ctrl+m)": "Devre dışı (ctrl+m)",
+            "Keyword filter": "Anahtar kelime filtresi",
+            "Empty = no keyword limit": "Boş bırak = anahtar kelime sınırı yok",
+            "Quick filter": "Hızlı filtre",
+            "Select all": "Tümünü Seç",
+            "No matching groups": "Eşleşen grup yok",
+            "Switch mode": "Modu değiştir",
+            "Default": "Varsayılan",
+            "Always 1 on": "Her zaman 1 açık",
+            "At most 1 on": "En fazla 1 açık",
+            "Sort order": "Sıralama",
+            "By position": "Konuma göre",
+            "By name": "Ada göre",
+            "UI scale": "Arayüz boyutu",
+            "Text colour": "Metin rengini değiştir"
+        }
+    },
+    "QG_TiledRedraw": {
+        "title": "Blok yeniden boyama",
+        "description": "Hepsi bir arada parçalı yeniden çizim: parçala → parça başına kodla/örnekle/çöz → tüylenmiş birleştir; çıktı boyutu değişmez (büyütme yok), isteğe bağlı orijinal renk koruması; dikiş değerlendiriciyle bağlanabilen birleştirici içerir.",
+        "inputs": {
+            "model": "Model (Ağırlık)",
+            "positive": "Olumlu koşullandırma",
+            "negative": "Olumsuz koşullandırma",
+            "image": "Görsel",
+            "tiles_x": "Sütun sayısı (geniş kenar bloklama)",
+            "tiles_y": "Satır sayısı (yüksek kenar bloklaması)",
+            "overlap_rate": "Örtüşme oranı",
+            "blend": "Kaynaştırma tüylemesi (piksel)",
+            "steps": "Toplam adım sayısı",
+            "sampler_name": "Örneklemeleyici",
+            "scheduler": "Zamanlayıcı",
+            "start_at_step": "Başlangıç adımı",
+            "end_at_step": "Bitiş adımı",
+            "seed": "Tohum",
+            "multiple": "Boyut hizalama (kat)",
+            "keep_colors": "Orijinal renkleri koru"
+        },
+        "outputs": {
+            "image": "Bitmiş görsel",
+            "stitcher": "Dikişleyici",
+            "report": "Rapor"
+        }
+    },
+    "QG_ConditionalResize": {
+        "title": "Koşullu Ölçekleme (yalnızca küçült)",
+        "description": "Seçilen kenara (uzun veya kısa) göre boyut sınırı koyar: o kenar sınırı aşıyorsa orantılı biçimde sınıra ölçekler,aşmıyorsa orijinal görüntüyü piksel piksel değişmeden döndürür. İsteğe bağlı MASK senkron ölçekleme, VAE katına aşağı hizalama, tolerans geçişi ve çıktı genişlik/yükseklik. «Görüntü Ölçekleme»den farkı: koşul denetimi daima seçilen kenara bakar; «Görüntü Ölçekleme (Aralık)»tan farkı: tek bir boyut değeri yeter ve enterpolasyon seçmelidir.",
+        "inputs": {
+            "image": "Görsel",
+            "edge": "Karşılaştırma kenarı",
+            "max_size": "Boyut üst sınırı",
+            "upscale_method": "Yeniden örnekleme filtresi",
+            "align_to": "Boyut hizalama",
+            "tolerance": "Tolerans",
+            "mask": "Maske"
+        },
+        "outputs": {
+            "image": "Görsel",
+            "mask": "Maske",
+            "width": "Genişlik",
+            "height": "Yükseklik",
+            "scaled": "Ölçeklensin mi",
+            "info": "Bilgi"
+        }
+    },
+    "QG_RetouchPrompt": {
+        "title": "Fotoğraf düzenleme talimatı oluşturucu",
+        "description": "«Eylem + nesne + koruma listesi + ek notlar» ile kararlı bir rötuş talimatı kurar; koruma öğeleri tek satırlık etiketlerle yönetilir (çok seçimli kart muadili), Çince / English çift dilli çıktıyı destekler ve Qwen-Image-2.1 metin kodlama, Ideogram veya başka bir istem güçlendiriciden hemen önce kullanılır. Dahili dokuz şablon: nesne kaldırma / arka plan değiştirme / kostüm değiştirme / hafif rötuş / eski fotoğraf onarımı / metin değiştirme / renk ayarı / filigran silme / netleştirme. «Metin değiştirme» senaryosu, eski ve yeni metin çift girdisiyle «X'i Y olarak değiştir» talimatını otomatik üretir.",
+        "inputs": {
+            "scene": "Fotoğraf düzenleme sahnesi",
+            "target": "Değiştirilecek nesne",
+            "text_from": "Orijinal metin",
+            "text_to": "Yeni Metin",
+            "keep": "Tutulan öğeler",
+            "extra": "Ek Notlar",
+            "language": "Çıkış dili"
+        },
+        "outputs": {
+            "prompt": "Fotoğraf düzenleme talimatı"
+        }
     }
 }

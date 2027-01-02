@@ -15,7 +15,8 @@
             "width": "Ширина",
             "height": "Высота",
             "filename": "Имя файла"
-        }
+        },
+        "description": "Извлекает параметры генерации из PNG-метаданных изображения (позитивный промпт, ширина и высота, имя файла)."
     },
     "PatchFlashAttention": {
         "title": "Патч 2: Flash Attention",
@@ -40,13 +41,15 @@
         "outputs": {
             "model": "Модель",
             "string": "Строка"
-        }
+        },
+        "description": "Патч к модели для использования Flash Attention 2 — оптимизирует вычисления внимания. Требуется установленная библиотека flash_attn и совместимый GPU."
     },
     "NunchakuQwenPatches": {
         "title": "Патчи Nunchaku для Qwen",
         "inputs": {
             "model": "Модель",
-            "image": "Изображение"
+            "image": "Изображение",
+            "mode": "Режим"
         },
         "widgets": {
             "mode": "Режим"
@@ -54,7 +57,8 @@
         "outputs": {
             "model": "Модель",
             "image": "Изображение"
-        }
+        },
+        "description": "Применяет патч к изображениям Qwen, квантованным Nunchaku."
     },
     "FlowMatchEulerDiscreteScheduler (Custom)": {
         "title": "Дискретный планировщик FlowMatch Euler (настраиваемый)",
@@ -76,11 +80,51 @@
             "use_dynamic_shifting": "Использовать динамический сдвиг",
             "use_exponential_sigmas": "Использовать экспоненциальные Sigmas",
             "use_karras_sigmas": "Использовать Karras Sigmas",
-            "device": "Устройство"
+            "device": "Устройство",
+            "Total number of diffusion steps to generate the full sigma schedule.": "Общее число шагов диффузии для полной последовательности Sigma.",
+            "The starting step (index) of the sigma schedule to use. Set to 0 to start at the beginning (first step).": "Начальный шаг (индекс) последовательности Sigma. 0 — начать с первого шага.",
+            "The ending step (index) of the sigma schedule to use. Set higher than 'steps' to use all steps.": "Конечный шаг (индекс) последовательности Sigma. Значение больше steps означает использование всех шагов.",
+            "Base sequence length for dynamic shifting. Should match model's training resolution (e.g., 256 for 512x512 images).": "Базовая длина последовательности динамического смещения. Должна соответствовать разрешению обучения модели (например, 256 для изображений 512x512).",
+            "Stabilizes generation. Higher values = more consistent/predictable outputs. Z-Image-Turbo uses default 0.5.": "Стабильность генерации. Чем выше значение, тем согласованнее и предсказуемее вывод. По умолчанию 0.5 для Z-Image-Turbo.",
+            "Reverses the sigma schedule. Keep disabled unless experimenting with advanced techniques.": "Инвертирует последовательность Sigma. Держите выключенным, если не пробуете продвинутые приёмы.",
+            "Maximum sequence length for dynamic shifting. Affects how the scheduler adapts to large images.": "Максимальная длина последовательности динамического смещения. Влияет на то, как планировщик подстраивается под большие изображения.",
+            "Maximum variation allowed. Higher = more exaggerated/stylized results. Z-Image-Turbo uses default 1.15.": "Максимально допустимое изменение. Чем выше, тем сильнее стилизация и искажение результата. По умолчанию для Z-Image-Turbo — 1.15.",
+            "Timesteps the model was trained with. Should match your model's config (typically 1000).": "Число временны́х шагов, использовавшееся при обучении модели. Должно соответствовать конфигурации модели (обычно 1000).",
+            "Global timestep schedule shift. Z-Image-Turbo uses 3.0 for optimal performance with the Turbo model.": "Глобальное смещение расписания временных шагов. Для Z-Image-Turbo используйте 3.0 — лучший результат для Turbo-моделей.",
+            "End value for shifted schedule. Set to 0.0 to disable. Advanced parameter for timestep schedule control.": "Конечное значение расписания после смещения. 0.0 отключает. Расширенный параметр управления расписанием временных шагов.",
+            "Adds controlled randomness to each step. Enable for more varied outputs (similar to ancestral samplers).": "Вносит управляемую случайность на каждый шаг. При включении выходы разнообразнее (подобно сэмплерам ancestral).",
+            "Method for resolution-dependent shifting. Use 'exponential' for most cases, 'linear' for experiments.": "Метод смещения в зависимости от разрешения. В большинстве случаев используйте exponential, linear — для экспериментов.",
+            "Uses beta distribution for sigmas. Experimental alternative noise schedule.": "Создаёт Sigma из бета-распределения. Экспериментальная альтернативная шумовая схема.",
+            "Auto-adjusts timesteps based on image resolution. Z-Image-Turbo disables this for consistent Turbo performance.": "Автоматически подбирает временны́е шаги по разрешению изображения. В Z-Image-Turbo отключите это ради производительности Turbo.",
+            "Uses exponential sigma spacing. Try enabling for different noise distribution characteristics.": "Использовать Sigma с экспоненциальным шагом. При включении свойства распределения шума меняются; стоит попробовать.",
+            "Uses Karras noise schedule for smoother results. Similar to DPM++ samplers, often improves quality.": "Использует шумовой график Karras — результат ровнее. Похоже на сэмплеры DPM++ и часто повышает качество.",
+            "Device for sigma computation. 'auto' detects GPU if available, otherwise CPU. Using GPU avoids CPU->GPU transfers.": "Устройство для вычисления Sigma. auto использует GPU при наличии, иначе CPU. GPU позволяет избежать передачи CPU→GPU."
         },
         "outputs": {
-            "sigmas": "Sigmas"
-        }
+            "sigmas": "Sigmas",
+            "SIGMAS": "Последовательность Sigma"
+        },
+        "inputs": {
+            "steps": "Количество шагов",
+            "start_at_step": "Начальный шаг",
+            "end_at_step": "Конечный шаг",
+            "base_image_seq_len": "Опорная длина последовательности",
+            "base_shift": "Опорное смещение",
+            "invert_sigmas": "Инвертировать Sigma",
+            "max_image_seq_len": "Максимальная длина последовательности",
+            "max_shift": "Максимальный сдвиг",
+            "num_train_timesteps": "Число шагов обучения",
+            "shift": "Смещение расписания",
+            "shift_terminal": "Конечное смещение",
+            "stochastic_sampling": "Случайное сэмплирование",
+            "time_shift_type": "Метод смещения",
+            "use_beta_sigmas": "Использовать Beta Sigma",
+            "use_dynamic_shifting": "Динамическое смещение",
+            "use_exponential_sigmas": "Экспоненциальная Sigma",
+            "use_karras_sigmas": "Использовать Karras Sigma",
+            "device": "Вычислительное устройство"
+        },
+        "description": "Дискретный планировщик FlowMatch Euler с полным управлением параметрами и обрезкой интервала планирования (start_at_step/end_at_step)."
     },
     "VQDiffusionSchedulerNode": {
         "title": "Узел планировщика VQ-диффузии",
@@ -96,6 +140,7 @@
         },
         "outputs": {
             "sigmas": "Sigmas"
-        }
+        },
+        "description": "Планировщик VQ-диффузии (экспериментальный). Для моделей VQ-Diffusion. Возвращает фиктивные sigma для совместимости."
     }
 }

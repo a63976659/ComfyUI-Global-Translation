@@ -1,0 +1,350 @@
+{
+    "ShotVaultPlan": {
+        "title": "ShotVault 分镜规划（可视化分镜规划/音轨编排）",
+        "widgets": {
+            "project_name": "项目名称",
+            "common_prompt": "通用提示词",
+            "script_text": "脚本文本",
+            "megapixels": "百万像素",
+            "fps": "帧率",
+            "stage3_json_text": "第 3 阶段 JSON 文本",
+            "audio_per_shot_dir": "每镜头音频目录",
+            "snap_cuts_to_beat": "剪切点吸附到节拍",
+            "seed_video_path": "随机种子视频路径",
+            "seed_trim_end_sec": "随机种子视频末尾修剪秒数",
+            "assets_root_dir": "素材根目录",
+            "auto_split_turnaround": "自动拆分回转镜头",
+            "director_plan_json": "导演计划 JSON"
+        },
+        "inputs": {
+            "script_format": "脚本格式",
+            "aspect_ratio": "宽高比",
+            "duration_mode": "时长模式",
+            "context_frames": "上下文帧数",
+            "audio_drive_mode": "音频驱动模式",
+            "master_audio_in": "主音频输入",
+            "vae": "VAE",
+            "audio_vae": "音频 VAE"
+        },
+        "outputs": {
+            "SHOT_PIPE": "分镜管道",
+            "shot_pipe": "分镜管道",
+            "INT": "整数",
+            "total_shots": "总镜头数",
+            "STRING": "字符串",
+            "plan_summary_json": "计划摘要 JSON"
+        },
+        "description": "[N1] 解析分镜，绑定 BFS 逐镜头音频或主 MV 音频，载入第 0 镜头，并建立素材索引。"
+    },
+    "ShotVaultLoad": {
+        "title": "ShotVault 加载（选段/双尾与多模加载）",
+        "inputs": {
+            "shot_pipe": "分镜管道",
+            "start_mode": "起始模式",
+            "continue_from": "续接来源",
+            "seed_mode": "随机种子模式",
+            "reuse_seed_images": "复用随机种子图像",
+            "reuse_seed_audio": "复用随机种子音频"
+        },
+        "widgets": {
+            "shot_numbers": "镜头编号",
+            "shot_seed": "镜头随机种子",
+            "seed_text": "随机种子文本",
+            "av_sync_lead_sec": "音视频同步提前量（秒）",
+            "parent_take_override": "父版本覆盖",
+            "keep_downstream_on_reroll": "重新生成时保留下游"
+        },
+        "outputs": {
+            "SHOT_PIPE": "分镜管道",
+            "shot_pipe": "分镜管道",
+            "IMAGE": "图像",
+            "prev_clean_images": "上一段干净图像",
+            "BOOLEAN": "布尔值",
+            "is_drama_mode": "是否剧情模式",
+            "STRING": "字符串",
+            "prompt": "提示词",
+            "INT": "整数",
+            "width": "宽度",
+            "height": "高度",
+            "target_frames": "目标帧数",
+            "seed": "随机种子",
+            "asset_ref_1": "素材引用 1",
+            "asset_ref_2": "素材引用 2"
+        },
+        "description": "[N2] 紧凑型 10 路输出加载器：时序、干净尾段、剧情模式开关、提示词、画布、随机种子与拆分素材。"
+    },
+    "ShotVaultLoopDispatch": {
+        "title": "ShotVault 循环分发（外部循环分发/22·39 档/9 图）",
+        "inputs": {
+            "shot_pipe": "分镜管道",
+            "index_base": "索引起始基数",
+            "seed_mode": "随机种子模式",
+            "loop_carry": "循环延续"
+        },
+        "widgets": {
+            "segment_index": "片段索引",
+            "honor_director_retry_lock": "遵循导演重试锁",
+            "base_seed": "基础随机种子",
+            "seed_text": "随机种子文本"
+        },
+        "outputs": {
+            "SHOT_PIPE": "分镜管道",
+            "shot_pipe": "分镜管道",
+            "INT": "整数",
+            "total_segments": "总片段数",
+            "current_segment": "当前片段",
+            "STRING": "字符串",
+            "prompt": "提示词",
+            "width": "宽度",
+            "height": "高度",
+            "target_frames": "目标帧数",
+            "keep_frames": "保留帧数",
+            "BOOLEAN": "布尔值",
+            "is_drama_mode": "是否剧情模式",
+            "is_continuation": "是否续接",
+            "overlap_frames": "重叠帧数",
+            "trim_head_frames": "头部修剪帧数",
+            "taper_tail_frames": "尾部渐弱帧数",
+            "taper_ramp_frames": "渐弱过渡帧数",
+            "audio_guide_frames": "音频引导帧数",
+            "audio_feather_ticks": "音频羽化刻度",
+            "seed": "随机种子",
+            "IMAGE": "图像",
+            "ref_image_1": "参考图像 1",
+            "ref_image_2": "参考图像 2",
+            "ref_image_3": "参考图像 3",
+            "ref_image_4": "参考图像 4",
+            "ref_image_5": "参考图像 5",
+            "ref_image_6": "参考图像 6",
+            "ref_image_7": "参考图像 7",
+            "ref_image_8": "参考图像 8",
+            "ref_image_9": "参考图像 9",
+            "prev_clean_images": "上一段干净图像"
+        },
+        "description": "[N2D] 与循环无关的单片段分发器，输出档位参数和 9 张参考图像。"
+    },
+    "ShotVaultH3Conditioning": {
+        "title": "ShotVault H3 条件编码（分镜多模参照编码）",
+        "inputs": {
+            "clip": "CLIP",
+            "shot_pipe": "分镜管道",
+            "ref_image_size": "参考图像尺寸",
+            "vae": "VAE",
+            "audio_vae": "音频 VAE",
+            "extra_ref_image_1": "额外参考图像 1",
+            "extra_ref_image_2": "额外参考图像 2",
+            "extra_ref_video_1": "额外参考视频 1",
+            "extra_ref_video_audio_1": "额外参考视频音频 1",
+            "extra_ref_audio_1": "额外参考音频 1"
+        },
+        "outputs": {
+            "CONDITIONING": "条件",
+            "positive": "正向条件",
+            "LATENT": "Latent",
+            "latent": "Latent",
+            "STRING": "字符串",
+            "active_ref_map": "当前参考映射"
+        },
+        "description": "[N2B] 动态逐镜头 H3 多模态编码器，绑定导演界面中的 `<Picture i> / <Video κ值> / <Audio j>` 标记。"
+    },
+    "ShotVaultWindowGuider": {
+        "title": "ShotVault 窗口引导器（零劣化窗口引导）",
+        "inputs": {
+            "model": "模型",
+            "positive": "正向条件",
+            "latent": "Latent",
+            "pass_stage": "处理阶段",
+            "window_mode": "窗口模式",
+            "continuation_frames": "续接帧数",
+            "vae": "VAE",
+            "audio_vae": "音频 VAE",
+            "tapered_prev_images": "渐弱的上一段图像",
+            "prev_audio": "上一段音频",
+            "prev_tail_latent": "上一段尾部Latent",
+            "shot_audio_guide": "镜头音频引导",
+            "shot_pipe": "分镜管道",
+            "negative": "负向条件"
+        },
+        "widgets": {
+            "window_frames": "窗口帧数",
+            "window_overlap": "窗口重叠",
+            "keyframe_until_sigma": "关键帧截止 σ 值",
+            "audio_feather_ticks": "音频羽化刻度",
+            "rebase_2nd_pass_audio": "重设第二遍音频基准",
+            "lock_target_audio": "锁定目标音频",
+            "cfg": "CFG"
+        },
+        "outputs": {
+            "GUIDER": "引导器",
+            "guider": "引导器",
+            "LATENT": "Latent",
+            "latent": "Latent"
+        },
+        "description": "[N3] 步内联合 ContextWindows X0 锚定 + 第一遍与第二遍非对称引导 + σ 释放。"
+    },
+    "ShotVaultSeamTrim": {
+        "title": "ShotVault 接缝修整（智能 ΔE 锁色/RIFE 微桥）",
+        "inputs": {
+            "images": "图像",
+            "color_match_mode": "色彩匹配模式",
+            "audio": "音频",
+            "reference_clean_tail": "参考干净尾段",
+            "source_bg_frames": "源背景帧",
+            "shot_pipe": "分镜管道",
+            "rife_bridge_mode": "RIFE 桥接模式"
+        },
+        "widgets": {
+            "trim_head_frames": "头部修剪帧数",
+            "keep_frames": "保留帧数",
+            "seam_frames": "接缝帧数",
+            "strength_curve": "强度曲线",
+            "bridge_max_frames": "桥接最大帧数",
+            "color_deadzone_de": "色彩死区 ΔE",
+            "global_lock_strength": "全局锁定强度",
+            "jump_spike_threshold": "跳变尖峰阈值"
+        },
+        "outputs": {
+            "IMAGE": "图像",
+            "images": "图像",
+            "AUDIO": "音频",
+            "audio": "音频"
+        },
+        "description": "[N4] 端口 0 对齐的 `图像 -> 图像` 算子，修剪重叠/尾段、锁定色彩，并用 RIFE 桥接跳变。"
+    },
+    "ShotVaultSave": {
+        "title": "ShotVault 保存（双轨隔离归档）",
+        "inputs": {
+            "final_images": "最终图像",
+            "shot_pipe": "分镜管道",
+            "codec": "编解码器",
+            "final_audio": "最终音频",
+            "clean_images": "干净图像",
+            "sampled_latent": "采样后的Latent",
+            "delivery_audio_override": "交付音频覆盖"
+        },
+        "widgets": {
+            "auto_queue_next": "自动将下一个镜头加入队列",
+            "crf": "CRF"
+        },
+        "outputs": {
+            "IMAGE": "图像",
+            "final_images": "最终图像",
+            "AUDIO": "音频",
+            "audio": "音频",
+            "SHOT_PIPE": "分镜管道",
+            "updated_pipe": "更新后的管道",
+            "STRING": "字符串",
+            "take_id": "版本 ID",
+            "video_path": "视频路径",
+            "VIDEO": "视频",
+            "video": "视频"
+        },
+        "description": "[N5] 分别归档放大后的 MP4 与未放大的干净 `.h3ctx` + 尾部Latent；将下一个镜头加入队列头部。"
+    },
+    "ShotVaultAssemble": {
+        "title": "ShotVault 总装（单遍 PCM 总装）",
+        "widgets": {
+            "project_name": "项目名称",
+            "audio_crossfade_ms": "音频交叉淡化毫秒数",
+            "post_mux_offset_ms": "封装后偏移毫秒数",
+            "prepend_seed_video": "前置随机种子视频",
+            "export_fcpxml": "导出 FCPXML"
+        },
+        "inputs": {
+            "stale_policy": "过期策略",
+            "audio_source_policy": "音频来源策略",
+            "shot_pipe": "分镜管道",
+            "master_audio_override": "主音频覆盖"
+        },
+        "outputs": {
+            "STRING": "字符串",
+            "master_path": "母版路径",
+            "fcpxml_path": "FCPXML 路径",
+            "report_json": "报告 JSON",
+            "VIDEO": "视频",
+            "master_video": "母版视频"
+        },
+        "description": "[N6] 强制执行 STALE 谱系门控（或在运行中自动推迟），并导出单遍 PCM 母版 + `.fcpxml`。"
+    },
+    "AchengSeamBridge": {
+        "title": "Acheng 接缝桥接 · 接缝修复",
+        "inputs": {
+            "images": "图像",
+            "Current segment after overlap removal, or a joined image batch.": "移除重叠后的当前片段，或已拼接的图像批次。",
+            "mode": "模式",
+            "previous_tail": "上一段尾部",
+            "Last few delivered frames of the previous segment. Leave empty on the first segment.": "上一片段最后交付的若干帧。第一个片段请留空。",
+            "audio": "音频",
+            "Optional passthrough. You can also keep audio wired directly to the encoder.": "可选直通。也可以将音频直接连接到编码器。",
+            "auto_bridge_backend": "自动桥接后端",
+            "rife_checkpoint": "RIFE 检查点"
+        },
+        "widgets": {
+            "join_frame": "拼接帧",
+            "0 = use previous_tail. Positive = index of first B frame in images (zero-based).": "0 = 使用上一段尾部。正数 = 图像中第一帧 饱和度 帧的索引（从 0 开始）。",
+            "max_bridge_frames": "最大桥接帧数",
+            "release_frames": "释放帧数",
+            "sensitivity_ratio": "灵敏度比率",
+            "protect_hard_cuts": "保护硬切点",
+            "repair_white_head": "修复开头白帧",
+            "is_continuation": "是否续接",
+            "Wire the loop continuation flag here to skip the first segment and intentional cuts.": "将循环续接标志连接到这里，以跳过第一个片段和有意设置的切点。",
+            "auto_align_color": "自动对齐色彩"
+        },
+        "outputs": {
+            "IMAGE": "图像",
+            "images": "图像",
+            "AUDIO": "音频",
+            "audio_unchanged": "音频保持不变",
+            "STRING": "字符串",
+            "diagnostics": "诊断信息"
+        },
+        "description": "使用 FuzzPuppy eI 双门控硬切保护、eS 密集 LK 边缘感知非刚性对齐，或 rife422lite ONNX 桥接，修复一个已知图像接合处。时序不变。"
+    },
+    "AchengFuzzPuppyClipMerge": {
+        "title": "Acheng FuzzPuppy 片段合并 · 视频无缝合并",
+        "inputs": {
+            "video_a": "视频 色相",
+            "First clip (or accumulated video ending with previous segment).": "第一个片段（或结束于上一片段的累计视频）。",
+            "video_b": "视频 饱和度",
+            "Second clip to seamlessly merge after video_a.": "在视频 色相 之后无缝合并的第二个片段。",
+            "mode": "模式",
+            "rife: FuzzPuppy symmetric 3/5/7f rife422lite bridge; auto_align: FuzzPuppy eS dense LK + edge diffusion + 0.8s quintic release; cut: lossless hard cut.": "rife: FuzzPuppy 对称3/5/7帧rife422lite桥接; 自动校正:FuzzPuppy eS密集LK + 边缘扩散 + 0.8秒五次方释放; 切换:无损硬切。",
+            "rife_bridge_frames": "RIFE 桥接帧数",
+            "Symmetric bridge frame count across seam (FuzzPuppy default = 5).": "接缝两侧的对称桥接帧数（FuzzPuppy 默认值 = 5）。",
+            "rife_backend": "RIFE 后端",
+            "auto prefers local FuzzPuppy rife422lite_fp32.onnx on GPU, falling back to ComfyUI RIFE.": "自动模式优先使用 GPU 上本地的 FuzzPuppy rife422lite_fp32.onnx，不可用时回退到 ComfyUI RIFE。",
+            "codec": "编解码器",
+            "Codec for the merged seam chunk (auto matches ComfyUI CreateVideo H.264 signature).": "用于合并后接缝片段的编解码器（自动模式匹配 ComfyUI CreateVideo 的 H.264 签名）。",
+            "retry_policy": "重试策略",
+            "off = run selected mode once; once_ladder = if seam QC warns, test 1 bounded orthogonal fallback round and pick lowest defect.": "可选镜头库管道。同步每条镜头修复开关/选项/参数与镜头库计划导演控制台，以便预览和拼接视频始终保持完全一致。",
+            "ui_lang": "界面语言",
+            "Preferred language for summary field in diagnostics JSON (both summary_zh and summary_en are always included).": "诊断 JSON 总结字段的首选语言（summary_zh 和 summary_en 始终包括）。",
+            "shot_pipe": "分镜管道",
+            "Optional ShotVault pipe. Syncs per-shot repair toggle/choice/params with ShotVault Plan Director Console so preview and merged video stay 100% consistent.": "可选的 ShotVault 流程管道。同步每帧修复开关/选择/参数到 ShotVault 计划导演控制台，以确保预览和合并视频完全一致。"
+        },
+        "widgets": {
+            "preserve_duration": "保持时长",
+            "False = exact FuzzPuppy trim+4f overlap+30ms audio crossfade. True = zero frame_delta for strict external-audio MV sync.": "False = 准确的FuzzPuppy修剪+4f重叠+30毫秒音频交叉淡入。True = 在外部音频MV同步时零帧偏移。",
+            "max_search_sec": "最大搜索秒数",
+            "Seam search window at A tail & B head in seconds (FuzzPuppy default = 0.5s).": "色相 段尾部与 饱和度 段头部的接缝搜索窗口，单位为秒（FuzzPuppy 默认值 = 0.5 秒）。",
+            "structure_threshold": "结构阈值",
+            "FuzzPuppy eI max structureError gate (default 0.38). Higher = more permissive.": "FuzzPuppy eI 的 structureError 最大门控阈值（默认 0.38）。数值越高越宽松。",
+            "coverage_threshold": "覆盖率阈值",
+            "FuzzPuppy eI min bidirectional block-match coverage gate (default 0.08).": "FuzzPuppy eI 的双向块匹配最小覆盖率门控阈值（默认 0.08）。",
+            "release_seconds": "释放秒数",
+            "Release duration in seconds for auto_align quintic easing (FuzzPuppy default = 0.8s).": "auto_align 五次缓动的释放时长，单位为秒（FuzzPuppy 默认值 = 0.8 秒）。",
+            "is_continuation": "是否续接",
+            "Wire ShotVault continuation flag here. False = instant zero-reencode lossless hard cut.": "将 ShotVault 续接标志连接到这里。False = 立即执行零重编码的无损硬切。",
+            "enable_repair": "启用修复",
+            "Global repair switch. Default False = lossless original concat unless a shot is explicitly enabled in ShotVault Plan Director Console.": "全局修复开关。默认值为False，在ShotVault计划导演控制台上未明确启用某帧的情况下，默认进行无损拼接原始素材。"
+        },
+        "outputs": {
+            "VIDEO": "视频",
+            "video": "视频",
+            "STRING": "字符串",
+            "diagnostics": "诊断信息"
+        },
+        "description": "FuzzPuppy 片段合并针对 ComfyUI 视频流的 1:1 移植：eI 双门控硬切保护（structureError<0.38 且 flowCoverage>0.08）、eS 三时间戳密集 LK + 64 次迭代边缘感知扩散 + 0.8 秒五次缓动释放、rife422lite ONNX 对称 3/5/7 帧桥接，以及 30 毫秒音频交叉淡化。"
+    }
+}

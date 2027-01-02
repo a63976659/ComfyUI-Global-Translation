@@ -31,7 +31,11 @@
             "custom_prompt": "Prompt personalizado",
             "max_tokens": "Número máximo de tokens",
             "keep_model_loaded": "Manter o modelo carregado",
-            "seed": "Semente"
+            "seed": "Semente",
+            "Maximum number of new tokens to decode. Larger values yield longer answers but consume more time and memory.": "Número máximo de tokens a gerar. Valores maiores dão respostas mais longas e exigem mais tempo e VRAM.",
+            "Keeps the model resident in VRAM/RAM after the run so the next prompt skips loading.": "Mantém o modelo na VRAM/memória após a execução, sem recarregar na próxima consulta.",
+            "Optional override—when filled it completely replaces the preset template.": "Item de substituição opcional; preenchido, substitui totalmente o modelo predefinido.",
+            "Seed controlling sampling and frame picking; reuse it to reproduce results.": "Semente aleatória da amostragem e da extração de quadros; o mesmo valor reproduz o resultado."
         },
         "outputs": {
             "RESPONSE": "Resposta"
@@ -41,7 +45,10 @@
         "title": "QwenVL Avançado (GGUF)",
         "inputs": {
             "image": "Imagem",
-            "video": "Vídeo"
+            "video": "Vídeo",
+            "top_p": "Amostragem de núcleo Top-P",
+            "top_k": "Candidatos Top-K",
+            "video_frame_size": "Dimensões dos quadros do vídeo"
         },
         "widgets": {
             "model_name": "Nome do modelo",
@@ -70,7 +77,10 @@
         "title": "QwenVL Avançado",
         "inputs": {
             "image": "Imagem",
-            "video": "Vídeo"
+            "video": "Vídeo",
+            "top_p": "Amostragem de núcleo Top-P",
+            "top_k": "Candidatos Top-K",
+            "video_frame_size": "Dimensões dos quadros do vídeo"
         },
         "widgets": {
             "model_name": "Nome do modelo",
@@ -87,7 +97,23 @@
             "repetition_penalty": "Penalidade de repetição",
             "frame_count": "Número de quadros",
             "keep_model_loaded": "Manter o modelo carregado",
-            "seed": "Semente"
+            "seed": "Semente",
+            "Pick the Qwen-VL checkpoint. First run downloads weights into models/LLM/Qwen-VL, so leave disk space.": "Selecionar o checkpoint do modelo Qwen-VL. A primeira execução baixa os pesos para models/LLM/Qwen-VL; reserve espaço em disco.",
+            "Precision vs VRAM. FP16 gives the best quality if memory allows; 8-bit suits 8–16 GB GPUs; 4-bit fits 6 GB or lower but is slower.": "Equilíbrio entre precisão e VRAM. FP16 tem a melhor qualidade com VRAM suficiente; 8-bit é adequado para placas de 8-16 GB; 4-bit é para 6 GB ou menos, mas com velocidade menor.",
+            "auto tries flash-attn v2 when installed and falls back to SDPA. Only override when debugging attention backends.": "`auto` tenta usar flash-attn v2 quando instalado e recorre a SDPA. Só vale sobrescrever ao depurar o backend de atenção.",
+            "Enable torch.compile('reduce-overhead') on supported CUDA/Torch 2.1+ builds for extra throughput after the first compile.": "Ativa torch.compile (reduce-overhead) em ambientes CUDA/Torch 2.1+ compatíveis, aumentando a vazão após a primeira compilação.",
+            "Choose where to run the model: auto, cpu, mps, or cuda:x for multi-GPU systems.": "Escolhe onde o modelo roda: auto, cpu, mps, ou cuda:x em sistemas multi-GPU.",
+            "Built-in instruction describing how Qwen-VL should analyze the media input.": "Instrução embutida que descreve como o Qwen-VL deve analisar a mídia de entrada.",
+            "Optional override—when filled it completely replaces the preset template.": "Item de substituição opcional; preenchido, substitui totalmente o modelo predefinido.",
+            "Maximum number of new tokens to decode. Larger values yield longer answers but consume more time and memory.": "Número máximo de tokens a gerar. Valores maiores dão respostas mais longas e exigem mais tempo e VRAM.",
+            "Sampling randomness when num_beams == 1. 0.2–0.4 is focused, 0.7+ is creative.": "Aleatoriedade da amostragem quando num_beams é 1. 0.2-0.4 é mais rigoroso, acima de 0.7 é mais criativo.",
+            "Nucleus sampling cutoff when num_beams == 1. Lower values keep only top tokens; 0.9–0.95 allows more variety.": "Corte de amostragem por núcleo quando num_beams é 1. Valores menores mantêm apenas os tokens mais prováveis; 0.9-0.95 dão mais variação.",
+            "Beam-search width. Values >1 disable temperature/top_p and trade speed for more stable answers.": "Largura do beam search. Acima de 1 desativa temperature/top_p, trocando velocidade por respostas mais estáveis.",
+            "Values >1 (e.g., 1.1–1.3) penalize repeated phrases; 1.0 leaves logits untouched.": "Acima de 1 (ex.: 1.1-1.3) penaliza frases repetidas; 1.0 não faz ajuste.",
+            "Number of frames extracted from video inputs before prompting Qwen-VL. More frames provide context but cost time.": "Número de quadros extraídos do vídeo antes de enviá-lo ao Qwen-VL. Mais quadros = mais contexto e mais tempo.",
+            "Control the maximum resolution for video frames. 'auto' computes safe budget to prevent OOM/overflow while keeping small videos untouched.": "Resolução máxima dos quadros de vídeo controlados. auto calcula um orçamento seguro para evitar estouro de VRAM; vídeos pequenos permanecem como estão.",
+            "Keeps the model resident in VRAM/RAM after the run so the next prompt skips loading.": "Mantém o modelo na VRAM/memória após a execução, sem recarregar na próxima consulta.",
+            "Seed controlling sampling and frame picking; reuse it to reproduce results.": "Semente aleatória da amostragem e da extração de quadros; o mesmo valor reproduz o resultado."
         },
         "outputs": {
             "RESPONSE": "Resposta"
@@ -109,10 +135,19 @@
             "top_p": "Top-P",
             "repetition_penalty": "Penalidade de repetição",
             "keep_model_loaded": "Manter o modelo carregado",
-            "seed": "Semente"
+            "seed": "Semente",
+            "Pick the Qwen-VL checkpoint. First run downloads weights into models/LLM/Qwen-VL, so leave disk space.": "Selecionar o checkpoint do modelo Qwen-VL. A primeira execução baixa os pesos para models/LLM/Qwen-VL; reserve espaço em disco.",
+            "Precision vs VRAM. FP16 gives the best quality if memory allows; 8-bit suits 8–16 GB GPUs; 4-bit fits 6 GB or lower but is slower.": "Equilíbrio entre precisão e VRAM. FP16 tem a melhor qualidade com VRAM suficiente; 8-bit é adequado para placas de 8-16 GB; 4-bit é para 6 GB ou menos, mas com velocidade menor.",
+            "auto tries flash-attn v2 when installed and falls back to SDPA. Only override when debugging attention backends.": "`auto` tenta usar flash-attn v2 quando instalado e recorre a SDPA. Só vale sobrescrever ao depurar o backend de atenção.",
+            "Enable torch.compile('reduce-overhead') on supported CUDA/Torch 2.1+ builds for extra throughput after the first compile.": "Ativa torch.compile (reduce-overhead) em ambientes CUDA/Torch 2.1+ compatíveis, aumentando a vazão após a primeira compilação."
         },
         "outputs": {
             "ENHANCED_OUTPUT": "Saída aprimorada"
+        },
+        "inputs": {
+            "top_p": "Amostragem de núcleo Top-P",
+            "top_k": "Candidatos Top-K",
+            "video_frame_size": "Dimensões dos quadros do vídeo"
         }
     },
     "AILab_QwenVL_GGUF_PromptEnhancer": {
@@ -128,10 +163,136 @@
             "repetition_penalty": "Penalidade de repetição",
             "english_output": "Saída em inglês",
             "device": "Dispositivo",
-            "seed": "Semente"
+            "seed": "Semente",
+            "GGUF model entry defined in gguf_models.json.": "Entradas de modelos GGUF definidas em gguf_models.json.",
+            "Prompt text to enhance. Leave blank to just emit the preset instruction.": "Texto do prompt a polir. Vazio = saída só com as instruções predefinidas.",
+            "Force final output in English using translation prompt.": "Força a saída final em inglês com um prompt de tradução.",
+            "Select device; auto prefers GPU when available.": "Escolhe onde o modelo roda: auto, cpu, mps, ou cuda:x em sistemas multi-GPU."
         },
         "outputs": {
             "ENHANCED_OUTPUT": "Saída aprimorada"
+        },
+        "inputs": {
+            "top_p": "Amostragem de núcleo Top-P",
+            "top_k": "Candidatos Top-K",
+            "video_frame_size": "Dimensões dos quadros do vídeo"
+        }
+    },
+    "QwenVL HuggingFace Downloader 📥": {
+        "title": "Baixador HuggingFace QwenVL 📥",
+        "inputs": {
+            "mmproj_filename": "Nome do arquivo mmproj",
+            "Optional: Specific mmproj file to download (leave empty to auto-detect mmproj from repo)": "Opcional: especifique o arquivo mmproj a baixar (vazio = detectar automaticamente no repositório)"
+        },
+        "widgets": {
+            "repo_id": "ID do repositório",
+            "HuggingFace Repo ID (e.g., Qwen/Qwen2.5-VL-3B-Instruct or unsloth/Qwen3.8-27B-GGUF)": "ID do repositório HuggingFace (ex.: Qwen/Qwen2.5-VL-3B-Instruct ou unsloth/Qwen3.8-27B-GGUF)",
+            "filename": "Nome do arquivo",
+            "Specific filename to download (e.g., Qwen3.8-27B-UD-Q3_K_XL.gguf). Leave empty to download the entire repository.": "Nome específico do arquivo a baixar (ex.: Qwen3.8-27B-UD-Q3_K_XL.gguf). Deixe vazio para baixar o repositório inteiro.",
+            "download_source": "Fonte de download",
+            "Download source endpoint. Choose hf-mirror for fast acceleration in mainland China.": "Endpoint da fonte de download. Na China continental, use hf-mirror para acelerar.",
+            "save_folder": "Diretório de salvamento",
+            "Destination folder. 'auto' automatically saves GGUF to models/LLM/GGUF and Transformers to models/LLM.": "Diretório de destino. 'auto' salva GGUF automaticamente em models/LLM/GGUF e Transformers em models/LLM.",
+            "auto": "Automático",
+            "checkpoints": "Checkpoint (modelo salvo)",
+            "auto_add_to_custom_models": "Adicionar automaticamente ao custom_models.json após o download",
+            "Automatically add this model to custom_models.json upon download completion": "Após o download, adicionar automaticamente este modelo a custom_models.json",
+            "model_category": "Classificação do modelo",
+            "Category to place in custom_models.json": "Categoria a colocar em custom_models.json",
+            "vision_language": "Visão-linguagem",
+            "text_only": "Texto puro"
+        },
+        "outputs": {
+            "MODEL_INFO": "Informações do modelo"
+        }
+    },
+    "QwenVL": {
+        "inputs": {
+            "image": "Imagem",
+            "video": "Vídeo"
+        },
+        "widgets": {
+            "model_name": "Nome do modelo",
+            "Pick the Qwen-VL checkpoint. First run downloads weights into models/LLM/Qwen-VL, so leave disk space.": "Selecionar o checkpoint do Qwen-VL. A primeira execução baixa os pesos para models/LLM/Qwen-VL; reserve espaço em disco.",
+            "quantization": "Quantização",
+            "Precision vs VRAM. FP16 gives the best quality if memory allows; 8-bit suits 8–16 GB GPUs; 4-bit fits 6 GB or lower but is slower.": "Equilíbrio entre precisão e VRAM. FP16 tem a melhor qualidade quando a VRAM permite; 8-bit é adequado para placas de 8–16 GB; 4-bit é para 6 GB ou menos, porém mais lento.",
+            "4-bit (VRAM-friendly)": "4-bit (economia de VRAM)",
+            "8-bit (Balanced)": "8-bit (equilibrado)",
+            "None (FP16)": "Nenhum (FP16)",
+            "attention_mode": "Modo de atenção",
+            "auto tries flash-attn v2 when installed and falls back to SDPA. Only override when debugging attention backends.": "`auto` prioriza flash-attn v2 quando instalado, senão recorre a SDPA. Especifique manualmente só ao depurar o backend de atenção.",
+            "preset_prompt": "Prompt predefinido",
+            "Built-in instruction describing how Qwen-VL should analyze the media input.": "Instrução embutida que descreve como o Qwen-VL deve analisar a entrada de mídia.",
+            "🖼️ Tags": "🖼️ Etiqueta",
+            "🖼️ Simple Description": "🖼️ Descrição simples",
+            "🖼️ Detailed Description": "🖼️ Descrição detalhada",
+            "🖼️ Ultra Detailed Description": "🖼️ Descrição superdetalhada",
+            "🎬 Cinematic Description": "🎬 Descrição cinematográfica",
+            "🖼️ Detailed Analysis": "🖼️ Análise detalhada",
+            "📹 Video Summary": "📹 Resumo de vídeo",
+            "📖 Short Story": "📖 Conto curto",
+            "🪄 Prompt Refine & Expand": "🪄 Otimização e expansão de prompt",
+            "custom_prompt": "Prompt personalizado",
+            "Optional override—when filled it completely replaces the preset template.": "Substituição opcional — preenchida, substitui totalmente o modelo predefinido.",
+            "max_tokens": "Máximo de tokens",
+            "Maximum number of new tokens to decode. Larger values yield longer answers but consume more time and memory.": "Número máximo de novos tokens a decodificar. Valores maiores dão respostas mais longas, porém com mais tempo e memória.",
+            "keep_model_loaded": "Manter o modelo carregado",
+            "Keeps the model resident in VRAM/RAM after the run so the next prompt skips loading.": "Deixa o modelo residente na VRAM/memória após a execução, pulando o carregamento no próximo prompt.",
+            "seed": "Semente aleatória",
+            "Seed controlling sampling and frame picking; reuse it to reproduce results.": "Semente que controla a amostragem e a seleção de quadros; reutilizá-la reproduz o resultado."
+        },
+        "outputs": {
+            "RESPONSE": "Resposta"
+        }
+    },
+    "QwenVL (GGUF)": {
+        "inputs": {
+            "image": "Imagem",
+            "video": "Vídeo"
+        },
+        "widgets": {
+            "model_name": "Nome do modelo",
+            "preset_prompt": "Prompt predefinido",
+            "🖼️ Tags": "🖼️ Etiqueta",
+            "🖼️ Simple Description": "🖼️ Descrição simples",
+            "🖼️ Detailed Description": "🖼️ Descrição detalhada",
+            "🖼️ Ultra Detailed Description": "🖼️ Descrição superdetalhada",
+            "🎬 Cinematic Description": "🎬 Descrição cinematográfica",
+            "🖼️ Detailed Analysis": "🖼️ Análise detalhada",
+            "📹 Video Summary": "📹 Resumo de vídeo",
+            "📖 Short Story": "📖 Conto curto",
+            "🪄 Prompt Refine & Expand": "🪄 Otimização e expansão de prompt",
+            "custom_prompt": "Prompt personalizado",
+            "max_tokens": "Máximo de tokens",
+            "keep_model_loaded": "Manter o modelo carregado",
+            "seed": "Semente aleatória"
+        },
+        "outputs": {
+            "RESPONSE": "Resposta"
+        }
+    },
+    "AILab_HuggingFaceDownloader": {
+        "title": "Baixador HuggingFace",
+        "inputs": {
+            "repo_id": "ID do repositório",
+            "filename": "Nome do arquivo",
+            "download_source": "Fonte de download",
+            "save_folder": "Pasta de salvamento",
+            "auto_add_to_custom_models": "Adicionar automaticamente a modelos personalizados",
+            "model_category": "Categoria do modelo",
+            "mmproj_filename": "Nome do arquivo mmproj"
+        },
+        "widgets": {
+            "HuggingFace Repo ID (e.g., Qwen/Qwen2.5-VL-3B-Instruct or unsloth/Qwen3.8-27B-GGUF)": "ID do repositório HuggingFace (ex.: Qwen/Qwen2.5-VL-3B-Instruct ou unsloth/Qwen3.8-27B-GGUF)",
+            "Specific filename to download (e.g., Qwen3.8-27B-UD-Q3_K_XL.gguf). Leave empty to download the entire repository.": "Nome específico do arquivo a baixar (ex.:Qwen3.8-27B-UD-Q3_K_XL.gguf). Vazio baixa o repositório inteiro.",
+            "Download source endpoint. Choose hf-mirror for fast acceleration in mainland China.": "Endpoint da fonte de download. Para aceleração na China continental, escolha hf-mirror.",
+            "Destination folder. 'auto' automatically saves GGUF to models/LLM/GGUF and Transformers to models/LLM.": "Pasta de destino. 'auto' salva GGUF em models/LLM/GGUF e Transformers em models/LLM automaticamente.",
+            "Automatically add this model to custom_models.json upon download completion": "Adicionar automaticamente este modelo ao custom_models.json após concluir o download",
+            "Category to place in custom_models.json": "Categoria em custom_models.json",
+            "Optional: Specific mmproj file to download (leave empty to auto-detect mmproj from repo)": "Opcional: arquivo mmproj específico a baixar (vazio = detectar o mmproj automaticamente no repositório)"
+        },
+        "outputs": {
+            "MODEL_INFO": "Informações do modelo"
         }
     }
 }

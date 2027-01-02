@@ -4,7 +4,19 @@
         "inputs": {
             "image": "입력 이미지",
             "dit": "DiT 모델 구성",
-            "vae": "VAE 모델 구성"
+            "vae": "VAE 모델 구성",
+            "seed": "랜덤 시드",
+            "resolution": "목표 해상도",
+            "max_resolution": "최대 해상도",
+            "batch_size": "배치 프레임 수",
+            "uniform_batch_size": "마지막 배치 채우기",
+            "color_correction": "색 보정",
+            "temporal_overlap": "배치 사이 중복 프레임",
+            "prepend_frames": "선행 프레임 수",
+            "input_noise_scale": "입력 노이즈 강도",
+            "latent_noise_scale": "Latent 노이즈 강도",
+            "offload_device": "중간 텐서 저장 장치",
+            "enable_debug": "디버그 로그"
         },
         "widgets": {
             "seed": "랜덤 시드",
@@ -18,16 +30,39 @@
             "input_noise_scale": "입력 노이즈 계수",
             "latent_noise_scale": "Latent 노이즈 계수",
             "offload_device": "중간 텐서 오프로드 장치",
-            "enable_debug": "디버그 활성화"
+            "enable_debug": "디버그 활성화",
+            "Input video frames as image batch.\nAccepts both RGB (3-channel) and RGBA (4-channel) formats.\nOutput format will match input format.": "이미지 배치로 입력되는 비디오 프레임입니다.\nRGB(3채널)와 RGBA(4채널)을 지원합니다.\n출력 형식은 입력과 동일합니다.",
+            "DiT model configuration from SeedVR2 (Down)Load DiT Model node": "SeedVR2 DiT 모델 로드 노드의 DiT 모델 구성",
+            "VAE model configuration from SeedVR2 (Down)Load VAE Model node": "SeedVR2 VAE 모델 로드 노드의 VAE 모델 구성",
+            "Random seed for reproducible generation (default: 42).\nSame seed with same inputs produces identical output.": "재현 가능한 생성용 랜덤 시드 (기본 42).\n같은 시드와 같은 입력은 완전히 같은 출력을 만듭니다.",
+            "Target resolution for the shortest edge in pixels (default: 1080).\nAutomatically maintains aspect ratio of input.\nEven values required for optimal processing.": "최단 변의 목표 해상도 (픽셀, 기본값 1080).\n입력의 가로세로비를 자동 유지합니다.\n최적의 처리를 위해 짝수여야 합니다.",
+            "Maximum resolution limit for any dimension (default: 0, no limit).\nIf any edge exceeds this after applying resolution,\nboth dimensions are scaled down proportionally.\nUseful to prevent excessive VRAM usage on extreme aspect ratios.": "모든 차원의 해상도 상한(기본 0, 제한 없음).\n해상도로 키운 뒤 한 변이라도 이 값을 넘으면,\n두 차원을 비례적으로 줄입니다.\n극단적인 가로세로비에서 VRAM 사용량이 과해지는 것을 막습니다.",
+            "Number of frames processed together per batch (default: 5).\nMust follow pattern 4n+1: 1, 5, 9, 13, 17, 21, ...\n\n• Higher values: Better temporal consistency and faster processing\n• Lower values: Reduced VRAM usage\n\nIdeally match to shot length for best quality.": "한 배치로 함께 처리하는 프레임 수 (기본 5).\n4n+1 규칙을 만족해야 함: 1, 5, 9, 13, 17, 21...\n\n• 값이 높을수록: 시간 일관성 개선, 처리 가속\n• 값이 낮을수록: VRAM 사용 감소\n\n최고의 품질을 위해 컷 길이와 맞추세요.",
+            "Pad final batch to match batch_size (default: False).\nPrevents temporal artifacts caused by small final batch.\nAdd extra compute but recommended for optimal quality.": "마지막 배치를 batch_size 크기로 패딩합니다(기본값은 꺼짐).\n너무 작은 마지막 배치가 만드는 시간 축 아티팩트를 막습니다.\n연산은 조금 늘지만 최상의 품질을 위해 켜 두기를 권합니다.",
+            "Corrects color shifts in upscaled output to match original input (default: lab).\nThe upscaling process may alter colors; this applies color grading to restore them.\n\n• lab: Perceptual color matching with detail preservation (recommended)\n• wavelet: Frequency-based natural colors, preserves fine details\n• wavelet_adaptive: Wavelet base with targeted saturation correction\n• hsv: Hue-conditional saturation matching\n• adain: Statistical style transfer approach\n• none: No color correction applied": "업스케일 출력의 색편차를 보정해 원본 입력과 맞추습니다 (기본 lab).\n업스케일 과정이 색을 바꿀 수 있으며, 이 항목은 색보정으로 복원합니다.\n\n• lab: 인지적 색 매칭으로 디테일 보존 (권장)\n• wavelet: 주파수 기반의 자연스러운 색, 정밀 디테일 보존\n• wavelet_adaptive: 웨이블릿 기반에 표적 채도 보정 추가\n• hsv: 색상에 조건을 둔 채도 매칭\n• adain: 통계적 스타일 전달 방식\n• none: 색 보정 없음",
+            "Overlapping frames between consecutive batches (default: 0, disabled).\nImproves temporal consistency across batch boundaries through blending.\nValues 1-4 work well for most content.": "인접 배치 사이의 겹침 프레임 수 (기본 0 = 비활성).\n겹치는 프레임을 블렌드해 배치 경계의 시간축 일관성을 개선합니다.\n대부분의 콘텐츠는 1-4가 좋습니다.",
+            "Number of frames to prepend (reversed from start) before processing (default: 0).\nHelps reduce artifacts at video beginning.\nPrepended frames are automatically removed from final output.": "처리 전에 앞에 붙이는 프레임 수 (첫 프레임에서 역순으로, 기본값 0).\n영상 초반의 아티팩트 완화에 도움이 됩니다.\n선행 프레임은 최종 출력에서 자동 제거됩니다.",
+            "Input noise injection scale (default: 0.0, disabled).\nAdds controlled variation to input images before encoding.\nRange: 0.0 (no noise) to 1.0 (maximum noise).\nCan help with certain types of artifacts.": "입력 노이즈 주입 강도 (기본 0.0, 비활성화).\n인코딩 전에 입력 이미지에 제어된 변화를 추가합니다.\n범위 0.0 (노이즈 없음) ~ 1.0 (최대 노이즈).\n일부 유형의 아티팩트 완화에 도움이 됩니다.",
+            "Latent space noise injection scale (default: 0.0, disabled).\nAdds controlled variation during the diffusion process.\nRange: 0.0 (no noise) to 1.0 (maximum noise).\nCan soften details if input_noise_scale doesn't help.": "Latent 노이즈 주입 강도 (기본값 0.0, 비활성).\n디퓨전 과정에 제어된 변화를 더합니다.\n범위 0.0 (노이즈 없음) ~ 1.0 (최대 노이즈).\ninput_noise_scale이 효과 없으면 이 항목으로 디테일을 부드럽게 해 보세요.",
+            "Device for storing intermediate tensors between processing phases (default: cpu).\n• 'none': Keep all tensors on inference device (fastest but highest VRAM usage)\n• 'cpu': Offload to system RAM (recommended for long videos, slower transfers)\n• 'cuda:X': Offload to another GPU (good balance if available, faster than CPU)": "처리 단계 간 중간 텐서를 보관할 장치 (기본값 cpu).\n• none: 모두 추론 장치에 유지 (가장 빠르지만 VRAM 사용 최대)\n• cpu: 시스템 메모리로 이동 (긴 영상에 권장, 전송이 느림)\n• cuda:X: 다른 GPU로 이동 (가능하면 속도와 VRAM의 좋은 절충)",
+            "Enable detailed debug logging (default: False).\nShows memory usage, timing information, and processing details.\nUseful for troubleshooting errors and performance issues.": "상세 디버그 로그 활성화(기본: 꺼짐).\nVRAM 사용량, 소요 시간, 처리 세부 정보를 표시합니다.\n오류와 성능 문제 점검에 유용합니다."
         },
         "outputs": {
             "IMAGE": "초해상도 출력 이미지"
-        }
+        },
+        "description": "SeedVR2 메인 초해상도 노드: DiT와 VAE 모델로 디퓨전 방식의 비디오 프레임 강화를 수행합니다. RGB/RGBA 형식, 프레임 간 시간적 일관성 유지, 색상 보정을 지원합니다."
     },
     "SeedVR2LoadDiTModel": {
         "title": "SeedVR2 DiT 모델 로드",
         "inputs": {
-            "torch_compile_args": "Torch 컴파일 파라미터"
+            "torch_compile_args": "Torch 컴파일 파라미터",
+            "model": "DiT 모델",
+            "device": "추론 장치",
+            "blocks_to_swap": "스왑 블록 수",
+            "swap_io_components": "임베딩 레이어 재저장",
+            "offload_device": "유휴 대기 장치",
+            "cache_model": "모델 캐시 유지",
+            "attention_mode": "어텐션 백엔드"
         },
         "widgets": {
             "model": "모델 선택",
@@ -36,16 +71,36 @@
             "swap_io_components": "IO 구성요소 교체",
             "offload_device": "오프로드 장치",
             "cache_model": "캐시 모델",
-            "attention_mode": "어텐션 모드"
+            "attention_mode": "어텐션 모드",
+            "DiT (Diffusion Transformer) model for video upscaling.\nModels automatically download on first use.\nAdditional models can be added to the ComfyUI models folder.": "비디오판 해상도 향상을 위한 DiT (확산 Transformer) 모델.\n첫 사용 시 자동 다운로드됩니다.\n더 많은 모델은 ComfyUI 모델 디렉터리에 넣을 수 있습니다.",
+            "GPU device for DiT model inference (upscaling phase)": "DiT 모델 추론(확대 단계)에 사용하는 GPU 디바이스",
+            "Number of transformer blocks to swap between devices for VRAM optimization.\n• 0: Disabled (default)\n• 3B model: 0-32 blocks\n• 7B model: 0-36 blocks\n\nRequires offload_device to be set and different from device.\nNot available on macOS (unified memory architecture).": "VRAM 최적화를 위해 장치 간에 교환하는 transformer 블록 수.\n• 0: 끔(기본)\n• 3B 모델: 0-32블록\n• 7B 모델: 0-36블록\n\noffload_device가 설정되어 있고 device와 달라야 합니다.\nmacOS(통일 메모리 아키텍처)에서는 사용 불가.",
+            "Offload input/output embeddings and normalization layers to reduce VRAM.\nRequires offload_device to be set and different from device.\nNot available on macOS (unified memory architecture).": "입력·출력 임베딩 레이어와 정규화 레이어를 옮겨 VRAM을 낮춥니다.\noffload_device가 설정되어 있고 device와 달라야 합니다.\nmacOS(통합 메모리)에서는 사용할 수 없습니다.",
+            "Device to offload DiT model when not actively processing.\n• 'none': Keep model on inference device (default, fastest)\n• 'cpu': Offload to system RAM (reduces VRAM usage)\n• 'cuda:X': Offload to another GPU (good balance if available)\n\nRequired for BlockSwap (blocks_to_swap or swap_io_components).": "DiT 모델을 사용하지 않을 때 옮겨 둘 디바이스입니다.\n• none: 추론 디바이스에 유지 (기본값, 가장 빠름)\n• cpu: 시스템 메모리로 이동 (VRAM 사용량 감소)\n• cuda:X: 다른 GPU로 이동 (사용 가능하면 비교적 균형 잡힘)\n\nBlockSwap(blocks_to_swap 또는 swap_io_components)에 필수입니다.",
+            "Keep DiT model loaded on offload_device between workflow runs.\nUseful for batch processing to avoid repeated loading.\nRequires offload_device to be set.": "워크플로우 여러 실행 사이에 DiT 모델을 오프로드 장치에 유지합니다.\n배치 처리 시 반복 로드를 피할 수 있습니다.\noffload_device 설정이 필요합니다.",
+            "Attention computation backend:\n• sdpa: PyTorch scaled_dot_product_attention (default, stable, always available)\n• flash_attn_2: Flash Attention 2 (Ampere+, requires flash-attn package)\n• flash_attn_3: Flash Attention 3 (Hopper+, requires flash-attn with FA3 support)\n• sageattn_2: SageAttention 2 (requires sageattention package)\n• sageattn_3: SageAttention 3 (Blackwell/RTX 50xx only, requires sageattn3 package)\n\nSDPA is recommended - stable and works everywhere.\nFlash Attention and SageAttention provide speedup through optimized CUDA kernels on compatible GPUs.": "어텐션 계산 백엔드:\n• sdpa: PyTorch scaled_dot_product_attention (기본, 안정적, 항상 사용 가능)\n• flash_attn_2: Flash Attention 2 (Ampere 이상, flash-attn 패키지 필요)\n• flash_attn_3: Flash Attention 3 (Hopper 이상, FA3 지원 flash-attn 필요)\n• sageattn_2: SageAttention 2 (sageattention 패키지 필요)\n• sageattn_3: SageAttention 3 (Blackwell/RTX 50 시리즈 전용, sageattn3 패키지 필요)\n\nSDPA 권장 — 안정적이고 어디서나 사용할 수 있습니다.\nFlash Attention과 SageAttention은 최적화된 CUDA 커널로 호환 GPU에서 속도를 높입니다.",
+            "Optional torch.compile optimization settings from SeedVR2 Torch Compile Settings node.\nProvides 20-40% speedup with compatible PyTorch 2.0+ and Triton installation.": "SeedVR2 Torch Compile 설정 노드의 선택적 torch.compile 최적화 구성.\nPyTorch 2.0+ 및 Triton 환경에서 속도가 20-40% 향상됩니다."
         },
         "outputs": {
             "SEEDVR2_DIT": "DiT 모델 구성"
-        }
+        },
+        "description": "비디오 초해상도용 SeedVR2 DiT(확산 Transformer) 모델을 로드하고 구성. BlockSwap VRAM 최적화(저VRAM 장비), 모델 캐싱(배치 처리), 멀티 GPU 분할 오프로드를 지원합니다."
     },
     "SeedVR2LoadVAEModel": {
         "title": "SeedVR2 VAE 모델 로드",
         "inputs": {
-            "torch_compile_args": "Torch 컴파일 파라미터"
+            "torch_compile_args": "Torch 컴파일 파라미터",
+            "model": "VAE 모델",
+            "device": "추론 장치",
+            "encode_tiled": "분할 인코딩",
+            "encode_tile_size": "인코딩 타일 크기",
+            "encode_tile_overlap": "인코딩 타일 중복",
+            "decode_tiled": "타일 디코딩",
+            "decode_tile_size": "디코딩 타일 크기",
+            "decode_tile_overlap": "디코딩 타일 중복",
+            "tile_debug": "분할 디버그 시각화",
+            "offload_device": "유휴 대기 장치",
+            "cache_model": "모델 캐시 유지"
         },
         "widgets": {
             "model": "모델 선택",
@@ -58,11 +113,24 @@
             "decode_tile_overlap": "디코딩 타일 중복",
             "tile_debug": "분할 디버그 모드",
             "offload_device": "오프로드 장치",
-            "cache_model": "캐시 모델"
+            "cache_model": "캐시 모델",
+            "VAE (Variational Autoencoder) model for encoding/decoding.\nModels automatically download on first use.\nAdditional models can be added to the ComfyUI models folder.": "인코딩/디코딩용 VAE (변분 오토인코더) 모델.\n첫 사용 시 자동 다운로드됩니다.\n더 많은 모델은 ComfyUI 모델 디렉터리에 넣을 수 있습니다.",
+            "GPU device for VAE model inference (encoding/decoding phases)": "VAE 모델 추론 (인코딩/디코딩 단계)에 사용하는 GPU 장치",
+            "Enable tiled encoding to reduce VRAM usage during the encoding phase": "인코딩 단계의 VRAM 사용을 낮추기 위해 분할 인코딩 활성화",
+            "Encoding tile size in pixels (default: 1024).\nApplied to both height and width.\nLower values reduce VRAM usage but may increase processing time.\nOnly used when encode_tiled is enabled.": "인코딩 분할 크기(픽셀, 기본값 1024)입니다.\n높이와 너비에 모두 적용됩니다.\n값이 낮을수록 VRAM 사용이 줄지만 처리 시간이 늘어날 수 있습니다.\nencode_tiled를 활성화했을 때만 적용됩니다.",
+            "Pixel overlap between encoding tiles (default: 128).\nReduces visible seams between tiles through blending.\nHigher values improve quality but slow processing.\nOnly used when encode_tiled is enabled.": "인코딩 분할 사이 픽셀 겹침(기본값 128)입니다.\n블렌딩으로 분할 간 보이는 이음새를 줄입니다.\n값이 높을수록 품질은 좋지만 처리는 느립니다.\nencode_tiled를 활성화했을 때만 적용됩니다.",
+            "Enable tiled decoding to reduce VRAM usage during the decoding phase": "디코딩 단계의 VRAM 사용을 낮추기 위해 분할 디코딩 활성화",
+            "Decoding tile size in pixels (default: 1024).\nApplied to both height and width.\nLower values reduce VRAM usage but may increase processing time.\nOnly used when decode_tiled is enabled.": "디코딩 분할 크기(픽셀, 기본 1024).\n높이와 너비 모두에 적용됩니다.\n값이 낮을수록 VRAM 사용이 적지만 처리 시간이 늘어날 수 있습니다.\ndecode_tiled를 활성화했을 때만 적용됩니다.",
+            "Pixel overlap between decoding tiles (default: 128).\nReduces visible seams between tiles through blending.\nHigher values improve quality but slow processing.\nOnly used when decode_tiled is enabled.": "디코딩 분할 사이의 픽셀 겹침(기본 128).\n블렌딩으로 분할 사이의 눈에 보이는 이음을 줄입니다.\n값이 클수록 품질은 좋지만 처리는 느립니다.\ndecode_tiled를 활성화했을 때만 적용됩니다.",
+            "Tile debug visualization mode:\n• 'false': No visualization overlay (default)\n• 'encode': Show encoding tile boundaries\n• 'decode': Show decoding tile boundaries\n\nOnly works when respective tiling is enabled.": "분할 디버그 시각화 모드:\n• false: 시각화 오버레이를 표시하지 않음 (기본)\n• encode: 인코딩 분할 경계 표시\n• decode: 디코딩 분할 경계 표시\n\n해당 분할 모드가 켜진 경우에만 적용됩니다.",
+            "Device to offload VAE model when not actively processing.\n• 'none': Keep model on inference device (default, fastest)\n• 'cpu': Offload to system RAM (reduces VRAM usage)\n• 'cuda:X': Offload to another GPU (good balance if available)": "VAE 모델이 유휴일 때 이동할 장치.\n• none: 추론 장치에 유지 (기본, 가장 빠름)\n• cpu: 시스템 메모리로 이동 (VRAM 사용 감소)\n• cuda:X: 다른 GPU로 이동 (사용 가능하면 더 균형적)",
+            "Keep VAE model loaded on offload_device between workflow runs.\nUseful for batch processing to avoid repeated loading.\nRequires offload_device to be set.": "워크플로우 여러 실행 사이에 VAE 모델을 오프로드 장치에 유지합니다.\n배치 처리 시 반복 로드를 피할 수 있습니다.\noffload_device 설정이 필요합니다.",
+            "Optional torch.compile optimization settings from SeedVR2 Torch Compile Settings node.\nProvides 15-25% speedup with compatible PyTorch 2.0+ and Triton installation.": "SeedVR2 Torch Compile 설정 노드의 선택적 torch.compile 최적화 구성.\nPyTorch 2.0+ 및 Triton 환경에서 속도가 15-25% 향상됩니다."
         },
         "outputs": {
             "SEEDVR2_VAE": "VAE 모델 구성"
-        }
+        },
+        "description": "비디오 프레임과 Latent 간 인코딩/디코딩용 SeedVR2 VAE(변분 오토인코더)를 로드하고 구성. 블록 단위 처리(저VRAM으로 고해상도 실행), 모델 캐싱, 멀티 GPU 분할 오프로드를 지원합니다."
     },
     "SeedVR2TorchCompileSettings": {
         "title": "SeedVR2 Torch 컴파일 설정",
@@ -72,10 +140,25 @@
             "fullgraph": "전체 그래프 컴파일",
             "dynamic": "동적 형태",
             "dynamo_cache_size_limit": "캐시 크기 제한",
-            "dynamo_recompile_limit": "재컴파일 횟수 제한"
+            "dynamo_recompile_limit": "재컴파일 횟수 제한",
+            "Compilation backend:\n• inductor: Full optimization with Triton kernel generation and fusion (recommended)\n• cudagraphs: Lightweight wrapper using CUDA graphs, no kernel optimization": "컴파일 백엔드:\n• inductor: 완전 최적화, Triton 커널 생성 및 퓨전(권장)\n• cudagraphs: CUDA 그래프를 쓰는 경량 래퍼, 커널 최적화 없음",
+            "Optimization level (compilation time vs runtime performance):\n• default: Fast compilation with good speedup (recommended for development)\n• reduce-overhead: Lower overhead, optimized for smaller models\n• max-autotune: Slowest compilation, best runtime performance (recommended for production)\n• max-autotune-no-cudagraphs: Like max-autotune but without CUDA graphs": "최적화 레벨(컴파일 시간과 런타임 성능의 균형):\n• default: 컴파일이 빠르고 가속도 양호(개발 권장)\n• reduce-overhead: 오버헤드가 낮아 작은 모델에 적합\n• max-autotune: 컴파일이 가장 느리고 런타임 성능 최상(운영 권장)\n• max-autotune-no-cudagraphs: max-autotune과 동일하나 CUDA 그래프 미사용",
+            "Compile entire model as single graph without breaks.\n• False: Allow graph breaks for better compatibility (default)\n• True: Enforce no breaks for maximum optimization (may fail with dynamic shapes)": "모델 전체를 중간에 끊기지 않는 단일 계산 그래프로 컴파일합니다.\n• False: 더 나은 호환성을 위해 그래프 분할 허용(기본)\n• True: 분할 없는 최대 최적화 강제(동적 shape은 실패할 수 있음)",
+            "Handle varying input shapes without recompilation.\n• False: Specialize for exact input shapes (default)\n• True: Create dynamic kernels that adapt to shape variations\n\nEnable when processing different resolutions or batch sizes.": "입력 형태가 바뀌어도 재컴파일 없이 처리합니다.\n• False: 정확한 입력 형태에 특화 (기본값)\n• True: 형태 변화에 적응하는 동적 커널 생성\n\n해상도나 배치 크기가 다른 소재를 처리할 때 활성화하세요.",
+            "Maximum cached compiled versions per function (default: 64).\nControls how many shape variations to compile before stopping.\n\n• Increase: When processing many different input shapes (more memory usage)\n• Decrease: When recompilation cost outweighs benefits (faster fallback to eager)": "함수당 캐시할 최대 컴파일 버전 수 (기본 64).\n포형 변화가 몇 종 컴파일된 뒤 멈출지 제어합니다.\n\n• 늘리기: 다양한 입력 포형을 많이 처리할 때 (메모리 더 사용)\n• 줄이기: 재컴파일 비용이 이득을 초과할 때 (더 빨리 eager로 폴백)",
+            "Maximum recompilation attempts before fallback to eager mode (default: 128).\nSafety limit to prevent infinite compilation loops.\n\nOnly increase if you see 'hit config.recompile_limit' warnings and have bounded shape variations.": "eager 모드로 돌아가기 전 최대 재컴파일 횟수(기본 128).\n무한 컴파일 루프를 막는 안전 상한.\n\nhit config.recompile_limit 경고가 뜨고 모양 변화가 제한적일 때만 높이세요."
         },
         "outputs": {
             "TORCH_COMPILE_ARGS": "Torch 컴파일 구성"
-        }
+        },
+        "inputs": {
+            "backend": "컴파일 백엔드",
+            "mode": "최적화 모드",
+            "fullgraph": "전체 계산 그래프",
+            "dynamic": "동적 형태",
+            "dynamo_cache_size_limit": "컴파일 캐시 상한",
+            "dynamo_recompile_limit": "재컴파일 상한"
+        },
+        "description": "SeedVR2 torch.compile 가속 설정: DiT 약 20-40%, VAE 약 15-25% 속도 향상. 첫 컴파일 시간이 길어지는 대신 추론이 빨라집니다. DiT 및/또는 VAE 모델 로더에 연결해서 사용하세요."
     }
 }

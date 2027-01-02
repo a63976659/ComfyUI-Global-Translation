@@ -1,0 +1,258 @@
+{
+    "Load Audio Separation Model": {
+        "title": "오디오 분리 모델 로드",
+        "inputs": {
+            "model": "모델"
+        },
+        "widgets": {
+            "Audio separation model: Hybrid Demucs (fast, accurate) or Open-Unmix (alternative)": "오디오 분리 모델: Hybrid Demucs (빠르고 정확) 또는 Open-Unmix (대안)"
+        },
+        "outputs": {
+            "AUDIO_SEPARATION_MODEL": "오디오 분리 모델",
+            "audio_sep_model": "오디오 분리 모델"
+        },
+        "description": "드럼, 보컬, 베이스 등 오디오 성분을 추출하는 오디오 분리 모델을 로드합니다. 로컬에 없으면 ComfyUI/models/audio_separation_model/로 자동 다운로드. HybridDemucs(가장 정확하고 빠르며 경량)와 OpenUnmix(대체 모델) 중 선택 가능. 출력 audio_sep_model은 오디오 분석 또는 오디오 믹서 노드에 연결하세요."
+    },
+    "Audio Analysis": {
+        "title": "오디오 분석",
+        "inputs": {
+            "audio_sep_model": "오디오 분리 모델",
+            "batch_size": "배치 크기",
+            "fps": "프레임 레이트",
+            "audio": "오디오",
+            "analysis_mode": "분석 모드",
+            "threshold": "임계값",
+            "multiply": "업스케일 배율"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "\"오디오 분리 모델 로드\" 노드에서 로드된 모델",
+            "Number of frames to generate audio weights for": "오디오 가중치 생성 프레임 수",
+            "Frames per second for audio weight calculation": "오디오 가중치 계산용 프레임레이트",
+            "Input audio file to analyze": "분석할 입력 오디오 파일",
+            "Audio component to analyze: Drums, Vocals, Bass, Others, or Full Audio": "분석할 오디오 구성 요소: 드럼, 보컬, 베이스, 기타 또는 전체 오디오",
+            "Minimum weight value to pass through (0-1)": "통과를 허용하는 최소 가중치 (0-1)",
+            "Amplification factor applied to weights before normalization": "정규화 전 가중치에 적용할 증폭 배율"
+        },
+        "outputs": {
+            "AUDIO": "오디오",
+            "FLOATS": "부동소수점 목록",
+            "IMAGE": "이미지",
+            "processed_audio": "처리된 오디오",
+            "original_audio": "원본 오디오",
+            "audio_weights": "오디오 가중치",
+            "graph_audio": "오디오 차트"
+        },
+        "description": "오디오를 분석해 반응 가중치와 시각화 차트를 만듭니다. 드럼, 보컬, 베이스 같은 특정 성분을 오디오에서 뽑을 수 있습니다. 입력으로 오디오 분리 모델 로드 노드의 audio_sep_model, 오디오 파일, batch_size (프레임 수), fps (초당 프레임 수)가 필요합니다. analysis_mode로 분석할 오디오 성분을 고릅니다. threshold는 통과를 허용하는 최소 가중치 (0.0~1.0)를 설정하고, multiply는 정규화 전에 가중치를 키웁니다. 출력에는 audio_weights (반응 가중치 목록), processed_audio (분리된 성분), original_audio (변경 없는 입력), graph_audio (시각화 차트)가 포함됩니다."
+    },
+    "Audio Peaks Detection": {
+        "title": "오디오 피크 감지",
+        "inputs": {
+            "audio_weights": "오디오 가중치",
+            "peaks_threshold": "피크 임계값",
+            "min_peaks_distance": "최소 피크 간격"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis node": "\"오디오 분석\" 노드의 오디오 가중치",
+            "Minimum height for peak detection (0-1)": "피크 감지의 최소 높이(0-1)",
+            "Minimum frames between peaks (removes close unwanted peaks)": "피크 사이의 최소 프레임 수(너무 가까운 무의미한 피크 제거)"
+        },
+        "outputs": {
+            "FLOATS": "부동소수점 목록",
+            "STRING": "텍스트",
+            "INT": "INT",
+            "IMAGE": "이미지",
+            "peaks_weights": "피크 가중치",
+            "peaks_alternate_weights": "예비 피크 가중치",
+            "peaks_index": "피크 프레임 인덱스",
+            "peaks_count": "피크 개수",
+            "graph_peaks": "피크 차트"
+        },
+        "description": "임계값과 피크 간 최소 거리를 기반으로 오디오 웨이트에서 피크를 감지합니다. 이 노드는 눈에 띄는 오디오 이벤트를 식별해 시각 변화나 동작의 트리거로 사용합니다. peaks_threshold 파라미터는 피크 감지에 필요한 최소 높이 (0.0~1.0) 를 조절하고, min_peaks_distance는 인접 피크 사이의 최소 프레임 수를 설정해 큰 피크 가까이의 원치 않는 과밀 피크를 제거하는 데 도움을 줍니다. 출력에는 peaks_weights (이진 리스트, 피크는 1, 나머지는 0), peaks_alternate_weights (교대 패턴), peaks_index (쉼표로 구분한 프레임 번호), peaks_count (감지된 피크 총수), graph_peaks (감지된 피크를 보여주는 시각 오버레이) 가 포함됩니다."
+    },
+    "Audio IPAdapter Transitions": {
+        "title": "오디오 IPAdapter 전환",
+        "inputs": {
+            "images": "이미지",
+            "peaks_weights": "peaks_weights",
+            "transition_mode": "트랜지션 모드",
+            "transition_length": "트랜지션 길이",
+            "min_IPA_weight": "최소 IPAdapter 가중치",
+            "max_IPA_weight": "최대 IPAdapter 가중치"
+        },
+        "widgets": {
+            "Batch of images for transitions (loops if fewer than peaks)": "전환용 이미지 배치 (피크 수보다 적으면 반복)",
+            "Peak weights from Audio Peaks Detection node": "\"오디오 피크 감지\" 노드의 피크 가중치",
+            "Blending curve between images": "이미지 사이의 블렌드 커브",
+            "Number of frames for each transition blend": "전환당 블렌드 프레임 수",
+            "Minimum IPAdapter weight per frame": "프레임당 최소 IPAdapter 가중치",
+            "Maximum IPAdapter weight per frame": "프레임당 최대 IPAdapter 가중치"
+        },
+        "outputs": {
+            "IMAGE": "이미지",
+            "FLOAT": "부동소수점",
+            "image_1": "이미지 1",
+            "weights": "가중치",
+            "image_2": "이미지 2",
+            "weights_invert": "가중치 반전",
+            "graph_transition": "트랜지션 차트"
+        },
+        "description": "오디오 피크와 동기화되는 IPAdapter 이미지 전환을 제어합니다. 오디오 피크 감지의 peaks_weights를 사용해 감지된 피크에서 이미지를 전환합니다. 두 IPAdapter 배치 노드용 이미지와 블렌드 가중치를 출력합니다. images 입력은 이미지 batch를 받으며, 이미지가 피크 수보다 적으면 반복 사용합니다. transition_mode(linear, ease_in_out, ease_in, ease_out)로 블렌드 곡선을, transition_length로 블렌드가 차지하는 프레임 수를 정의합니다. min_IPA_weight와 max_IPA_weight로 프레임별 IPAdapter 가중치 범위를 제어합니다. image_1과 weights를 첫 IPAdapter 배치에, image_2와 weights_invert를 두 번째에 연결하면 부드러운 오디오 반응형 전환이 완성됩니다."
+    },
+    "Audio Prompt Schedule": {
+        "title": "오디오 프롬프트 플래닝",
+        "inputs": {
+            "peaks_index": "피크 인덱스",
+            "prompts": "프롬프트"
+        },
+        "widgets": {
+            "Comma-separated frame indices from Audio Peaks Detection": "\"오디오 피크 감지\" 노드의 쉼표로 구분된 프레임 인덱스",
+            "One prompt per line, loops if fewer prompts than peaks": "한 줄에 프롬프트 하나, 피크 수보다 적으면 순환"
+        },
+        "outputs": {
+            "STRING": "텍스트",
+            "prompt_schedule": "프롬프트 스케줄"
+        },
+        "description": "프롬프트를 peaks_index와 연결해 대량 프롬프트 스케줄 노드와 호환되는 스케줄 형식을 생성합니다. 입력 peaks_index는 오디오 피크 감지 결과(쉼표로 구분한 프레임 번호)이고, prompts는 줄마다 다른 프롬프트를 담은 다중 줄 문자열입니다. 프롬프트 수가 피크 수보다 적으면 순환해서 씁니다. 형식 유지를 위해 프롬프트마다 빈 줄을 하나 넣으세요. 출력 prompt_schedule은 각 피크 프레임 인덱스를 해당 프롬프트에 매핑하므로 Fizz Nodes 등 스케줄러의 대량 프롬프트 스케줄에 바로 연결할 수 있습니다."
+    },
+    "Edit Audio Weights": {
+        "title": "오디오 편집 가중치",
+        "inputs": {
+            "any_audio_weights": "임의 오디오 가중치",
+            "smooth": "부드러움",
+            "min_range": "최소 범위",
+            "max_range": "최대 범위"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis or Audio Peaks Detection": "\"오디오 분석\" 또는 \"오디오 피크 감지\" 노드의 오디오 가중치",
+            "Smoothing factor (0=none, 1=max smoothing)": "평활 계수(0=평활 없음, 1=최대 평활)",
+            "Minimum output value after rescaling": "재스케일 후 출력 최소값",
+            "Maximum output value after rescaling": "재스케일 후 출력 최대값"
+        },
+        "outputs": {
+            "FLOAT": "부동소수점",
+            "IMAGE": "이미지",
+            "process_weights": "처리 후 가중치",
+            "graph_audio": "오디오 차트"
+        },
+        "description": "오디오 가중치를 평활화하고 다시 스케일해 애니메이션을 제어합니다. 출력을 AnimateDiff-Evolved의 Multival (Float List)에 연결하면 오디오 스케줄 무빙을 쓸 수 있고, Latent Keyframe From List에 연결하면 ControlNet 적용을 스케줄링합니다. smooth 파라미터(0.0–1.0)는 평활 계수를 정해 값이 클수록 전환이 매끄럽습니다. min_range와 max_range는 스케일 후 가중치의 최소·최대값으로, AnimateDiff multival은 0.9–1.3 구간이 가장 좋습니다. 출력에는 process_weights(평활·스케일한 오디오 가중치로 AD multival에 바로 연결 가능)와 graph_audio(처리한 가중치의 시각화 차트)가 포함됩니다."
+    },
+    "Audio Remixer": {
+        "title": "오디오 믹서",
+        "inputs": {
+            "audio_sep_model": "오디오 분리 모델",
+            "audio": "오디오",
+            "drums_volume": "드럼 볼륨",
+            "vocals_volume": "보컬 볼륨",
+            "bass_volume": "베이스 볼륨",
+            "others_volume": "기타 볼륨"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "\"오디오 분리 모델 로드\" 노드에서 로드된 모델",
+            "Input audio file to remix": "믹스할 입력 오디오 파일",
+            "Drums volume adjustment (-10=mute, 0=original, 10=boost)": "드럼 볼륨 조절 (-10 = 무음, 0 = 원본, 10 = 강화)",
+            "Vocals volume adjustment (-10=mute, 0=original, 10=boost)": "보컬 볼륨 조정(-10=무음, 0=원본, 10=강화)",
+            "Bass volume adjustment (-10=mute, 0=original, 10=boost)": "베이스 볼륨 조정 (-10=무음, 0=원본, 10=강화)",
+            "Other instruments volume (-10=mute, 0=original, 10=boost)": "기타 악기 볼륨 조절 (-10 = 무음, 0 = 원본, 10 = 강조)"
+        },
+        "outputs": {
+            "AUDIO": "오디오",
+            "merged_audio": "오디오 병합"
+        },
+        "description": "드럼·베이스·보컬 등 악기 성분 강도를 조정해 입력 오디오를 수정합니다. 오디오 분리 모델 로드에서 얻은 audio_sep_model과 오디오 입력 파일이 필요합니다. 볼륨 파라미터(drums_volume, vocals_volume, bass_volume, others_volume)로 각 성분 강도를 조정합니다. 범위는 -10.0(무음)부터 10.0(강화)까지, 0.0은 원본 볼륨입니다. 출력 merged_audio는 분리된 모든 트랙을 설정한 볼륨으로 수정해 혼합한 결과입니다."
+    },
+    "Repeat Image To Count": {
+        "title": "이미지 반복 횟수",
+        "inputs": {
+            "image": "이미지",
+            "count": "수량"
+        },
+        "widgets": {
+            "Batch of images to repeat": "반복할 이미지 배치",
+            "Number of output images (cycles if count > batch size)": "출력 이미지 수 (배치보다 많으면 반복)"
+        },
+        "outputs": {
+            "IMAGE": "이미지",
+            "images": "이미지"
+        },
+        "description": "지정 수량까지 이미지 배치를 반복합니다. 수량이 입력 이미지 수보다 크면 목표 수량까지 이미지를 순환 사용합니다. 이미지 배치와 필요한 수량(최소 1)을 입력하면 정확히 그 수량의 이미지 배치가 출력되며, 오디오 프레임 수 등 다른 배치 작업과 동기화하는 데 쓸 수 있습니다."
+    },
+    "Invert Floats": {
+        "title": "부동소수점 수 반전",
+        "inputs": {
+            "floats": "부동소수점"
+        },
+        "widgets": {
+            "List of float values to invert relative to range midpoint": "범위 중간점 기준으로 반전한 float 값 목록"
+        },
+        "outputs": {
+            "FLOATS": "부동소수점 목록",
+            "inverted_floats": "실수 값 반전"
+        },
+        "description": "범위 중간점을 기준으로 float 값 목록의 각 값을 뒤집습니다. float 값 묶음을 받아 최소값과 최대값 중간을 기준으로 뒤집습니다. 예를 들어 범위가 0.0~1.0이면 0.3은 0.7이 됩니다. 오디오 가중치 반전이나 다른 float 기반 애니메이션에 쓸 수 있습니다. inverted_floats가 반전된 float 값 목록입니다."
+    },
+    "Floats Visualizer": {
+        "title": "부동소수점 수 시각화",
+        "inputs": {
+            "floats": "부동소수점",
+            "title": "제목",
+            "x_label": "X축 레이블",
+            "y_label": "Y축 레이블",
+            "floats_optional1": "두 번째 float 값 그룹",
+            "floats_optional2": "세 번째 float 값 그룹"
+        },
+        "widgets": {
+            "Primary list of floats to visualize": "시각화할 주요 실수 값 목록",
+            "Title displayed at top of graph": "차트 상단에 표시되는 제목",
+            "Label for the horizontal axis": "가로 축 레이블",
+            "Label for the vertical axis": "세로축 레이블",
+            "Second list of floats to compare (green dashed)": "비교용 두 번째 float 값 그룹 (초록 점선)",
+            "Third list of floats to compare (red dash-dot)": "비교용 세 번째 float 값 그룹 (빨간 점쇄선)"
+        },
+        "outputs": {
+            "IMAGE": "이미지",
+            "visual_graph": "시각화 차트"
+        },
+        "description": "하나 이상의 float 값 리스트로 시각화 차트를 만들어 데이터 비교에 사용합니다. 서로 다른 오디오 가중치 비교나 float 데이터 분석에 특히 적합합니다. 주 float 값 리스트를 입력하고 floats_optional1, floats_optional2를 추가해 비교할 수 있으며 최대 3 group입니다. title·x_label·y_label 매개변수로 차트를 맞춤설정합니다. 각 group을 다른 색상과 선형으로 그려 구분하기 쉽습니다. visual_graph 출력은 모든 float 리스트를 함께 그린 이미지입니다."
+    },
+    "Mask To Float": {
+        "title": "마스크를 부동소수점으로 변환",
+        "inputs": {
+            "mask": "마스크"
+        },
+        "widgets": {
+            "Batch of masks to convert to mean float values": "평균 실수 값으로 변환할 마스크 배치"
+        },
+        "outputs": {
+            "FLOATS": "부동소수점 목록",
+            "floats": "부동소수점 수치"
+        },
+        "description": "마스크 배치를 float 값 리스트로 변환합니다. 배치의 모든 마스크는 전체 픽셀 값의 평균을 계산해 float 하나가 됩니다. 단일 마스크나 마스크 배치를 지원하고, 입력 마스크(단일·배치)에 대해 출력 floats는 마스크마다 평균 강도를 나타내는 float 하나의 리스트입니다. 마스크 데이터를 애니메이션 등 float 연산에 필요한 가중치로 바꿀 수 있습니다."
+    },
+    "Floats To Weights Strategy": {
+        "title": "부동소수점을 가중치 정책으로 변환",
+        "inputs": {
+            "floats": "부동소수점"
+        },
+        "widgets": {
+            "List of floats to convert to IPAdapter weights strategy": "IPAdapter 가중치 전략으로 변환할 실수 값 목록"
+        },
+        "outputs": {
+            "WEIGHTS_STRATEGY": "가중치 전략"
+        },
+        "description": "float 리스트를 IPAdapter 가중치 전략 형식으로 변환합니다. 이 노드는 float 리스트를 IPAdapter Weights From Strategy나 Prompt Schedule From Weights Strategy 노드와 호환되는 dict 구조로 포맷팅합니다. float 리스트를 입력하면 WEIGHTS_STRATEGY로 IPAdapter 파이프라인 노드가 필요한 가중치, 타임싱 정보, 프레임 수, 방법 설정을 담은 올바른 형식의 dict가 출력됩니다. IPAdapter 시스템에서 사용자 지정 float 가중치를 쓸 수 있습니다."
+    },
+    "Float to Int": {
+        "title": "부동소수점을 정수로",
+        "inputs": {
+            "floats": "부동소수점"
+        },
+        "widgets": {
+            "List of floats to round to nearest integers": "정수로 반올림할 실수 값 목록"
+        },
+        "outputs": {
+            "INTS": "정수 목록",
+            "ints": "정수 값"
+        },
+        "description": "반올림으로 실수 목록을 정수로 변환합니다. 임의의 실수 목록을 입력하면 같은 개수의 정수 목록(INTS 타입)을 출력합니다. 각 실수는 표준 반올림 규칙(0.5 올림)으로 취합됩니다. 연속 가중치를 프레임 기반 작업이 필요한 이산 정수 인덱스나 개수로 변환하는 데 쓸 수 있습니다."
+    }
+}

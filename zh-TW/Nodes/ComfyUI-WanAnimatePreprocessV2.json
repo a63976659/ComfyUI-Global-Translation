@@ -1,0 +1,644 @@
+{
+    "OnnxDetectionModelLoaderV2": {
+        "title": "ONNX 偵測模型載入器 (V2)",
+        "inputs": {
+            "vitpose_model": "ViTPose 模型",
+            "yolo_model": "YOLO 模型",
+            "onnx_device": "ONNX 執行裝置"
+        },
+        "widgets": {
+            "ViTPose ONNX file (human wholebody, e.g. vitpose_h_wholebody_model.onnx). Place in ComfyUI/models/detection/. .onnx is always listed here even if ComfyUI hides it elsewhere.": "ViTPose ONNX 檔案（人體全身模型，如 vitpose_h_wholebody_model.onnx）。放在 ComfyUI/models/detection/。即使 ComfyUI 在其他處隱藏 .onnx，這裡也始終會列出。",
+            "YOLO person-detector ONNX file (e.g. yolov10m.onnx — NOT a pose model). Place in ComfyUI/models/detection/. .onnx always listed.": "YOLO 行人偵測 ONNX 檔案（如 yolov10m.onnx——不是姿態模型）。放在 ComfyUI/models/detection/，.onnx 始終會列出。",
+            "Execution provider for ONNX Runtime. CUDA is much faster; CPU is the safe fallback.": "ONNX Runtime 的執行提供器。CUDA 快得多；CPU 是穩妥的回退。"
+        },
+        "outputs": {
+            "model": "姿態模型"
+        },
+        "description": "載入用於 Wan 2.2 Animate 預處理的 ONNX ViTPose + YOLO 偵測模型。模型檔案放在 ComfyUI/models/detection/。輸出 POSEMODEL 束。"
+    },
+    "PoseAndFaceDetectionV2": {
+        "title": "姿態與人臉偵測 (V2)",
+        "inputs": {
+            "width": "畫布寬度",
+            "height": "畫布高度",
+            "detection_threshold": "偵測信心閾值",
+            "pose_threshold": "關鍵點閾值",
+            "use_clahe": "啟用 CLAHE",
+            "clahe_clip_limit": "CLAHE 對比度上限",
+            "clahe_grid_size": "CLAHE 網格尺寸",
+            "detect_gamma": "偵測伽瑪",
+            "detect_white_balance": "偵測白平衡",
+            "detect_denoise": "偵測降噪",
+            "detect_sharpen": "偵測銳化",
+            "detect_saturation": "偵測飽和度",
+            "use_blur_for_pose": "偵測前模糊",
+            "blur_radius": "模糊半徑",
+            "blur_sigma": "模糊標準差",
+            "use_face_smoothing": "人臉框平滑",
+            "face_smoothing_strength": "平滑強度",
+            "use_constant_face_box": "固定人臉框尺寸",
+            "face_crop_scale": "人臉框擴展倍數",
+            "face_box_size_px": "人臉框邊長（像素）",
+            "use_iris_smoothing": "虹膜平滑",
+            "iris_smoothing_strength": "虹膜平滑強度",
+            "iris_smoothing_method": "虹膜平滑方法",
+            "iris_one_euro_min_cutoff": "虹膜 One-Euro 截止頻率",
+            "iris_one_euro_beta": "虹膜 One-Euro Beta",
+            "gaze_lock_eyes": "雙眼視線鎖定",
+            "gaze_lock_strength": "視線鎖定強度",
+            "use_mediapipe_face": "使用 MediaPipe 人臉",
+            "use_blendshape_gaze": "使用 Blendshape 視線",
+            "gaze_one_euro_min_cutoff": "視線 One-Euro 截止頻率",
+            "gaze_one_euro_beta": "視線 One-Euro Beta",
+            "gaze_max_yaw_deg": "視線最大偏航角",
+            "gaze_max_pitch_deg": "視線最大俯仰角",
+            "crop_mode": "裁切模式",
+            "frame0_cx": "首影格錨點 X",
+            "frame0_cy": "首影格錨點 Y",
+            "frame0_size": "首影格裁切尺寸",
+            "keyframes_json": "關鍵幀覆蓋 JSON",
+            "smoothing_method": "平滑方法",
+            "crop_one_euro_min_cutoff": "裁剪 One-Euro 截止頻率",
+            "crop_one_euro_beta": "裁剪 One-Euro Beta",
+            "crop_gaussian_window": "裁剪高斯視窗",
+            "crop_safety_margin": "裁剪安全餘量",
+            "crop_size_one_euro_beta": "裁剪尺寸 One-Euro Beta",
+            "crop_containment_check": "裁剪包含檢查",
+            "crop_containment_tolerance": "包含檢查容差（像素）",
+            "auto_smoothing_method": "自動模式平滑方法",
+            "preserve_face_aspect": "保持人臉寬高比",
+            "force_eyes_open": "強制睜眼",
+            "eye_open_mode": "睜眼模式",
+            "eye_open_blink_ear": "眨眼 EAR 閾值",
+            "eye_align_mode": "眼睛對齊模式",
+            "eye_y_fraction": "眼睛縱向佔比",
+            "face_cfg_scale": "人臉 CFG 係數",
+            "gaze_engine": "視線估計引擎",
+            "gaze_kalman_meas_std_deg": "卡爾曼量測雜訊（度）",
+            "gaze_kalman_process_std": "卡爾曼程序雜訊",
+            "gaze_fps": "視線卡爾曼影格率",
+            "gaze_calibration_frame": "視線校正影格",
+            "apply_gaze_to_face_image": "視線套用到人臉圖",
+            "au_amplify": "表情單元增益",
+            "au_amplify_neutral_frame": "表情中性參考影格",
+            "export_expression_coeffs": "導出表情係數",
+            "face_resize_filter": "人臉縮放濾波器",
+            "face_sr": "人臉超分",
+            "face_sr_stabilise": "超解析時序穩定",
+            "use_flux": "啟用 FLUX 重導向"
+        },
+        "widgets": {
+            "From ONNX Detection Model Loader (V2).": "來自 ONNX 偵測模型載入器 (V2)。",
+            "Video frames as an IMAGE batch (B,H,W,C float [0,1]).": "影片影格，作為 IMAGE 批（B,H,W,C 浮點 [0,1]）。",
+            "Target canvas width (px) used for retarget math. Match your Wan 2.2 latent size.": "用於重新導向計算的目標畫布寬度（像素）。與你的 Wan 2.2 潛空間尺寸一致。",
+            "Target canvas height (px). Match your Wan 2.2 latent size.": "目標畫布高度（像素）。與你的 Wan 2.2 潛空間尺寸一致。",
+            "YOLO confidence threshold. Lower = more permissive person detection.": "YOLO 信心閾值。越低行人偵測越寬鬆。",
+            "Per-keypoint score threshold. Below this a keypoint is treated as missing.": "單一關鍵點分數閾值。低於此值的關鍵點視為缺失。",
+            "Apply CLAHE contrast enhancement for pose detection.": "為姿態偵測套用 CLAHE 對比增強。",
+            "CLAHE contrast-limit. Higher = stronger local contrast, which helps a flat/hazy or backlit shot but starts amplifying grain. 2.0 is the long-standing default; try 3-4 for genuinely flat footage. Only used when use_clahe is on.": "CLAHE 對比度上限。越高局部對比越強，對平坦、朦朧或逆光鏡頭有幫助，但會開始放大噪點。2.0 是長期預設值；真正平坦的素材可試 3-4。僅 use_clahe 開啟時生效。",
+            "CLAHE tile grid (NxN). Smaller = more global/gentler; larger = more aggressively local, which can rescue a face lost in shadow but may introduce tile seams. Only used when use_clahe is on.": "CLAHE 網格 (NxN)。越小越全域、越溫和；越大越局部、越激進，能救回陰影中的臉，但可能引入分塊接縫。僅 use_clahe 開啟時生效。",
+            "Gamma applied to the DETECTOR's input only. >1 lifts shadows (a face crushed into darkness becomes detectable), <1 pulls down blown highlights. Applied BEFORE CLAHE so there is signal in range for CLAHE to equalise. 1.0 = off.": "僅作用於偵測器輸入的伽馬。>1 提亮陰影（被壓黑的臉變得可偵測），<1 壓低過曝高光。在 CLAHE 之前套用，讓 CLAHE 有可均衡的訊號。1.0 = 關閉。",
+            "Grey-world white balance on the DETECTOR's input only. Equalises the per-channel means to remove a colour cast (tungsten, underwater, heavy LUT). Skin tone drifting off-neutral is a common cause of low face-detection confidence. Runs first, so CLAHE is not amplifying a cast.": "僅作用於偵測器輸入的灰度世界白平衡。均衡各通道均值以去除色偏（鎢絲燈、水下、重 LUT）。膚色偏離中性是人臉偵測置信度低的常見原因。最先執行，CLAHE 不會放大色偏。",
+            "Edge-preserving (bilateral) denoise on the DETECTOR's input only. For grainy/high-ISO or heavily compressed footage where noise costs keypoint precision. Bilateral rather than blur so ViTPose keeps the edges it localises from. Runs before sharpen so noise is never sharpened. 0 = off.": "僅作用於偵測器輸入的保邊（雙邊）降噪。適合高 ISO 噪點或重度壓縮素材，噪點會損失關鍵點精度。用雙邊而非模糊，ViTPose 才能保留它賴以定位的邊緣。在銳化之前執行，噪點絕不會被銳化。0 = 關閉。",
+            "Unsharp-mask amount on the DETECTOR's input only. Recovers landmark precision on soft/out-of-focus or upscaled footage. Runs after denoise. Overdoing it creates halos that pull landmarks toward edges — 0.3-0.6 is usually plenty. 0 = off.": "僅作用於偵測器輸入的銳化量（USM）。在柔軟、失焦或放大過的素材上找回關鍵點精度。在降噪之後執行。過度會產生光暈，把關鍵點拉向邊緣——0.3-0.6 通常足夠。0 = 關閉。",
+            "Chroma scale on the DETECTOR's input only. Slightly boosting saturation can separate skin from a similarly-lit background; dropping toward 0 makes detection effectively luma-only, which occasionally helps on heavily colour-graded footage. 1.0 = off.": "僅作用於偵測器輸入的色度縮放。略微提升飽和度可把皮膚與光照相似的背景分開；降到接近 0 使偵測只依賴亮度，在重度調色的素材上偶爾有幫助。1.0 = 關閉。",
+            "Apply Gaussian blur internally for YOLO and ViTPose BEFORE detection. Bug-fix (default was True): this softens the exact edges/fine detail ViTPose needs for keypoint precision, producing a visibly blurrier preview and a less accurate skeleton for every user until they discovered and disabled it. Only enable this for genuinely noisy/grainy source footage.": "在偵測之前對 YOLO 與 ViTPose 的輸入做高斯模糊。Bug 修復（舊預設為 True）：它會軟化 ViTPose 精準定位關鍵點所需的邊緣細節，讓預覽明顯變糊、骨架變不準。只對真正雜訊嚴重的素材開啟。",
+            "Gaussian blur kernel radius applied to the face mask edge to soften the boundary. Higher = wider feather. Kernel size = radius*2+1 px.": "人臉遮罩邊緣的高斯模糊核半徑，用於軟化邊界。越高羽化越寬。核尺寸 = 半徑*2+1 像素。",
+            "Gaussian blur sigma (standard deviation) for the face mask feather. Higher sigma = softer falloff. Tune together with blur_radius.": "人臉遮罩羽化的高斯標準差。sigma 越大過渡越柔。與模糊半徑一起調。",
+            "Smooth face bounding box center over time.": "沿時間軸平滑人臉框中心。",
+            "Higher = more smoothing": "越高平滑越強",
+            "Keep a constant pixel size face crop; position adapts.": "保持恆定像素尺寸的人臉裁剪；位置自適應。",
+            "AREA expansion of the face box, passed straight to get_face_bboxes. 1.3 is the value Wan2.2's own process_pipepline.py uses at both call sites, so 1.3 = reference-exact. LOWER (1.1-1.2) crops tighter, which puts MORE pixels on the face after the 512 resize and is the single most effective knob for micro-expression detail; too low and a head turn can clip the jaw/ear. HIGHER gives more headroom and safety at the cost of face resolution. Applies to every crop_mode.": "人臉框的面積擴展倍數，直接傳給 get_face_bboxes。1.3 是 Wan2.2 官方 process_pipepline.py 兩個呼叫點用的值，1.3 = 與參考完全一致。調低（1.1-1.2）裁得更緊，512 縮放後人臉像素更多，是微表情細節最有效的單一旋鈕；過低時轉頭會裁掉下顎/耳朵。調高留出更多頭頂空間與安全性，但犧牲人臉解析度。對所有裁切模式生效。",
+            "Side of the constant-size face crop, in SOURCE pixels, for crop_mode=auto (with use_constant_face_box) and jitterless.\n\n0 = AUTO (recommended): the side is derived from the median DETECTED face box across the clip, then held constant for every frame. You get the reference pipeline's face-tight framing - the face FILLS the tile - while the size still never breathes, which is the whole point of these modes.\n\nA fixed value is an ABSOLUTE pixel size and is almost always wrong unless you know your footage: the old 512 default clamps to min(width,height), so on an 832x480 clip it cut a 480px window around a ~125px face. The face then filled about a quarter of the tile and the rest was background, throwing away roughly 3/4 of the resolution a micro-expression needs and making the subject look off to one side. Set a fixed value only to lock a specific framing across separate renders.": "恆定尺寸人臉裁剪的邊長（來源像素），用於 crop_mode=auto（搭配 use_constant_face_box）與 jitterless。0 = 自動（建議）：邊長取自整段素材偵測到的人臉框中位數，然後每影格保持恆定。固定值是絕對像素尺寸，除非了解素材否則幾乎總是錯的。",
+            "Temporally smooth iris pixel positions across frames. Reduces per-frame jitter that Wan 2.2 Animate's face encoder picks up and reproduces as wobbly gaze.": "沿時間軸平滑虹膜的像素位置。減少 Wan 2.2 Animate 人臉編碼器所感知並重現的逐影格抖動（游移的目光）。",
+            "EMA mix weight when iris_smoothing_method='ema'. Higher = more smoothing, more lag. Ignored for one_euro / none.": "iris_smoothing_method='ema' 時的混合權重。越高平滑越強、延遲越大。對 one_euro / none 無效。",
+            "Iris pixel-position smoother. one_euro = adaptive low-pass (Casiez 2012, recommended). ema = legacy first-order; tweak via iris_smoothing_strength. none = raw per-frame positions.": "虹膜像素位置平滑器。one_euro = 自適應低通（Casiez 2012，推薦）。ema = 傳統一階濾波；用 iris_smoothing_strength 調節。none = 原始逐影格位置。",
+            "One-euro min cutoff (Hz) for iris pixel coords. Lower = stronger jitter rejection on near-static eyes (small saccades preserved).": "虹膜像素座標的 One-euro 最小截止頻率（Hz）。越低對近乎靜止的眼睛抖動抑制越強（保留微小掃視）。",
+            "One-euro speed coefficient for iris pixel coords. Higher = filter relaxes faster on quick eye movements; lower = stronger steady-state smoothing.": "虹膜像素座標的 One-euro 速度係數。越高濾波對快速眼球運動放鬆越快；越低穩態平滑越強。",
+            "Couple left & right eye gaze so they always look in the SAME direction. Both eyes' yaw/pitch are blended toward their per-frame average. Single most effective fix for the 'eyes pointing different directions' artefact in Wan 2.2 Animate output.": "讓左右眼視線始終看向同一方向。雙眼的偏航/俯仰會向逐影格平均值混接。這是修復 Wan 2.2 Animate 輸出'兩眼看向不同方向'問題最有效的單一手段。",
+            "How strongly to pull each eye toward the shared average. 0 = independent (legacy). 1 = perfectly conjugate (both eyes always parallel). 0.7 keeps a touch of natural convergence/divergence.": "把每隻眼拉向共同平均值的強度。0 = 相互獨立（舊行為）。1 = 完全共軛（雙眼始終平行）。0.7 保留一點自然的會聚/發散。",
+            "Use MediaPipe FaceMesh (478 pts incl. iris/lips) to override face landmarks. Falls back to ViTPose pupil voting if MediaPipe is missing or fails on a frame.": "使用 MediaPipe FaceMesh（478 點，含虹膜/嘴唇）覆蓋人臉關鍵點。MediaPipe 缺失或某影格失敗時回退到 ViTPose 瞳孔投票。",
+            "Use MediaPipe FaceLandmarker (Tasks API) blend shapes for production-grade per-eye yaw/pitch in radians. Head-pose-corrected by training. Auto-downloads face_landmarker.task (~3MB) on first run. Falls back to legacy 2D iris-offset gaze if disabled or unavailable.": "使用 MediaPipe FaceLandmarker（Tasks API）的 Blendshape 取得生產級的逐眼偏航/俯仰（弧度），訓練時已做頭部姿態校正。首次執行自動下載 face_landmarker.task（約 3MB）。關閉或不可用時回退到傳統 2D 虹膜偏移視線。",
+            "One-euro filter base cutoff frequency (Hz). Lower = more aggressive jitter rejection at the cost of slight lag. 1.7 is a good default for 24-30 fps gaze.": "One-euro 濾波基礎截止頻率（Hz）。越低在靜止時抖動抑制越強。",
+            "One-euro filter speed coefficient. Higher = filter relaxes faster on quick saccades, preserving responsiveness; lower = stronger smoothing during fast moves.": "One-euro 濾波速度係數。越高對快速掃視放鬆越快，保留速度感。",
+            "Saturation yaw angle in degrees that corresponds to blend shape value 1.0. 30° covers the comfortable physiological range; raise for more dramatic eye motion.": "對應 Blendshape 值 1.0 的飽和偏航角（度）。30° 覆蓋自然頭部不動時的眼動範圍。",
+            "Saturation pitch angle in degrees that corresponds to blend shape value 1.0. 25° covers the comfortable physiological range.": "對應 Blendshape 值 1.0 的飽和俯仰角（度）。25° 覆蓋自然的垂直眼動範圍。",
+            "How the face crop box is built. Five modes - the ones that measured well and the ones you asked to keep.\n\ndefault = the REFERENCE behaviour, byte for byte with Wan2.2's own process_pipepline.py: per-frame face-tight box, no smoothing of anything. Measured 1.09px of face wander inside the 512 tile and 100% face-fill. This is the safe choice and the one to A/B against.\n\nexpression_lock = the reference box with the centre taken RAW per frame and only the box SIZE stabilised, so the tile stops breathing. Measured 1.18px wander, 100% fill - statistically the same as default, with a steadier tile size.\n\njitterless = locked constant-size crop, Mocha-style planar hold. Steadiest tile SIZE of all, at the cost of face-fill when the subject moves toward or away from camera.\n\nauto = legacy motion-adaptive smoothing with an optional constant-size box. The most forgiving on very jittery handheld, the least faithful on subtle expression.action = for DANCE / fast body action with a moving camera. Constant-size box on a HOLD-THEN-JUMP path: the crop sits perfectly still through jitter and through a fast limb move, then relocates in one discrete jump once the subject has genuinely travelled. It never tracks continuously, which is what makes it different from jitterless - jitterless one-euro-filters the CENTRE, and on a sustained pan that filter lags the whole way (the same mechanism that got reference_smooth retired at 26-61px of drift). Cost: the box must be LARGER than the face to have room to hold, so face-fill is lower than default by construction - measured 57% vs default 100% on a synthetic dance+pan rig, with 6 jumps over 96 frames instead of 96. Use it when a steady tile matters more than maximum face pixels; use default when the camera is locked off.\n\nRETIRED: central_face and reference_smooth. Both still RUN if a saved workflow selects them, but they are no longer offered - central_face crops eyebrow-to-mouth only, which starves an already small face, and reference_smooth filters the crop CENTRE, which lets the face drift inside the tile (measured 26-61px on a pan) and spends Wan-Animate's 20-number face budget on rigid motion instead of expression.\n\nNOTE: the mode matters far less than the face RESOLUTION. If your face box is under ~160px the tile is mostly invented pixels and no mode fixes that - wire a full-res plate to hires_images.": "人臉裁切框的建構方式。五種模式——實測表現好的和應急用的。",
+            "Frame 0 anchor center X in pixels. -1 = use detected face center on frame 0. Used only when crop_mode=jitterless.": "影格 0 錨點中心 X（像素）。-1 = 使用影格 0 偵測到的人臉中心。僅相關裁剪模式使用。",
+            "Frame 0 anchor center Y in pixels. -1 = use detected face center on frame 0.": "影格 0 錨點中心 Y（像素）。-1 = 使用影格 0 偵測到的人臉中心。",
+            "Locked square crop size in pixels (used for the entire clip). 0 = fall back to face_box_size_px.": "鎖定方形裁剪的邊長（像素），整段素材使用。0 = 回退到 face_box_size_px。",
+            "JSON list of per-frame overrides: [{\"frame\":N, \"cx\":X, \"cy\":Y, \"size\":S?}, ...]. Frames between key-frames are linearly interpolated. size is optional; if omitted the locked size is kept.": "逐影格覆蓋的 JSON 清單：[{\"frame\":N, \"cx\":X, \"cy\":Y, \"size\":S?}, ...]。列出的影格使用給定值，其餘影格照常。",
+            "Center-trajectory filter. one_euro = jitterless adaptive low-pass (recommended). ema = legacy motion-adaptive EMA. gaussian = fixed-window 1D blur. none = raw.": "中心軌跡濾波。one_euro = 無抖動自適應低通（推薦）。ema = 傳統濾波；gaussian = 時序高斯模糊；none = 關閉。",
+            "One-euro min cutoff (Hz) for crop center. Lower = stronger jitter rejection.": "裁剪中心的 One-euro 最小截止頻率（Hz）。越低抖動抑制越強。",
+            "One-euro speed coefficient for crop center. Higher = filter relaxes faster on quick motion.": "裁剪中心的 One-euro 速度係數。越高對快速運動放鬆越快。",
+            "Window size (odd) for the Gaussian temporal blur of the crop center.": "裁剪中心時序高斯模糊的視窗大小（奇數）。",
+            "Inflate the crop by this factor before smoothing so filter lag, yaw-foreshortened detections and expression-driven bbox growth cannot clip the face. 1.0 = no margin (old behaviour). Applies to both 'auto' and 'jitterless'. If crop_containment_check reports corrections on more than a handful of frames, raise this toward 1.15-1.20 rather than fighting it downstream.": "平滑前把裁剪放大此倍數，給濾波延遲、偏航導致的偵測框變化留出空間。",
+            "One-euro beta for the crop SIZE trajectory, separate from crop_one_euro_beta (which is the CENTER's). Position wants heavy damping to kill detector jitter; scale wants to follow real zoom/approach or the crop under-sizes mid-move. Only used when the size is allowed to vary (crop_mode='auto', or jitterless with explicit key-frame sizes) — a locked jitterless size ignores it by definition.": "裁剪尺寸軌跡的 One-euro Beta，獨立於 crop_one_euro_beta（那是位置的）。",
+            "HARD per-frame guarantee that the actual detected face bbox ends up inside the final crop. After smoothing, any frame whose face escapes the crop is corrected. In 'jitterless' the correction SHIFTS the crop (the exact-size lock is preserved); growing would silently break the lock, so a face genuinely larger than the locked size is reported in the log instead — that means face_box_size_px / crop_safety_margin is too small for the shot. In 'auto' the crop may grow. Correction counts are logged.": "逐影格硬性保證實際檢測到的人臉框落在最終裁剪內。違反時按容差外擴。",
+            "Extra pixels of slack required around the detected face bbox when crop_containment_check tests containment.": "crop_containment_check 啟用時，偵測人臉框周圍要求的額外像素餘量。",
+            "Which filter crop_mode='auto' uses. 'legacy_ema' keeps auto's original bespoke EMA byte-for-byte (the default, so existing workflows are untouched); the others route auto through the same shared filters jitterless uses, honouring crop_one_euro_* / crop_gaussian_window. Ignored unless crop_mode='auto'.": "crop_mode='auto' 使用的濾波。'legacy_ema' 保持 auto 原有的專用 EMA 行為。",
+            "OFF (default) = square crop, which is what Kijai's WanVideoWrapper needs: WanVideoAnimateEmbeds re-resizes anything that is not already 512x512 with common_upscale(..., 'center'), and that CENTER-CROPS to square first, so a non-square tile would have its top and bottom cut off. This node always emits 512x512 so the wrapper passes it straight through. ON = build the crop at the per-frame face-box aspect before the 512 resize. EXPERIMENTAL and NOT what the reference does: Wan2.2's process_pipepline.py simply does get_face_bboxes -> frames[y1:y2, x1:x2] -> cv2.resize(512,512) per frame, with no aspect tracking, no locked size and no smoothing. For the reference behaviour exactly, use crop_mode='default'.": "關閉（預設）= 方形裁剪，這是 Kijai 的 WanVideoWrapper 需要的：WanVideoAnimateEmbeds 期望方形人臉塊。",
+            "Force closed/blinking eyes open. 0 = off (default). 1 = fully open to a natural EAR of ~0.30; intermediate values blend.\n\nThis REACHES THE MODEL because it pairs with DrawViTPoseV2's apply_pose_edits_to_face warp: Wan-Animate's face conditioning is 100%% pixel-driven (landmarks only place the crop, the LIA motion encoder reads raw crop pixels), so this node writes opened-eye LANDMARKS and DrawViTPoseV2 warps the actual crop PIXELS to match — using each frame's own crop as the source, so identity, head pose, mouth and lighting are preserved and only the eye aperture changes. Wire face_images/face_images_512 -> DrawViTPoseV2.face_images and leave apply_pose_edits_to_face='warp' (the default) or this does nothing visible.\n\nOnly ever opens, never closes; eye corners stay fixed so the warp stays local.": "強制閉合/眨眼中的眼睛睜開。0 = 關閉（預設）。1 = 完全睜開到約 0.25 的自然而然 EAR。",
+            "Which frames force_eyes_open targets. 'blinks_only' = only frames whose measured Eye-Aspect-Ratio falls below eye_open_blink_ear (keeps natural performance, removes blinks). 'all_frames' = whole-shot override, for when the subject squints throughout.": "force_eyes_open 作用於哪些影格。'blinks_only' = 只處理量測到的眼長寬比低於閾值的影格；'all_frames' = 所有影格統一調整。",
+            "Eye-Aspect-Ratio below which a frame counts as a blink for eye_open_mode='blinks_only'. A natural open eye is ~0.28-0.35, a full blink ~0.05-0.15. Raise toward 0.22 to also catch heavy-lidded frames.": "eye_open_mode='blinks_only' 時，眼長寬比低於此值的影格視為眨眼。約 0.18-0.22 是常見眨眼範圍。",
+            "Wan-Animate paper recommendation #1: 'eye_upper_third' vertically shifts the face crop so eyes land at the upper third of the 512x512 face encoder input. The encoder reads holistic face appearance, so consistent eye placement directly improves gaze fidelity. 'default' keeps legacy bbox center.": "Wan-Animate 論文建議 #1：'eye_upper_third' 縱向平移人臉裁剪，使眼睛位於上三分之一，改善驅動的表情相似度。",
+            "Target eye row as a fraction of crop height (0.30 = upper third). Only used when eye_align_mode = 'eye_upper_third'.": "目標眼睛列佔裁剪高度的比例（0.30 = 上三分之一）。僅 eye_align_mode 使用時生效。",
+            "Wan-Animate paper Sec. 4.3 names CFG on the face-conditioning branch as one lever for finer expression control, BUT Kijai's ComfyUI-WanVideoWrapper has no separate face-CFG input to wire this into — wiring it nowhere is a dead passthrough. The wrapper instead exposes a STRONGER, more direct lever for exactly this purpose (spec 2.2: 'a raw face-adapter block-scale... changes contribution before guidance math rather than after'): WanVideoAnimateEmbeds.face_strength (default 1.0, try 1.5-2.5 for stronger expression adherence). Use that widget on your WanVideoAnimateEmbeds node instead. This FLOAT output is kept for any sampler that DOES expose a genuine face-CFG input and for forward-compat; 1.0 = no-op.": "Wan-Animate 論文 4.3 節將人臉條件分支上的 CFG 列為微調表情細節的槓桿之一。",
+            "Per-eye gaze yaw/pitch engine. DEFAULT is now l2cs_gaze360 (GPU/CUDA, auto-downloads ~100MB once) so gaze runs on the GPU; blendshape_* are the CPU-only fallbacks.\n\n* iris_geometric (NEW, deterministic): MEASURES the MediaPipe iris centre inside the eye aperture (corner-to-corner, lid-to-lid) instead of estimating gaze with a NN — no per-person appearance bias, per-eye output, blink-gated, composed with the solvePnP head pose + Kalman like blendshape_head_corrected. Best fidelity for animation retargeting (the character's eyeballs copy the performer's iris positions). Pure CPU math, no downloads.\n* blendshape_head_corrected (DEFAULT, recommended): MediaPipe ARKit blend shapes + solvePnP head pose + Kalman temporal smoother. Eye-in-head rotation is composed with the head rotation so the rendered arrow tracks rotated heads. Pure numpy + cv2, no downloads.\n* blendshape_only: legacy May-2026 shipped behavior; eye-in-head only, no head composition.\n* l2cs_gaze360: L2CS-Net (MIT) ResNet50 trained on Gaze360. ~10.4° MAE but robust to extreme poses (recommended for Wan-Animate character scenes). One-time ~100MB weight download to ComfyUI/models/gaze/.\n* l2cs_mpiigaze: L2CS-Net MPIIGaze variant. ~3.9° MAE but calibrated only for near-portrait subjects.\n* pose_normalized_resnet50: Highest-accuracy path. Pipeline = solvePnP head pose -> analytical pose-normalized 224x224 face warp (head roll removed, camera distance fixed at 600 mm) -> ResNet50+Linear(2048,2) gaze regressor -> de-rotate output back to camera frame. Major accuracy gain on tilted / off-axis heads. The normalization warp is a clean-room implementation of the 2018 ETRA paper's published equations and ships with this pack (Apache-2.0). The ResNet50 checkpoint is NOT bundled — place a community-released gaze-trained ResNet50 weight file at <ComfyUI>/models/gaze/pose_normalized_resnet50.pth.tar to enable this engine. Note: those community checkpoints are typically released under CC BY-NC-SA 4.0 (non-commercial); you are responsible for confirming the licence of any weights you install matches your use case. If the file is missing the node automatically falls back to l2cs_gaze360.\n* ethxgaze: ETH-XGaze ResNet-50 (ECCV 2020, ~2.5° in-the-wild MAE). Post-processes iris_data using pose-normalised 224x224 face crops + the official gaze_network. Requires (a) the third_party/ETH-XGaze/ repo cloned for face_model.txt + model.py and (b) checkpoint `epoch_24_ckpt.pth.tar` placed in `ComfyUI/models/ethxgaze/`. On any missing prerequisite the engine silently keeps the previous engine's output.": "逐眼視線偏航/俯仰引擎。預設現為 l2cs_gaze360（GPU/CUDA，自動下載約 100MB 權重）。",
+            "Kalman measurement noise (degrees). Higher = trust the model less and lean on the velocity model more — smoother. Used by blendshape_head_corrected and l2cs_* engines.": "卡爾曼量測雜訊（度）。越高越不信任模型、越依賴速度模型。",
+            "Kalman process noise (rad/s). Roughly the expected saccade velocity scale. Higher = filter reacts faster to genuine motion but jitters more.": "卡爾曼程序雜訊（rad/s）。大致等於預期掃視速度量級。越高過濾對快速變化回應越快。",
+            "Video fps used by the Kalman dt. Set to match your source clip; affects velocity coupling, not absolute angles.": "卡爾曼 dt 使用的影片幀率。設成與來源素材一致；影響速度耦合。",
+            "W7-G2 per-shot gaze calibration (iris_geometric engine only). Set this to a frame index where the subject looks STRAIGHT AT THE CAMERA; the measured eye-in-head angles on that frame become the zero reference for the whole shot, removing per-person eye-shape bias (the last few degrees of error no model can fix). -1 = off.": "W7-G2 逐鏡頭視線校準（僅 iris_geometric 引擎）。設為被攝者直視鏡頭的影格索引。",
+            "Move real iris pixels in the face crop to match the computed gaze.\n\nDEFAULT IS OFF, deliberately. This is a Delaunay warp of the actual OUTPUT pixels and it is only as good as the gaze estimate driving it. If the estimate is wrong it DAMAGES face_images rather than helping. Turn it on only after checking the gaze arrows are correct on your footage AND you actually want to override the performer's own eyes.\n\nNote gaze reaches Wan-Animate ONLY through these pixels - the pose conditioning image is a body skeleton with five coarse head dots and no iris. With this off, the gaze in face_images is whatever the camera saw, which is normally what you want.": "把人臉裁剪中的真實虹膜畫素移動以符合計算出的視線。預設關閉，需明確啟用。",
+            "Wan-Animate spec 2.3: the face encoder compresses to a small fixed-capacity motion-basis vector, so a genuinely subtle real microexpression can sit near the compression noise floor. This pushes each frame's detected face landmarks a bit FURTHER along the direction they already moved from the neutral reference frame (au_amplify_neutral_frame) — amplifying REAL, DETECTED motion so more of it survives compression; it never synthesizes anything that wasn't already measured. 1.0 = off (default). 1.15-1.3 is the range the paper's own architecture analysis suggests; values are capped at 1.5 since the correction is only a 2D (eye-line roll+scale) head-pose approximation, not a full 3D one — the discrepancy grows with head yaw/pitch, so keep this modest for non-frontal shots. Delivered via the same Delaunay real-pixel warp as 'warp' gaze mode; gated by the same blur/quality check; on any per-frame failure that frame is left unamplified.": "Wan-Animate 規範 2.3：人臉編碼器把表情壓縮到容量很小的運動基向量中。此係數放大表情係數差值，讓微表情更明顯。",
+            "Frame index to use as the NEUTRAL reference for au_amplify — pick a frame where the subject's expression is relaxed/neutral (Wan-Animate spec 2.4: an already-tense or asymmetric reference eats into the same motion-basis budget the target microexpression needs). Ignored when au_amplify=1.0.": "用作 au_amplify 中性參考的影格索引——選一影格被攝者面無表情的影格。",
+            "Wan-Animate spec 3.1 (closed-loop critic, foundation): export the 'expression_coeffs_json' output — per-frame ARKit-52 blendshapes measured from this run's iris_data. Off by default (no extra cost when unused). Run this node once on the source driving video and once on the Wan-Animate generated output, then wire the source run's expression_coeffs_json into DrawViTPoseV2.reference_expression_coeffs_json for a per-AU fidelity report.": "Wan-Animate 規範 3.1（封閉迴路評審，基礎項）：匯出 expression_coeffs_json 輸出。",
+            "Resampling filter for the face crop -> 512 resize. Nuke's filter set, same names, so a compositor can reason about it with the vocabulary they already use.\n\nMEASURED on the real 46px-face case, resizing 46 -> 512 -> 64 and comparing against 46 -> 64 direct (lower error = less information mangled, overshoot = ringing):\n  cubic     err 0.00297   overshoot 0.0000\n  mitchell  err 0.00311   overshoot 0.0000   <- DEFAULT\n  keys      err 0.00329   overshoot 0.0000\n  lanczos4  err 0.00715   overshoot 0.0001\n  rifman    err 0.01007   overshoot 0.0312\n  sinc4     err 0.02274   overshoot 0.0804\nThe previous hardcoded cv2 LANCZOS4 measured 0.00721 - about 2.4x worse than mitchell.\n\nWHY: a filter rings when its kernel goes NEGATIVE, overshooting at hard edges. That overshoot is invented structure the 20-number face encoder cannot tell from real texture, and it is why a crop taken to 512 and sampled back down does not match the original sampled down directly - the ringing does not cancel.\n\ncubic / parzen / notch / impulse cannot ring (no negative lobes). mitchell has small negative lobes and measured zero overshoot here - Mitchell and Netravali's own paper concludes B=C=1/3 is the best blur-versus-ringing compromise, which is why it is the default. keys / simon / rifman / lanczos / sinc are progressively sharper and ring progressively harder.\n\nDOWNSIZING: prefer mitchell, or parzen if the plate is noisy - ringing survives into the latent as hard fringes, and softness does not.": "人臉裁切縮放到 512 的重取樣濾波器。Nuke 的濾波器集合、同名，方便合成師理解。",
+            "Super-resolve the face crop BEFORE it is resized to the 512x512 the encoder needs.\n\nWhy it exists: the tile is always 512, but the region it is cut from is whatever the plate gives. A 46px face box means an ELEVEN-times upscale, so almost everything the model reads is invented by a resize filter. HeadsUp! (arXiv:2510.09924) discards training faces under 64px interocular (~160px face box) as too small to learn from - the node logs where your shot sits.\n\nnone = plain resize (previous behaviour).\nlanczos = deterministic baseline. Invents nothing, so if a real SR model does not beat this on your footage, that model is only adding hallucination and cost.\ncomfy_upscale = any ESRGAN-family model in ComfyUI/models/upscale_models, named in face_sr_model.\n\nSR runs on the NATIVE crop, before the 512 resize. Order matters: Lanczos is a windowed sinc with negative lobes, so it rings on hard edges; running SR after that would just sharpen the ringing. It is also why a crop taken to 512 and sampled back down does not match the original sampled down directly - the ringing does not cancel.\n\nPREFER hires_images if you have a full-res plate. Real pixels always beat invented ones.": "在縮放到編碼器所需的 512x512 之前，對人臉裁剪做超解析。",
+            "How hard to stabilise SR detail over time. Per-frame SR hallucinates independently, so texture BOILS - and boiling is exactly the high-frequency per-frame noise Wan-Animate's 20-number motion code cannot tell from real motion. Hallo2 (arXiv:2410.07718) finds SR only helps expression fidelity when paired with temporal alignment.\n\nOnly the DETAIL layer is filtered; the base is left alone so real motion is never smeared.\n\nMeasured on a moving subject: 0.5 -> flicker -37% with 101% of real motion preserved; 0.7 -> -49% / 87%; 1.0 -> -58% / 75%. 0.5 is the last value that costs nothing in motion. Raise it only if a shot still boils.": "超解析細節的時序穩定強度。逐影格 SR 會獨立產生幻覺，導致紋理閃爍；此項把細節向時序平均靠攏。",
+            "OPTIONAL, and the single biggest quality lever in this node.\n\nWire your FULL-RESOLUTION plate here (the EXR/source sequence). Detection still runs at the working resolution because that is what ViTPose wants and it is fast, but the face TILE is cut from this hi-res source instead.\n\nWhy it matters more than any crop_mode: on an 832x480 plate a face box measures about 46px, and that tile is upscaled ELEVEN times to reach the 512x512 the encoder needs - 99.2% of what the model reads is invented, and an eyeball at that scale is roughly 4 pixels across. There is no iris in 4 pixels. Every crop_mode was cropping the same starved image, which is why none of them fixed eye direction or micro-expression detail.\n\nSame framing, real pixels: 46px becomes 106px from a 1080p plate, 212px from 4K.\n\nIgnored (with a warning) if it is not larger than the working plate.": "可選，也是本節點最大的畫質槓桿。接入全解析度素材用於人臉裁切，而不是用潛空間解析度的影格。",
+            "Optional reference image of the TARGET character. When connected, the detected driver pose is RETARGETED onto this reference's body proportions and position (the same retarget V1 had): the reference's pose is detected, then get_retarget_pose maps the driver's motion onto it. Leave unconnected for straight detection (no retarget).": "目標角色的可選參考圖。接入後，偵測到的驅動姿態會按目標角色重新導向。",
+            "Enhanced retargeting via FLUX.1-Kontext-dev (Wan 2.2 Animate's third retarget mode). When ON with retarget_image connected, FLUX normalizes the reference AND the first template frame to a standard front-facing pose BEFORE retargeting, so retargeting starts from a neutral instead of carrying a 3/4-profile or head-tilt into the output. Recommended ONLY when the reference character is NOT front-facing; for a front-facing reference, basic retarget (use_flux off) is enough. Needs the FLUX.1-Kontext-dev model — set flux_kontext_path. The authors' caveat: FLUX.1-Kontext-dev has limited capability, consistency is not guaranteed; check the intermediate edited frames.": "通過 FLUX.1-Kontext-dev 增強重定向（Wan 2.2 Animate 的第三種重定向模式）。接入後啟用。"
+        },
+        "outputs": {
+            "pose_data": "姿態數據",
+            "face_images": "人臉影像",
+            "key_frame_body_points": "關鍵幀身體點",
+            "bboxes": "邊界框清單",
+            "face_bboxes": "人臉邊界框",
+            "iris_data": "虹膜數據",
+            "debug_image": "除錯圖像",
+            "right_pupil_xy": "右瞳座標",
+            "left_pupil_xy": "左瞳坐標",
+            "lip_openness_ratio": "嘴唇開合比",
+            "restore_info": "還原資訊",
+            "face_cfg_scale": "人臉 CFG 係數",
+            "face_images_512": "人臉影像 512",
+            "expression_coeffs_json": "表情係數 JSON"
+        },
+        "description": "在影片張量上執行 YOLO 行人偵測 + ViTPose 2D 關鍵點 +（可選）MediaPipe FaceMesh。"
+    },
+    "DrawViTPoseV2": {
+        "title": "繪製 ViT 姿態 (V2)",
+        "inputs": {
+            "width": "畫布寬度",
+            "height": "畫布高度",
+            "retarget_padding": "重定向留白",
+            "body_stick_width": "身體骨架線寬",
+            "hand_stick_width": "手部骨架線寬",
+            "draw_head": "繪製頭部",
+            "pose_draw_threshold": "繪製關鍵點閾值",
+            "draw_iris": "繪製虹膜",
+            "draw_gaze": "繪製視線箭頭",
+            "iris_radius": "瞳孔半徑",
+            "gaze_arrow_len": "視線箭頭長度",
+            "iris_min_confidence": "虹膜置信下限",
+            "iris_color": "瞳孔顏色",
+            "face_cfg_scale": "人臉 CFG 係數",
+            "enforce_512_face": "強制人臉 512 尺寸",
+            "segment_length": "分段幀數",
+            "top_k_aus": "最差表情單元數",
+            "apply_pose_edits_to_face": "姿態編輯應用到人臉"
+        },
+        "widgets": {
+            "From Pose and Face Detection (V2).": "來自姿態與人臉偵測 (V2)。",
+            "Render canvas width (px). Match the sampler latent size.": "渲染畫布寬度（像素）。與採樣潛空間尺寸一致。",
+            "Render canvas height (px). Match the sampler latent size.": "渲染畫布高度（像素）。與採樣潛空間尺寸一致。",
+            "Padding (px) added around the body bbox when retargeting. Larger = more headroom for big motions.": "重定向時身體包圍盒周圍增加的留白（像素）。越大給大幅度動作留的餘量越多。",
+            "Body skeleton stick width in px. -1 = auto from canvas size.": "身體骨架線寬（像素）。-1 = 依畫布尺寸自動。",
+            "Hand skeleton stick width in px. -1 = auto.": "手部骨架線寬（畫素）。-1 = 自動。",
+            "Draw the head/face skeleton (eyes, nose, ears).": "繪製頭部/面部骨架（眼睛、鼻子、耳朵）。",
+            "Per-keypoint score threshold for drawing.": "繪製用的單一關鍵點分數閾值。",
+            "Draw iris/pupil markers from MediaPipe iris_data.": "從 MediaPipe iris_data 繪製虹膜/瞳孔標記。",
+            "Draw gaze direction arrows from iris_data.": "從 iris_data 繪製視線方向箭頭。",
+            "Pupil circle radius in pixels.": "瞳孔圓半徑（像素）。",
+            "Length of gaze direction arrow in pixels.": "視線方向箭頭長度（像素）。",
+            "Skip iris frames whose detection confidence is below this.": "偵測信心度低於此值的虹膜影格跳過不繪製。",
+            "Color of the drawn pupil; magenta gives strongest sampler signal.": "瞳孔繪製顏色；洋紅給採樣器最強的信號。",
+            "OPTIONAL face crop IMAGE batch (typically the face_images_512 output of PoseAndFaceDetectionV2). When wired, the node validates frame-count parity with the pose batch, optionally force-resizes to 512x512, and forwards it on the 'face_video' output so a single DrawViTPoseV2 can feed the Wan-Animate sampler's pose+face inputs in one place.": "可選的人臉裁切 IMAGE 批（通常是姿態與人臉偵測 V2 的 face_images_512 輸出）。",
+            "Passthrough face CFG scale, CONNECTION-ONLY (forceInput) so there is exactly one source of truth: PoseAndFaceDetectionV2.face_cfg_scale. It used to be a second independently-editable widget with the same default, so you could set 2.0 upstream, leave 1.0 here, and get no warning that they had diverged. Unconnected = 1.0 (no-op), which matches the old default. NOTE: Kijai's ComfyUI-WanVideoWrapper has no face-CFG input to wire this into today — for real control over expression adherence use WanVideoAnimateEmbeds.face_strength (spec 2.2's stronger, more direct block-scale lever) instead.": "透傳人臉 CFG 係數，僅用於連接（forceInput），保證連線數一致。",
+            "If True and 'face_images' is provided at a non-512 size, force-resize each frame to 512x512 (bilinear) before forwarding. Default True so the encoder always sees the trained input shape.": "開啟且 face_images 非 512 尺寸時，強制把每張縮放到 512。",
+            "Frames per segment for the critic's worst-segment breakdown — match WanVideoAnimateEmbeds.frame_window_size (default 77) so segments line up with Wan-Animate's own splice boundaries (spec 2.5/3.5). Only used when reference_expression_coeffs_json is wired.": "評審最差分段統計的每段影格數——與 WanVideoSampler 的分段對齊。",
+            "How many worst-tracked AUs the critic reports, worst-first. Only used when reference_expression_coeffs_json is wired.": "評審按最差優先報告的最差表情單元數量。僅相關模式使用。",
+            "Expression-edit DELIVERY (2026-07-24). When pose_data carries edited face landmarks (WanFaceController3DV2 expression dials / dragged landmarks) AND face_images is wired, 'warp' moves the ACTUAL face-crop pixels from the original landmark positions to the edited ones (same Delaunay piecewise-affine engine as FC3D's preview), so the Wan-Animate face encoder sees the edit. Without this, landmark edits only change the drawn skeleton — the photographic face crop stays neutral and the sampler follows the crop, i.e. your expression edits silently do nothing. No-op when landmarks are unedited (zero cost), so the default stays 'warp'.": "表情編輯的交付方式 (2026-07-24)。當 pose_data 攜帶編輯過的面部關鍵點時，'warp' 會把編輯烘焙進人臉影片。"
+        },
+        "outputs": {
+            "pose_images": "姿態影像",
+            "face_video": "人臉影片",
+            "face_cfg_scale": "人臉 CFG 係數",
+            "critic_report_json": "評審報告 JSON",
+            "worst_aus_csv": "最差表情單元 CSV",
+            "overall_mae": "整體 MAE"
+        },
+        "description": "在目標 Wan 2.2 潛空間解析度的乾淨畫布上渲染偵測到的骨架、面部關鍵點、虹膜瞳孔與視線箭頭。輸出姿態圖像批次與人臉影片。"
+    },
+    "EARBlinkDetectorC2C": {
+        "title": "EAR 眨眼檢測器 (C2C)",
+        "inputs": {
+            "pose_data": "姿態數據",
+            "threshold": "眨眼閾值",
+            "min_consecutive_frames": "最小連續影格數",
+            "fps": "幀率",
+            "smooth_window": "平滑視窗"
+        },
+        "outputs": {
+            "blink_report_json": "眨眼報告 JSON",
+            "ear_series_json": "EAR 序列 JSON",
+            "blink_count": "眨眼次數",
+            "blink_rate_hz": "眨眼頻率(Hz)"
+        },
+        "description": "從姿態與人臉偵測 (V2) 已產生的眼部輪廓中找出眨眼影格——無需額外模型。使用眼縱橫比（EAR）：眼睛高度與寬度之比，眼瞼閉合時該比值塌陷。眨眼要求雙眼連續多影格低於閾值，因此單影格偵測失誤不會被算作一次眨眼。用它讓重導後的表演在演員眨眼的地方照樣眨眼。"
+    },
+    "SaccadeClassifierC2C": {
+        "title": "掃視分類器 (C2C)",
+        "inputs": {
+            "pose_data": "姿態數據",
+            "fps": "幀率",
+            "velocity_threshold_deg_s": "速度閾值(度/秒)",
+            "min_consecutive_frames": "最小連續影格數",
+            "one_euro_min_cutoff": "One-Euro 截止頻率",
+            "one_euro_beta": "One-Euro Beta 速度係數"
+        },
+        "outputs": {
+            "saccade_report_json": "掃視報告 JSON",
+            "velocity_series_json": "速度序列 JSON",
+            "saccade_count": "掃視次數",
+            "saccade_rate_hz": "掃視頻率(Hz)"
+        },
+        "description": "標記眼睛\"閃動\"而非漂移的影格。掃視是注視點之間的快速跳動，300 度/秒的預設值是經典生理學界線，不是隨口定的。重定向時它很重要：掃視必須按跳變複製——把它平滑掉，視線看起來就像被鎮靜過。"
+    },
+    "PupilDilationTrackerC2C": {
+        "title": "瞳孔縮放追蹤器 (C2C)",
+        "inputs": {
+            "pose_data": "姿態數據",
+            "normaliser": "正規化基準",
+            "event_threshold": "事件閾值",
+            "min_consecutive_frames": "最小連續影格數",
+            "smooth_window": "平滑視窗",
+            "fps": "幀率",
+            "face_bboxes": "人臉邊界框"
+        },
+        "outputs": {
+            "dilation_report_json": "縮放報告 JSON",
+            "radius_series_json": "半徑序列 JSON",
+            "mean_normalized": "正規化均值",
+            "stddev_normalized": "正規化標準差"
+        },
+        "description": "逐影格追蹤瞳孔縮放，用一個不隨距離變化的眼睛測量值歸一化。像素級的原始瞳孔尺寸單獨看沒有意義——被攝者一走近鏡頭它就變大——所以除以不變的眼寬。用於情緒節點，或捕捉光線變化的鏡頭。"
+    },
+    "WanIrisControlNetV2": {
+        "title": "虹膜視線 ControlNet (V2)",
+        "inputs": {
+            "iris_data_json": "虹膜數據 JSON",
+            "image_width": "影像寬度",
+            "image_height": "影像高度",
+            "render_style": "渲染風格",
+            "iris_radius_px": "虹膜半徑(像素)",
+            "arrow_scale_px": "箭頭比例(像素)",
+            "heatmap_sigma_px": "熱圖 Sigma(像素)",
+            "background": "背景顏色",
+            "face_bboxes": "人臉邊界框",
+            "reference_image": "參考影像",
+            "overlay_alpha": "疊加透明度"
+        },
+        "widgets": {
+            "Pixels of arrow per radian of gaze.": "每弧度視線的箭頭像素數。",
+            "If given, use its (H,W,B) and overlay onto it at low alpha.": "如果接入，使用它的 (H,W,B) 尺寸並以低透明度疊加。"
+        },
+        "outputs": {
+            "control_image": "控制影像",
+            "iris_mask": "虹膜遮罩",
+            "info": "資訊"
+        },
+        "description": "從 iris_data JSON 渲染虹膜/視線 ControlNet 條件圖像。眼部遮罩、虹膜圓盤、視線箭頭、視線目標熱圖。"
+    },
+    "WanSHLightingTransferV2": {
+        "title": "球諧光照遷移 (V2)",
+        "inputs": {
+            "source_image": "來源影像",
+            "source_normal": "來源法線",
+            "operation": "混合方法",
+            "rotate_yaw_deg": "旋轉偏航(度)",
+            "intensity": "強度",
+            "target_image": "目標影像",
+            "target_normal": "目標法線",
+            "target_albedo": "目標反照率"
+        },
+        "outputs": {
+            "relit_image": "重打光圖像",
+            "sh_coeffs_json": "球諧係數 JSON",
+            "shading_map": "明暗圖",
+            "source_albedo": "來源反照率",
+            "target_image": "目標影像",
+            "target_normal": "目標法線",
+            "target_albedo": "目標反照率"
+        },
+        "description": "球諧光照擬合（L=2，9 基，逐 RGB 通道），可選向目標重新打光。Basri-Jacobs/Ramamoorthi 公式。"
+    },
+    "WanQualityScorerJitterV2": {
+        "title": "品質評分與抖動 (V2)",
+        "inputs": {
+            "pose_data_json": "姿態資料 JSON",
+            "image_diagonal_px": "影像對角線(像素)",
+            "confidence_threshold": "信賴閾值",
+            "max_velocity_px": "最大速度(像素)",
+            "expression_window": "表情視窗",
+            "bad_velocity_thr_px": "壞影格速度閾值(像素)",
+            "bad_visibility_thr": "壞影格可見度閾值",
+            "expression_coeffs_json": "表情係數 JSON"
+        },
+        "widgets": {
+            "WIRE THIS, do not type it. Per-frame keypoints from a detector - PoseAndFaceDetectionV2's pose output, serialised. An empty box here means the wire is missing, not that a value is wanted. Right-click to convert it to an input socket.": "請接線上來，不要手動填寫。來自偵測器的逐影格關鍵點——姿態與人臉偵測 (V2) 的 pose 輸出序列化而成的 JSON。",
+            "Used to normalise pixel velocities.": "用於正規化像素速度。",
+            "Body kp px velocity that would yield score 0.": "達到 0 分的身體關鍵點像素速度。"
+        },
+        "outputs": {
+            "metrics_json": "指標 JSON",
+            "quality_score": "品質評分",
+            "mean_body_velocity": "平均身體速度",
+            "mean_face_velocity": "平均臉部速度",
+            "mean_expression_jitter": "平均表情抖動",
+            "bad_frame_count": "壞影格數量"
+        },
+        "description": "從姿態與（可選）表情 JSON 計算逐影格品質與抖動指標。輸出 [0,1] 區間的聚合品質評分。"
+    },
+    "WanPoseFormatConvertV2": {
+        "title": "姿態格式轉換 (V2)",
+        "inputs": {
+            "pose_data": "姿態數據",
+            "target_format": "目標格式",
+            "use_metas": "讀取編輯資料",
+            "emit_face": "輸出面部",
+            "emit_hands": "輸出手部"
+        },
+        "widgets": {
+            "POSEDATA bundle from the V2 preprocessor (OpenPose-18 body).": "V2 預處理器輸出的 POSEDATA 束（OpenPose-18 身體）。",
+            "Destination skeleton topology. openpose_18 = passthrough.": "目標骨架拓撲。openpose_18 = 原樣直通。",
+            "Whether to read from pose_metas (edited) or pose_metas_original.": "讀取 pose_metas（已編輯）還是 pose_metas_original。"
+        },
+        "outputs": {
+            "pose_data": "姿態數據",
+            "pose_keypoint": "姿勢關鍵點",
+            "info": "資訊"
+        },
+        "description": "將 POSEDATA 的 OpenPose-18 身體關鍵點轉換為其他骨架格式（BODY-25、COCO-17 或 MediaPipe-33）。同時輸出標準 ComfyUI POSE_KEYPOINT JSON，結果可直接接入 OpenPose ControlNet 預處理器。"
+    },
+    "WanPoseDetectViTPoseV2": {
+        "title": "ViTPose 姿態偵測 (V2)",
+        "inputs": {
+            "images": "影像",
+            "model": "姿態模型",
+            "detection_threshold": "偵測信心閾值",
+            "pose_threshold": "關鍵點閾值",
+            "use_clahe": "啟用 CLAHE",
+            "use_blur_for_pose": "偵測前模糊",
+            "blur_radius": "模糊半徑",
+            "blur_sigma": "模糊標準差",
+            "rescale": "裁剪擴展倍數",
+            "fallback_to_full_frame": "整影格回退"
+        },
+        "widgets": {
+            "RGB image stack to detect poses on. Float [0,1], shape (B,H,W,3).": "要在其上檢測姿態的 RGB 圖像堆疊。浮點 [0,1]，形狀 (B,H,W,3)。",
+            "ViTPose+YOLO bundle from OnnxDetectionModelLoaderV2.": "來自 ONNX 偵測模型載入器 (V2) 的 ViTPose+YOLO 束。",
+            "YOLO person-detection confidence threshold.": "YOLO 行人偵測信心閾值。",
+            "Per-keypoint confidence threshold; below this the keypoint's confidence is forced to 0.": "單一關鍵點置信閾值；低於此值的關鍵點置信度強制為 0。",
+            "CLAHE contrast enhancement on the 256x192 pose crop. Matches the main preprocessor default.": "對 256x192 姿態裁剪做 CLAHE 對比增強。與主預處理器預設一致。",
+            "Apply a Gaussian blur to the images before YOLO+ViTPose (anti-aliases noisy frames).": "在 YOLO+ViTPose 之前對圖像做高斯模糊（抗影格鋸齒噪訊）。",
+            "Bbox padding factor before crop for ViTPose. 1.25 = match the main preprocessor.": "ViTPose 裁剪前的邊界框擴展係數。1.25 = 與主預處理器一致。",
+            "If YOLO finds no person in a frame, run ViTPose on the entire frame instead of skipping it.": "若某影格 YOLO 沒找到人，改為在整個影格上跑 ViTPose，而不是跳過。"
+        },
+        "outputs": {
+            "pose_data": "姿態數據",
+            "info": "資訊"
+        },
+        "description": "獨立的 YOLO + ViTPose 檢測。輸入 IMAGE 批與 POSEMODEL 束（來自 OnnxDetectionModelLoaderV2），輸出與 V2 編輯器及下游條件節點相容的 POSEDATA 束。無人臉裁剪/視線管線——只有關鍵點。"
+    },
+    "WanFaceController3DV2": {
+        "title": "3D 人臉控制器 (V2)",
+        "inputs": {
+            "pose_data": "姿態數據",
+            "images": "影像",
+            "model": "姿態模型",
+            "detection_threshold": "偵測信心閾值",
+            "pose_threshold": "關鍵點閾值",
+            "use_clahe": "啟用 CLAHE",
+            "detect_rescale": "裁剪擴展倍數",
+            "fallback_to_full_frame": "整影格回退",
+            "reference_pose_data": "參考姿態資料",
+            "fc3d_config_json": "控制器設定 JSON",
+            "landmark_overrides_json": "關鍵點覆蓋 JSON",
+            "pose_overrides_json": "姿態覆蓋 JSON",
+            "gaze_overrides_json": "視線覆寫 JSON"
+        },
+        "widgets": {
+            "Pre-detected pose bundle (iBUG-68 face landmarks). OPTIONAL if you wire `images` + `model` to detect inside this node.": "預偵測的姿態束（iBUG-68 面部關鍵點）。若接上 images + model 在本節點內部偵測，可留空。",
+            "Video frames (B,H,W,3). Wire a video loader here to run ViTPose pose estimation INSIDE this node — no separate detector node needed.": "影片影格 (B,H,W,3)。連接影片載入器即可在本節點內部執行 ViTPose 姿態估計——無需單獨的檢測節點。",
+            "ViTPose+YOLO bundle from 'ONNX Detection Model Loader (V2)'. Used for internal detection (when `images` is wired and `pose_data` is empty).": "來自 'ONNX 偵測模型載入器 (V2)' 的 ViTPose+YOLO 束。用於內部偵測（images 已接入且 pose_data 為空時）。",
+            "Internal detection: YOLO person-detection confidence threshold.": "內部偵測：YOLO 行人偵測置信閾值。",
+            "Internal detection: per-keypoint confidence threshold.": "內部偵測：單關鍵點置信閾值。",
+            "Internal detection: CLAHE contrast enhancement on the pose crop.": "內部偵測：對姿態裁剪做 CLAHE 對比度增強。",
+            "Internal detection: bbox padding factor before the ViTPose crop.": "內部偵測：ViTPose 裁剪前的邊界框擴展係數。",
+            "Internal detection: run ViTPose on the full frame when YOLO finds no person.": "內部偵測：YOLO 沒找到人時在整個幀上執行 ViTPose。",
+            "Optional single-frame POSEDATA used as a region-wise shape target.": "可選的單影格 POSEDATA，作為分區形狀目標。",
+            "Editor-owned JSON for expression/head/gaze/blend/preview params. Synced automatically by face_controller_3d.js.": "編輯器持有的 JSON：表情/頭部/視線/混合/預覽參數。由 face_controller_3d.js 自動同步。",
+            "JSON {\"frames\":{\"<idx>\":{\"<lm>\":[x_img_norm,y_img_norm]}}} from the in-canvas face viewer (image-normalised 0..1). Empty = no override.": "畫布內人臉檢視器輸出的 JSON（圖像正規化 0..1 座標）。留空 = 不覆寫。",
+            "JSON {\"frames\":{\"<idx>\":{\"<joint>\":[x_img_norm,y_img_norm]}}} from the in-canvas pose viewer (OpenPose-18).": "畫布內姿態檢視器輸出的 JSON（OpenPose-18 關節座標）。",
+            "JSON {\"frames\":{\"<idx>\":{\"l\":[yaw_rad,pitch_rad],\"r\":[yaw_rad,pitch_rad]}}} from the in-canvas gaze handles.": "畫布內視線控制柄輸出的 JSON（左右眼偏航/俯仰弧度）。"
+        },
+        "outputs": {
+            "pose_data": "姿態數據",
+            "info": "資訊",
+            "coeff_time_series_json": "係數時間序列 JSON",
+            "preview_image": "預覽影像",
+            "overlay_video": "疊加影片",
+            "keyframes_csv": "關鍵幀 CSV",
+            "pose_diff_json": "姿態差異 JSON",
+            "lp_rotate_pitch": "LP 俯仰",
+            "lp_rotate_yaw": "LP 偏航",
+            "lp_rotate_roll": "LP 翻滾",
+            "lp_pupil_x": "LP 瞳孔 X",
+            "lp_pupil_y": "LP 瞳孔 Y"
+        },
+        "description": "V2 姿態管線的一體化人臉控制器。\n\n依順序組合四個獨立階段：\n (1) 可選參考形狀混合（嘴/眉/眼/頜）。\n (2) 12 個 FACS 風格表情旋鈕（經 expression_coeffs_json）。\n (3) 用標準 iBUG-68 深度圖做 3 自由度頭部旋轉（偏航/俯仰/翻滾）。\n (4) 將視線偏移套用到 iris_data 瞳孔/虹膜關鍵點。\n\n某階段控件保持預設即跳過該階段，同一節點覆蓋任意子集。\n\n資料結構見來源檔 docstring。"
+    },
+    "WanGazeETHXGazeV2": {
+        "title": "ETH-XGaze 視線估計 (V2)",
+        "inputs": {
+            "pose_data": "姿態數據",
+            "images": "影像",
+            "checkpoint": "檢查點",
+            "checkpoint_path_override": "檢查點路徑覆寫",
+            "device": "執行裝置",
+            "blend": "混合強度",
+            "batch_size": "批次大小"
+        },
+        "widgets": {
+            "POSEDATA bundle from the V2 preprocessor (with iBUG-68 keypoints_face).": "V2 預處理器輸出的 POSEDATA 束（含 iBUG-68 keypoints_face）。",
+            "Same RGB image stack the POSEDATA was computed from. Used for the 224x224 face normalisation.": "計算 POSEDATA 時用的同一 RGB 圖像堆疊。用於 224x224 人臉正規化。",
+            "ETH-XGaze pretrained weights. Auto-discovered from models/ethxgaze/ and third_party/ETH-XGaze/ckpt/.": "ETH-XGaze 預訓練權重。從 models/ethxgaze/ 和 third_party/ETH-XGaze/ckpt/ 自動發現。",
+            "Absolute path to override the dropdown selection. Empty = use the dropdown.": "覆寫下拉選擇的絕對路徑。留空 = 使用下拉選擇。",
+            "0 = keep original iris_data gaze, 1 = full ETH-XGaze. Useful to smooth-blend in the new model.": "0 = 保留原始 iris_data 視線，1 = 完全使用 ETH-XGaze。可用於把新模型平順混入。",
+            "Number of normalised face crops fed through gaze_network per forward pass.": "每次前向送入 gaze_network 的正規化人臉裁剪數量。"
+        },
+        "outputs": {
+            "pose_data": "姿態數據",
+            "info": "資訊"
+        },
+        "description": "用 ETH-XGaze ResNet-50 模型（ECCV 2020）的預測替換 pose_data['iris_data'] 的視線向量。需要預訓練檢查點 epoch_24_ckpt.pth.tar 放在 ComfyUI/models/ethxgaze/。"
+    },
+    "WanPose3DRefineNLFV2": {
+        "title": "NLF 3D 姿態精修 (V2)",
+        "inputs": {
+            "pose_data": "姿態數據",
+            "images": "影像",
+            "nlf_model": "NLF 模型",
+            "device": "執行裝置",
+            "blend_strength": "混合強度",
+            "temporal_smoothing": "時序平滑",
+            "smoothing_min_cutoff": "平滑截止頻率",
+            "smoothing_beta": "平滑 Beta",
+            "occlusion_fill": "遮擋填補"
+        },
+        "widgets": {
+            "How strongly NLF's 3D body overrides ViTPose (1=full NLF).": "NLF 的 3D 身體覆蓋 ViTPose 的強度（1=完全 NLF）。",
+            "Where ViTPose confidence is low, trust NLF's 3D projection.": "ViTPose 信心度低時信任 NLF 的 3D 投影。"
+        },
+        "outputs": {
+            "pose_data": "姿態數據",
+            "info": "資訊"
+        },
+        "description": "用 NLF 3D 姿態（抖動/遮擋/時序）精修 ViTPose POSEDATA——Wan-Animate 就緒。"
+    },
+    "FacePoseDeltaCoreMEC": {
+        "title": "面部姿態增量編輯 (MEC)",
+        "inputs": {
+            "keyframe_edits_json": "關鍵幀編輯 JSON",
+            "anchor_mode": "錨點模式",
+            "left_eye_idx": "左眼索引",
+            "right_eye_idx": "右眼索引",
+            "landmarks": "關鍵點",
+            "pose_data": "姿態數據",
+            "external_anchors_json": "外部錨點 JSON"
+        },
+        "widgets": {
+            "JSON describing one or more keyframe edits in anchor-relative space (1.0 unit = inter-ocular distance).": "描述一個或多個錨點相對空間關鍵影格編輯的 JSON（1.0 單位 = 瞳距）。",
+            "How to compute the per-frame face anchor. 'intereye' is robust under head turns; 'centroid' is a fallback for non-face landmark sets.": "逐影格人臉錨點的計算方式。'intereye' 在轉頭時穩健；'centroid' 是點數不足時的回退。",
+            "Landmark index of the outer eye corner on the image's left. -1 = by the face's point count: 36 for the iBUG-68 points of pose_data, 33 for MediaPipe FaceMesh.": "影像左側外眼角的關鍵點索引。-1 = 依臉部點數自動決定（iBUG-68 為 36）。",
+            "Landmark index of the outer eye corner on the image's right. -1 = by the face's point count: 45 for the iBUG-68 points of pose_data, 263 for MediaPipe FaceMesh.": "影像右側外眼角的關鍵點索引。-1 = 依臉部點數自動決定（iBUG-68 為 45）。",
+            "Per-frame landmarks (T,N,2), e.g. FantasyPortrait's. A single frame (N,2) is promoted to T=1. Used when pose_data is not connected.": "逐影格關鍵點 (T,N,2)，如 FantasyPortrait 的。單影格 (N,2) 會提升為 T=1。pose_data 預設時使用。",
+            "Pose and Face Detection (V2)'s pose data: the edit moves the face points of every frame (iBUG-68) and the edited pose data goes on to Draw ViT Pose (V2). Takes precedence over landmarks.": "姿態與人臉偵測 (V2) 的姿態資料：編輯會移動每一影格的臉部點（iBUG-68）。",
+            "Optional override for per-frame anchors. JSON: {\"centers\": [[cx,cy], ...], \"scales\": [s, ...]}. If present, replaces the computed intereye/centroid anchors.": "逐影格錨點的可選覆蓋。JSON: {\"centers\": [[cx,cy], ...], \"scales\": [s, ...]}。若存在，替換內部錨點計算。"
+        },
+        "outputs": {
+            "landmarks_modified": "修改後關鍵點",
+            "info_json": "資訊 JSON",
+            "pose_data": "姿態數據"
+        },
+        "description": "在錨點的相對空間中，把使用者編輯的關鍵點增量套用到逐影格的面部／姿態關鍵點流，讓編輯隨著頭部移動跟著臉走。多個關鍵影格之間以緩動混合。"
+    },
+    "DepthPoseCannyCombinedV2": {
+        "title": "深度姿態Canny合成 (V2)",
+        "inputs": {
+            "images": "影像",
+            "width": "畫布寬度",
+            "height": "畫布高度",
+            "enable_depth": "啟用深度",
+            "enable_pose": "啟用姿態",
+            "enable_canny": "啟用 Canny",
+            "canny_threshold1": "Canny 低閾值",
+            "canny_threshold2": "Canny 高閾值",
+            "canny_aperture": "Canny 孔徑",
+            "depth_colorize": "深度著色",
+            "depth_invert": "反轉深度",
+            "pose_detection_threshold": "偵測信心閾值",
+            "pose_draw_threshold": "繪製關鍵點閾值",
+            "combined_layout": "合成版面配置",
+            "depth_backend": "深度後端",
+            "enable_normal": "啟用法線",
+            "normal_strength": "法線強度",
+            "blend_mode": "混合模式",
+            "depth_weight": "深度權重",
+            "pose_weight": "姿態權重",
+            "canny_weight": "Canny 權重",
+            "normal_weight": "法線權重",
+            "external_depth_map": "外部深度圖",
+            "damodel_v2": "DepthAnything V2 模型",
+            "da3_model": "DepthAnything V3 模型",
+            "depthcrafter_model": "DepthCrafter 模型",
+            "depth_pro_model": "Depth-Pro 模型",
+            "posemodel": "姿態模型",
+            "external_pose_map": "外部姿態圖",
+            "depthcrafter_steps": "DepthCrafter 步數",
+            "depthcrafter_guidance": "DepthCrafter 引導係數",
+            "depthcrafter_window": "DepthCrafter 時間窗口",
+            "depthcrafter_overlap": "DepthCrafter 窗口重疊"
+        },
+        "widgets": {
+            "Input video frames (B,H,W,3) float32 [0,1].": "輸入影片影格 (B,H,W,3) float32 [0,1]。",
+            "Output canvas width.": "輸出畫布寬度。",
+            "Output canvas height.": "輸出畫布高度。",
+            "Run the depth pass. Requires at least ONE depth source wired.": "執行深度通道。至少需要接入一個深度來源。",
+            "Run the pose pass.": "執行姿態通道。",
+            "Run the canny pass.": "執行 Canny 通道。",
+            "Canny lower hysteresis threshold.": "Canny 低滯後閾值。",
+            "Canny upper hysteresis threshold.": "Canny 高滯後閾值。",
+            "Sobel aperture for Canny (odd: 3/5/7).": "Canny 的 Sobel 孔徑（奇數：3/5/7）。",
+            "If true, colorize grayscale depth with INFERNO colormap. Skipped when external_depth_map is already RGB.": "開啟時用 INFERNO 色圖為灰階深度著色。external_depth_map 已是 RGB 時跳過。",
+            "Invert depth (1 - depth). Use when source produces 'far = bright' but you want 'near = bright' (typical ControlNet expectation).": "反轉深度（1 - 深度）。當來源輸出「遠 = 亮」而你想要「近 = 亮」（ControlNet 的常見預期）時使用。",
+            "YOLO confidence threshold (only used when posemodel is wired).": "YOLO 信心閾值（僅在接入 posemodel 時使用）。",
+            "Per-keypoint score threshold for drawing the skeleton.": "繪製骨架的單一關鍵點分數閾值。",
+            "Layout for the combined output. grid_2x2 = depth | pose // canny | original.": "合成輸出的版面配置。grid_2x2 = 深度 | 姿態 // Canny | 原圖。",
+            "Which depth backend to use. 'auto' tries: external_depth_map -> any wired loader -> built_in_midas. 'built_in_midas' makes the node fully self-contained (downloads MiDaS small via torch.hub on first use, ~80MB).": "'auto' 依序嘗試：external_depth_map → 已接接的載入器 → built_in_midas。'built_in_midas' 讓節點完全自包含（首次使用經 torch.hub 下載 MiDaS small，約 80MB）。",
+            "Compute Sobel-from-depth NORMAL map. No model required (uses depth pass output).": "從深度計算 Sobel 法線圖。無需模型（使用深度通道輸出）。",
+            "Scales the Sobel gradients before normalisation. Higher = stronger normal contrast.": "正規化前縮放 Sobel 梯度。越高法線對比越強。",
+            "How to combine depth+pose+canny+normal into blended_map. linear_dodge=additive (sharp), screen=highlight-safe, channel_split=Fun-Control (R=depth/G=canny/B=pose).": "如何把深度+姿態+Canny+法線合併進 blended_map。linear_dodge=疊加（銳利），screen=高光安全，channel_split=Fun-Control（R=深度/G=Canny/B=姿態）。",
+            "Weight of depth in blended_map.": "深度在 blended_map 中的權重。",
+            "Weight of pose in blended_map.": "姿態在 blended_map 中的權重。",
+            "Weight of canny in blended_map.": "Canny 在 blended_map 中的權重。",
+            "Weight of normal map in blended_map.": "法線圖在 blended_map 中的權重。",
+            "Pre-computed depth IMAGE batch from ANY upstream node. Highest priority.": "來自任意上游節點的預計算深度 IMAGE 批。優先順序最高。",
+            "DepthAnything V2 model bundle from kijai/ComfyUI-DepthAnythingV2 (DownloadAndLoadDepthAnythingV2Model). Models: ComfyUI/models/depthanything/.": "來自 kijai/ComfyUI-DepthAnythingV2 的 DepthAnything V2 模型束（DownloadAndLoadDepthAnythingV2Model）。模型：ComfyUI/models/depthanything/。",
+            "DepthAnything V3 config bundle from PozzettiAndrea/ComfyUI-DepthAnythingV3. Use the V3 pack's Inference node and feed its IMAGE output into external_depth_map. Models: ComfyUI/models/depthanything3/.": "來自 PozzettiAndrea/ComfyUI-DepthAnythingV3 的 DepthAnything V3 設定束。用 V3 包的 Inference 節點，把它的 IMAGE 輸出接入 external_depth_map。模型：ComfyUI/models/depthanything3/。",
+            "DepthCrafter bundle from akatz-ai/ComfyUI-DepthCrafter-Nodes. Temporally consistent video depth. Models: ComfyUI/models/depthcrafter/.": "來自 akatz-ai/ComfyUI-DepthCrafter-Nodes 的 DepthCrafter 束。時序一致的影片深度。模型：ComfyUI/models/depthcrafter/。",
+            "Depth-Pro bundle from spacepxl/ComfyUI-Depth-Pro. Metric depth. Models: ComfyUI/models/depth/ml-depth-pro/.": "來自 spacepxl/ComfyUI-Depth-Pro 的 Depth-Pro 束。度量深度。模型：ComfyUI/models/depth/ml-depth-pro/。",
+            "From ONNX Detection Model Loader (V2) or animal-pose loader. Used if enable_pose=True AND no external_pose_map wired.": "來自 ONNX 偵測模型載入器 (V2) 或動物姿態載入器。當 enable_pose=True 且未接入 external_pose_map 時使用。",
+            "Pre-rendered pose map from any upstream node (e.g. Fannovel16/comfyui_controlnet_aux DWPose / OpenPose / AnimalPose). Highest priority for pose.": "來自任意上游節點的預渲染姿態圖（如 Fannovel16/comfyui_controlnet_aux 的 DWPose / OpenPose / AnimalPose）。姿態來源中優先順序最高。",
+            "DepthCrafter only: diffusion inference steps.": "僅 DepthCrafter：擴散推理步數。",
+            "DepthCrafter only: classifier-free guidance.": "僅 DepthCrafter：無分類器引導係數。",
+            "DepthCrafter only: temporal window size.": "僅 DepthCrafter：時間視窗大小。",
+            "DepthCrafter only: window overlap.": "僅 DepthCrafter：視窗重疊。"
+        },
+        "outputs": {
+            "depth_map": "深度圖",
+            "pose_map": "姿勢圖",
+            "canny_map": "Canny 圖",
+            "normal_map": "法線圖",
+            "combined_map": "合成版面配置圖",
+            "blended_map": "混合圖"
+        },
+        "description": "自包含的 ControlNet 預處理器：產生深度、姿態、Canny、法線、佈局合成預覽以及加權混合圖。\n\n深度後端（由 depth_backend 設定）：\n - auto：優先 external_depth_map → 已接入載入器 → built_in_midas\n - external：要求接入 external_depth_map IMAGE 輸入\n - built_in_midas：torch.hub 的 MiDaS small（下載約 80MB 至 torch hub 快取，無需額外節點包）\n - damodel_v2：kijai/ComfyUI-DepthAnythingV2（models/depthanything/）\n - da3：PozzettiAndrea/ComfyUI-DepthAnythingV3（models/depthanything3/）——委託給 V3 包\n - depthcrafter：akatz-ai/ComfyUI-DepthCrafter-Nodes（models/depthcrafter/）\n - depth_pro：spacepxl/ComfyUI-Depth-Pro（models/depth/ml-depth-pro/）\n\n姿態來源優先順序：external_pose_map > posemodel。\n\n法線圖：由深度做 Sobel（Lambert 風格 RGB）。無需額外模型。\n\n混合模式（有研究依據，Wikipedia/W3C Compositing 1.0）：\n - none：直接返回 depth_map\n - weighted_avg：逐通道求和依總權重歸一化（感知均衡）\n - screen：1 - prod(1 - layer_i*w_i)（避免高光裁切，適合堆疊深度+Canny 梯度）\n - linear_dodge：min(1, sum(layer_i*w_i))（疊加；銳化邊緣；Fooocus/SDXL controlnet 社群偏好用於姿態+Canny）\n - max：逐像素取加權層最大值（保留每像素最強線索）\n - multiply：prod(layer_i^w_i)（變暗；強調重疊）\n - overlay：在 weighted_avg 底上做 multiply/screen 組合 S 曲線\n - channel_split：R=深度, G=Canny, B=姿態（Fun-Control / IP-Adapter 風格多條件打包）\n\n輸出：depth_map、pose_map、canny_map、normal_map、combined_map（佈局）、blended_map（依 blend_mode）。"
+    },
+    "WanAnimateFaceQualityCheckV2": {
+        "title": "人臉品質檢查 (V2)",
+        "inputs": {
+            "face_images": "人臉影像",
+            "blur_threshold": "模糊閾值",
+            "min_eye_brightness": "眼部最低亮度",
+            "auto_repair_bad_frames": "自動修復壞影格",
+            "repair_strategy": "修復策略"
+        },
+        "widgets": {
+            "Per-frame 512x512 face crops (output of Pose and Face Detection V2).": "逐影格 512x512 人臉裁剪（姿態與人臉檢測 V2 的輸出）。",
+            "Laplacian-variance threshold below which a frame is flagged as blurry. Typical sharp 512x512 frames score 100-1000; <50 indicates motion blur or out-of-focus.": "拉普拉斯變異數閾值，低於此值的影格標記為模糊。清晰的 512x512 影格通常得分 100-1000；<50 表示運動模糊或失焦。",
+            "Minimum mean luma of the eye-region strip (rows 30%-55%). Below this, eyes are likely closed or the frame is too dark for the encoder to read gaze.": "眼部區域條帶（第 30%-55% 行）的最低平均亮度。低於此值，眼睛可能閉合或影格太暗，編碼器讀不出視線。",
+            "If true, repair frames flagged as bad. If false, just report stats.": "開啟時修復標記為壞的影格。關閉則只回報統計。",
+            "copy_previous_good: replace with last good frame. unsharp_mask: deconvolve-style sharpening. skip: leave untouched but report.": "copy_previous_good: 用上一個好影格替換。unsharp_mask: 反捲積式銳化。skip: 不動只回報。"
+        },
+        "outputs": {
+            "face_images_repaired": "修復後人臉圖像",
+            "good_frame_ratio": "好影格佔比",
+            "report_json": "報告 JSON"
+        },
+        "description": "對每張人臉裁剪按 (a) 拉普拉斯方差清晰度與 (b) 眼區亮度打分，可選通過複製上一個好影格或簡單銳化修復壞影格。壞的人臉條件影格會讓 Wan-Animate 人臉編碼器產生漂移/方向錯誤的視線（論文 4.3 節）。把它接在姿態與人臉檢測 (V2) 的 face_images 輸出與下遊 face-id 編碼器之間。"
+    }
+}

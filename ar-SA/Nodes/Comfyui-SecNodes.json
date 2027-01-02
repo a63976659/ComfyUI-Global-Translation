@@ -1,0 +1,186 @@
+{
+    "SeC Model Loader": {
+        "title": "محمّل نموذج SeC",
+        "widgets": {
+            "model_file": "ملف النموذج",
+            "(No models found - see README for download instructions)": "(لم يُعثر على النموذج - راجع تعليمات التنزيل في README)",
+            "Select SeC model file. Each file has a native precision that will be used automatically.": "اختيار ملف نموذج SeC. لكل ملف دقة أصلية تُستخدم تلقائيًا.",
+            "device": "الجهاز",
+            "Device: auto (gpu0 if available, else CPU), cpu, gpu0/gpu1/etc (specific GPU)": "الجهاز: auto (‏gpu0 عند وجود GPU وإلا CPU)، أو cpu، أو gpu0/gpu1 وهكذا (تحديد GPU)",
+            "auto": "تلقائي",
+            "cpu": "CPU",
+            "use_flash_attn": "استخدام Flash Attention",
+            "Enable Flash Attention 2 for faster inference. Automatically disabled for float32 precision.": "تفعيل Flash Attention 2 لتسريع الاستدلال. يُعطَّل تلقائيا عند دقة float32.",
+            "allow_mask_overlap": "السماح بتداخل الأقنعة",
+            "Allow tracked objects to overlap. Disable for strictly separate objects.": "يسمح بتداخل الأهداف المتتبعة. التعطيل يفصل الأهداف بفصل صارم."
+        },
+        "outputs": {
+            "model": "النموذج"
+        }
+    },
+    "SeC Video Segmentation": {
+        "title": "تقسيم الفيديو SeC",
+        "inputs": {
+            "model": "النموذج",
+            "SeC model loaded from SeCModelLoader node": "نموذج SeC المحمّل من عقدة SeCModelLoader",
+            "frames": "إطارات الفيديو",
+            "Sequential video frames as IMAGE tensor batch": "إطارات فيديو متسلسلة كدفعة موتر IMAGE",
+            "bbox": "الإطار الحدودي",
+            "Bounding box as (x_min, y_min, x_max, y_max) or (x, y, width, height) tuple. Compatible with KJNodes Points Editor bbox output.": "مربعات إحاطة بصيغة رباعيات (x_min, y_min, x_max, y_max) أو (x, y, width, height). متوافقة مع خرج bbox في KJNodes Points Editor.",
+            "input_mask": "قناع الإدخال",
+            "Binary mask for object initialization": "القناع الثنائي المستخدم لتهيئة الهدف"
+        },
+        "widgets": {
+            "positive_points": "إحداثيات النقر الإيجابية",
+            "Positive click coordinates as JSON: '[{\"x\": 63, \"y\": 782}]'": "إحداثيات النقر الإيجابية (JSON): '[{\"x\": 63, \"y\": 782}]'",
+            "negative_points": "إحداثيات النقر السالبة",
+            "Negative click coordinates as JSON: '[{\"x\": 100, \"y\": 200}]'": "إحداثيات النقر السالبة (JSON): '[{\"x\": 100, \"y\": 200}]'",
+            "tracking_direction": "اتجاه التتبع",
+            "Tracking direction from annotation frame": "اتجاه التتبع بدءًا من الإطار المؤشَّر",
+            "forward": "موجب",
+            "backward": "عكسي",
+            "bidirectional": "ثنائي الاتجاه",
+            "annotation_frame_idx": "فهرس الإطار المُعلَّم",
+            "Frame where initial prompt is applied": "الإطار الذي يُطبَّق فيه الموجه الابتدائي",
+            "object_id": "معرّف الهدف",
+            "Unique ID for multi-object tracking": "المعرّف الفريد لتتبّع الأهداف المتعددة",
+            "max_frames_to_track": "أقصى عدد للإطارات المتتبَّعة",
+            "Advanced: Max frames to process (-1 for all)": "متقدم: أقصى عدد إطارات تُعالَج (-1 للكل)",
+            "mllm_memory_size": "عدد إطارات ذاكرة MLLM",
+            "Number of keyframes for semantic understanding (no VRAM impact). Original paper used 7, we default to 12 for balance.": "عدد الإطارات الرئيسية للفهم الدلالي (لا يؤثر في ذاكرة الفيديو). الورقة الأصلية استخدمت 7، والافتراضي 12 للموازنة.",
+            "offload_video_to_cpu": "نقل إطارات الفيديو إلى CPU",
+            "Offload video frames to CPU (saves significant GPU memory, ~3% slower)": "ينقل إطارات الفيديو إلى ذاكرة CPU (يوفّر ذاكرة GPU بشكل ملحوظ، أبطأ بنحو 3%)",
+            "auto_unload_model": "التفريغ التلقائي للنموذج",
+            "Automatically unload model from memory after segmentation to free GPU and RAM. Model will auto-reload if needed for subsequent runs.": "يُفرّغ النموذج من الذاكرة تلقائيا بعد اكتمال التقسيم لتحرير GPU وRAM. يُعاد تحميله تلقائيا عند الحاجة في التشغيل اللاحق."
+        },
+        "outputs": {
+            "masks": "قناع",
+            "object_ids": "قائمة معرّفات الأهداف"
+        },
+        "description": "تقسيم أهداف الفيديو قائم على المفاهيم باستخدام نموذج لغة بصري كبير. زوِّده بإرشاد بصري (نقاط/إطار محيط/قناع) فيفهم SeC مفهوم الهدف تلقائيًا ويتتبّعه بثبات."
+    },
+    "Coordinate Plotter": {
+        "title": "راسم الإحداثيات",
+        "inputs": {
+            "image": "صورة",
+            "Optional image to plot on. If provided, overrides width/height.": "صورة أساس اختيارية للرسم. عند توفيرها تُتجاهل إعدادات width/height."
+        },
+        "widgets": {
+            "coordinates": "إحداثيات",
+            "JSON coordinates to plot: '[{\"x\": 100, \"y\": 200}]'": "إحداثيات JSON المراد رسمها: '[{\"x\": 100, \"y\": 200}]'",
+            "point_shape": "شكل النقطة",
+            "Shape to draw for each coordinate point": "الشكل المرسوم عند كل نقطة إحداثية",
+            "circle": "دائري",
+            "square": "مربّع",
+            "triangle": "مثلّث",
+            "point_size": "حجم النقطة",
+            "Size of points in pixels": "حجم النقطة بالبيكسل",
+            "point_color": "لون النقطة",
+            "Point color as hex '#FF0000' or RGB '255,0,0'": "لون النقطة، سداسي عشرية «#FF0000» أو RGB «255,0,0»",
+            "width": "عرض اللوحة",
+            "Canvas width (ignored if image provided)": "عرض اللوحة (يُتجاهل عند توفير صورة)",
+            "height": "ارتفاع اللوحة",
+            "Canvas height (ignored if image provided)": "ارتفاع اللوحة (يُتجاهل عند توفير صورة)"
+        },
+        "outputs": {
+            "image": "صورة"
+        },
+        "description": "تصوير نقاط الإحداثيات على صورة أو على لوحة فارغة. يُستخدم لمعاينة مواضع النقر."
+    },
+    "CoordinatePlotter": {
+        "title": "رسم الإحداثيات",
+        "inputs": {
+            "coordinates": "الإحداثيات (JSON)",
+            "image": "صورة",
+            "point_shape": "شكل النقطة",
+            "point_size": "حجم النقطة",
+            "point_color": "لون النقطة",
+            "width": "عرض اللوحة",
+            "height": "ارتفاع اللوحة",
+            "circle": "دائري",
+            "square": "مربّع",
+            "triangle": "مثلّث"
+        },
+        "widgets": {
+            "JSON coordinates to plot: '[{\"x\": 100, \"y\": 200}]'": "إحداثيات JSON المراد رسمها، بالصيغة: '[{\"x\": 100, \"y\": 200}]'",
+            "Optional image to plot on. If provided, overrides width/height.": "صورة أساس اختيارية للرسم. عند توفيرها تتجاوز إعدادات العرض والارتفاع.",
+            "Shape to draw for each coordinate point": "الشكل المرسوم عند كل نقطة إحداثية",
+            "Size of points in pixels": "حجم النقطة (بالبيكسل)",
+            "Point color as hex '#FF0000' or RGB '255,0,0'": "لون النقطة، سداسي عشرية «#FF0000» أو RGB «255,0,0»",
+            "Canvas width (ignored if image provided)": "عرض اللوحة (يُتجاهل عند توفير صورة)",
+            "Canvas height (ignored if image provided)": "ارتفاع اللوحة (يُتجاهل عند توفير صورة)"
+        },
+        "outputs": {
+            "IMAGE": "صورة",
+            "image": "صورة"
+        },
+        "description": "ارسم نقاط إحداثيات على صورة أو على لوحة فارغة، وهو مناسب لمعاينة مواضع اختيار النقاط."
+    },
+    "SeCModelLoader": {
+        "title": "محمّل نموذج SeC",
+        "inputs": {
+            "model_file": "ملف النموذج",
+            "device": "جهاز التشغيل",
+            "use_flash_attn": "تفعيل Flash Attention",
+            "allow_mask_overlap": "السماح بتداخل الأقنعة",
+            "auto": "تلقائي",
+            "cpu": "CPU",
+            "gpu0": "GPU0",
+            "(No models found - see README for download instructions)": "(لم يُعثر على النموذج - طريقة التنزيل موضحة في README)"
+        },
+        "widgets": {
+            "Select SeC model file. Each file has a native precision that will be used automatically.": "اختيار ملف نموذج SeC. يتضمن كل ملف دقته الأصلية وتُستخدم تلقائيًا.",
+            "Device: auto (gpu0 if available, else CPU), cpu, gpu0/gpu1/etc (specific GPU)": "الجهاز: auto (‏gpu0 عند وجود GPU وإلا يستخدم CPU)، أو cpu، أو gpu0/gpu1 وهكذا (تحديد GPU)",
+            "Enable Flash Attention 2 for faster inference. Automatically disabled for float32 precision.": "تفعيل Flash Attention 2 لتسريع الاستدلال. يُعطَّل تلقائيا عند دقة float32.",
+            "Allow tracked objects to overlap. Disable for strictly separate objects.": "يسمح للكائنات المتتبعة بالتداخل فيما بينها. أعطّلها عند الحاجة إلى فصل صارم بين الكائنات."
+        },
+        "outputs": {
+            "SEC_MODEL": "نموذج SeC",
+            "model": "النموذج"
+        },
+        "description": "تحميل نموذج SeC لتقسيم الفيديو."
+    },
+    "SeCVideoSegmentation": {
+        "title": "تقسيم الفيديو SeC",
+        "inputs": {
+            "model": "النموذج",
+            "frames": "إطارات الفيديو",
+            "positive_points": "نقاط التحديد الإيجابية (JSON)",
+            "negative_points": "نقاط التحديد السالبة (JSON)",
+            "bbox": "الإطار الحدودي",
+            "input_mask": "قناع ابتدائي",
+            "tracking_direction": "اتجاه التتبع",
+            "annotation_frame_idx": "ترقيم الإطارات المُعلَّمة",
+            "object_id": "معرّف الكائن",
+            "max_frames_to_track": "أقصى عدد للإطارات المتتبَّعة",
+            "mllm_memory_size": "عدد إطارات الذاكرة الدلالية",
+            "offload_video_to_cpu": "نقل إطارات الفيديو إلى CPU",
+            "auto_unload_model": "التفريغ التلقائي للنموذج",
+            "forward": "موجب",
+            "backward": "عكسي",
+            "bidirectional": "ثنائي الاتجاه"
+        },
+        "widgets": {
+            "SeC model loaded from SeCModelLoader node": "نموذج SeC المحمَّل بعقدة محمّل نماذج SeC",
+            "Sequential video frames as IMAGE tensor batch": "إطارات فيديو متتابعة مُدخلة كدفعة موتر IMAGE",
+            "Positive click coordinates as JSON: '[{\"x\": 63, \"y\": 782}]'": "إحداثيات النقر الإيجابية بصيغة JSON: '[{\"x\": 63, \"y\": 782}]'",
+            "Negative click coordinates as JSON: '[{\"x\": 100, \"y\": 200}]'": "JSON لإحداثيات النقر السالبة: '[{\"x\": 100, \"y\": 200}]'",
+            "Bounding box as (x_min, y_min, x_max, y_max) or (x, y, width, height) tuple. Compatible with KJNodes Points Editor bbox output.": "مربعات إحاطة بصيغة رباعيات (x_min, y_min, x_max, y_max) أو (x, y، العرض، الارتفاع). متوافقة مع خرج bbox في KJNodes Points Editor.",
+            "Binary mask for object initialization": "القناع الثنائي المستخدم لتهيئة الكائن",
+            "Tracking direction from annotation frame": "اتجاه التتبع بدءًا من الإطار المؤشَّر",
+            "Frame where initial prompt is applied": "الإطار الذي يُطبَّق فيه الموجه الابتدائي",
+            "Unique ID for multi-object tracking": "المعرّف الفريد لتتبّع الكائنات المتعددة",
+            "Advanced: Max frames to process (-1 for all)": "متقدم: أقصى عدد إطارات تُعالَج (-1 للكل)",
+            "Number of keyframes for semantic understanding (no VRAM impact). Original paper used 7, we default to 12 for balance.": "عدد الإطارات الرئيسية المستخدمة للفهم الدلالي (دون ذاكرة فيديو إضافية). الورقة الأصلية استخدمت 7، والافتراضي 12 لموازنة النتيجة.",
+            "Offload video frames to CPU (saves significant GPU memory, ~3% slower)": "ينقل إطارات الفيديو إلى وحدة المعالجة المركزية (يوفر ذاكرة الفيديو بشكل كبير، وأبطأ بنحو 3%)",
+            "Automatically unload model from memory after segmentation to free GPU and RAM. Model will auto-reload if needed for subsequent runs.": "يُفرّغ النموذج من الذاكرة تلقائيا بعد اكتمال التقسيم لتحرير ذاكرة العرض والذاكرة؛ ويُعيد تحميله تلقائيا عند الحاجة في التشغيل اللاحق."
+        },
+        "outputs": {
+            "MASK": "قناع",
+            "INT": "عدد الإطارات",
+            "masks": "قناع",
+            "object_ids": "معرّف الكائن"
+        },
+        "description": "تقسيم مفاهيمي للكائنات في الفيديو: يستخدم نماذج اللغة والرؤية الكبيرة لاستخلاص المفاهيم البصرية؛ يكفي تقديم تلميحات بصرية (نقاط/صناديق حدود/أقناع) حتى يفهم SeC مفهوم الكائن ويتبعه بثبات."
+    }
+}

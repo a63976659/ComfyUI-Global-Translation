@@ -31,7 +31,11 @@
             "custom_prompt": "自訂提示詞",
             "max_tokens": "最大Token數",
             "keep_model_loaded": "保持模型載入",
-            "seed": "種子"
+            "seed": "種子",
+            "Maximum number of new tokens to decode. Larger values yield longer answers but consume more time and memory.": "新生成的最大 token 數。值越大回答越長，耗時和顯存也越多。",
+            "Keeps the model resident in VRAM/RAM after the run so the next prompt skips loading.": "執行後把模型保留在 VRAM/記憶體中，下次提問免載入。",
+            "Optional override—when filled it completely replaces the preset template.": "可選覆蓋項，填寫後將完全取代預設範本。",
+            "Seed controlling sampling and frame picking; reuse it to reproduce results.": "控制採樣與抽影格的隨機種子；重複使用同一值可重現結果。"
         },
         "outputs": {
             "RESPONSE": "回應"
@@ -41,7 +45,10 @@
         "title": "QwenVL 進階 (GGUF)",
         "inputs": {
             "image": "影像",
-            "video": "影片"
+            "video": "影片",
+            "top_p": "Top-P 核採樣",
+            "top_k": "Top-K 候選",
+            "video_frame_size": "影片影格尺寸"
         },
         "widgets": {
             "model_name": "模型名稱",
@@ -70,7 +77,10 @@
         "title": "QwenVL 進階",
         "inputs": {
             "image": "影像",
-            "video": "影片"
+            "video": "影片",
+            "top_p": "Top-P 核採樣",
+            "top_k": "Top-K 候選",
+            "video_frame_size": "影片影格尺寸"
         },
         "widgets": {
             "model_name": "模型名稱",
@@ -87,7 +97,23 @@
             "repetition_penalty": "重複懲罰",
             "frame_count": "幀數",
             "keep_model_loaded": "保持模型載入",
-            "seed": "種子"
+            "seed": "種子",
+            "Pick the Qwen-VL checkpoint. First run downloads weights into models/LLM/Qwen-VL, so leave disk space.": "選擇 Qwen-VL 模型檢查點。首次運行會把權重下載到 models/LLM/Qwen-VL，請預留磁碟空間。",
+            "Precision vs VRAM. FP16 gives the best quality if memory allows; 8-bit suits 8–16 GB GPUs; 4-bit fits 6 GB or lower but is slower.": "精度與 VRAM 的權衡。VRAM 充足時 FP16 品質最佳；8-bit 適合 8-16 GB 顯示卡；4-bit 適合 6 GB 或更低但速度更慢。",
+            "auto tries flash-attn v2 when installed and falls back to SDPA. Only override when debugging attention backends.": "auto 會在已安裝 flash-attn v2 時嘗試使用並回退到 SDPA。僅在除錯注意力後端時才需要覆寫。",
+            "Enable torch.compile('reduce-overhead') on supported CUDA/Torch 2.1+ builds for extra throughput after the first compile.": "在支援的 CUDA/Torch 2.1+ 環境啟用 torch.compile（reduce-overhead），首次編譯後可提升吞吐量。",
+            "Choose where to run the model: auto, cpu, mps, or cuda:x for multi-GPU systems.": "選擇模型運行位置：auto、cpu、mps，或多卡系統的 cuda:x。",
+            "Built-in instruction describing how Qwen-VL should analyze the media input.": "內建指令，描述 Qwen-VL 應如何分析輸入的媒體。",
+            "Optional override—when filled it completely replaces the preset template.": "可選覆蓋項，填寫後將完全取代預設範本。",
+            "Maximum number of new tokens to decode. Larger values yield longer answers but consume more time and memory.": "新生成的最大 token 數。值越大回答越長，耗時和顯存也越多。",
+            "Sampling randomness when num_beams == 1. 0.2–0.4 is focused, 0.7+ is creative.": "num_beams 為 1 時的採樣隨機度。0.2-0.4 較嚴謹，0.7 以上更有創造性。",
+            "Nucleus sampling cutoff when num_beams == 1. Lower values keep only top tokens; 0.9–0.95 allows more variety.": "num_beams 為 1 時的核採樣截斷。值越低只保留最優先的 token；0.9-0.95 變化更多。",
+            "Beam-search width. Values >1 disable temperature/top_p and trade speed for more stable answers.": "束搜尋寬度。大於 1 時停用 temperature/top_p，以速度換取更穩定的回答。",
+            "Values >1 (e.g., 1.1–1.3) penalize repeated phrases; 1.0 leaves logits untouched.": "大於 1（如 1.1-1.3）會懲罰重複片語；1.0 不做調整。",
+            "Number of frames extracted from video inputs before prompting Qwen-VL. More frames provide context but cost time.": "輸入影片交給 Qwen-VL 前抽取的影格數。影格越多上下文越充足，耗時也越長。",
+            "Control the maximum resolution for video frames. 'auto' computes safe budget to prevent OOM/overflow while keeping small videos untouched.": "控制影片影格的最大解析度。auto 會計算安全預算防止顯存溢出，小影片保持原樣。",
+            "Keeps the model resident in VRAM/RAM after the run so the next prompt skips loading.": "執行後把模型保留在 VRAM/記憶體中，下次提問免載入。",
+            "Seed controlling sampling and frame picking; reuse it to reproduce results.": "控制採樣與抽影格的隨機種子；重複使用同一值可重現結果。"
         },
         "outputs": {
             "RESPONSE": "回應"
@@ -109,10 +135,19 @@
             "top_p": "Top-P",
             "repetition_penalty": "重複懲罰",
             "keep_model_loaded": "保持模型載入",
-            "seed": "種子"
+            "seed": "種子",
+            "Pick the Qwen-VL checkpoint. First run downloads weights into models/LLM/Qwen-VL, so leave disk space.": "選擇 Qwen-VL 模型檢查點。首次運行會把權重下載到 models/LLM/Qwen-VL，請預留磁碟空間。",
+            "Precision vs VRAM. FP16 gives the best quality if memory allows; 8-bit suits 8–16 GB GPUs; 4-bit fits 6 GB or lower but is slower.": "精度與 VRAM 的權衡。VRAM 充足時 FP16 品質最佳；8-bit 適合 8-16 GB 顯示卡；4-bit 適合 6 GB 或更低但速度更慢。",
+            "auto tries flash-attn v2 when installed and falls back to SDPA. Only override when debugging attention backends.": "auto 會在已安裝 flash-attn v2 時嘗試使用並回退到 SDPA。僅在除錯注意力後端時才需要覆寫。",
+            "Enable torch.compile('reduce-overhead') on supported CUDA/Torch 2.1+ builds for extra throughput after the first compile.": "在支援的 CUDA/Torch 2.1+ 環境啟用 torch.compile（reduce-overhead），首次編譯後可提升吞吐量。"
         },
         "outputs": {
             "ENHANCED_OUTPUT": "增強輸出"
+        },
+        "inputs": {
+            "top_p": "Top-P 核採樣",
+            "top_k": "Top-K 候選",
+            "video_frame_size": "影片影格尺寸"
         }
     },
     "AILab_QwenVL_GGUF_PromptEnhancer": {
@@ -128,10 +163,136 @@
             "repetition_penalty": "重複懲罰",
             "english_output": "英文輸出",
             "device": "裝置",
-            "seed": "種子"
+            "seed": "種子",
+            "GGUF model entry defined in gguf_models.json.": "在 gguf_models.json 中定義的 GGUF 模型條目。",
+            "Prompt text to enhance. Leave blank to just emit the preset instruction.": "要潤飾的提示詞文字。留空則只輸出預設指令。",
+            "Force final output in English using translation prompt.": "使用翻譯提示詞強制最終輸出為英文。",
+            "Select device; auto prefers GPU when available.": "選擇模型運行位置：auto、cpu、mps，或多卡系統的 cuda:x。"
         },
         "outputs": {
             "ENHANCED_OUTPUT": "增強輸出"
+        },
+        "inputs": {
+            "top_p": "Top-P 核採樣",
+            "top_k": "Top-K 候選",
+            "video_frame_size": "影片影格尺寸"
+        }
+    },
+    "QwenVL HuggingFace Downloader 📥": {
+        "title": "QwenVL HuggingFace 下載器 📥",
+        "inputs": {
+            "mmproj_filename": "mmproj 檔案名稱",
+            "Optional: Specific mmproj file to download (leave empty to auto-detect mmproj from repo)": "可選：指定要下載的 mmproj 檔案（留空則從倉庫自動偵測）"
+        },
+        "widgets": {
+            "repo_id": "儲存庫 ID",
+            "HuggingFace Repo ID (e.g., Qwen/Qwen2.5-VL-3B-Instruct or unsloth/Qwen3.8-27B-GGUF)": "HuggingFace 倉庫 ID（如 Qwen/Qwen2.5-VL-3B-Instruct 或 unsloth/Qwen3.8-27B-GGUF）",
+            "filename": "檔案名稱",
+            "Specific filename to download (e.g., Qwen3.8-27B-UD-Q3_K_XL.gguf). Leave empty to download the entire repository.": "要下載的具體檔案名（如 Qwen3.8-27B-UD-Q3_K_XL.gguf）。留空則下載整個倉庫。",
+            "download_source": "下載來源",
+            "Download source endpoint. Choose hf-mirror for fast acceleration in mainland China.": "下載來源端點。在中國大陸可選用 hf-mirror 加速。",
+            "save_folder": "儲存目錄",
+            "Destination folder. 'auto' automatically saves GGUF to models/LLM/GGUF and Transformers to models/LLM.": "目標目錄。'auto' 會把 GGUF 自動存到 models/LLM/GGUF，Transformers 存到 models/LLM。",
+            "auto": "自動",
+            "checkpoints": "檢查點",
+            "auto_add_to_custom_models": "下載後自動加入 custom_models.json",
+            "Automatically add this model to custom_models.json upon download completion": "下載完成後自動將此模型加入 custom_models.json",
+            "model_category": "模型分類",
+            "Category to place in custom_models.json": "放入 custom_models.json 的分類",
+            "vision_language": "視覺語言",
+            "text_only": "純文字"
+        },
+        "outputs": {
+            "MODEL_INFO": "模型資訊"
+        }
+    },
+    "QwenVL": {
+        "inputs": {
+            "image": "影像",
+            "video": "影片"
+        },
+        "widgets": {
+            "model_name": "模型名稱",
+            "Pick the Qwen-VL checkpoint. First run downloads weights into models/LLM/Qwen-VL, so leave disk space.": "選擇 Qwen-VL 檢查點。首次運行會把權重下載到 models/LLM/Qwen-VL，請預留磁碟空間。",
+            "quantization": "量化",
+            "Precision vs VRAM. FP16 gives the best quality if memory allows; 8-bit suits 8–16 GB GPUs; 4-bit fits 6 GB or lower but is slower.": "精度與 VRAM 的權衡。VRAM 允許時 FP16 品質最佳；8-bit 適合 8–16 GB 顯示卡；4-bit 適合 6 GB 及以下但較慢。",
+            "4-bit (VRAM-friendly)": "4-bit（省顯示記憶體）",
+            "8-bit (Balanced)": "8-bit（均衡）",
+            "None (FP16)": "無（FP16）",
+            "attention_mode": "注意力模式",
+            "auto tries flash-attn v2 when installed and falls back to SDPA. Only override when debugging attention backends.": "auto 會在安裝了 flash-attn v2 時優先使用，否則回退到 SDPA。僅在除錯注意力後端時手動指定。",
+            "preset_prompt": "預設提示詞",
+            "Built-in instruction describing how Qwen-VL should analyze the media input.": "描述 Qwen-VL 應如何分析媒體輸入的內建指令。",
+            "🖼️ Tags": "🖼️ 標籤",
+            "🖼️ Simple Description": "🖼️ 簡單描述",
+            "🖼️ Detailed Description": "🖼️ 詳細描述",
+            "🖼️ Ultra Detailed Description": "🖼️ 超詳細描述",
+            "🎬 Cinematic Description": "🎬 電影感描述",
+            "🖼️ Detailed Analysis": "🖼️ 詳細分析",
+            "📹 Video Summary": "📹 影片摘要",
+            "📖 Short Story": "📖 短篇故事",
+            "🪄 Prompt Refine & Expand": "🪄 提示詞優化擴寫",
+            "custom_prompt": "自訂提示詞",
+            "Optional override—when filled it completely replaces the preset template.": "可選覆蓋——填寫後完全取代預設範本。",
+            "max_tokens": "最大 token 數",
+            "Maximum number of new tokens to decode. Larger values yield longer answers but consume more time and memory.": "要解碼的最大新 token 數。值越大回答越長，但耗時與記憶體更多。",
+            "keep_model_loaded": "保持模型載入",
+            "Keeps the model resident in VRAM/RAM after the run so the next prompt skips loading.": "執行後讓模型常駐 VRAM/記憶體，下次提示跳過載入。",
+            "seed": "隨機種子",
+            "Seed controlling sampling and frame picking; reuse it to reproduce results.": "控制採樣與影格選取的種子；重複使用可重現結果。"
+        },
+        "outputs": {
+            "RESPONSE": "回應"
+        }
+    },
+    "QwenVL (GGUF)": {
+        "inputs": {
+            "image": "影像",
+            "video": "影片"
+        },
+        "widgets": {
+            "model_name": "模型名稱",
+            "preset_prompt": "預設提示詞",
+            "🖼️ Tags": "🖼️ 標籤",
+            "🖼️ Simple Description": "🖼️ 簡單描述",
+            "🖼️ Detailed Description": "🖼️ 詳細描述",
+            "🖼️ Ultra Detailed Description": "🖼️ 超詳細描述",
+            "🎬 Cinematic Description": "🎬 電影感描述",
+            "🖼️ Detailed Analysis": "🖼️ 詳細分析",
+            "📹 Video Summary": "📹 影片摘要",
+            "📖 Short Story": "📖 短篇故事",
+            "🪄 Prompt Refine & Expand": "🪄 提示詞優化擴寫",
+            "custom_prompt": "自訂提示詞",
+            "max_tokens": "最大 token 數",
+            "keep_model_loaded": "保持模型載入",
+            "seed": "隨機種子"
+        },
+        "outputs": {
+            "RESPONSE": "回應"
+        }
+    },
+    "AILab_HuggingFaceDownloader": {
+        "title": "HuggingFace下載器",
+        "inputs": {
+            "repo_id": "倉庫ID",
+            "filename": "檔案名稱",
+            "download_source": "下載來源",
+            "save_folder": "儲存資料夾",
+            "auto_add_to_custom_models": "自動新增到自訂模型",
+            "model_category": "模型類別",
+            "mmproj_filename": "mmproj檔案名稱"
+        },
+        "widgets": {
+            "HuggingFace Repo ID (e.g., Qwen/Qwen2.5-VL-3B-Instruct or unsloth/Qwen3.8-27B-GGUF)": "HuggingFace倉庫ID（如Qwen/Qwen2.5-VL-3B-Instruct或unsloth/Qwen3.8-27B-GGUF）",
+            "Specific filename to download (e.g., Qwen3.8-27B-UD-Q3_K_XL.gguf). Leave empty to download the entire repository.": "要下載的具體檔案名（如Qwen3.8-27B-UD-Q3_K_XL.gguf）。留空下載整個倉庫。",
+            "Download source endpoint. Choose hf-mirror for fast acceleration in mainland China.": "下載來源端點。中國大陸加速請選擇hf-mirror。",
+            "Destination folder. 'auto' automatically saves GGUF to models/LLM/GGUF and Transformers to models/LLM.": "目標資料夾。'auto'自動將GGUF儲存到models/LLM/GGUF，Transformers儲存到models/LLM。",
+            "Automatically add this model to custom_models.json upon download completion": "下載完成後自動將此模型新增到custom_models.json",
+            "Category to place in custom_models.json": "在custom_models.json中的分類",
+            "Optional: Specific mmproj file to download (leave empty to auto-detect mmproj from repo)": "可選：要下載的特定 mmproj 檔案（留空從倉庫自動偵測 mmproj）"
+        },
+        "outputs": {
+            "MODEL_INFO": "模型資訊"
         }
     }
 }

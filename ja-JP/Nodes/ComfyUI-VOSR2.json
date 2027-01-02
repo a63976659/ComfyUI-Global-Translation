@@ -1,0 +1,42 @@
+{
+    "VOSR2ModelLoader": {
+        "title": "VOSR 2.0 モデルローダー",
+        "widgets": {
+            "model": "モデルバンドル",
+            "dtype": "計算精度",
+            "default": "デフォルト",
+            "VOSR 2.0 bundle folder under models/vosr2/ (DiT + its matched VAE + vision encoder). Downloaded from CSWRY/VOSR on first run if absent.": "models/vosr2/ 内の VOSR 2.0 モデルパックフォルダ（DiT + 付属 VAE + ビジョンエンコーダ）。無い場合は初回実行時に CSWRY/VOSR からダウンロードします。",
+            "Compute dtype for the DiT and vision encoder. The VAE always runs in fp32.": "DiT とビジュアルエンコーダの計算精度。VAE は常に fp32 で実行されます。"
+        },
+        "outputs": {
+            "VOSR2_MODEL": "VOSR2 モデル",
+            "model": "モデル"
+        },
+        "description": "VOSR 2.0（単一ステップ 1.4B）モデルパックを読み込みます：付属の LightningDiT + Qwen-Image 2D VAE + DINOv2-L。ローカルに無い場合、初回実行時に CSWRY/VOSR の Hugging Face リポジトリからモデルパック一式をダウンロードします。"
+    },
+    "VOSR2Upscale": {
+        "title": "VOSR 2.0 超解像拡大",
+        "inputs": {
+            "model": "モデル",
+            "image": "画像"
+        },
+        "widgets": {
+            "upscale": "アップスケール倍率",
+            "seed": "シード",
+            "color_alignment": "色合わせ",
+            "tile_size": "分割サイズ",
+            "tile_overlap": "タイルオーバーラップ",
+            "vae_tile_size": "VAE チャンクサイズ",
+            "vae_tile_overlap": "VAE チャンク重複",
+            "Loaded VOSR 2.0 bundle.": "読み込み済みの VOSR 2.0 モデルパック。",
+            "Exact output multiplier. VOSR 2.0 was trained on degradations up to 16x, so higher factors are supported, but there's no general quality guarantee above ~4x -- results depend on the specific image and starting/target resolution, not just the factor. Uncapped so you can experiment; use tiling for large outputs.": "正確な出力倍率。VOSR 2.0 は学習時に最大 16 倍の劣化をカバーしているためより高い倍率もサポートしますが、約 4 倍を超えると全体の品質保証はありません。結果は倍率だけでなく個々の画像と開始/目標解像度に依存します。実験しやすいよう倍率に上限は設けていません。大きな出力にはタイリングを使用してください。",
+            "Initial latent-noise seed.": "初期潜在ノイズのシード。",
+            "DiT pixel tile size; 0 disables tiling. VOSR 2.0 was trained natively at up to 512px, so tiling is required (e.g. 512) whenever the upscaled output exceeds 512x512 -- otherwise quality degrades.": "DiT のピッチブロッキングサイズ。0 はブロッキング無効。VOSR 2.0 のネイティブ学習解像度は最大 512px のため、512×512 を超える拡大出力ではブロッキング（例 512）を有効にする必要があります。無効だと品質が低下します。",
+            "VAE pixel tile size; 0 disables VAE tiling and decodes the full image in one pass regardless of tile_size -- a common source of CUDA OOM once the upscaled output goes much past 1024px. Set a nonzero value (e.g. 1024) for large outputs.": "VAE のピクセルチャンクサイズ。0 は VAE チャンク分割を無効化し、サイズに関係なく全体を一度にデコードします — 出力が約 1024px を超えると CUDA の VRAM 溢れの一般的な原因になります。大きな出力では 0 以外の値（例: 1024）に設定してください。"
+        },
+        "outputs": {
+            "IMAGE": "画像"
+        },
+        "description": "単一ステップ VOSR 2.0 画像超解像。"
+    }
+}

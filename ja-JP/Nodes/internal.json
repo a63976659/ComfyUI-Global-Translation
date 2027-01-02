@@ -12256,7 +12256,9 @@
             "context_overlap": "コンテキスト重複",
             "fuse_method": "融合手法",
             "freenoise": "フリーノイズ",
-            "split_conds_to_windows": "条件をコンテキストウィンドウへ分割"
+            "split_conds_to_windows": "条件をコンテキストウィンドウへ分割",
+            "sequential_steps": "順序ステップ",
+            "carry_frames": "引き継ぎフレーム"
         },
         "outputs": {
             "MODEL": "モデル"
@@ -13428,5 +13430,64 @@
             "mesh": "メッシュ"
         },
         "description": "入力メッシュの座標系で、サンプリング済みの SDF から表面を抽出します（Surface Nets）。"
+    },
+    "ConditioningEmpty": {
+        "title": "空条件",
+        "outputs": {
+            "CONDITIONING": "条件"
+        },
+        "description": "プロンプトを含まない条件です。プロンプトを使用しないモデルに適しており、テキストエンコーダは不要です。"
+    },
+    "ForecastCache": {
+        "title": "Forecast キャッシュ",
+        "inputs": {
+            "model": "モデル",
+            "The model to add Forecast Cache to.": "Forecast Cache を追加する対象のモデル。"
+        },
+        "widgets": {
+            "reuse_threshold": "再利用閾値",
+            "Accumulated predicted change before a step is computed again; higher is faster and less faithful.": "ステップを再計算するまでに蓄積される予測変化量。数値が大きいほど速くなりますが、忠実性は低下します。",
+            "start_percent": "開始率",
+            "Steps before this are always computed. The forecast also needs three computed steps to build on.": "この値より前のステップは常に計算されます。予測は計算済みの 3 ステップを基にする必要があります。",
+            "end_percent": "終了率",
+            "Steps from this on are always computed; forecasting the last steps costs fine detail.": "この値以降のステップは常に計算されます。最終ステップを予測すると細部のディテールが失われます。",
+            "max_skip": "最大スキップステップ数",
+            "Most steps forecast in a row. Extrapolating past two steps smears moving parts of a video; still images tolerate more.": "連続で予測する最大ステップ数。2 ステップを超えて外挿すると動画の動く部分が滲みます。静止画ではより多くのスキップが可能です。"
+        },
+        "outputs": {
+            "MODEL": "モデル",
+            "The model with Forecast Cache.": "Forecast Cache が追加されたモデル。"
+        },
+        "description": "前回の計算ステップ以降の予測変化が閾値以下に収まる場合、モデル呼び出しをスキップし、直近の実際に計算された呼び出し結果に基づいて予測します。"
+    },
+    "KandinskyImageSRScheduler": {
+        "title": "Kandinsky ImageSR スケジューラ",
+        "widgets": {
+            "scale": "スケール",
+            "The factor the image was upscaled by, 4 for anything larger. Values between 1, 2 and 4 interpolate between the reference levels.": "画像の拡大倍率。4 超は 4 として扱われます。1、2、4 の間の値は各基準レベル間で補間されます。",
+            "creativity": "クリエイティビティ",
+            "Higher generates more new detail. Fractional values interpolate between the reference levels.": "数値が大きいほど新しいディテールが多く生成されます。小数値は各基準レベル間で補間されます。"
+        },
+        "outputs": {
+            "SIGMAS": "ノイズレベル（Sigmas）"
+        },
+        "description": "Kandinsky ImageSR 用の Sigmas。このモデルは単一ステップの Euler サンプリングを使用します。クリエイティビティは開始 sigma の設定に使用されます。スケールに応じてバイキュービック補間で画像を拡大し、1024x1024 以上で 25% 重複するタイルに分割、FLUX.1 VAE でエンコード後、同じ重複領域でデコード済みタイルを結合します。タイルが大きいほど効果はわずかに向上しますが、VRAM 消費も増えます。"
+    },
+    "YuE2EncodeAceMusicFlashAudioCodes": {
+        "title": "YuE2 ACE Music Flash 音声コードエンコード",
+        "inputs": {
+            "CLIP from the YuE2 checkpoint.": "YuE2 チェックポイントの CLIP。",
+            "conditioning": "条件",
+            "Conditioning from ACE Music Flash Generate Music.": "ACE Music Flash 音楽生成からの条件。"
+        },
+        "widgets": {
+            "style": "スタイル",
+            "lyrics": "歌詞"
+        },
+        "outputs": {
+            "CONDITIONING": "条件",
+            "seconds": "秒数"
+        },
+        "description": "YuE2 テキストエンコーダで ACE Music Flash 音楽生成が出力した音声コードをエンコードします。秒数を 空Latent YuE2音声 ノードに接続してください。"
     }
 }

@@ -4,7 +4,19 @@
         "inputs": {
             "image": "صورة الإدخال",
             "dit": "إعداد نموذج DiT",
-            "vae": "إعداد نموذج VAE"
+            "vae": "إعداد نموذج VAE",
+            "seed": "البذرة",
+            "resolution": "الدقّة المستهدفة",
+            "max_resolution": "أقصى دقّة",
+            "batch_size": "عدد إطارات الدفعة",
+            "uniform_batch_size": "تعبئة آخر دفعة",
+            "color_correction": "تصحيح الألوان",
+            "temporal_overlap": "إطارات التداخل بين الدفعات",
+            "prepend_frames": "عدد الإطارات المسبقة",
+            "input_noise_scale": "شدة ضجيج الإدخال",
+            "latent_noise_scale": "شدة ضجيج الفضاء الكامن",
+            "offload_device": "جهاز تخزين الموترات الوسيطة",
+            "enable_debug": "سجل التنقيح"
         },
         "widgets": {
             "seed": "بذرة عشوائية",
@@ -18,16 +30,39 @@
             "input_noise_scale": "معامل ضجيج الإدخال",
             "latent_noise_scale": "معامل ضجيج Latent",
             "offload_device": "جهاز تفريغ الموترات الوسيطة",
-            "enable_debug": "تفعيل التصحيح"
+            "enable_debug": "تفعيل التصحيح",
+            "Input video frames as image batch.\nAccepts both RGB (3-channel) and RGBA (4-channel) formats.\nOutput format will match input format.": "إطارات فيديو مُدخلة كدفعة صور.\nتدعم صيغة RGB (3 قنوات) وصيغة RGBA (4 قنوات).\nصيغة المخرج مطابقة للمدخل.",
+            "DiT model configuration from SeedVR2 (Down)Load DiT Model node": "إعداد نموذج DiT من عقدة تحميل نموذج SeedVR2 DiT",
+            "VAE model configuration from SeedVR2 (Down)Load VAE Model node": "إعداد نموذج VAE من عقدة تحميل نموذج SeedVR2 VAE",
+            "Random seed for reproducible generation (default: 42).\nSame seed with same inputs produces identical output.": "البذرة العشوائية لتوليد قابل لإعادة الإنتاج (الافتراضي 42).\nنفس البذرة مع نفس الإدخال تُنتج مخرجات متطابقة تمامًا.",
+            "Target resolution for the shortest edge in pixels (default: 1080).\nAutomatically maintains aspect ratio of input.\nEven values required for optimal processing.": "الدقة المستهدفة للضلع الأقصر (بكسل، الافتراضي 1080).\nتُحفظ نسبة أبعاد الإدخال تلقائيًا.\nيجب أن تكون عددًا زوجيًا لأفضل معالجة.",
+            "Maximum resolution limit for any dimension (default: 0, no limit).\nIf any edge exceeds this after applying resolution,\nboth dimensions are scaled down proportionally.\nUseful to prevent excessive VRAM usage on extreme aspect ratios.": "سقف الدقة لأي بُعد (الافتراضي 0 بلا حد).\nإذا تجاوز أي ضلع هذا القيمة بعد التكبير بالدقة،\nيُصغَّر البعدان بالتناسب.\nيمنع ارتفاع استهلاك ذاكرة الفيديو عند نسب الأبعاد القصوى.",
+            "Number of frames processed together per batch (default: 5).\nMust follow pattern 4n+1: 1, 5, 9, 13, 17, 21, ...\n\n• Higher values: Better temporal consistency and faster processing\n• Lower values: Reduced VRAM usage\n\nIdeally match to shot length for best quality.": "عدد الإطارات المعالجة معًا في كل دفعة (الافتراضي 5).\nيجب أن يحقق قاعدة 4n+1: 1، 5، 9، 13، 17، 21...\n\n• القيم الأعلى: اتساق زمني أفضل ومعالجة أسرع\n• القيم الأقل: استهلاك أقل لذاكرة VRAM\n\nمن الأفضل مطابقته مع طول اللقطة للحصول على أفضل جودة.",
+            "Pad final batch to match batch_size (default: False).\nPrevents temporal artifacts caused by small final batch.\nAdd extra compute but recommended for optimal quality.": "يرفد الدفعة الأخيرة إلى حجم batch_size (معطَّل افتراضيًا).\nيمنع الدفعة الأخيرة الصغيرة من إحداث مظهر زائفة عبر الزمن.\nيضيف حسابًا قليلًا، لكن يُنصح بتشغيله لأفضل جودة.",
+            "Corrects color shifts in upscaled output to match original input (default: lab).\nThe upscaling process may alter colors; this applies color grading to restore them.\n\n• lab: Perceptual color matching with detail preservation (recommended)\n• wavelet: Frequency-based natural colors, preserves fine details\n• wavelet_adaptive: Wavelet base with targeted saturation correction\n• hsv: Hue-conditional saturation matching\n• adain: Statistical style transfer approach\n• none: No color correction applied": "يصحح انحراف الألوان في مخرج التكبير ليطابق الإدخال الأصلي (الافتراضي lab).\nقد تُغيّر عملية التكبير الألوان، فتُستعاد هنا عبر مطابقة الألوان.\n\n• lab: مطابقة ألوان إدراكية تحافظ على التفاصيل (موصى به)\n• wavelet: ألوان طبيعية مبنية على التردد مع الحفاظ على التفاصيل الدقيقة\n• wavelet_adaptive: تصحيح تشبّع موجَّه فوق أساس المويجات\n• hsv: مطابقة التشبّع وفق شرط درجة اللون\n• adain: أسلوب نقل النمط الإحصائي\n• none: بلا تصحيح ألوان",
+            "Overlapping frames between consecutive batches (default: 0, disabled).\nImproves temporal consistency across batch boundaries through blending.\nValues 1-4 work well for most content.": "عدد الإطارات المتراكبة بين الدفعات المتجاورة (الافتراضي 0 = معطّل).\nيحسّن الاتساق الزمني عند حدود الدفعات بمزج الإطارات المتراكبة.\nالقيم من 1 إلى 4 تعطي نتيجة جيدة لمعظم المحتويات.",
+            "Number of frames to prepend (reversed from start) before processing (default: 0).\nHelps reduce artifacts at video beginning.\nPrepended frames are automatically removed from final output.": "عدد الإطارات المضافة في البداية قبل المعالجة (تؤخذ بترتيب معكوس من الإطار الأول، الافتراضي 0).\nيساعد على تقليل التشوّهات في مطلع الفيديو.\nتُزال الإطارات المضافة تلقائيا من الناتج النهائي.",
+            "Input noise injection scale (default: 0.0, disabled).\nAdds controlled variation to input images before encoding.\nRange: 0.0 (no noise) to 1.0 (maximum noise).\nCan help with certain types of artifacts.": "شدة حقن ضجيج الإدخال (الافتراضي 0.0، معطَّل).\nيضيف تغيّرًا مضبوطًا إلى صور الإدخال قبل الترميز.\nالمدى من 0.0 (بلا ضجيج) إلى 1.0 (أقصى ضجيج).\nمفيد لأنواع معينة من المشوّهات.",
+            "Latent space noise injection scale (default: 0.0, disabled).\nAdds controlled variation during the diffusion process.\nRange: 0.0 (no noise) to 1.0 (maximum noise).\nCan soften details if input_noise_scale doesn't help.": "شدة حقن ضجيج الفضاء الكامن (الافتراضي 0.0، معطَّل).\nيضيف تغيّرًا مضبوطًا أثناء عملية الانتشار.\nالنطاق من 0.0 (بلا ضجيج) إلى 1.0 (أقصى ضجيج).\nإذا لم يُجدِ input_noise_scale نفعًا فجرّب هذا الخيار لتنعيم التفاصيل.",
+            "Device for storing intermediate tensors between processing phases (default: cpu).\n• 'none': Keep all tensors on inference device (fastest but highest VRAM usage)\n• 'cpu': Offload to system RAM (recommended for long videos, slower transfers)\n• 'cuda:X': Offload to another GPU (good balance if available, faster than CPU)": "الجهاز الذي تُخزَّن فيه الموترات الوسيطة بين مراحل المعالجة (الافتراضي cpu).\n• none: إبقاء كل شيء على جهاز الاستدلال (الأسرع لكن الأعلى استهلاكا لذاكرة الرسوم)\n• cpu: نقلها إلى ذاكرة النظام (موصى به للفيديو الطويل، النقل أبطأ)\n• cuda:X: نقلها إلى وحدة معالجة رسوميات أخرى (إن توفّرت، حلّ وسط جيّد بين السرعة وذاكرة الرسوم)",
+            "Enable detailed debug logging (default: False).\nShows memory usage, timing information, and processing details.\nUseful for troubleshooting errors and performance issues.": "تفعيل سجل التنقيح التفصيلي (متوقف افتراضيا).\nيعرض استخدام الذاكرة والأزمنة وتفاصيل المعالجة.\nمفيد لتتبّع الأخطاء ومشاكل الأداء."
         },
         "outputs": {
             "IMAGE": "صورة الإخراج فائقة الدقة"
-        }
+        },
+        "description": "عقدة فائق الدقة الرئيسية SeedVR2: تعالج إطارات الفيديو بأسلوب التعزيز الانتشاري باستخدام نموذجي DiT وVAE. تدعم صيغتي RGB/RGBA والاتساق الزمني بين الإطارات وتصحيح الألوان."
     },
     "SeedVR2LoadDiTModel": {
         "title": "SeedVR2 تحميل نموذج DiT",
         "inputs": {
-            "torch_compile_args": "معاملات تصريف Torch"
+            "torch_compile_args": "معاملات تصريف Torch",
+            "model": "نموذج DiT",
+            "device": "جهاز الاستدلال",
+            "blocks_to_swap": "عدد الكتل المستبدلة",
+            "swap_io_components": "تفريغ طبقة التضمين",
+            "offload_device": "جهاز التفريغ عند الخمول",
+            "cache_model": "الاحتفاظ بذاكرة النماذج المؤقتة",
+            "attention_mode": "محرّك الانتباه الخلفي"
         },
         "widgets": {
             "model": "اختيار النموذج",
@@ -36,16 +71,36 @@
             "swap_io_components": "مبادلة مكوّنات IO",
             "offload_device": "جهاز التفريغ",
             "cache_model": "تخزين النموذج مؤقتًا",
-            "attention_mode": "وضع الانتباه"
+            "attention_mode": "وضع الانتباه",
+            "DiT (Diffusion Transformer) model for video upscaling.\nModels automatically download on first use.\nAdditional models can be added to the ComfyUI models folder.": "نموذج DiT (محوّل انتشار) المستخدم في رفع دقة الفيديو.\nيُنزَّل تلقائيًا عند أول استخدام.\nيمكن وضع المزيد من النماذج في مجلد نماذج ComfyUI.",
+            "GPU device for DiT model inference (upscaling phase)": "جهاز GPU المستخدم في استدلال نموذج DiT (مرحلة التكبير)",
+            "Number of transformer blocks to swap between devices for VRAM optimization.\n• 0: Disabled (default)\n• 3B model: 0-32 blocks\n• 7B model: 0-36 blocks\n\nRequires offload_device to be set and different from device.\nNot available on macOS (unified memory architecture).": "عدد كتل transformer المتبادلة بين الأجهزة لتحسين ذاكرة العرض.\n• 0: معطل (الافتراضي)\n• نماذج 3B: 0-32 كتلة\n• نماذج 7B: 0-36 كتلة\n\nيشترط ضبط offload_device وأن يختلف عن device.\nغير متاح على macOS (بنية الذاكرة الموحدة).",
+            "Offload input/output embeddings and normalization layers to reduce VRAM.\nRequires offload_device to be set and different from device.\nNot available on macOS (unified memory architecture).": "يفرّغ طبقات تضمين الدخل/الخرج وطبقات التطبيع لتقليل ذاكرة الفيديو.\nيتطلّب أن يكون offload_device مضبوطًا ومختلفًا عن device.\nغير متاح على macOS (بنية الذاكرة الموحّدة).",
+            "Device to offload DiT model when not actively processing.\n• 'none': Keep model on inference device (default, fastest)\n• 'cpu': Offload to system RAM (reduces VRAM usage)\n• 'cuda:X': Offload to another GPU (good balance if available)\n\nRequired for BlockSwap (blocks_to_swap or swap_io_components).": "جهاز التفريغ عندما يكون نموذج DiT خاملًا.\n• none: يبقى على جهاز الاستدلال (الافتراضي، الأسرع)\n• cpu: يُفرَّغ إلى ذاكرة النظام (يخفض استهلاك ذاكرة الفيديو)\n• cuda:X: يُفرَّغ إلى بطاقة GPU أخرى (إن وُجدت، أكثر توازنًا)\n\nمطلوب لـ BlockSwap (blocks_to_swap أو swap_io_components).",
+            "Keep DiT model loaded on offload_device between workflow runs.\nUseful for batch processing to avoid repeated loading.\nRequires offload_device to be set.": "أبقِ نموذج DiT على جهاز التفريغ بين تشغيلات تدفق العمل المتعددة.\nيمنع إعادة التحميل أثناء المعالجة بالدفعة.\nيتطلّب ضبط offload_device.",
+            "Attention computation backend:\n• sdpa: PyTorch scaled_dot_product_attention (default, stable, always available)\n• flash_attn_2: Flash Attention 2 (Ampere+, requires flash-attn package)\n• flash_attn_3: Flash Attention 3 (Hopper+, requires flash-attn with FA3 support)\n• sageattn_2: SageAttention 2 (requires sageattention package)\n• sageattn_3: SageAttention 3 (Blackwell/RTX 50xx only, requires sageattn3 package)\n\nSDPA is recommended - stable and works everywhere.\nFlash Attention and SageAttention provide speedup through optimized CUDA kernels on compatible GPUs.": "خلفية حساب الانتباه:\n• sdpa: دالة PyTorch scaled_dot_product_attention (الافتراضي، مستقر ومتاح دائمًا)\n• flash_attn_2: إصدار Flash Attention 2 (في وحدات Ampere فأحدث، يتطلب حزمة flash-attn)\n• flash_attn_3: إصدار Flash Attention 3 (في وحدات Hopper فأحدث، يتطلب flash-attn داعمًا لـ FA3)\n• sageattn_2: إصدار SageAttention 2 (يتطلب حزمة sageattention)\n• sageattn_3: إصدار SageAttention 3 (فقط لـ Blackwell/سلسلة RTX 50، يتطلب حزمة sageattn3)\n\nالموصى به SDPA — مستقر ويعمل في كل مكان.\nأما Flash Attention وSageAttention فيسرّعون على وحدات GPU المتوافقة عبر نوى CUDA محسّنة.",
+            "Optional torch.compile optimization settings from SeedVR2 Torch Compile Settings node.\nProvides 20-40% speedup with compatible PyTorch 2.0+ and Triton installation.": "إعداد تحسين torch.compile اختياري من عقدة إعدادات SeedVR2 Torch Compile.\nيسرّع الأداء بنسبة 20-40% في بيئات PyTorch 2.0+ وTriton."
         },
         "outputs": {
             "SEEDVR2_DIT": "إعداد نموذج DiT"
-        }
+        },
+        "description": "تحميل نموذج SeedVR2 DiT (محوّل الانتشار) وإعداده لترقية الفيديو فائقة الدقة. يدعم تحسين الذاكرة عبر BlockSwap (أجهزة ذاكرة الفيديو المنخفضة) وتخزين النموذج مؤقتًا (المعالجة الدفعيّة) والتوزيع على عدة معالجات GPU."
     },
     "SeedVR2LoadVAEModel": {
         "title": "SeedVR2 تحميل نموذج VAE",
         "inputs": {
-            "torch_compile_args": "معاملات تصريف Torch"
+            "torch_compile_args": "معاملات تصريف Torch",
+            "model": "نموذج VAE",
+            "device": "جهاز الاستدلال",
+            "encode_tiled": "الترميز بالكتل",
+            "encode_tile_size": "حجم قطعة الترميز",
+            "encode_tile_overlap": "تداخل قطع الترميز",
+            "decode_tiled": "فك ترميز بلاطي",
+            "decode_tile_size": "حجم قطعة فك الترميز",
+            "decode_tile_overlap": "تداخل قطع فك الترميز",
+            "tile_debug": "تصوّر تصحيح التقطيع",
+            "offload_device": "جهاز التفريغ عند الخمول",
+            "cache_model": "الاحتفاظ بذاكرة النماذج المؤقتة"
         },
         "widgets": {
             "model": "اختيار النموذج",
@@ -58,11 +113,24 @@
             "decode_tile_overlap": "تداخل قطع فك الترميز",
             "tile_debug": "وضع تنقيح التجزئة",
             "offload_device": "جهاز التفريغ",
-            "cache_model": "تخزين النموذج مؤقتًا"
+            "cache_model": "تخزين النموذج مؤقتًا",
+            "VAE (Variational Autoencoder) model for encoding/decoding.\nModels automatically download on first use.\nAdditional models can be added to the ComfyUI models folder.": "نموذج VAE (المُرمِّز الذاتي التغيّري) المستخدم في الترميز وفك الترميز.\nيُنزَّل تلقائيًا عند أول استخدام.\nيمكن وضع المزيد من النماذج في مجلد نماذج ComfyUI.",
+            "GPU device for VAE model inference (encoding/decoding phases)": "جهاز GPU المستخدم في استدلال نموذج VAE (مرحلتي الترميز وفك الترميز)",
+            "Enable tiled encoding to reduce VRAM usage during the encoding phase": "تفعيل الترميز المجزأ لخفض استهلاك الذاكرة في مرحلة الترميز",
+            "Encoding tile size in pixels (default: 1024).\nApplied to both height and width.\nLower values reduce VRAM usage but may increase processing time.\nOnly used when encode_tiled is enabled.": "حجم تجزئة الترميز (بكسل، الافتراضي 1024).\nيُطبق على الارتفاع والعرض معًا.\nالقيم الأقل تقلل استهلاك ذاكرة العرض لكن قد تزيد وقت المعالجة.\nيسري فقط عند تفعيل encode_tiled.",
+            "Pixel overlap between encoding tiles (default: 128).\nReduces visible seams between tiles through blending.\nHigher values improve quality but slow processing.\nOnly used when encode_tiled is enabled.": "تراكب البكسلات بين تجزئات الترميز (الافتراضي 128).\nيقلل اللحامات المرئية بين التجزئات عبر المزج.\nالجودة أعلى كلما زادت القيمة لكن المعالجة أبطأ.\nيسري فقط عند تفعيل encode_tiled.",
+            "Enable tiled decoding to reduce VRAM usage during the decoding phase": "تفعيل فك التشفير المجزأ لخفض استهلاك الذاكرة في مرحلة فك التشفير",
+            "Decoding tile size in pixels (default: 1024).\nApplied to both height and width.\nLower values reduce VRAM usage but may increase processing time.\nOnly used when decode_tiled is enabled.": "حجم قطعة فك التشفير (بكسل، الافتراضي 1024).\nيُطبَّق على الارتفاع والعرض معا.\nالقيم الأقل تستهلك ذاكرة فيديو أقل لكن وقت المعالجة قد يزيد.\nيعمل فقط عند تفعيل decode_tiled.",
+            "Pixel overlap between decoding tiles (default: 128).\nReduces visible seams between tiles through blending.\nHigher values improve quality but slow processing.\nOnly used when decode_tiled is enabled.": "تداخل البكسلات بين قطع فك التشفير (الافتراضي 128).\nيقلل الوصلات المرئية بين القطع بالمزج.\nالقيم الأعلى جودة أفضل لكن المعالجة أبطأ.\nيعمل فقط عند تفعيل decode_tiled.",
+            "Tile debug visualization mode:\n• 'false': No visualization overlay (default)\n• 'encode': Show encoding tile boundaries\n• 'decode': Show decoding tile boundaries\n\nOnly works when respective tiling is enabled.": "أنماط تصوّر تصحيح التقطيع:\n• false: لا يُعرض طبق التصور (الافتراضي)\n• encode: يعرض حدود رقع الترميز\n• decode: يعرض حدود رقع فك الترميز\n\nيسري فقط عند تفعيل نمط التقطيع المناسب.",
+            "Device to offload VAE model when not actively processing.\n• 'none': Keep model on inference device (default, fastest)\n• 'cpu': Offload to system RAM (reduces VRAM usage)\n• 'cuda:X': Offload to another GPU (good balance if available)": "جهاز النقل المؤقت لنموذج VAE أثناء الخمول.\n• none: يبقى على جهاز الاستدلال (الافتراضي، الأسرع)\n• cpu: يُنقل إلى ذاكرة النظام (يخفض استهلاك VRAM)\n• cuda:X: يُنقل إلى GPU آخر (توزيع أكثر توازنًا إن كان متاحًا)",
+            "Keep VAE model loaded on offload_device between workflow runs.\nUseful for batch processing to avoid repeated loading.\nRequires offload_device to be set.": "أبقِ نموذج VAE على جهاز التفريغ بين تشغيلات تدفق العمل المتعددة.\nيمنع إعادة التحميل أثناء المعالجة بالدفعة.\nيتطلّب ضبط offload_device.",
+            "Optional torch.compile optimization settings from SeedVR2 Torch Compile Settings node.\nProvides 15-25% speedup with compatible PyTorch 2.0+ and Triton installation.": "إعداد تحسين torch.compile اختياري من عقدة إعدادات SeedVR2 Torch Compile.\nيسرّع الأداء بنسبة 15-25% في بيئات PyTorch 2.0+ وTriton."
         },
         "outputs": {
             "SEEDVR2_VAE": "إعداد نموذج VAE"
-        }
+        },
+        "description": "تحميل VAE الخاص بـ SeedVR2 (المُرمِّز الذاتي المتغير) وإعداده للترميز وفك الترميز بين إطارات الفيديو والفضاء الكامن. يدعم المعالجة على دفعات (دقة عالية بذاكرة فيديو منخفضة) وتخزين النموذج مؤقتًا والتوزيع على عدة معالجات GPU."
     },
     "SeedVR2TorchCompileSettings": {
         "title": "إعداد تصريف Torch لـ SeedVR2",
@@ -72,10 +140,25 @@
             "fullgraph": "تصريف كامل للرسم البياني",
             "dynamic": "شكل ديناميكي",
             "dynamo_cache_size_limit": "حد حجم التخزين المؤقت",
-            "dynamo_recompile_limit": "حد مرات إعادة التصريف"
+            "dynamo_recompile_limit": "حد مرات إعادة التصريف",
+            "Compilation backend:\n• inductor: Full optimization with Triton kernel generation and fusion (recommended)\n• cudagraphs: Lightweight wrapper using CUDA graphs, no kernel optimization": "خلفية التصريف:\n• inductor: تحسين كامل، يولّد نوى Triton ويدمجها (موصى به)\n• cudagraphs: غلاف خفيف يستخدم رسوم CUDA دون تحسين النوى",
+            "Optimization level (compilation time vs runtime performance):\n• default: Fast compilation with good speedup (recommended for development)\n• reduce-overhead: Lower overhead, optimized for smaller models\n• max-autotune: Slowest compilation, best runtime performance (recommended for production)\n• max-autotune-no-cudagraphs: Like max-autotune but without CUDA graphs": "مستوى التحسين (مقايضة بين زمن التجميع وأداء التشغيل):\n• default: تجميع سريع وتسريع جيد (موصى به للتطوير)\n• reduce-overhead: نفقة أقل، مناسب للنماذج الأصغر\n• max-autotune: أبطأ تجميعًا وأفضل أداء تشغيل (موصى به للإنتاج)\n• max-autotune-no-cudagraphs: مثل max-autotune دون رسوم CUDA",
+            "Compile entire model as single graph without breaks.\n• False: Allow graph breaks for better compatibility (default)\n• True: Enforce no breaks for maximum optimization (may fail with dynamic shapes)": "يُصرّف النموذج بالكامل كرسم حسابي واحد دون قطع في المنتصف.\n• False: يسمح بانقطاع الرسم لتحقيق توافق أفضل (افتراضي)\n• True: يفرض عدم الانقطاع للحصول على أقصى تحسين (قد تفشل الأشكال الديناميكية)",
+            "Handle varying input shapes without recompilation.\n• False: Specialize for exact input shapes (default)\n• True: Create dynamic kernels that adapt to shape variations\n\nEnable when processing different resolutions or batch sizes.": "معالجة أشكال الإدخال المتغيّرة دون إعادة ترجمة.\n• False: تخصيص لشكل الإدخال الدقيق (الافتراضي)\n• True: توليد نوى ديناميكية تتكيّف مع تغيّر الشكل\n\nفعّل هذا عند معالجة دقّات مختلفة أو أحجام دفعات مختلفة.",
+            "Maximum cached compiled versions per function (default: 64).\nControls how many shape variations to compile before stopping.\n\n• Increase: When processing many different input shapes (more memory usage)\n• Decrease: When recompilation cost outweighs benefits (faster fallback to eager)": "أقصى عدد نسخ مترجمة تُحفظ لكل دالة (الافتراضي 64).\nيتحكم بعدد تغيّرات الأشكال التي تُترجَم قبل التوقف.\n\n• الزيادة: عند معالجة كثير من أشكال الإدخال المختلفة (استهلاك ذاكرة أكبر)\n• النقصان: حين تتجاوز كلفة إعادة الترجمة فائدتها (عودة أسرع إلى وضع eager)",
+            "Maximum recompilation attempts before fallback to eager mode (default: 128).\nSafety limit to prevent infinite compilation loops.\n\nOnly increase if you see 'hit config.recompile_limit' warnings and have bounded shape variations.": "أقصى عدد لإعادة التجميع قبل العودة إلى نمط eager (افتراضيا 128).\nحدّ أمان يمنع دورات التجميع اللانهائية.\n\nلا ترفعه إلا إذا ظهر تحذير hit config.recompile_limit وكانت تغيّرات الشكل محدودة."
         },
         "outputs": {
             "TORCH_COMPILE_ARGS": "إعداد تصريف Torch"
-        }
+        },
+        "inputs": {
+            "backend": "خلفية التصريف",
+            "mode": "وضع التحسين",
+            "fullgraph": "الرسم الحسابي الكامل",
+            "dynamic": "شكل ديناميكي",
+            "dynamo_cache_size_limit": "سقف ذاكرة تخزين التصريف المؤقتة",
+            "dynamo_recompile_limit": "حد إعادة الترجمة (compile) الأقصى"
+        },
+        "description": "تهيئة تسريع torch.compile لـ SeedVR2: يسرّع DiT بنسبة 20-40% تقريبا ويسرّع VAE بنسبة 15-25% تقريبا، مقابل وقت ترجمة (compile) أطول أول مرة للحصول على استنتاج أسرع. يُستخدم بوصله بمحمّل نماذج DiT و/أو VAE."
     }
 }

@@ -1,0 +1,186 @@
+{
+    "SeC Model Loader": {
+        "title": "SeC モデルローダー",
+        "widgets": {
+            "model_file": "モデルファイル",
+            "(No models found - see README for download instructions)": "（モデルが見つかりません - README のダウンロード説明を参照）",
+            "Select SeC model file. Each file has a native precision that will be used automatically.": "SeC モデルファイルを選択します。各ファイルはネイティブ精度を持ち、自動的に使用されます。",
+            "device": "デバイス",
+            "Device: auto (gpu0 if available, else CPU), cpu, gpu0/gpu1/etc (specific GPU)": "デバイス：auto（GPU があれば gpu0、無ければ CPU）、cpu、gpu0/gpu1 など（GPU 指定）",
+            "auto": "自動",
+            "cpu": "CPU",
+            "use_flash_attn": "Flash Attention を使用",
+            "Enable Flash Attention 2 for faster inference. Automatically disabled for float32 precision.": "Flash Attention 2 を有効にして推論を加速します。float32 精度時は自動的に無効化されます。",
+            "allow_mask_overlap": "マスクの重なりを許可",
+            "Allow tracked objects to overlap. Disable for strictly separate objects.": "追跡中のターゲットの重なりを許可します。無効にすると各ターゲットを厳密に分離します。"
+        },
+        "outputs": {
+            "model": "モデル"
+        }
+    },
+    "SeC Video Segmentation": {
+        "title": "SeC 動画セグメンテーション",
+        "inputs": {
+            "model": "モデル",
+            "SeC model loaded from SeCModelLoader node": "SeCModelLoader ノードで読み込んだ SeC モデル",
+            "frames": "動画フレーム",
+            "Sequential video frames as IMAGE tensor batch": "IMAGE テンソルバッチとしての連続動画フレーム",
+            "bbox": "バウンディングボックス",
+            "Bounding box as (x_min, y_min, x_max, y_max) or (x, y, width, height) tuple. Compatible with KJNodes Points Editor bbox output.": "バウンディングボックス。(x_min, y_min, x_max, y_max) または (x, y, width, height) タプル形式。KJNodes Points Editor の bbox 出力と互換です。",
+            "input_mask": "入力マスク",
+            "Binary mask for object initialization": "ターゲット初期化用の二値マスク"
+        },
+        "widgets": {
+            "positive_points": "ポジティブクリック座標",
+            "Positive click coordinates as JSON: '[{\"x\": 63, \"y\": 782}]'": "ポジティブクリック座標（JSON）：'[{\"x\": 63, \"y\": 782}]'",
+            "negative_points": "ネガティブクリック座標",
+            "Negative click coordinates as JSON: '[{\"x\": 100, \"y\": 200}]'": "ネガティブクリック座標（JSON）: '[{\"x\": 100, \"y\": 200}]'",
+            "tracking_direction": "追跡方向",
+            "Tracking direction from annotation frame": "アノテーション済みフレームからのトラッキング方向",
+            "forward": "ポジティブ",
+            "backward": "リバース",
+            "bidirectional": "双方向",
+            "annotation_frame_idx": "注釈フレームインデックス",
+            "Frame where initial prompt is applied": "初期プロンプトを適用するフレーム",
+            "object_id": "ターゲット ID",
+            "Unique ID for multi-object tracking": "マルチターゲット追跡の一意 ID",
+            "max_frames_to_track": "最大トラッキングフレーム数",
+            "Advanced: Max frames to process (-1 for all)": "上級：最大処理フレーム数（-1 ですべて）",
+            "mllm_memory_size": "MLLM メモリフレーム数",
+            "Number of keyframes for semantic understanding (no VRAM impact). Original paper used 7, we default to 12 for balance.": "意味理解に使うキーフレーム数（VRAM に影響しません）。元論文は 7、バランスを取りデフォルトは 12。",
+            "offload_video_to_cpu": "動画フレームを CPU へ転送",
+            "Offload video frames to CPU (saves significant GPU memory, ~3% slower)": "動画フレームを CPU へ移します（GPU VRAM を大幅に節約、速度は約 3% 低下）",
+            "auto_unload_model": "モデル自動アンロード",
+            "Automatically unload model from memory after segmentation to free GPU and RAM. Model will auto-reload if needed for subsequent runs.": "分割完了後、GPU と RAM を解放するためにモデルを自動でメモリからアンロードします。後続の実行で必要になると自動的に再読み込みします。"
+        },
+        "outputs": {
+            "masks": "マスク",
+            "object_ids": "ターゲット ID リスト"
+        },
+        "description": "大規模ビジュアル言語モデルに基づくコンセプト駆動の動画ターゲット分割。ビジュアルプロンプト（点/バウンディングボックス/マスク）を提供すると、SeC がターゲットのコンセプトを自動的に理解し安定して追跡します。"
+    },
+    "Coordinate Plotter": {
+        "title": "座標描画ツール",
+        "inputs": {
+            "image": "画像",
+            "Optional image to plot on. If provided, overrides width/height.": "描画のベース画像（任意）。指定時は幅/高さ設定を無視します。"
+        },
+        "widgets": {
+            "coordinates": "座標",
+            "JSON coordinates to plot: '[{\"x\": 100, \"y\": 200}]'": "描画する JSON 座標：'[{\"x\": 100, \"y\": 200}]'",
+            "point_shape": "点の形状",
+            "Shape to draw for each coordinate point": "各座標点に描く形状",
+            "circle": "円形",
+            "square": "正方形",
+            "triangle": "トライアングル顔",
+            "point_size": "点サイズ",
+            "Size of points in pixels": "点のピクセルサイズ",
+            "point_color": "点の色",
+            "Point color as hex '#FF0000' or RGB '255,0,0'": "点の色。16 進 '#FF0000' または RGB '255,0,0'",
+            "width": "キャンバス幅",
+            "Canvas width (ignored if image provided)": "キャンバス幅（画像指定時は無視）",
+            "height": "キャンバス高",
+            "Canvas height (ignored if image provided)": "キャンバス高さ（画像指定時は無視）"
+        },
+        "outputs": {
+            "image": "画像"
+        },
+        "description": "画像または空のキャンバス上で座標点を可視化します。ポイント選択位置のプレビューに使用します。"
+    },
+    "CoordinatePlotter": {
+        "title": "座標描画",
+        "inputs": {
+            "coordinates": "座標（JSON）",
+            "image": "画像",
+            "point_shape": "点の形状",
+            "point_size": "点サイズ",
+            "point_color": "点の色",
+            "width": "キャンバス幅",
+            "height": "キャンバス高",
+            "circle": "円形",
+            "square": "正方形",
+            "triangle": "トライアングル顔"
+        },
+        "widgets": {
+            "JSON coordinates to plot: '[{\"x\": 100, \"y\": 200}]'": "描画する JSON 座標、形式：'[{\"x\": 100, \"y\": 200}]'",
+            "Optional image to plot on. If provided, overrides width/height.": "描画のベース画像（任意）。指定すると幅・高さ設定は無視されます。",
+            "Shape to draw for each coordinate point": "各座標点に描く形状",
+            "Size of points in pixels": "点の大きさ（ピクセル）",
+            "Point color as hex '#FF0000' or RGB '255,0,0'": "点の色。16 進 '#FF0000' または RGB '255,0,0'",
+            "Canvas width (ignored if image provided)": "キャンバス幅（画像指定時は無視）",
+            "Canvas height (ignored if image provided)": "キャンバス高さ（画像指定時は無視）"
+        },
+        "outputs": {
+            "IMAGE": "画像",
+            "image": "画像"
+        },
+        "description": "画像または空のキャンバス上に座標点を描画し、ポイント選択位置のプレビューに適用します。"
+    },
+    "SeCModelLoader": {
+        "title": "SeC モデルローダー",
+        "inputs": {
+            "model_file": "モデルファイル",
+            "device": "実行デバイス",
+            "use_flash_attn": "Flash Attention を有効化",
+            "allow_mask_overlap": "マスクの重なりを許可",
+            "auto": "自動",
+            "cpu": "CPU",
+            "gpu0": "GPU0",
+            "(No models found - see README for download instructions)": "（モデルが見つかりません - ダウンロード方法は README を参照）"
+        },
+        "widgets": {
+            "Select SeC model file. Each file has a native precision that will be used automatically.": "SeC モデルファイルを選択します。各ファイルはネイティブ精度を備え、自動的に使用されます。",
+            "Device: auto (gpu0 if available, else CPU), cpu, gpu0/gpu1/etc (specific GPU)": "デバイス：auto（GPU があれば gpu0、無ければ CPU を使用）、cpu、gpu0/gpu1 など（GPU 指定）",
+            "Enable Flash Attention 2 for faster inference. Automatically disabled for float32 precision.": "Flash Attention 2 を有効にして推論を高速化します。float32 精度では自動的に無効化されます。",
+            "Allow tracked objects to overlap. Disable for strictly separate objects.": "追跡対象同士の重なりを許可します。各対象を厳密に分離したい場合はオフにしてください。"
+        },
+        "outputs": {
+            "SEC_MODEL": "SeC モデル",
+            "model": "モデル"
+        },
+        "description": "SeC 動画セグメンテーションモデルを読み込み。"
+    },
+    "SeCVideoSegmentation": {
+        "title": "SeC 動画セグメンテーション",
+        "inputs": {
+            "model": "モデル",
+            "frames": "動画フレーム",
+            "positive_points": "ポジティブ選点(JSON)",
+            "negative_points": "ネガティブ選点 (JSON)",
+            "bbox": "バウンディングボックス",
+            "input_mask": "初期マスク",
+            "tracking_direction": "追跡方向",
+            "annotation_frame_idx": "注釈フレーム連番",
+            "object_id": "オブジェクト ID",
+            "max_frames_to_track": "最大トラッキングフレーム数",
+            "mllm_memory_size": "セマンティックメモリフレーム数",
+            "offload_video_to_cpu": "動画フレームを CPU へ転送",
+            "auto_unload_model": "モデル自動アンロード",
+            "forward": "ポジティブ",
+            "backward": "リバース",
+            "bidirectional": "双方向"
+        },
+        "widgets": {
+            "SeC model loaded from SeCModelLoader node": "SeC モデルローダーノードで読み込んだ SeC モデル",
+            "Sequential video frames as IMAGE tensor batch": "IMAGE テンソルバッチとして連続する動画フレーム",
+            "Positive click coordinates as JSON: '[{\"x\": 63, \"y\": 782}]'": "ポジティブクリック座標 JSON：'[{\"x\": 63, \"y\": 782}]'",
+            "Negative click coordinates as JSON: '[{\"x\": 100, \"y\": 200}]'": "ネガティブクリック座標 JSON: '[{\"x\": 100, \"y\": 200}]'",
+            "Bounding box as (x_min, y_min, x_max, y_max) or (x, y, width, height) tuple. Compatible with KJNodes Points Editor bbox output.": "バウンディングボックス。(x_min, y_min, x_max, y_max) または (x, y, 幅, 高さ) 形式。KJNodes Points Editor の bbox 出力と互換です。",
+            "Binary mask for object initialization": "オブジェクト初期化用の二値マスク",
+            "Tracking direction from annotation frame": "アノテーション済みフレームからのトラッキング方向",
+            "Frame where initial prompt is applied": "初期プロンプトを適用するフレーム",
+            "Unique ID for multi-object tracking": "マルチオブジェクト追跡の一意 ID",
+            "Advanced: Max frames to process (-1 for all)": "上級：最大処理フレーム数（-1 ですべて）",
+            "Number of keyframes for semantic understanding (no VRAM impact). Original paper used 7, we default to 12 for balance.": "意味理解に使うキーフレーム数（追加 VRAM を消費しません）。元論文は 7、効果のバランスでデフォルトは 12。",
+            "Offload video frames to CPU (saves significant GPU memory, ~3% slower)": "動画フレームを CPU へ転送（VRAM を大幅に節約、速度は約 3% 低下）",
+            "Automatically unload model from memory after segmentation to free GPU and RAM. Model will auto-reload if needed for subsequent runs.": "分割完了後、VRAM とメモリを解放するためにモデルを自動でアンロードします。後続の実行で必要になると自動的に再読み込みします。"
+        },
+        "outputs": {
+            "MASK": "マスク",
+            "INT": "フレーム数",
+            "masks": "マスク",
+            "object_ids": "オブジェクト ID"
+        },
+        "description": "概念駆動の動画オブジェクトセグメンテーション：大規模な視覚言語モデルで視覚概念を抽出し、視覚的なプロンプト（点/バウンディングボックス/マスク）だけで、SeC がオブジェクトの概念を自動的に理解して頑健に追跡します。"
+    }
+}

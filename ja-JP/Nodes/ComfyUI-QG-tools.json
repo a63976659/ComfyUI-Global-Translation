@@ -1969,7 +1969,8 @@
             "color_match": "色合わせの方式"
         },
         "outputs": {
-            "image": "完成画像"
+            "image": "完成画像",
+            "diagnostics": "診断情報"
         }
     },
     "QG_ColorImage": {
@@ -2592,7 +2593,8 @@
             "sharpen_sigma": "シャープネス維持の半径",
             "color_align": "色合わせ",
             "multi_gpu": "2 GPU で並列処理",
-            "timestep_override": "タイムステップの上書き"
+            "timestep_override": "タイムステップの上書き",
+            "kernels": "ブレンドカーネルバックエンド"
         },
         "outputs": {
             "image": "画像"
@@ -2612,7 +2614,8 @@
             "feather": "フェザー",
             "overlap": "オーバーラップ",
             "tile_batch": "タイルのバッチサイズ",
-            "timestep_override": "タイムステップの上書き"
+            "timestep_override": "タイムステップの上書き",
+            "kernels": "ブレンドカーネルバックエンド"
         },
         "outputs": {
             "image": "画像"
@@ -2707,8 +2710,324 @@
             "preview": "プレビュー画像",
             "bboxes": "ピクセル座標のボックス",
             "mask": "マスク",
-            "h3_prompt": "メインプロンプト"
+            "h3_prompt": "メインプロンプト",
+            "elements": "要素"
         },
         "description": "アートボードまたは背景画像の上でドラッグしてボックスを描き、各ボックスに説明や画像に表示する文字を記入します。プレビュー画像、ピクセル座標のボックス、マスク、メインプロンプトの 4 項目を一度に出力します。4 種類の対象モデル形式（MiniMax H3 / FLUX3 / MOSS / Ideogram 4.6）を内蔵し、ボックスの説明から全体の説明を自動合成します。従来のフロントエンドと Nodes 2.0 の両方で使用できます。"
+    },
+    "QG_TiledSquareUpscale": {
+        "title": "方形タイル拡大(解像度)",
+        "description": "画像を一律の辺長を持つ正方形 tiles（デフォルト 2048×2048）へ分割し、完成画像は比率とタイル形状を一定に保ちます。出力は タイル/スティッチャー/比較図/幅/高さ/レポート で、そのままタイル貼り戻しへ接続できます。",
+        "inputs": {
+            "image": "画像",
+            "megapixels": "目標メガピクセル",
+            "upscale_model": "超解像モデル",
+            "tile_size": "タイル辺長",
+            "overlap": "オーバーラップピクセル",
+            "multiple": "整除数",
+            "max_growth": "再描画上限"
+        },
+        "outputs": {
+            "tiles": "タイル",
+            "stitcher": "スティッチャー",
+            "before": "比較図",
+            "width": "幅",
+            "height": "高さ",
+            "report": "レポート"
+        }
+    },
+    "QG_TileMerge": {
+        "title": "タイル貼り戻し(詳細)",
+        "description": "QG タイルの再描画タイルを完成画像へ貼り戻し、ブレンド/色校正/位置合わせ/継ぎ目/エッジ補正などの詳細パラメータを公開して継ぎ目スコアも出力します。スティッチャーは必須です。",
+        "inputs": {
+            "tiles": "再描画タイル",
+            "stitcher": "スティッチャー",
+            "blend_mode": "ブレンド方式",
+            "color_fit": "色校正方式",
+            "color_strength": "色校正強度",
+            "blend_strength": "ブレンド強度",
+            "final_wavelet": "画像全体の色整合",
+            "align_mode": "位置合わせ方式",
+            "max_align_shift": "最大位置ずれ量",
+            "seam_mode": "継ぎ目方式",
+            "blend_band": "継ぎ目グラデーション帯域幅",
+            "edge_fix": "エッジ暗帯補正"
+        },
+        "outputs": {
+            "image": "完成画像",
+            "diagnostics": "診断情報",
+            "seam_score": "継ぎ目スコア"
+        }
+    },
+    "QG_TileSeamMetrics": {
+        "title": "継ぎ目評価",
+        "description": "リファレンス無しの継ぎ目品質評価：継ぎ目指数（低いほど良い）とレポートを出力します。スティッチャーを接続すると実グリッドを使用、参考画像を接続すると PSNR / MAE を出力します。",
+        "inputs": {
+            "image": "画像",
+            "reference": "参考画像",
+            "tile_size": "単タイル辺長",
+            "overlap": "オーバーラップピクセル",
+            "stitcher": "スティッチャー"
+        },
+        "outputs": {
+            "score": "継ぎ目スコア",
+            "report": "評価レポート"
+        }
+    },
+    "QG_Text": {
+        "title": "テキストカード",
+        "description": "カード型のマルチテキストボックス：プロンプト、字幕、共用テキストをそのまま STRING として 1 つ出力します。右クリックメニューで通常 / 大文字の外観を切り替え。",
+        "inputs": {
+            "text": "テキスト"
+        },
+        "outputs": {
+            "text": "テキスト"
+        }
+    },
+    "QG_EditLock": {
+        "title": "編集ロック",
+        "description": "編集時に未変更領域を固定します：モデルのサンプリング中に元画像と比較し、変わっていない部分を元画像へ戻します。デコード後に「編集ロック復元」へ接続すると元画像のピクセルを貼り戻します。",
+        "inputs": {
+            "model": "モデル",
+            "image": "画像",
+            "lock": "ロック",
+            "tolerance": "許容差",
+            "mask": "マスク"
+        },
+        "outputs": {
+            "model": "モデル",
+            "edit_lock": "編集ロック"
+        }
+    },
+    "QG_EditLockRestore": {
+        "title": "編集ロック復元",
+        "description": "元画像のピクセルを未変更領域へ貼り戻します。「編集ロック」の編集ロックに接続し、デコード後に使用します。画像全体の淡いピンク色かぶりも除去できます。",
+        "inputs": {
+            "image": "画像",
+            "edit_lock": "編集ロック",
+            "feather": "フェザー",
+            "remove_tint": "色かぶり除去"
+        },
+        "outputs": {
+            "image": "画像",
+            "edit_mask": "編集マスク",
+            "report": "レポート"
+        }
+    },
+    "QG_KeepDetail": {
+        "title": "ディテール保持",
+        "description": "元画像の細かい質感（肌、布、粒子）を編集後の画面へ戻します。編集図は形状・光・色を保ち、ディテールサイズより小さいディテールだけを持ち戻します。2 枚の画像は整列が必要で、「明暗のみ」は色を変えず、「色 + 明暗」ならディテールの色まで一緒に戻します。",
+        "inputs": {
+            "image": "画像",
+            "detail_from": "ディテールの供給元",
+            "detail_size": "ディテールサイズ",
+            "strength": "強度",
+            "color_detail": "色ディテール",
+            "edge_safe": "エッジ保護",
+            "mask": "マスク",
+            "preview": "プレビュー"
+        },
+        "outputs": {
+            "image": "画像"
+        }
+    },
+    "QG_CanvasSize": {
+        "title": "キャンバスサイズ",
+        "description": "キャンバスサイズセレクター：比率ボタンで形状を選び、ライブキャンバスでは矩形の辺や角をドラッグできます。サイズ一覧には現在の比率でグリッドに整列したサイズが並び、VAE に優しい倍数へ揃えます。比率固定なら正確さとグリッド整列を両立します。出力は幅・高さの INT と、そのサイズの空 LATENT で、そのままサンプラーへ送れます。latent タイプ（SD3 / Flux / Krea 2 / Qwen / Z-Image は 16 チャンネル、SD1.5 / SDXL は 4 チャンネル、Flux 2 Klein は 128 チャンネル）とバッチサイズはパネルの歯車設定で指定します。",
+        "inputs": {
+            "width": "幅",
+            "height": "高さ",
+            "batch_size": "バッチサイズ",
+            "workflow_sizes": "ワークフローサイズ"
+        },
+        "outputs": {
+            "width": "幅",
+            "height": "高さ"
+        },
+        "ui": {
+            "Snap step": "スナップステップ",
+            "Grid for stage gestures and the size ladder. Typed values are never snapped.": "ステージのドラッグとサイズ一覧用グリッド。手入力したサイズは絶対にスナップしません。",
+            "Chips keep current budget": "比率ボタンは現在のピクセル予算を維持",
+            "On: ratio chips keep your current megapixels. Off: a chip jumps to that ratio's ~1MP size.": "オン：比率ボタンを押すと現在のメガピクセルを維持します。オフ：その比率の約 1 MP サイズへ移動します。",
+            "Ratio chips": "比率ボタン",
+            "Which ratios show as chips. Switch them on or off, or add your own, like 21:9.": "表示する比率ボタンを選択します。カスタムも可、例：21:9。",
+            "Latent output": "Latent 出力",
+            "Latent family": "Latent ファミリー",
+            "16ch: SD3, Flux 1, Krea 2, Qwen, Z-Image. 4ch: SD 1.5, SDXL. 128ch: Flux 2 Klein. Stored on this node.": "16ch：SD3 / Flux 1 / Krea 2 / Qwen / Z-Image、4ch：SD 1.5 / SDXL、128ch：Flux 2 Klein。本ノードに保存されます。",
+            "Batch size": "バッチサイズ",
+            "Latents in the batch. Stored on this node.": "1 回に生成する空 Latent の数。本ノードに保存されます。",
+            "Panel": "パネル",
+            "MP cost curves": "メガピクセル等コストカーブ",
+            "Equal-cost curves on the stage at 0.5 / 1 / 2 MP.": "ステージ上の 0.5 / 1 / 2 MP の等コストカーブ。",
+            "Dot grid": "ドットグリッド",
+            "The stage's dotted texture.": "ステージのドット模様。",
+            "custom": "カスタム",
+            "No on-grid sizes for this ratio at this snap — try a finer snap.": "現在の比率とスナップステップではグリッドに合うサイズがありません。より細かいスナップをお試しください。",
+            "Workflow resolutions": "ワークフローサイズ",
+            "One width × height per line. These quick picks are saved with this node.": "1 行に 1 つ「幅 × 高」。このショートカットサイズはワークフローと共に保存されます。",
+            " Limit choices to this list": " 一覧内のサイズのみ選択可",
+            "Only listed sizes and their exact aspect ratios can be selected. Linked dimensions are checked when the workflow runs.": "オンにすると一覧内のサイズとその正確な比率のみ選択できます。実行前に接続済みの幅・高を検証します。",
+            "Cancel": "キャンセル",
+            "Save sizes": "サイズを保存",
+            "Add a resolution, or turn off the limit to allow any size.": "サイズを追加するか、制限をオフにして任意サイズを許可してください。",
+            "Ticked ratios show as chips on every Canvas Size node. The flip button on the node turns any of them portrait.": "チェックした比率はすべての「キャンバスサイズ」ノードに表示されます。ノード左側の反転ボタンで横縦を切り替えられます。",
+            "Add a ratio, like 21:9": "比率を追加、例：21:9",
+            "New ratio": "新しい比率",
+            "Add": "追加",
+            "Type a ratio as two whole numbers, like 21:9 or 5:4.": "21:9 や 5:4 のように、2 つの整数で比率を入力してください。",
+            "Reset to defaults": "デフォルトに戻す",
+            "Save": "保存",
+            "Keep at least one ratio switched on.": "少なくとも 1 つの比率をオンのままにしてください。",
+            "Workflow ratios": "ワークフロー比率",
+            "square · chips portrait": "正方形 · 比率ボタン縦並び",
+            "square · chips landscape": "正方形 · 比率ボタン横並び",
+            "portrait": "縦画像",
+            "landscape": "横画像",
+            "Square canvas: the ratio chips land portrait. Click to switch.": "正方形キャンバス：比率ボタンは縦画像で並びます。クリックで切り替え。",
+            "Square canvas: the ratio chips land landscape. Click to switch.": "正方形キャンバス：比率ボタンは横画像で並びます。クリックで切り替え。",
+            "Flip to landscape": "横画像へ反転",
+            "Flip to portrait": "縦画像へ反転",
+            "Invalid list · edit in settings": "リストが無効 · 歯車メニューで編集",
+            "Linked size checked at run": "接続済みサイズは実行時に検証されます",
+            "Workflow recommendations": "ワークフロー推奨",
+            "Shape": "形状",
+            "Toggle landscape or portrait": "横画像 / 縦画像を切り替え",
+            "Choose from the workflow's ratio and size buttons.": "ワークフローの比率・サイズボタンから選択してください。",
+            "Off the snap grid - gestures snap, typed values stay exact.": "スナップグリッド外：ドラッグはスナップし、手入力値は正確なまま保ちます。",
+            "Drag both (ratio locked) - Shift frees, Alt unsnaps, Esc cancels": "等比でドラッグ（比率固定）- Shift で比率解除、Alt でスナップ解除、Esc でキャンセル",
+            "Drag width - Alt unsnaps, Esc cancels": "幅をドラッグ - Alt でスナップ解除、Esc でキャンセル",
+            "Drag height - Alt unsnaps, Esc cancels": "高さをドラッグ - Alt でスナップ解除、Esc でキャンセル",
+            "Size & budget": "サイズと予算",
+            "Swap width and height": "幅と高さを入れ替え",
+            "Megapixels. Scrub or type a budget; the canvas keeps its ratio.": "メガピクセル。ドラッグまたは入力で予算を指定すると、キャンバスは現在の比率を維持します。",
+            "Canvas Size settings": "キャンバスサイズ設定",
+            "This workflow": "このワークフロー",
+            "Edit list": "リストを編集",
+            "Sizes": "サイズ一覧"
+        }
+    },
+    "QG_AlignImage": {
+        "title": "画像整列",
+        "description": "画像の幅・高を指定倍数（8、16、32 など）へスナップします：スケールは最も近い倍数へ、クロップは切り下げ、パディングは切り上げで補います。画像と幅・高さの INT 2 つを出力し、空 Latent やスケールノードへ直接接続できます。",
+        "inputs": {
+            "image": "画像",
+            "multiple": "倍率",
+            "mode": "モード",
+            "crop_position": "アンカー",
+            "pad_position": "アンカー",
+            "pad_fill": "パディング",
+            "pad_color": "色"
+        },
+        "outputs": {
+            "image": "画像",
+            "width": "幅",
+            "height": "高さ"
+        },
+        "ui": {
+            "Crop": "クロップ",
+            "Pad": "パディング",
+            "Mode": "モード",
+            "Multiple": "倍率",
+            "Anchor": "アンカー",
+            "Pad fill": "パディング",
+            "Pad color": "色",
+            "Edge": "エッジ",
+            "Color": "単色",
+            "center": "中央",
+            "top": "上",
+            "bottom": "下",
+            "left": "左",
+            "right": "右"
+        }
+    },
+    "QG_IgnoreGroups": {
+        "title": "複数グループ無視",
+        "description": "キャンバス上のグループスイッチパネル：現在のワークフロー内の空でないグループをすべて一覧し、1 行に 1 つのスイッチを並べます。クリックするだけでグループ全体のノードを「復元」「バイパス（mode=4）」「無効化（mode=2）」の間で切り替えられ、1 つずつ選択する必要はありません。デフォルト、常に 1 個オン、最大 1 個オンの 3 種の排他モードに対応。タイトルバーの歯車でバイパス/無効化のルート、キーワード絞り込み、指定グループのクイック選択、位置または名前順、UI サイズと文字色を設定できます。UI の明暗は QG の配色に追従します。外部で Ctrl+B / Ctrl+M や他の拡張によりノード状態が変わると、スイッチへ自動同期します。入出力は無く、設定はワークフローのアーカイブに保存されます。",
+        "ui": {
+            "Settings": "設定",
+            "No matching non-empty groups": "一致する空でないグループがありません。絞り込み設定を確認してください",
+            "Ignore Groups Settings": "複数グループ無視 設定",
+            "Route control": "ルート制御",
+            "Bypass (ctrl+b)": "バイパス（ctrl+b）",
+            "Disable (ctrl+m)": "無効化（ctrl+m）",
+            "Keyword filter": "キーワード絞り込み",
+            "Empty = no keyword limit": "空欄 = キーワード制限なし",
+            "Quick filter": "クイック絞り込み",
+            "Select all": "すべて選択",
+            "No matching groups": "一致するグループなし",
+            "Switch mode": "モード切替",
+            "Default": "デフォルト",
+            "Always 1 on": "常に 1 個をオン",
+            "At most 1 on": "最大 1 個までオン",
+            "Sort order": "並び替え",
+            "By position": "位置順",
+            "By name": "名前順",
+            "UI scale": "UI コンポーネントサイズ",
+            "Text colour": "文字色を変更"
+        }
+    },
+    "QG_TiledRedraw": {
+        "title": "タイル分割再描画",
+        "description": "一体化ブロックリペイント：ブロック分割 → 各ブロックをエンコード・サンプリング・デコード → 羽根部で再結合。出力サイズは不変（拡大なし）、元画像の色を保持するオプション付き；縫合ツール付きでシーム評価に接続可能。",
+        "inputs": {
+            "model": "モデル",
+            "positive": "ポジティブ条件",
+            "negative": "ネガティブ条件",
+            "image": "画像",
+            "tiles_x": "列数（横辺タイル）",
+            "tiles_y": "行数（長辺タイル分割）",
+            "overlap_rate": "重複率",
+            "blend": "ブレンドフェザー(ピクセル)",
+            "steps": "総ステップ数",
+            "sampler_name": "サンプラー",
+            "scheduler": "スケジューラ",
+            "start_at_step": "開始ステップ",
+            "end_at_step": "終了ステップ",
+            "seed": "シード",
+            "multiple": "サイズ整列（倍数）",
+            "keep_colors": "元の色を保持"
+        },
+        "outputs": {
+            "image": "完成画像",
+            "stitcher": "スティッチャー",
+            "report": "レポート"
+        }
+    },
+    "QG_ConditionalResize": {
+        "title": "条件スケール（縮小のみ）",
+        "description": "選択した辺（長辺または短辺）に寸法の上限を設定：その辺が上限を超えたら比率を保って縮小し、超えていなければピクセル単位で変更なしの元画像を返します。MASK の同期スケール、VAE 倍数への切り下げ整列、許容通過、出力幅・高さを選択可能。「画像スケール」との違いは条件判定が常に選択した辺に対して行われること、「画像スケール（範囲）」との違いは 1 つの寸法値で済み補間が選択可能なことです。",
+        "inputs": {
+            "image": "画像",
+            "edge": "比較エッジ",
+            "max_size": "サイズ上限",
+            "upscale_method": "リサンプリングフィルタ",
+            "align_to": "サイズ整列",
+            "tolerance": "許容差",
+            "mask": "マスク"
+        },
+        "outputs": {
+            "image": "画像",
+            "mask": "マスク",
+            "width": "幅",
+            "height": "高さ",
+            "scaled": "リサイズするか",
+            "info": "情報"
+        }
+    },
+    "QG_RetouchPrompt": {
+        "title": "レタッチ指示コンストラクタ",
+        "description": "「アクション + 対象 + 保持リスト + 補足説明」で安定したレタッチ指示を組み立てます。保持項目は 1 行のラベルで一元管理（多选カードと同等）、中国語 / English のバイリンガル出力に対応し、Qwen-Image-2.1 テキストエンコード、Ideogram などその他のプロンプトエンハンサーの前へ直接接続して使えます。不要物除去 / 背景変更 / 服装変更 / 軽補正 / 古い写真修復 / 文字変更 / カラーグレーディング / 透かし除去 / 高画質化 の 9 種テンプレートを内蔵。「文字変更」シナリオでは原文字 / 新文字の 2 つの入力を提供し、「X を Y に変更」の正確な指示を自動生成します。",
+        "inputs": {
+            "scene": "レタッチシーン",
+            "target": "変更対象",
+            "text_from": "元のテキスト",
+            "text_to": "新しい文字",
+            "keep": "保持項目",
+            "extra": "補足説明",
+            "language": "出力言語"
+        },
+        "outputs": {
+            "prompt": "レタッチ指示"
+        }
     }
 }

@@ -1,0 +1,545 @@
+{
+    "CS_MOSS_Audio_Transcribe": {
+        "title": "MOSS 音声→字幕",
+        "description": "公式 MOSS モデルをダウンロードして標準音声入力を文字起こしし、SRT 字幕テキストを返します。",
+        "inputs": {
+            "audio": "音声",
+            "language": "文字起こし言語",
+            "max_chars_per_line": "1行あたりの最大文字数",
+            "auto_unload_model": "文字起こし後にモデルをアンロード"
+        },
+        "widgets": {
+            "Standard ComfyUI AUDIO input.": "標準の ComfyUI AUDIO 音声入力。",
+            "Unload MOSS weights after each transcription.": "転写のたびに MOSS の重みをアンロードして VRAM を解放します。"
+        },
+        "outputs": {
+            "SRT": "SRT 字幕"
+        }
+    },
+    "CS_Color_Grade": {
+        "title": "映画調色",
+        "description": "RGB ホワイトバランス、AFX/Nuke 風のグレーディング、RGB チャンネル制御、PCHIP 曲線。",
+        "inputs": {
+            "image": "画像",
+            "lut": "LUT ファイル",
+            "white_point": "ホワイトポイント",
+            "color_temperature": "色温度",
+            "tint": "トーン",
+            "offset": "シフト",
+            "multiply": "乗算量",
+            "gamma": "ガンマ",
+            "brightness": "明るさ",
+            "contrast": "コントラスト",
+            "saturation": "彩度",
+            "rgb_offset": "RGB オフセット",
+            "rgb_multiply": "RGB 乗算量",
+            "rgb_gamma": "RGB ガンマ",
+            "curves": "カーブ",
+            "lut_strength": "LUT強度",
+            "wait_for_input_cache": "キャッシュ後に実行を一時停止",
+            "mask": "効果マスク"
+        },
+        "widgets": {
+            "Standard ComfyUI IMAGE. RGBA inputs ignore the fourth channel.": "標準の ComfyUI IMAGE 画像入力。RGBA 入力では 4 番目のチャンネルを無視します。",
+            "Optional .cube LUT from ComfyUI/models/luts; applied after the built-in curves.": "任意の .cube LUT ファイル（ComfyUI/models/luts ディレクトリ）。内蔵カーブの後に適用されます。",
+            "sRGB HEX white point converted to linear Rec.709 and normalized by channel mean.": "sRGB HEX のホワイトポイントをリニア Rec.709 に変換し、チャンネル平均で正規化します。",
+            "Versioned JSON control points for RGB, R, G, and B PCHIP curves.": "RGB、R、G、B の 4 本の PCHIP 曲線に対する、バージョン管理された JSON の制御点。",
+            "Blend between the image before the external LUT (0) and the full LUT result (1).": "外部 LUT 適用前の画像（0）と完全な LUT 結果（1）の間でブレンドします。",
+            "Interrupt execution when this node is reached after caching its input.": "入力をキャッシュした後、このノードまで実行が進んだ時点で実行を中断します。",
+            "Optional effect mask; black keeps the source and white applies the grade.": "任意の効果マスク。黒は元画像を保持し、白はカラーグレーディングを適用します。"
+        },
+        "outputs": {
+            "IMAGE": "画像"
+        }
+    },
+    "CS_Color_Match": {
+        "title": "カラーマッチング",
+        "description": "IMAGE バッチを1枚の参照画像の色彩スタイルに合わせ、ソース画像の明度・コントラスト・彩度・ディテールを保持します。",
+        "inputs": {
+            "image": "ソース画像バッチ",
+            "reference_image": "参考画像",
+            "method": "色転送手法",
+            "color_space": "色空間",
+            "match_strength": "マッチ強度",
+            "preserve_luminance": "明度を保持",
+            "preserve_contrast": "コントラストを保持",
+            "preserve_saturation": "彩度を保持",
+            "hue_strength": "色相強度",
+            "chroma_strength": "彩度強度",
+            "wait_for_input_cache": "キャッシュ後に実行を一時停止"
+        },
+        "widgets": {
+            "Source IMAGE batch; a batch is processed in its original frame order.": "ソースの IMAGE バッチで、元のフレーム順で処理します。",
+            "Reference IMAGE; only the first image is used.": "参照 IMAGE。最初の 1 枚のみ使用します。",
+            "Global color transfer method.": "グローバルな色転送手法。",
+            "Color space used for statistics and transfer.": "統計と転送に使用する色空間。",
+            "Overall interpolation from the source to the matched lightness, hue, and chroma target.": "ソースからマッチ後の明度・色相・彩度ターゲットへの全体補間。",
+            "0 to 1, where 1 keeps source perceptual lightness.": "0〜1。1 でソース画像の知覚明度を完全に保持します。",
+            "0 to 1, where 1 restores source luminance contrast.": "0〜1。1 でソース画像の明るさの対比を完全に復元します。",
+            "0 to 1, where 1 keeps source chroma.": "0〜1。1 でソース画像の色度を完全に保持します。",
+            "Cache both connected input chains, then interrupt this execution for Match Preview.": "両側に接続された入力チェーンをキャッシュしてから今回の実行を中断し、マッチングプレビューに使用します。"
+        },
+        "outputs": {
+            "IMAGE": "画像"
+        }
+    },
+    "CS_Compare_Any": {
+        "title": "汎用比較プレビュー",
+        "description": "同じ型の ComfyUI 値 2 つを比較し、同期メディアとテキスト差分プレビューを提供します。",
+        "inputs": {
+            "source_a": "比較値 A",
+            "source_b": "比較値 B",
+            "view_port_layout": "ビューポートレイアウト"
+        },
+        "widgets": {
+            "First value to compare.": "1 番目の比較値。",
+            "Second value to compare.": "2 番目の比較値。",
+            "Show only the comparison viewport, or arrange the source and comparison viewports horizontally or vertically.": "比較ビューのみ表示、またはソースと比較ビューを水平/垂直に並べます。"
+        }
+    },
+    "CS_Image_Composite": {
+        "title": "画像合成",
+        "description": "背景 IMAGE バッチ上にレイヤー IMAGE を合成し、GPU アクセラレーションの変換と LayerStyle 合成モードを使用します。",
+        "inputs": {
+            "background_image": "背景画像",
+            "layer_image": "レイヤー画像",
+            "x": "レイヤー中心 X",
+            "y": "レイヤー中心 Y",
+            "scale_x": "水平拡大縮小",
+            "scale_y": "垂直拡大縮小",
+            "sync_scale": "同期スケール",
+            "rotation": "回転角度",
+            "opacity": "不透明度",
+            "blend_mode": "ブレンドモード",
+            "wait_for_input_cache": "キャッシュ後に実行を一時停止",
+            "layer_mask": "レイヤーマスク"
+        },
+        "widgets": {
+            "Background IMAGE batch and output canvas.": "背景の IMAGE バッチ。出力キャンバスも兼ねます。",
+            "Layer IMAGE; a single frame broadcasts to the background batch.": "レイヤー IMAGE。単一フレームは背景バッチへブロードキャストされます。",
+            "Layer center X, normalized to the background canvas.": "レイヤー中心 X、背景キャンバス基準で正規化。",
+            "Layer center Y, normalized to the background canvas.": "レイヤー中心 Y、背景キャンバス基準で正規化。",
+            "Layer horizontal scale relative to letterbox-fit size.": "レイヤーの横スケール、レターボックス適合サイズ基準。",
+            "Layer vertical scale relative to letterbox-fit size.": "レイヤーの縦スケール、レターボックス適合サイズ基準。",
+            "Keep Scale X and Scale Y linked.": "水平と垂直のスケールを連動したままにします。",
+            "Layer rotation in degrees.": "レイヤー回転角度（度）。",
+            "Layer opacity, fixed for the complete batch.": "レイヤーの不透明度、バッチ全体で固定。",
+            "LayerStyle ImageBlendAdvance V2 blend mode; fixed for the complete batch.": "LayerStyle ImageBlendAdvance V2 のブレンドモード。バッチ全体で固定。",
+            "Cache both image inputs and interrupt execution so Edit Timeline can inspect generated tensors.": "両側の画像入力をキャッシュして実行を中断し、編集タイムラインで生成されたテンソルを確認できるようにします。",
+            "Layer coverage mask: white (1) is visible and black (0) is hidden.": "レイヤーオーバーレイマスク：白（1）で表示、黒（0）で非表示。"
+        },
+        "outputs": {
+            "image": "画像",
+            "composit_mask": "合成マスク"
+        }
+    },
+    "CS_Mask_Grow": {
+        "title": "マスク拡大・縮小",
+        "description": "精密なユークリッド マスクの膨張/収縮。VRAM が制限されるときは動画を自動でバッチ処理します。",
+        "inputs": {
+            "mask": "マスク",
+            "grow": "拡張ピクセル",
+            "preserve_soft_edges": "ソフトエッジを保持"
+        },
+        "widgets": {
+            "Standard ComfyUI MASK tensor; video frames are processed as a batch.": "標準の ComfyUI MASK テンソル。動画フレームはバッチで処理します。",
+            "Positive values grow outward; negative values shrink inward, in pixels.": "正値は外側へ拡大、負値は内側へ縮小。単位はピクセル。",
+            "Keep grayscale alpha transitions. When disabled, input is binarized at gray value 128 before processing.": "グレースケール alpha のグラデーションを保持します。オフの場合、入力はまずグレースケール 128 で二値化されてから処理されます。"
+        },
+        "outputs": {
+            "MASK": "マスク"
+        }
+    },
+    "CS_MatAnyone2": {
+        "title": "MatAnyone2 動画切り抜き",
+        "description": "一致する IMAGE と粗い MASK のシーケンスから、単人或いはグループのアルファ合成を生成します。",
+        "inputs": {
+            "image": "動画フレーム",
+            "mask": "粗いマスク",
+            "max_megapixels": "最大メガピクセル",
+            "anchor_frames": "アンカーフレーム",
+            "anchor_min_spacing": "アンカー最小間隔",
+            "anchor_hysteresis": "アンカーヒステリシス",
+            "anchor_limit": "アンカー上限",
+            "overlap": "重複フレーム",
+            "analysis_stride": "分析ステップ長",
+            "anchor_sensitivity": "アンカー感度",
+            "mask_threshold": "マスク閾値",
+            "seed_morphology": "シード形態学",
+            "warmup": "ウォームアップフレーム",
+            "memory_interval": "メモリ間隔",
+            "memory_frames": "メモリフレーム数",
+            "use_long_term": "長期記憶を有効化",
+            "device": "計算デバイス",
+            "model_file": "モデルファイル",
+            "auto_unload_model": "完了後にモデルをアンロード",
+            "wait_for_input_cache": "キャッシュ後に実行を一時停止"
+        },
+        "widgets": {
+            "Video frames as a ComfyUI IMAGE batch.": "ComfyUI の IMAGE バッチとしての動画フレーム。",
+            "Matched per-frame coarse masks from SAM3 or another segmenter.": "SAM3 や他のセグメンタからの、フレーム単位の粗いマスク。",
+            "JSON list or comma-separated local frame numbers.": "JSON リストまたはカンマ区切りの局所フレーム番号。",
+            "Negative erodes; positive dilates anchor masks.": "負値はアンカーマスクを侵食し、正値は膨張させます。"
+        },
+        "outputs": {
+            "MASK": "マスク",
+            "info": "情報"
+        }
+    },
+    "CS_Preview_Any": {
+        "title": "汎用プレビュー",
+        "description": "対応メディアをプレビューし、任意の ComfyUI 値を検査します；潜空間の値はメタデータのみ表示。",
+        "inputs": {
+            "source": "任意入力"
+        },
+        "widgets": {
+            "Any ComfyUI value, including OUTPUT_IS_LIST values.": "任意の ComfyUI 値、OUTPUT_IS_LIST 値を含む。"
+        },
+        "outputs": {
+            "output": "プレビュー出力"
+        }
+    },
+    "CS_ProPainterX_Inpaint": {
+        "title": "ProPainterX 動画修復",
+        "description": "ProPainterX で動画内のマスクで示された領域を消去し、元フレームへ貼り戻します。推論は元サイズで実行し、1 バッチで VRAM が許すフレーム数を処理、長いクリップは重複バッチで処理しクロスフェードで接続します。",
+        "inputs": {
+            "image": "動画フレーム",
+            "mask": "領域マスクを除去",
+            "device": "計算デバイス",
+            "subvideo_length": "サブクリップ長",
+            "neighbor_length": "近傍フレーム数",
+            "ref_stride": "参照フレーム間隔",
+            "mask_dilation": "マスク膨張",
+            "force_unload_model": "完了後にモデルをアンロード",
+            "batch_overlap": "バッチ重複フレーム"
+        },
+        "widgets": {
+            "Video frames as a ComfyUI IMAGE batch.": "ComfyUI の IMAGE バッチとしての動画フレーム。",
+            "Matched per-frame masks marking what to remove; one shared mask broadcasts to every frame.": "除去対象領域のフレーム別マスク。単一のマスクは全フレームへブロードキャストされます。",
+            "Frames the transformer stage reasons over at once. This is what sets peak VRAM, and the node lowers it automatically when memory is tight.": "Transformer 段階で一度に推論するフレーム数。VRAM ピークを決定します。VRAM が逼迫するとノードが自動で引き下げます。",
+            "ProPainterX's own dilation of the removal region.": "ProPainterX が除去領域に自動で施す膨張。",
+            "Release the models when this run ends so other nodes can take the VRAM back.": "このラウンドの終了時にモデルを解放し、他のノードが VRAM を取り戻せるようにします。",
+            "Frames two consecutive passes share; they are cross-faded to hide the seam.": "2 つの隣接バッチが共有するフレーム数。クロスフェードでシームを隠します。"
+        },
+        "outputs": {
+            "IMAGE": "画像"
+        }
+    },
+    "CS_Spatial_Stabilize": {
+        "title": "空間安定化のトリミング",
+        "description": "マスクされた被写体を IMAGE バッチ内で中央へ配置し、同面積でスケーリングします。固定倍数へ整えた切り出しと可逆変換データを返します。",
+        "inputs": {
+            "image": "ソース動画フレーム",
+            "mask": "マスクバッチ",
+            "multiple": "サイズ倍数",
+            "crop_margin_percent": "クロップマージン率",
+            "average_frames": "移動平均の窓",
+            "mask_blur_sigma": "マスクぼかし Sigma"
+        },
+        "widgets": {
+            "Source video frames as a standard ComfyUI IMAGE batch.": "ソース動画フレームを標準の ComfyUI IMAGE バッチとして出力します。",
+            "Corresponding MASK batch. Frames beyond the IMAGE batch are discarded; missing frames are treated as empty masks.": "MASK バッチに対応します。IMAGE バッチを超えるフレームは破棄され、欠落フレームは空のマスクとして扱われます。",
+            "Crop width and height are rounded upward to this multiple.": "クロップの幅・高さをこの倍数へ切り上げ。",
+            "Extra margin on each side as a percentage of the maximum stabilized BBox; one multiple per side is always added first.": "両側の追加マージン。最も安定した BBox の割合で指定し、各側には常にまず 1 倍分を加算します。",
+            "Centred moving-average window applied to the interpolated X, Y, and Scale values while the first and last frames remain locked; 1 disables smoothing.": "補間後の X、Y、Scale に中心化された移動平均ウィンドウを適用します。先頭と末尾のフレームは固定、1 はスムージングオフ。",
+            "Gaussian sigma applied only before the > 0.5 BBox threshold. This suppresses isolated mask pixels; 0 disables pre-blur.": "BBox しきい値 >0.5 の適用前にのみ適用されるガウシアン Sigma。孤立したマスクピクセルを抑制します；0 は事前ぼかし無効。"
+        },
+        "outputs": {
+            "IMAGE": "画像",
+            "STABLE_DATA": "安定データ",
+            "MASK": "マスク"
+        }
+    },
+    "CS_Spatial_Restore": {
+        "title": "空間安定化の復元",
+        "description": "CS 空間の安定クロップ変換データを使い、処理済みローカル IMAGE バッチを元ソースフレームへ合成し戻します。",
+        "inputs": {
+            "source_image": "ソース画像バッチ",
+            "stabilized_image": "処理後の画像",
+            "stable_data": "安定データ",
+            "soft_border": "ソフトエッジ幅",
+            "mask": "局部マスク"
+        },
+        "widgets": {
+            "The same source IMAGE batch connected to CS Spatial Stabilize.": "CS 空間の安定クロップと接続された、同じソースの IMAGE バッチ。",
+            "Processed local IMAGE batch with unchanged crop size and frame count.": "クロップサイズとフレーム数を変更しない、処理済みローカル IMAGE バッチ。",
+            "Transform data produced by the matching CS Spatial Stabilize execution.": "CS 空間の安定切り抜き実行によって生成された変換データに対応します。",
+            "Feather width measured in stabilized crop pixels. Used only when no mask is connected.": "安定クロップのピクセル単位のフェザー幅、マスク未接続時のみ使用。",
+            "Optional local MASK batch corresponding to stabilized_image. When connected, it controls the restored composite and Soft Border is ignored.": "処理後画像に対応する任意の局部 MASK バッチ。接続するとこれが復元合成を制御し、ソフトエッジ幅は無視されます。"
+        },
+        "outputs": {
+            "IMAGE": "画像"
+        }
+    },
+    "CS_VFX_Beauty": {
+        "title": "VFX 美肌補正",
+        "description": "Beauty 肌スムージングパイプラインの Torch ポート。",
+        "inputs": {
+            "image": "前景画像",
+            "colour": "肌色サンプリング",
+            "weights": "HSV 重み",
+            "blur_m": "マスクぼかし",
+            "sigma": "ぼかし Sigma",
+            "threshold": "閾値",
+            "r_spots_blend": "斑点の融合",
+            "r_h_blend": "色相ブレンド",
+            "strength": "スムージング強度",
+            "blur_h": "色相ボケ",
+            "blur_s": "彩度ぼかし",
+            "o_amount": "不透明度調整",
+            "sat_amount": "彩度調整",
+            "hue_amount": "色相調整",
+            "wait_for_input_cache": "キャッシュ後に実行を一時停止",
+            "mask": "肌色マスク"
+        },
+        "widgets": {
+            "Original foreground image.": "元の前景画像。",
+            "Use auto for clip skin-colour estimation, or enter a #RRGGBB value to bypass automatic estimation.": "auto は肌色を自動推定します。#RRGGBB 値を入力すると自動推定をバイパスできます。",
+            "HSV keying weights vec3.": "HSV キーイング重み vec3。",
+            "Interrupt execution when this node is reached after caching its input.": "入力をキャッシュした後、このノードまで実行が進んだ時点で実行を中断します。",
+            "Optional skin mask. When connected, it is used automatically for the beauty region and colour estimation.": "任意の肌色マスク。接続すると美肌領域と肌色推定に自動的に使用されます。"
+        },
+        "outputs": {
+            "IMAGE": "画像",
+            "MASK": "マスク"
+        }
+    },
+    "CS_Load_Video": {
+        "title": "動画読み込み",
+        "description": "アップロードされた動画を ComfyUI の IMAGE バッチとして読み込みます。編集タイムラインでフレーム範囲・出力サイズ・フレームレートを選択し、ソースのアスペクト比を維持します。",
+        "inputs": {
+            "video": "動画ファイル",
+            "multiple": "サイズ倍数",
+            "start_frame": "開始フレーム",
+            "end_frame": "終了フレーム",
+            "width": "出力幅",
+            "height": "出力高さ",
+            "fps": "フレームレート"
+        },
+        "widgets": {
+            "Video file in the ComfyUI input directory.": "ComfyUI input ディレクトリ内の動画ファイル。",
+            "Round output dimensions to the nearest multiple.": "出力サイズを最も近い倍数に切り上げます。",
+            "Inclusive first frame. Edit Timeline is the preferred control.": "先頭フレームを含む。編集タイムラインが推奨の制御方法です。",
+            "Inclusive last frame. -1 uses the final source frame.": "末尾フレームを含む。-1 は元動画の最終フレームを使用します。",
+            "Output width. 0 keeps the source width.": "出力幅。0 は元データの幅を維持します。",
+            "Output height. 0 keeps the source height.": "出力高さ。0 は元データの高さを維持します。",
+            "Output frame rate. 0 keeps the source frame rate.": "出力フレームレート。0 は元データのフレームレートを維持します。"
+        },
+        "outputs": {
+            "VIDEO": "動画",
+            "IMAGE": "画像",
+            "frame_count": "フレーム数",
+            "audio": "音声",
+            "video_info": "動画情報",
+            "fps": "フレームレート"
+        }
+    },
+    "CS_Save_Video": {
+        "title": "動画保存",
+        "description": "VIDEO・IMAGE・MASK 入力を保存します。メタデータスイッチと明示的な H.264 ビットレートに対応。",
+        "inputs": {
+            "fps": "フレームレート",
+            "filename_prefix": "ファイル名プレフィックス",
+            "format": "コンテナ形式",
+            "codec": "動画エンコード",
+            "save_metadata": "メタデータを書き込み",
+            "video": "動画ソース",
+            "image": "画像バッチ",
+            "mask": "マスクバッチ",
+            "audio": "音声"
+        },
+        "widgets": {
+            "Frame rate used when saving IMAGE or MASK input. VIDEO input keeps its embedded frame rate.": "IMAGE または MASK 入力の保存時に使用するフレームレート。VIDEO 入力は内在のフレームレートを維持します。",
+            "Output filename prefix; date and node widget formatting are supported.": "出力ファイル名のプレフィックス。日付とノードコントロールによる書式化に対応しています。",
+            "The container format used for the output video.": "出力動画が使用するコンテナ形式。",
+            "The video codec. H.264 is the default and exposes a target bitrate control.": "動画エンコード。デフォルトは H.264 で、ターゲットビットレート制御に対応します。",
+            "When enabled, write workflow and source metadata like the official Save Video node.": "有効時は公式 Save Video ノードと同様にワークフローとソースのメタデータを書き込みます。",
+            "Primary video source. When connected, image, mask, audio, and FPS are ignored.": "メイン動画ソース。接続後、image、mask、audio と FPS はすべて無視されます。",
+            "Optional IMAGE batch used when video is not connected.": "video が未接続のときに指定できる任意の IMAGE バッチ。",
+            "Optional MASK batch converted to grayscale video when video and image are not connected.": "video と image が未接続のときに指定できる任意の MASK バッチ。グレースケール動画へ変換されます。",
+            "Optional audio used with image or mask input when video is not connected.": "video が未接続のときに image または mask 入力と組み合わせて使う任意の音声。"
+        },
+        "outputs": {
+            "video": "動画"
+        }
+    },
+    "CS_Video_Segment_SAM3": {
+        "title": "SAM3 動画セグメンテーション",
+        "description": "任意の動画フレーム上でセマンティクス・マスク・バウンディングボックス・正/負のポイントプロンプトを定義し、両側へ伝播します。",
+        "inputs": {
+            "model": "SAM3 モデル",
+            "anchor_frame": "アンカーフレーム",
+            "propagation_direction": "伝播方向",
+            "max_objects": "最大オブジェクト数",
+            "wait_for_input_cache": "キャッシュ後に実行を一時停止",
+            "images": "動画フレーム",
+            "video_input": "動画入力",
+            "prompt_data": "セレクタープロンプト"
+        },
+        "widgets": {
+            "Official ComfyUI SAM3/SAM3.1 model.": "公式 ComfyUI SAM3/SAM3.1 モデル。",
+            "Frame where the selector prompt is defined.": "セレクタープロンプトのフレームを定義します。",
+            "Propagate toward both sides of the anchor or only one side.": "アンカーの両側へ伝播するか、片側のみへ伝播するか。",
+            "Maximum SAM3.1 multiplex object slots.": "SAM3.1 で再利用するオブジェクトスロットの上限。",
+            "Interrupt execution when this node is reached after caching its input.": "入力をキャッシュした後、このノードまで実行が進んだ時点で実行を中断します。",
+            "Video frames as an IMAGE batch. Connect CS Load Video for Selector input.": "IMAGE バッチの動画フレーム。セレクタ入力は CS 動画読み込みへ接続してください。",
+            "Optional VIDEO input from CS Load Video.": "CS で動画を読み込みからの、省略可能な VIDEO 入力。",
+            "Selector multi-object semantic, mask, bbox, and point prompts.": "セレクターのマルチオブジェクトセマンティクス、マスク、バウンディングボックス、点プロンプト。"
+        },
+        "outputs": {
+            "MASK": "マスク",
+            "anchor_mask": "アンカーフレームマスク",
+            "video_info": "動画情報"
+        }
+    },
+    "CS_SeC_ModelLoader": {
+        "title": "SeC モデルローダー",
+        "description": "SeC の単一ファイル重みを読み込み、動画セグメンテーション用。",
+        "inputs": {
+            "model_file": "モデルファイル",
+            "device": "計算デバイス",
+            "use_flash_attn": "FlashAttention を有効化",
+            "allow_mask_overlap": "マスクの重なりを許可"
+        },
+        "widgets": {
+            "SeC single-file weights found in ComfyUI/models/sams/SeC-4B.": "ComfyUI/models/sams/SeC-4B にある SeC の単一ファイルウェイト。"
+        },
+        "outputs": {
+            "SEC_MODEL": "SEC モデル"
+        }
+    },
+    "CS_Video_Segment_SeC": {
+        "title": "SeC 動画セグメンテーション",
+        "description": "SeC モデルで動画のセグメンテーション追跡を実行、アンカーフレームと双方向伝播に対応。",
+        "inputs": {
+            "model": "SEC モデル",
+            "anchor_frame": "アンカーフレーム",
+            "tracking_direction": "追跡方向",
+            "max_frames_to_track": "最大トラッキングフレーム数",
+            "mllm_memory_size": "MLLM メモリ件数",
+            "offload_video_to_cpu": "動画を CPU へ転送",
+            "auto_unload_model": "完了後にモデルをアンロード",
+            "wait_for_input_cache": "キャッシュ後に実行を一時停止",
+            "images": "動画フレーム",
+            "video_input": "動画入力",
+            "prompt_data": "セレクタープロンプト"
+        },
+        "widgets": {
+            "Loaded SeC-4B model.": "読み込み済みの SeC-4B モデル。",
+            "Interrupt execution when this node is reached after caching its input.": "入力をキャッシュした後、このノードまで実行が進んだ時点で実行を中断します。",
+            "Video frames as an IMAGE batch.": "IMAGE バッチの動画フレーム。",
+            "Optional VIDEO input.": "任意の VIDEO 入力。",
+            "Selector multi-object mask, bbox, and point prompts.": "セレクターのマルチオブジェクトマスク、バウンディングボックス、点プロンプト。"
+        },
+        "outputs": {
+            "MASK": "マスク",
+            "anchor_mask": "アンカーフレームマスク",
+            "video_info": "動画情報"
+        }
+    },
+    "CS_Video_Subtitle": {
+        "title": "動画字幕の焼き込み",
+        "description": "標準 ComfyUI 動画に編集可能な SRT 字幕トラックを焼き付けます。",
+        "inputs": {
+            "video": "動画ソース",
+            "preview_in": "プレビューイン点",
+            "preview_out": "プレビューアウト点",
+            "font": "フォント",
+            "font_size": "フォントサイズ",
+            "primary_color": "メインカラー",
+            "secondary_color": "セカンダリ色",
+            "gradient": "グラデーション塗り",
+            "text_align": "テキスト整列",
+            "italic": "イタリック",
+            "letter_spacing": "文字間隔",
+            "position_x": "位置 X",
+            "position_y": "位置 Y",
+            "outline_size": "ストローク幅",
+            "outline_color": "輪郭色",
+            "shadow_size": "シャドウ幅",
+            "shadow_color": "シャドウカラー",
+            "wait_for_input_cache": "キャッシュ後に実行を一時停止",
+            "srt": "SRT 字幕",
+            "edited_srt": "編集後の字幕"
+        },
+        "widgets": {
+            "Connect any compatible VIDEO output.": "互換性のある任意の VIDEO 出力を接続します。",
+            "Interrupt execution when this node is reached after caching its input.": "入力をキャッシュした後、このノードまで実行が進んだ時点で実行を中断します。",
+            "Optional STRING input containing valid SRT cues. When connected, this input takes priority over edited_srt.": "有効な SRT 字幕を含む任意の STRING 入力。接続時は edited_srt より優先されます。",
+            "Persisted SRT text edited in Edit Timeline. Used when the optional srt input is not connected.": "編集タイムラインで編集・保存された SRT テキスト。srt 入力が未接続のときに使用されます。"
+        },
+        "outputs": {
+            "video": "動画",
+            "SRT": "SRT 字幕"
+        }
+    },
+    "CS_Video_Timeline_Edit": {
+        "title": "動画タイムライン編集",
+        "description": "デュアル動画・デュアル音声トラックで動画を編集します。タイムライン JSON はノードが保存；プレビューは低解像度の代理を使い、実行時は選択したイン/アウト点範囲をレンダリングします。入力は一定フレームレートである必要があります。",
+        "inputs": {
+            "video": "動画ソース",
+            "width": "キャンバス幅",
+            "height": "キャンバス高",
+            "multiple": "サイズ倍数",
+            "fit_mode": "フィット方式",
+            "fill_color": "塗り色",
+            "in_frame": "入点フレーム",
+            "out_frame": "出点フレーム",
+            "shot_detect_threshold": "ショット検出閾値",
+            "shot_detect_min_scene_sec": "最小カット長",
+            "wait_for_input_cache": "キャッシュ後に実行を一時停止",
+            "timeline_json": "タイムライン JSON"
+        },
+        "widgets": {
+            "Connect any standard ComfyUI VIDEO.": "標準の ComfyUI VIDEO を任意に接続します。",
+            "Output canvas width; -1 uses the input source width. Positive values are rounded up to the selected multiple.": "キャンバス幅を出力。-1 は入力元データの幅を使用します。正の値は選択した倍数に切り上げます。",
+            "Output canvas height; -1 uses the input source height. Positive values are rounded up to the selected multiple.": "キャンバス高さを出力。-1 は入力元データの高さを使用します。正の値は選択した倍数に切り上げます。",
+            "Round each output side up to this integer multiple.": "出力の各辺を、その整数倍へ切り上げます。",
+            "Fit each clip to the output canvas.": "各クリップを出力キャンバスにどう収めるか。",
+            "Hex color for letterbox bars and empty timeline regions.": "レターボックスの黒帯とタイムラインの空き領域の 16 進色。",
+            "Timeline In frame; also trims final output.": "タイムラインのイン点フレーム。最終出力もトリミングします。",
+            "Timeline Out frame (exclusive); -1 uses the timeline end.": "タイムラインのアウト点フレーム（含まない）。-1 はタイムライン末尾を使用します。",
+            "Shot detection threshold.": "ショット検出閾値。",
+            "Minimum shot duration used by automatic detection.": "自動検出で使われる最短カット長。",
+            "Build the timeline preview cache and pause execution.": "タイムラインプレビューのキャッシュを構築して実行を一時停止します。",
+            "Persisted timeline JSON written by Edit Timeline.": "編集タイムラインが書き込んで保存するタイムライン JSON。"
+        },
+        "outputs": {
+            "VIDEO": "動画",
+            "IMAGE": "画像",
+            "frame_count": "フレーム数",
+            "audio": "音声",
+            "video_info": "動画情報",
+            "fps": "フレームレート"
+        }
+    },
+    "CS_VideoMaMa": {
+        "title": "VideoMaMa 動画切り抜き",
+        "description": "VideoMaMa でフレーム単位の粗い二値マスクを柔らかい動画切り抜きに変換します。推論はマスクの外接矩形内で縮小した作業サイズとして実行し、1 バッチで VRAM が許すフレーム数を処理、バッチ間は短い継ぎ目で接続します。出力は入力と同じフレーム数・順序・解像度を保ちます。",
+        "inputs": {
+            "device": "計算デバイス",
+            "seed": "シード",
+            "image": "動画フレーム",
+            "mask": "粗いマスク",
+            "batch_overlap": "バッチ重複フレーム",
+            "max_resolution": "最大解像度",
+            "motion_bucket_id": "モーション強度",
+            "cpu_offload": "CPU オフロード",
+            "force_unload_model": "完了後にモデルをアンロード"
+        },
+        "widgets": {
+            "auto follows whatever device ComfyUI is currently using.": "auto は ComfyUI が現在使用中のデバイスに追従します。",
+            "Drives both the UNet noise and the VAE posterior sample, so the same seed reproduces a clip bit for bit. The global RNG is snapshotted and restored, so other nodes in the workflow are unaffected.": "UNet のノイズと VAE の事後サンプリングを同時に駆動し、同じシードならビット単位でクリップを再現できます。グローバル RNG はスナップショット後に復元されるため、ワークフロー内の他のノードに影響しません。",
+            "Video frames as a ComfyUI IMAGE batch.": "ComfyUI の IMAGE バッチとしての動画フレーム。",
+            "Matched per-frame coarse masks; one shared mask broadcasts to every frame. Binarised at 0.5, so feathered edges are discarded.": "フレーム単位の粗いマスク。単一のマスクを全フレームにブロードキャストします。0.5 で二値化されるため、フェザー処理された縁は失われます。",
+            "Frames two consecutive passes share. They are re-predicted from the previous pass's soft alpha, then cross-faded; 2 is enough because of that feedback. 0 disables both and leaves visible seams. Capped at half the pass length: a wider seam re-predicts more than half of every pass, which costs more than it buys.": "2 つの隣接バッチが共有するフレーム数。前のバッチに基づくソフトアルファで再予測してからクロスフェードするため、このフィードバックにより 2 フレームで十分です。0 だと両方が無効になり目に見えるシームが残ります。上限はバッチ長の半分：それ以上の広いシームだと各バッチが半分以上を再予測することになり得るため損です。",
+            "Cap on the longest side of the region actually fed to the model. This is the main speed control, since pixel count decides how many frames fit in one pass. Output always returns to the source resolution.": "モデルに実際に送られる領域の最長辺の上限。これが主要な速度制御で、ピクセル数が 1 バッチに収まるフレーム数を決定します。出力は常に元の解像度に戻ります。",
+            "SVD motion conditioning, not the clip's real motion. Lower (50-100) = subtle, higher (150-200) = dynamic. Leave at 127 unless edges flicker.": "SVD の動き条件で、クリップ実際の動きではありません。低い（50-100）=穏やか、高い（150-200）=ダイナミック。縁のちらつきがない限り 127 のままにしてください。",
+            "Keep weights in RAM and move them per stage. Saves VRAM but costs a transfer per pass, a poor trade once a clip needs many passes.": "重みをメモリに保持し、ステージごとに移動します。VRAM は節約できますがバッチごとに転送が 1 回増えるため、複数バッチ必要なクリップでは割に合いません。",
+            "Release the models when this run ends so other nodes can take the VRAM back. ComfyUI does not track these diffusers modules by itself.": "このラウンドの終了時にモデルを解放し、他のノードが VRAM を取り戻せるようにします。ComfyUI 自体はこれらの diffusers モジュールを追跡しません。"
+        },
+        "outputs": {
+            "MASK": "マスク"
+        }
+    }
+}

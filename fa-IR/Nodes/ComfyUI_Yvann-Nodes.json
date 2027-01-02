@@ -1,0 +1,258 @@
+{
+    "Load Audio Separation Model": {
+        "title": "بارگذاری مدل جداسازی صدا",
+        "inputs": {
+            "model": "مدل"
+        },
+        "widgets": {
+            "Audio separation model: Hybrid Demucs (fast, accurate) or Open-Unmix (alternative)": "مدل جداسازی صوت: Hybrid Demucs (سریع و دقیق) یا Open-Unmix (جایگزین)"
+        },
+        "outputs": {
+            "AUDIO_SEPARATION_MODEL": "مدل جداسازی صوت",
+            "audio_sep_model": "مدل جداسازی صوت"
+        },
+        "description": "بارگذاری مدل جداسازی صدا برای بیرون کشیدن طبل، خوانندگی، گیتار بم و دیگر اجزای صوتی. اگر مدل در سیستم محلی نباشد به‌طور خودکار به ComfyUI/models/audio_separation_model/ بارگیری می‌شود. می‌توان میان HybridDemucs (دقیق‌ترین، سریع‌ترین و سبک‌ترین) و OpenUnmix (مدل جایگزین) انتخاب کرد. خروجی audio_sep_model باید به گره تحلیل صدا یا میکسر صدا متصل شود."
+    },
+    "Audio Analysis": {
+        "title": "تحلیل صوت",
+        "inputs": {
+            "audio_sep_model": "مدل جداسازی صوت",
+            "batch_size": "اندازه دسته",
+            "fps": "نرخ فریم",
+            "audio": "صدا",
+            "analysis_mode": "حالتِ تحلیل",
+            "threshold": "آستانه",
+            "multiply": "ضریب بزرگ‌نمایی"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "مدل بارگذاریشده از گرهٔ «بارگذاری مدل جداسازی صدا»",
+            "Number of frames to generate audio weights for": "تعداد فریم برای وزن صدای تولیدشده",
+            "Frames per second for audio weight calculation": "نرخ فریم برای محاسبه وزن صوت",
+            "Input audio file to analyze": "فایل صوتی ورودی برای تحلیل",
+            "Audio component to analyze: Drums, Vocals, Bass, Others, or Full Audio": "جزء صوتی برای تحلیل: درام، صدای خواننده، بیس، سایر، یا کل صوت",
+            "Minimum weight value to pass through (0-1)": "کمترین مقدارِ وزنی که عبور مجاز است (0-1)",
+            "Amplification factor applied to weights before normalization": "ضریب بزرگ‌نمایی اعمال‌شده بر وزن‌ها پیش از نرمال‌سازی"
+        },
+        "outputs": {
+            "AUDIO": "صدا",
+            "FLOATS": "لیست اعداد اعشاری",
+            "IMAGE": "تصویر",
+            "processed_audio": "صدای پردازش‌شده",
+            "original_audio": "صدای اصلی",
+            "audio_weights": "وزن صوت",
+            "graph_audio": "نمودار صوت"
+        },
+        "description": "صدا را تحلیل می‌کند تا وزن‌هایِ واکنش و نمودارِ دیداری بسازد. می‌توان اجزایِ خاصی مانند درام، خواننده یا بیس را از صدا بیرون کشید. ورودی‌ها به audio_sep_model از گرهٔ بارگذاریِ مدلِ جداسازیِ صدا، فایلِ صوتی، batch_size (تعدادِ فریم) و fps (فریم در ثانیه) نیاز دارند. با analysis_mode جزءِ موردنظرِ صدا را برای تحلیل انتخاب کنید. پارامترِ threshold کمترین مقدارِ وزنیِ عبورِ مجاز (0.0 تا 1.0) را تعیین می‌کند و multiply وزن‌ها را پیش از نرمال‌سازی بزرگ‌تر می‌کند. خروجی‌ها شاملِ audio_weights (فهرستِ وزن‌هایِ واکنش)، processed_audio (جزءِ جداشده)، original_audio (ورودیِ دست‌نخورده) و graph_audio (نمودارِ دیداری) است."
+    },
+    "Audio Peaks Detection": {
+        "title": "تشخیص قله صوت",
+        "inputs": {
+            "audio_weights": "وزن صوت",
+            "peaks_threshold": "آستانه اوج",
+            "min_peaks_distance": "حداقل فاصله قله‌ها"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis node": "وزن‌های صدا از گرهٔ «تحلیل صدا»",
+            "Minimum height for peak detection (0-1)": "کمینۀ ارتفاع برای تشخیص قله (0-1)",
+            "Minimum frames between peaks (removes close unwanted peaks)": "کمترین تعداد فریم میان قله‌ها (قله‌های بیش‌ازحد نزدیک و بی‌فایده حذف می‌شوند)"
+        },
+        "outputs": {
+            "FLOATS": "لیست اعداد اعشاری",
+            "STRING": "متن",
+            "INT": "INT",
+            "IMAGE": "تصویر",
+            "peaks_weights": "وزن قله",
+            "peaks_alternate_weights": "وزن قلهٔ پشتیبان",
+            "peaks_index": "نمایۀ فریم قله",
+            "peaks_count": "تعداد قله‌ها",
+            "graph_peaks": "نمودار قله"
+        },
+        "description": "اوج‌ها را در وزن‌های صوتی بر پایهٔ آستانه و کمینهٔ فاصله میان اوج‌ها تشخیص می‌دهد. این گره رویدادهای برجستهٔ صوتی را شناسایی می‌کند تا تغییرهای بصری یا حرکت را برانگیزد. پارامتر peaks_threshold کمینهٔ ارتفاع لازم برای تشخیص اوج را کنترل می‌کند (0.0 تا 1.0) و min_peaks_distance کمینهٔ تعداد فریم میان اوج‌های مجاور را تنظیم می‌کند تا اوج‌های خیلی نزدیک و ناخواستهٔ اطراف اوج‌های بزرگ حذف شوند. خروجی‌ها شامل peaks_weights (فهرست دوساز، 1 برای اوج و 0 برای بقیه)، peaks_alternate_weights (الگوی یک‌درمیان)، peaks_index (شمارهٔ فریم‌ها با جداکنندهٔ ویرگول)، peaks_count (کل اوج‌های تشخیص‌داده‌شده) و graph_peaks (نمای رویت‌شوندهٔ اوج‌های تشخیصی) است."
+    },
+    "Audio IPAdapter Transitions": {
+        "title": "گذار IPAdapter صوت",
+        "inputs": {
+            "images": "تصویر",
+            "peaks_weights": "peaks_weights",
+            "transition_mode": "حالت گذار",
+            "transition_length": "طول گذار",
+            "min_IPA_weight": "حداقل وزن IPAdapter",
+            "max_IPA_weight": "حداکثر وزن IPAdapter"
+        },
+        "widgets": {
+            "Batch of images for transitions (loops if fewer than peaks)": "دسته تصاویر برای گذار (در صورت کمتر بودن از تعداد اوج، تکرار می‌شود)",
+            "Peak weights from Audio Peaks Detection node": "وزن قله‌ها از گرهٔ «تشخیص قله‌های صدا»",
+            "Blending curve between images": "منحنی آمیختن میان تصویرها",
+            "Number of frames for each transition blend": "شمار فریم‌های آمیخته در هر گذار",
+            "Minimum IPAdapter weight per frame": "کمینۀ وزن IPAdapter در هر فریم",
+            "Maximum IPAdapter weight per frame": "بیشینۀ وزن IPAdapter در هر فریم"
+        },
+        "outputs": {
+            "IMAGE": "تصویر",
+            "FLOAT": "عدد اعشاری",
+            "image_1": "تصویر ۱",
+            "weights": "وزن",
+            "image_2": "تصویر ۲",
+            "weights_invert": "معکوس‌سازی وزن‌ها",
+            "graph_transition": "نمودار گذار"
+        },
+        "description": "گذارهای تصویری IPAdapter هم‌گام با قله‌های صوتی را کنترل می‌کند. peaks_weights از تشخیص قلۀ صدا، تصویر را در قله‌های یافت‌شده عوض می‌کند. برای دو گرهٔ batch IPAdapter، تصویر و وزن آمیختن تولید می‌کند. ورودی images یک batch تصویر را می‌پذیرد و اگر تصاویر کم‌تر از قله‌ها باشند تکرار می‌شوند. transition_mode (linear، ease_in_out، ease_in، ease_out) منحنی آمیختن را و transition_length تعداد فریم‌های آمیختن را تعیین می‌کند. min_IPA_weight و max_IPA_weight دامنۀ وزن IPAdapter هر فریم را کنترل می‌کنند. image_1 و weights را به batch IPAdapter اول و image_2 و weights_invert را به دوم وصل کنید تا گذار روان واکنش‌پذیر به صدا بسازید."
+    },
+    "Audio Prompt Schedule": {
+        "title": "برنامه پرامپت صوت",
+        "inputs": {
+            "peaks_index": "نمایۀ قله",
+            "prompts": "پرامپت"
+        },
+        "widgets": {
+            "Comma-separated frame indices from Audio Peaks Detection": "نمایهٔ فریم‌های جداشده با ویرگول از گرهٔ «تشخیص قله‌های صدا»",
+            "One prompt per line, loops if fewer prompts than peaks": "یک پرامپت در هر خط، در کمبود شمار قله‌ها تکرار شود"
+        },
+        "outputs": {
+            "STRING": "متن",
+            "prompt_schedule": "زمان‌بندی پرامپت"
+        },
+        "description": "پرامپت را با peaks_index هم‌بسته می‌کند و قالب زمان‌بندی سازگار با گره‌های زمان‌بند پرامپت دسته‌ای را تولید می‌کند. ورودی peaks_index از تشخیص قله‌های صوتی می‌آید (شمارهٔ فریم‌ها با کاما جدا) و prompts رشته‌ای چندخطی است که هر خط یک پرامپت متفاوت دارد. اگر پرامپت‌ها از تعداد قله‌ها کمتر باشند، چرخشی بازاستفاده می‌شوند. میان هر پرامپت یک خط خالی بگذارید تا قالب درست بماند. خروجی prompt_schedule هر نماۀ فریم قله را به پرامپت متناظر نگاشت می‌کند و مستقیم به زمان‌بند پرامپت دسته‌ایِ زمان‌بندهایی مانند Fizz Nodes وصل می‌شود."
+    },
+    "Edit Audio Weights": {
+        "title": "وزن صدای ویرایش",
+        "inputs": {
+            "any_audio_weights": "وزن صوتی دلخواه",
+            "smooth": "همواری",
+            "min_range": "کمینه بازه",
+            "max_range": "بیشینه بازه"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis or Audio Peaks Detection": "وزن‌های صدا از گره‌های «تحلیل صدا» یا «تشخیص قله‌های صدا»",
+            "Smoothing factor (0=none, 1=max smoothing)": "ضریب صاف‌سازی (0=بی‌صاف‌سازی، 1=بیشترین صاف‌سازی)",
+            "Minimum output value after rescaling": "کمترین مقدار خروجی پس از مقیاس‌دهی مجدد",
+            "Maximum output value after rescaling": "بیشترین مقدار خروجی پس از مقیاس‌دهی مجدد"
+        },
+        "outputs": {
+            "FLOAT": "عدد اعشاری",
+            "IMAGE": "تصویر",
+            "process_weights": "وزن پس از پردازش",
+            "graph_audio": "نمودار صوت"
+        },
+        "description": "وزن‌های صوتی را برای کنترل حرکت صاف و دوباره مقیاس می‌کند. خروجی را به Multival (Float List) در AnimateDiff-Evolved وصل کنید تا حرکت با زمان‌بندی صدا رانده شود، یا به Latent Keyframe From List برای زمان‌بندی اعمال ControlNet. پارامتر smooth (0.0 تا 1.0) ضریب صاف‌سازی را کنترل می‌کند؛ مقدار بزرگ‌تر یعنی گذار نرم‌تر. پارامترهای min_range و max_range کمینۀ و بیشینۀ وزن‌ها را پس از مقیاس‌دهی تعریف می‌کنند؛ multival مربوط به AnimateDiff در بازۀ 0.9 تا 1.3 بهترین نتیجه را می‌دهد. خروجی‌ها شامل process_weights (وزن‌های صاف‌ومقیاس‌شده، قابل اتصال مستقیم به multival) و graph_audio (نمودار تجسم‌یافتۀ وزن‌های پردازش‌شده) است."
+    },
+    "Audio Remixer": {
+        "title": "میکسر صوت",
+        "inputs": {
+            "audio_sep_model": "مدل جداسازی صوت",
+            "audio": "صدا",
+            "drums_volume": "بلندی صدای درام",
+            "vocals_volume": "ولوم صدای انسانی",
+            "bass_volume": "ولوم بیس",
+            "others_volume": "بلندیِ صدای سایر"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "مدل بارگذاریشده از گرهٔ «بارگذاری مدل جداسازی صدا»",
+            "Input audio file to remix": "فایل صوتی ورودی برای میکس",
+            "Drums volume adjustment (-10=mute, 0=original, 10=boost)": "تنظیم بلندی صدای درام (-10 = بی‌صدا، 0 = اصلی، 10 = تقویت)",
+            "Vocals volume adjustment (-10=mute, 0=original, 10=boost)": "تنظیم ولوم صدای انسانی (-10 = بی‌صدا، 0 = اصلی، 10 = تقویت‌شده)",
+            "Bass volume adjustment (-10=mute, 0=original, 10=boost)": "تنظیم ولوم بیس (-10=بی‌صدا، 0=اصلی، 10=تقویت)",
+            "Other instruments volume (-10=mute, 0=original, 10=boost)": "تنظیمِ بلندیِ صدای سازهای دیگر (-10 = بی‌صدا، 0 = اصلی، 10 = تقویت)"
+        },
+        "outputs": {
+            "AUDIO": "صدا",
+            "merged_audio": "ادغام صدا"
+        },
+        "description": "صدای ورودی را با تنظیم شدت درامز، بیس، خواننده یا سایر اجزا تغییر می‌دهد. به audio_sep_model از بارگذاری مدل جداسازی صدا و فایل صوتی نیاز دارد. شدت اجزا با پارامترهای صدا (drums_volume، vocals_volume، bass_volume، others_volume) تنظیم می‌شود. دامنه از -10.0 (بی‌صدا) تا 10.0 (تقویت)، و 0.0 همان صدای اصلی. خروجی merged_audio حاصل آمیختن دوبارهٔ همهٔ ترک‌های جداشده با شدت‌های تنظیمی است."
+    },
+    "Repeat Image To Count": {
+        "title": "تعداد تکرار تصویر",
+        "inputs": {
+            "image": "تصویر",
+            "count": "تعداد"
+        },
+        "widgets": {
+            "Batch of images to repeat": "دسته تصویر برای تکرار",
+            "Number of output images (cycles if count > batch size)": "تعداد تصاویر خروجی (اگر تعداد از دسته بیشتر باشد تکرار می‌شود)"
+        },
+        "outputs": {
+            "IMAGE": "تصویر",
+            "images": "تصویر"
+        },
+        "description": "دسته تصاویر را تا رسیدن به تعداد مشخص‌شده تکرار می‌کند. اگر تعداد از تصاویر ورودی بیشتر باشد، گره تصاویر را می‌چرخاند تا به تعداد هدف برسد. دسته تصویر ورودی و تعداد مورد نیاز (حداقل 1) را مشخص کنید. خروجی دسته تصویری با تعداد دقیقاً برابر مقدار مشخص‌شده است و برای همگام‌سازی دسته تصاویر با تعداد فریم‌های صوتی یا سایر عملیات دسته‌ای به کار می‌رود."
+    },
+    "Invert Floats": {
+        "title": "وارونگی عدد شناور",
+        "inputs": {
+            "floats": "عدد اعشاری"
+        },
+        "widgets": {
+            "List of float values to invert relative to range midpoint": "فهرست مقادیر اعشاری وارونه‌شده حول میانه دامنه"
+        },
+        "outputs": {
+            "FLOATS": "لیست اعداد اعشاری",
+            "inverted_floats": "وارونه‌سازی مقدار اعشاری"
+        },
+        "description": "وارونه‌کردن هر مقدار در فهرست اعشاری نسبت به میانه دامنه. گروهی از مقادیر اعشاری را گرفته و حول میانگین کم و زیادِ فهرست می‌چرخاند. مثلاً در دامنه 0.0 تا 1.0، مقدار 0.3 به 0.7 بدل می‌شود. برای وارونه‌کردن وزن صدا یا دیگر پویانمایی‌های اعشاری به درد می‌خورد. خروجی inverted_floats فهرست اعشاریِ وارونه‌شده است."
+    },
+    "Floats Visualizer": {
+        "title": "بصری‌سازی عدد شناور",
+        "inputs": {
+            "floats": "عدد اعشاری",
+            "title": "عنوان",
+            "x_label": "برچسب محور X",
+            "y_label": "برچسب محور Y",
+            "floats_optional1": "دومین مجموعه مقادیر اعشاری",
+            "floats_optional2": "سومین گروه مقادیر اعشاری"
+        },
+        "widgets": {
+            "Primary list of floats to visualize": "فهرست اصلی مقادیر اعشاری برای تصویرسازی",
+            "Title displayed at top of graph": "عنوانی که در بالای نمودار نمایش داده می‌شود",
+            "Label for the horizontal axis": "برچسب محور افقی",
+            "Label for the vertical axis": "برچسب محور عمودی",
+            "Second list of floats to compare (green dashed)": "دومین گروه مقادیر اعشاری برای مقایسه (خط‌چین سبز)",
+            "Third list of floats to compare (red dash-dot)": "سومین گروه مقادیر اعشاری برای مقایسه (خط‌نقطه قرمز)"
+        },
+        "outputs": {
+            "IMAGE": "تصویر",
+            "visual_graph": "نمودار بصری"
+        },
+        "description": "نمودار بصری از یک یا چند فهرست مقادیر شناور برای مقایسهٔ داده تولید می‌کند. به‌ویژه برای مقایسهٔ وزن‌های مختلف صوتی یا تحلیل داده‌های شناور مناسب است. فهرست شناور اصلی را وارد کنید و برای مقایسه (حداکثر 3 گروه) می‌توانید floats_optional1 و floats_optional2 را بیفزایید. با پارامترهای title، x_label و y_label نمودار را شخصی‌سازی کنید. هر گروه داده با رنگ و نوع خط متفاوت رسم می‌شود تا تمایز آسان باشد. خروجی visual_graph تصویری است که همهٔ فهرست‌های شناور را یکجا رسم کرده است."
+    },
+    "Mask To Float": {
+        "title": "تبدیل ماسک به عدد اعشاری",
+        "inputs": {
+            "mask": "ماسک"
+        },
+        "widgets": {
+            "Batch of masks to convert to mean float values": "دسته ماسک برای تبدیل به میانگین اعشاری"
+        },
+        "outputs": {
+            "FLOATS": "لیست اعداد اعشاری",
+            "floats": "مقدار اعشاری"
+        },
+        "description": "دستهٔ ماسک را به فهرست مقادیر شناور تبدیل می‌کند. هر ماسکِ دسته با میانگین گرفتن از مقدار همهٔ پیکسل‌هایش به یک عدد شناور تبدیل می‌شود. تک‌ماسک یا دستهٔ ماسک پشتیبانی می‌شود. ماسک (تک یا دسته) را می‌گیرد و floats را به‌صورت فهرستی با یک شناور برای هر ماسک، نمایندۀ شدت میانگین آن، خروجی می‌دهد. برای تبدیل دادۀ ماسک به وزن‌های لازم برای انیمیشن یا دیگر عملیات شناور."
+    },
+    "Floats To Weights Strategy": {
+        "title": "تبدیل عدد شناور به راهبرد وزن",
+        "inputs": {
+            "floats": "عدد اعشاری"
+        },
+        "widgets": {
+            "List of floats to convert to IPAdapter weights strategy": "فهرست مقادیر اعشاری برای تبدیل به راهبرد وزن IPAdapter"
+        },
+        "outputs": {
+            "WEIGHTS_STRATEGY": "راهبرد وزن"
+        },
+        "description": "فهرست مقادیر شناور را به قالب راهبرد وزن IPAdapter تبدیل می‌کند. این گره فهرست شناور را به ساختار دیکشنری‌ای سازگار با گره‌های IPAdapter Weights From Strategy یا Prompt Schedule From Weights Strategy قالب‌بندی می‌کند. فهرست مقادیر شناور را می‌گیرد و WEIGHTS_STRATEGY را به‌صورت دیکشنری درست‌قالب با وزن‌ها، اطلاعات زمانی، تعداد فریم و تنظیمات روش که گره‌های جریان IPAdapter لازم دارند خروجی می‌دهد. به شما اجازه می‌دهد در سامانۀ IPAdapter از وزن‌های شناور سفارشی استفاده کنید."
+    },
+    "Float to Int": {
+        "title": "تبدیل عدد اعشاری به عدد صحیح",
+        "inputs": {
+            "floats": "عدد اعشاری"
+        },
+        "widgets": {
+            "List of floats to round to nearest integers": "فهرست مقادیر اعشاری برای گرد کردن به عدد صحیح"
+        },
+        "outputs": {
+            "INTS": "فهرست اعداد صحیح",
+            "ints": "مقدار صحیح"
+        },
+        "description": "فهرست مقادیر اعشاری را با گرد کردن به عدد صحیح تبدیل می‌کند. هر فهرست اعشاری را بگیرید و فهرست صحیح هم‌تعداد (نوع INTS) بگیرید؛ هر مقدار با قواعد معمول گرد می‌شود (0.5 به بالا). برای تبدیل وزن‌های پیوسته به نماه/شمارش صحیح گسسته در کنش‌های مبتنی بر فریم مفید است."
+    }
+}

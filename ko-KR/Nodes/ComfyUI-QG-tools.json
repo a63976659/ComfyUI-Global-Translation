@@ -1969,7 +1969,8 @@
             "color_match": "색상 매칭 방식"
         },
         "outputs": {
-            "image": "완성 이미지"
+            "image": "완성 이미지",
+            "diagnostics": "진단 정보"
         }
     },
     "QG_ColorImage": {
@@ -2592,7 +2593,8 @@
             "sharpen_sigma": "선명도 유지 반경",
             "color_align": "색상 정렬",
             "multi_gpu": "듀얼 GPU 병렬 처리",
-            "timestep_override": "타임스텝 덮어쓰기"
+            "timestep_override": "타임스텝 덮어쓰기",
+            "kernels": "블렌드 커널 백엔드"
         },
         "outputs": {
             "image": "이미지"
@@ -2612,7 +2614,8 @@
             "feather": "페더링",
             "overlap": "겹침",
             "tile_batch": "타일 배치 크기",
-            "timestep_override": "타임스텝 덮어쓰기"
+            "timestep_override": "타임스텝 덮어쓰기",
+            "kernels": "블렌드 커널 백엔드"
         },
         "outputs": {
             "image": "이미지"
@@ -2707,8 +2710,324 @@
             "preview": "미리보기 이미지",
             "bboxes": "픽셀 좌표 박스",
             "mask": "마스크",
-            "h3_prompt": "주 프롬프트"
+            "h3_prompt": "주 프롬프트",
+            "elements": "요소"
         },
         "description": "아트보드나 배경 이미지 위에서 드래그로 박스를 그리고, 각 박스에 설명이나 이미지에 표시할 텍스트를 입력합니다. 미리보기 이미지, 픽셀 좌표 박스, 마스크, 주 프롬프트의 4가지 항목을 한 번에 출력합니다. 4가지 대상 모델 형식(MiniMax H3 / FLUX3 / MOSS / Ideogram 4.6)을 내장하며, 각 박스의 설명으로 전체 설명을 자동으로 구성합니다. 기존 프런트엔드와 Nodes 2.0에서 모두 사용할 수 있습니다."
+    },
+    "QG_TiledSquareUpscale": {
+        "title": "정사각 타일 초해상(해상도)",
+        "description": "이미지를 같은 변 길이의 정사각 타일로 자릅니다(기본 2048×2048). 결과 이미지는 등배이고 블록 모양은 일정하며, 타일 / 스티처 / 비교 이미지 / 너비 / 높이 / 보고서를 출력해 바로 타일 이어붙이기로 연결할 수 있습니다.",
+        "inputs": {
+            "image": "이미지",
+            "megapixels": "대상 메가픽셀",
+            "upscale_model": "초해상 모델",
+            "tile_size": "블록 한 변 길이",
+            "overlap": "중첩 픽셀",
+            "multiple": "나눗수",
+            "max_growth": "재그림 상한"
+        },
+        "outputs": {
+            "tiles": "타일",
+            "stitcher": "스티처",
+            "before": "비교 이미지",
+            "width": "너비",
+            "height": "높이",
+            "report": "보고서"
+        }
+    },
+    "QG_TileMerge": {
+        "title": "타일 이어붙이기(고급)",
+        "description": "QG 타일의 재그림 블록을 완성 이미지로 이어붙이고, 블렌드 / 색상 교정 / 정합 / 이음새 / 가장자리 보정 같은 고급 파라미터를 열며 이음새 점수를 출력합니다. 스티처는 필수로 연결해야 합니다.",
+        "inputs": {
+            "tiles": "재그림 블록",
+            "stitcher": "스티처",
+            "blend_mode": "블렌드 방식",
+            "color_fit": "색상 교정 방식",
+            "color_strength": "색상 교정 강도",
+            "blend_strength": "블렌드 강도",
+            "final_wavelet": "이미지 전체 색상 정렬",
+            "align_mode": "정합 방식",
+            "max_align_shift": "최대 정합 이동량",
+            "seam_mode": "이음새 방식",
+            "blend_band": "이음새 그라데이션 대역 폭",
+            "edge_fix": "가장자리 어두운 띠 보정"
+        },
+        "outputs": {
+            "image": "완성 이미지",
+            "diagnostics": "진단 정보",
+            "seam_score": "이음새 점수"
+        }
+    },
+    "QG_TileSeamMetrics": {
+        "title": "이음새 평가",
+        "description": "참조 이미지 없이 이음새 품질을 평가합니다. 이음새 지수(낮을수록 좋음)와 평가 보고서를 출력하며, 스티처를 연결하면 실제 격자를 쓰고 참조 이미지를 연결하면 PSNR / MAE를 함께 냅니다.",
+        "inputs": {
+            "image": "이미지",
+            "reference": "참조 이미지",
+            "tile_size": "타일 한 변 길이",
+            "overlap": "중첩 픽셀",
+            "stitcher": "스티처"
+        },
+        "outputs": {
+            "score": "이음새 점수",
+            "report": "평가 보고서"
+        }
+    },
+    "QG_Text": {
+        "title": "텍스트 카드",
+        "description": "카드형 여러 줄 텍스트 입력창입니다: 프롬프트·자막·공용 텍스트를 그대로 STRING 하나로 출력하고, 오른쪽 클릭 메뉴에서 일반 / 큰 글자 외형을 바꿉니다.",
+        "inputs": {
+            "text": "텍스트"
+        },
+        "outputs": {
+            "text": "텍스트"
+        }
+    },
+    "QG_EditLock": {
+        "title": "편집 잠금",
+        "description": "편집하지 않은 영역을 잠그는 모델입니다. 샘플링 중에 원본과 비교해 바뀐 곳이 없으면 그 부분을 원본으로 되돌리고, 디코딩 뒤에 '편집 잠금 복원'을 연결해 원본 픽셀을 다시 붙입니다.",
+        "inputs": {
+            "model": "모델",
+            "image": "이미지",
+            "lock": "잠금",
+            "tolerance": "허용 오차",
+            "mask": "마스크"
+        },
+        "outputs": {
+            "model": "모델",
+            "edit_lock": "편집 잠금"
+        }
+    },
+    "QG_EditLockRestore": {
+        "title": "편집 잠금 복원",
+        "description": "변경하지 않은 영역에 원본 픽셀을 다시 붙입니다. '편집 잠금'이 낸 편집 잠금을 받아 디코딩 뒤에 쓰며, 이미지 전체에 낀 옅은 분홍 색편을 없앨 수도 있습니다.",
+        "inputs": {
+            "image": "이미지",
+            "edit_lock": "편집 잠금",
+            "feather": "페더링",
+            "remove_tint": "색편 제거"
+        },
+        "outputs": {
+            "image": "이미지",
+            "edit_mask": "편집 마스크",
+            "report": "보고서"
+        }
+    },
+    "QG_KeepDetail": {
+        "title": "디테일 보존",
+        "description": "원본의 미세한 질감(피부, 천, 입자)을 편집한 화면으로 되돌립니다. 편집 이미지는 형태·광량·색상을 유지하고, 디테일 크기보다 작은 디테일만 가져옵니다. 두 이미지는 정렬되어 있어야 하며, 명암만 선택하면 색은 바꾸지 않고, 색상 + 명암을 선택하면 디테일의 색까지 함께 가져옵니다.",
+        "inputs": {
+            "image": "이미지",
+            "detail_from": "디테일 출처",
+            "detail_size": "디테일 크기",
+            "strength": "강도",
+            "color_detail": "색상 디테일",
+            "edge_safe": "가장자리 보호",
+            "mask": "마스크",
+            "preview": "미리보기"
+        },
+        "outputs": {
+            "image": "이미지"
+        }
+    },
+    "QG_CanvasSize": {
+        "title": "캔버스 크기",
+        "description": "캔버스 크기 선택기입니다. 비율 버튼으로 형태를 고르고, 실시간 캔버스에서는 직사각형의 변과 모서리를 끌 수 있으며, 크기 단계 목록은 현재 비율에서 격자에 맞는 크기를 알려 줍니다. VAE에 친화적인 배수로 맞춰 주고, 비율을 잠그면 정확하면서도 격자에도 맞습니다. 너비·높이 INT와 그 크기의 빈 Latent 하나를 출력하므로 바로 샘플러로 보낼 수 있고, latent 계열(SD3 / Flux / Krea 2 / Qwen / Z-Image는 16채널, SD1.5 / SDXL은 4채널, Flux 2 Klein은 128채널)과 배치 크기는 패널의 톱니바퀴에서 설정합니다.",
+        "inputs": {
+            "width": "너비",
+            "height": "높이",
+            "batch_size": "배치 크기",
+            "workflow_sizes": "워크플로 크기"
+        },
+        "outputs": {
+            "width": "너비",
+            "height": "높이"
+        },
+        "ui": {
+            "Snap step": "스냅 단위",
+            "Grid for stage gestures and the size ladder. Typed values are never snapped.": "스테이지 드래그와 크기 단계를 위한 격자입니다. 직접 입력한 값은 스냅하지 않습니다.",
+            "Chips keep current budget": "비율 버튼이 현재 픽셀 예산을 유지합니다",
+            "On: ratio chips keep your current megapixels. Off: a chip jumps to that ratio's ~1MP size.": "켬: 비율 버튼을 눌러도 현재 메가픽셀을 유지합니다. 끔: 그 비율의 약 1MP 크기로 이동합니다.",
+            "Ratio chips": "비율 버튼",
+            "Which ratios show as chips. Switch them on or off, or add your own, like 21:9.": "표시할 비율 버튼을 고릅니다. 21:9처럼 직접 추가도 가능합니다.",
+            "Latent output": "Latent 출력",
+            "Latent family": "Latent 계열",
+            "16ch: SD3, Flux 1, Krea 2, Qwen, Z-Image. 4ch: SD 1.5, SDXL. 128ch: Flux 2 Klein. Stored on this node.": "16ch: SD3 / Flux 1 / Krea 2 / Qwen / Z-Image, 4ch: SD 1.5 / SDXL, 128ch: Flux 2 Klein. 이 노드에 저장됩니다.",
+            "Batch size": "배치 크기",
+            "Latents in the batch. Stored on this node.": "한 번에 만들 빈 Latent 개수입니다. 이 노드에 저장됩니다.",
+            "Panel": "패널",
+            "MP cost curves": "메가픽셀 등비용 곡선",
+            "Equal-cost curves on the stage at 0.5 / 1 / 2 MP.": "스테이지에 0.5 / 1 / 2 MP 등비용 곡선을 표시합니다.",
+            "Dot grid": "점 격자",
+            "The stage's dotted texture.": "스테이지의 점 격자 무늬입니다.",
+            "custom": "사용자 정의",
+            "No on-grid sizes for this ratio at this snap — try a finer snap.": "현재 비율과 스냅 단위에서는 격자에 맞는 크기가 없습니다. 더 촘촘한 스냅 단위로 해 보세요.",
+            "Workflow resolutions": "워크플로 크기",
+            "One width × height per line. These quick picks are saved with this node.": "한 줄에 너비 × 높이 하나씩 적습니다. 이 빠른 선택은 워크플로와 함께 저장됩니다.",
+            " Limit choices to this list": " 목록의 크기만 선택 허용",
+            "Only listed sizes and their exact aspect ratios can be selected. Linked dimensions are checked when the workflow runs.": "켜면 목록에 있는 크기와 그 정확한 비율만 고를 수 있고, 실행하기 전에 연결된 너비·높이를 검증합니다.",
+            "Cancel": "취소",
+            "Save sizes": "크기 저장",
+            "Add a resolution, or turn off the limit to allow any size.": "크기를 추가하거나 제한을 꺼서 모든 크기를 허용하세요.",
+            "Ticked ratios show as chips on every Canvas Size node. The flip button on the node turns any of them portrait.": "체크한 비율은 모든 '캔버스 크기' 노드에 버튼으로 표시됩니다. 노드의 뒤집기 버튼으로 가로·세로를 바꿀 수 있습니다.",
+            "Add a ratio, like 21:9": "비율 추가, 예: 21:9",
+            "New ratio": "새 비율",
+            "Add": "추가",
+            "Type a ratio as two whole numbers, like 21:9 or 5:4.": "두 정수로 된 비율을 입력하세요. 예: 21:9 또는 5:4.",
+            "Reset to defaults": "기본값으로 복원",
+            "Save": "저장",
+            "Keep at least one ratio switched on.": "체크한 비율은 최소 하나 유지하세요.",
+            "Workflow ratios": "워크플로 비율",
+            "square · chips portrait": "정사각 · 비율 버튼 세로",
+            "square · chips landscape": "정사각 · 비율 버튼 가로",
+            "portrait": "세로",
+            "landscape": "가로",
+            "Square canvas: the ratio chips land portrait. Click to switch.": "정사각 캔버스: 비율 버튼이 세로 순으로 배치됩니다. 누르면 바뀝니다.",
+            "Square canvas: the ratio chips land landscape. Click to switch.": "정사각 캔버스: 비율 버튼이 가로 순으로 배치됩니다. 누르면 바뀝니다.",
+            "Flip to landscape": "가로로 뒤집기",
+            "Flip to portrait": "세로로 뒤집기",
+            "Invalid list · edit in settings": "목록이 올바르지 않음 · 설정에서 편집",
+            "Linked size checked at run": "연결된 크기는 실행 시 검증됩니다",
+            "Workflow recommendations": "워크플로 권장",
+            "Shape": "형태",
+            "Toggle landscape or portrait": "가로·세로 전환",
+            "Choose from the workflow's ratio and size buttons.": "워크플로 비율·크기 버튼에서 선택하세요.",
+            "Off the snap grid - gestures snap, typed values stay exact.": "스냅 격자 바깥입니다: 드래그는 격자에 스냅되고, 직접 입력한 값은 그대로 유지됩니다.",
+            "Drag both (ratio locked) - Shift frees, Alt unsnaps, Esc cancels": "비율을 잠그고 너비·높이를 함께 드래그합니다. Shift는 비율 해제, Alt는 스냅 해제, Esc는 취소",
+            "Drag width - Alt unsnaps, Esc cancels": "너비를 드래그합니다. Alt는 스냅 해제, Esc는 취소",
+            "Drag height - Alt unsnaps, Esc cancels": "높이를 드래그합니다. Alt는 스냅 해제, Esc는 취소",
+            "Size & budget": "크기·예산",
+            "Swap width and height": "너비·높이 교체",
+            "Megapixels. Scrub or type a budget; the canvas keeps its ratio.": "메가픽셀입니다. 예산을 끌거나 입력해도 캔버스는 현재 비율을 유지합니다.",
+            "Canvas Size settings": "캔버스 크기 설정",
+            "This workflow": "이 워크플로",
+            "Edit list": "목록 편집",
+            "Sizes": "크기 단계"
+        }
+    },
+    "QG_AlignImage": {
+        "title": "이미지 정렬",
+        "description": "이미지의 너비·높이를 지정한 배수(8, 16, 32 등)에 맞춥니다: 축소·확대는 가장 가까운 배수로 늘리고, 크롭은 아래로 잘라 맞추고, 패딩은 위로 채워 넣습니다. 이미지와 너비·높이 INT 둘을 출력하므로 빈 Latent이나 축소·확대 노드에 바로 연결할 수 있습니다.",
+        "inputs": {
+            "image": "이미지",
+            "multiple": "배수",
+            "mode": "모드",
+            "crop_position": "앵커",
+            "pad_position": "앵커",
+            "pad_fill": "채우기",
+            "pad_color": "색상"
+        },
+        "outputs": {
+            "image": "이미지",
+            "width": "너비",
+            "height": "높이"
+        },
+        "ui": {
+            "Crop": "크롭",
+            "Pad": "패딩",
+            "Mode": "모드",
+            "Multiple": "배수",
+            "Anchor": "앵커",
+            "Pad fill": "채우기",
+            "Pad color": "색상",
+            "Edge": "가장자리",
+            "Color": "단색",
+            "center": "중앙",
+            "top": "위",
+            "bottom": "아래",
+            "left": "왼쪽",
+            "right": "오른쪽"
+        }
+    },
+    "QG_IgnoreGroups": {
+        "title": "다중 그룹 무시",
+        "description": "캔버스 그룹 스위치 패널입니다. 현재 워크플로의 비어 있지 않은 그룹을 모두 한 행에 스위치 하나로 띄우고, 클릭 한 번으로 그룹 전체 노드를 복원 / 바이패스(mode=4) / 비활성화(mode=2) 사이에서 전환합니다 — 하나씩 선택할 필요가 없습니다. 기본 · 항상 1개 켬 · 최대 1개 켬의 세 가지 상호 배타 모드를 지원하고, 제목 줄의 톱니바퀴에서 바이패스/비활성화 라우팅, 키워드 필터, 특정 그룹 빠른 체크, 위치순·이름순 정렬, UI 크기, 텍스트 색상을 설정할 수 있습니다. 화면 명암은 QG 색상을 따릅니다. Ctrl+B / Ctrl+M이나 다른 확장으로 바깥에서 노드 상태를 바꾸면 스위치에 자동으로 다시 동기화됩니다. 입력과 출력은 없으며, 설정은 워크플로와 함께 저장됩니다.",
+        "ui": {
+            "Settings": "설정",
+            "No matching non-empty groups": "일치하는 비어 있지 않은 그룹이 없습니다. 필터 설정을 확인하세요",
+            "Ignore Groups Settings": "다중 그룹 무시 설정",
+            "Route control": "라우팅 제어",
+            "Bypass (ctrl+b)": "바이패스(ctrl+b)",
+            "Disable (ctrl+m)": "비활성화(ctrl+m)",
+            "Keyword filter": "키워드 필터",
+            "Empty = no keyword limit": "비우면 = 키워드 제한 없음",
+            "Quick filter": "빠른 필터",
+            "Select all": "전체 선택",
+            "No matching groups": "일치하는 그룹이 없습니다",
+            "Switch mode": "모드 전환",
+            "Default": "기본",
+            "Always 1 on": "항상 1개 켬",
+            "At most 1 on": "최대 1개 켬",
+            "Sort order": "정렬",
+            "By position": "위치순",
+            "By name": "이름순",
+            "UI scale": "UI 요소 크기",
+            "Text colour": "텍스트 색상 변경"
+        }
+    },
+    "QG_TiledRedraw": {
+        "title": "타일 다시 그리기",
+        "description": "일체형 분할 리인페인: 분할 → 블록별 인코딩·샘플링·디코딩 → 페더 합성. 출력 크기 유지(업스케일 없음), 원본 색 보존 선택 가능. 이음매 평가로 연결할 수 있는 스티처 포함.",
+        "inputs": {
+            "model": "모델",
+            "positive": "긍정 컨디셔닝",
+            "negative": "부정 컨디셔닝",
+            "image": "이미지",
+            "tiles_x": "열 수 (긴 변 분할)",
+            "tiles_y": "행 수(세로 분할)",
+            "overlap_rate": "중첩 비율",
+            "blend": "블렌드 페더(픽셀)",
+            "steps": "전체 단계 수",
+            "sampler_name": "샘플러",
+            "scheduler": "스케줄러",
+            "start_at_step": "시작 스텝",
+            "end_at_step": "종료 스텝",
+            "seed": "랜덤 시드",
+            "multiple": "크기 정렬(배수)",
+            "keep_colors": "원색 보존"
+        },
+        "outputs": {
+            "image": "완성 이미지",
+            "stitcher": "스티처",
+            "report": "보고서"
+        }
+    },
+    "QG_ConditionalResize": {
+        "title": "조건부 축소 (축소만, 확대 없음)",
+        "description": "선택한 변(긴 변 또는 짧은 변)으로 크기 상한을 설정합니다. 해당 변이 상한보다 크면 비율을 유지해 상한으로 스케일하고, 아니면 픽셀 단위로 변화 없이 원본을 바로 반환합니다. MASK 동기 스케일, VAE 배수 아래 맞춤, 허용 오차 통과, 출력 가로·세로 크기를 선택할 수 있습니다. '이미지 스케일'과의 차이는 조건 판단이 항상 선택한 변 기준이라는 점이고, '이미지 스케일(범위)'과의 차이는 크기 값 하나만 필요하고 보간을 선택할 수 있다는 점입니다.",
+        "inputs": {
+            "image": "이미지",
+            "edge": "비교 변",
+            "max_size": "크기 상한",
+            "upscale_method": "리샘플 필터",
+            "align_to": "크기 정렬",
+            "tolerance": "허용 오차",
+            "mask": "마스크"
+        },
+        "outputs": {
+            "image": "이미지",
+            "mask": "마스크",
+            "width": "너비",
+            "height": "높이",
+            "scaled": "확대 여부",
+            "info": "정보"
+        }
+    },
+    "QG_RetouchPrompt": {
+        "title": "보정 지시문 생성기",
+        "description": "'동작 + 대상 + 보존 목록 + 보충 설명' 형식으로 안정적인 이미지 편집 지시를 조립합니다. 보존 항목은 한 줄 라벨로 일괄 관리(다중 선택 카드에 해당)하며, 중국어 / English 양국어 출력을 지원하고, Qwen-Image-2.1 텍스트 인코딩, Ideogram 또는 다른 프롬프트 강화기 앞에 바로 연결해 쓸 수 있습니다. 잡물 제거 / 배경 교체 / 의상 교체 / 가벼운 정밀 보정 / 오래된 사진 복원 / 글자 변경 / 색보정 / 워터마크 제거 / 선명화까지 아홉 가지 템플릿을 내장했습니다. '글자 변경' 상황에서는 원문자 / 새문자 두 입력을 제공해 'X를 Y로 변경' 정확 지시를 자동 생성합니다.",
+        "inputs": {
+            "scene": "보정 시나리오",
+            "target": "대상 수정",
+            "text_from": "원본 문자",
+            "text_to": "새 텍스트",
+            "keep": "보존 항목",
+            "extra": "추가 설명",
+            "language": "출력 언어"
+        },
+        "outputs": {
+            "prompt": "보정 지시문"
+        }
     }
 }

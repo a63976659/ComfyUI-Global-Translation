@@ -1,0 +1,322 @@
+{
+    "OTUNetLoaderW8A8": {
+        "title": "양자화된 확산 모델 로드",
+        "inputs": {
+            "unet_name": "모델",
+            "weight_dtype": "가중치 데이터 유형",
+            "model_type": "아키텍처 프리셋",
+            "on_the_fly_quantization": "실시간 양자화",
+            "quantization_mode": "양자화 모드",
+            "int4_mixed_ratio": "INT4 혼합 비율",
+            "small_batch_fallback": "소배치 폴백",
+            "runtime_backend": "런타임 백엔드",
+            "prepack_weights": "사전 패키징된 가중치"
+        },
+        "widgets": {
+            "default": "기본",
+            "only_small_layers": "작은 레이어만",
+            "always": "항상",
+            "never": "절대",
+            "as_needed": "필요 시",
+            "bypass": "건너뛰기",
+            "auto": "자동",
+            "true": "켜기",
+            "false": "끄기",
+            "Stochastic": "랜덤",
+            "Dynamic": "동적",
+            "Standard": "표준",
+            "max-autotune": "최대 자동 튜닝",
+            "max-autotune-no-cudagraphs": "최대 자동 튜닝 (CUDA 그래프 없음)",
+            "reduce-overhead": "오버헤드 감소",
+            "Diffusion model checkpoint to load from ComfyUI's diffusion_models folder.": "ComfyUI의 diffusion_models 폴더에서 확산 모델 체크포인트를 로드합니다.",
+            "Requested source weight dtype passed to ComfyUI during model construction. INT8 checkpoints still load as INT8 when weight_scale tensors are present.": "모델 구축 중에 ComfyUI에 전달하는 소스 가중치 데이터 유형. weight_scale 텐서가 존재하면 INT8 체크포인트는 그대로 INT8로 로드됩니다.",
+            "Architecture preset. Known quality-sensitive or unsafe layers remain floating-point in every mode. flux2_fast_unsafe is opt-in and less conservative.": "아키텍처 프리셋. 품질에 민감하거나 안전하지 않은 것으로 알려진 레이어는 모든 모드에서 부동소수점으로 유지됩니다. flux2_fast_unsafe는 선택 활성화되며 덜 보수적입니다.",
+            "Quantize eligible float or FP8 weights using the selected mode during loading. Leave off for checkpoints that already contain native quantization metadata.": "불러오는 동안 선택한 방식으로 조건에 맞는 float 또는 FP8 가중치를 양자화합니다. 네이티브 양자화 메타데이터를 담은 체크포인트에서는 이 항목을 끄세요.",
+            "Quantization mode. int4_mixed and int4_full use W4A4; w4a8 and w4a8_mixed use 4-bit weights with ConvRot INT8 activations; w6a8 uses 6-bit weights. All low-bit modes preserve keep-float layers.": "양자화 모드. int4_mixed와 int4_full은 W4A4를, w4a8과 w4a8_mixed는 4비트 가중치와 ConvRot INT8 활성을, w6a8은 6비트 가중치를 사용합니다. 모든 저비트 모드는 keep-float 레이어를 유지합니다.",
+            "Fraction of W4-compatible eligible linears kept in ConvRot INT8 for int4_mixed or w4a8_mixed. Architecture-specific sensitive layers are prioritized; the remaining budget is distributed deterministically. 0 uses the aggressive mode's full low-bit target and 1 keeps all compatible linears in INT8.": "int4_mixed 또는 w4a8_mixed에서, W4 호환 조건을 만족하는 선형 레이어를 ConvRot INT8 비율로 유지합니다. 아키텍처별 민감 레이어를 우선 처리하고, 남은 예산은 결정적인 방식으로 배분합니다. 0은 공격적 모드의 전체 저비트 목표, 1은 호환되는 모든 선형 레이어를 INT8로 유지를 뜻합니다.",
+            "Controls the fp16/bf16 fallback for very small activation batches on Toolkit W8A8 layers. It does not alter native W4A4 or W4A8 execution. only_small_layers is the default; always can help tiny row counts but often slows larger layers; never forces the INT8 backend.": "Toolkit W8A8 레이어에서 극소 활성 배치일 때의 fp16/bf16 폴백을 제어합니다. 네이티브 W4A4 또는 W4A8 실행은 바꾸지 않습니다. only_small_layers가 기본값; always는 행수가 극히 적은 레이어에 도움이 되지만 보통 더 큰 레이어를 늦춥니다; never는 INT8 백엔드를 강제합니다.",
+            "Backend for non-ConvRot INT8 linear layers. int8_convrot always uses Comfy-Kitchen's native fused runtime. torch_int_mm is the default for other INT8 modes; triton may be faster on some shapes; triton_legacy_unsafe is diagnostic only and may be incorrect on tail shapes.": "ConvRot INT8가 아닌 선형 레이어의 백엔드. int8_convrot는 항상 Comfy-Kitchen의 네이티브 퓨전 런타임을 사용합니다. torch_int_mm는 다른 INT8 모드의 기본값, triton은 일부 형태에서 더 빠를 수 있음, triton_legacy_unsafe는 진단 전용이며 꼬리 형태에서 정확하지 않을 수 있습니다.",
+            "Experimental runtime weight prepacking. This currently applies only to Triton INT8 layers, where it keeps an extra transposed weight buffer so output columns are read contiguously. It may improve speed but adds roughly one extra INT8 copy of each affected weight.": "실험적 런타임 가중치 사전 패킹. 현재 Triton INT8 레이어에만 적용되며, 출력 열을 연속으로 읽을 수 있도록 전치 가중치 버퍼를 하나 더 유지합니다. 속도가 빨라질 수 있지만 영향받는 가중치마다 INT8 사본이 약 한 부 더 늘어납니다."
+        },
+        "outputs": {
+            "MODEL": "모델"
+        },
+        "description": "네이티브 W8A8, W4A4, W4A8 또는 W6A8 체크포인트를 로드하거나, 부동소수점 및 FP8 확산 모델을 실시간으로 양자화합니다."
+    },
+    "INT8ModelAdapter": {
+        "title": "모델 양자화 활성화",
+        "inputs": {
+            "model": "모델",
+            "enable_quantization": "양자화 활성화",
+            "model_type": "아키텍처 프리셋",
+            "quantization_mode": "양자화 모드",
+            "int4_mixed_ratio": "INT4 혼합 비율",
+            "small_batch_fallback": "소배치 폴백",
+            "runtime_backend": "런타임 백엔드",
+            "prepack_weights": "사전 패키징된 가중치",
+            "bake_loaded_loras": "로드된 LoRA 베이킹",
+            "log_progress": "진행 기록"
+        },
+        "widgets": {
+            "default": "기본",
+            "only_small_layers": "작은 레이어만",
+            "always": "항상",
+            "never": "절대",
+            "as_needed": "필요 시",
+            "bypass": "건너뛰기",
+            "auto": "자동",
+            "true": "켜기",
+            "false": "끄기",
+            "Stochastic": "랜덤",
+            "Dynamic": "동적",
+            "Standard": "표준",
+            "max-autotune": "최대 자동 튜닝",
+            "max-autotune-no-cudagraphs": "최대 자동 튜닝 (CUDA 그래프 없음)",
+            "reduce-overhead": "오버헤드 감소",
+            "The stock-loaded diffusion model to convert to the selected quantization mode.": "선택한 양자화 모드로 변환할 일반 로드 방식의 확산 모델.",
+            "as_needed converts FP8 and floating-point inputs, but leaves MODEL inputs containing Toolkit-supported INT8, W4A4, W4A8, or W6A8 layers unchanged. always converts remaining eligible layers; bypass returns the MODEL unchanged.": "as_needed는 FP8과 부동소수점 입력으로 변환하되, Toolkit이 지원하는 INT8, W4A4, W4A8 또는 W6A8 레이어를 포함한 MODEL 입력은 그대로 유지합니다. always는 조건에 맞는 남은 레이어를 변환하고, bypass는 MODEL을 원본 그대로 반환합니다.",
+            "Architecture preset. Known quality-sensitive or unsafe layers remain floating-point in every mode. Auto inspects the loaded MODEL. flux2_fast_unsafe is opt-in and uses less defensive targeting. Use none only for experiments.": "아키텍처 프리셋. 품질에 민감하거나 안전하지 않은 것으로 알려진 레이어는 모든 모드에서 부동소수점으로 유지됩니다. Auto는 로드된 MODEL을 확인합니다. flux2_fast_unsafe는 선택 활성화되며 방어적 목표를 적게 사용합니다. 실험에서만 none을 사용하세요.",
+            "Quantization mode. int4_mixed and int4_full use W4A4; w4a8 and w4a8_mixed use 4-bit weights with ConvRot INT8 activations; w6a8 uses 6-bit weights. All low-bit modes preserve keep-float layers.": "양자화 모드. int4_mixed와 int4_full은 W4A4를, w4a8과 w4a8_mixed는 4비트 가중치와 ConvRot INT8 활성을, w6a8은 6비트 가중치를 사용합니다. 모든 저비트 모드는 keep-float 레이어를 유지합니다.",
+            "Fraction of W4-compatible eligible linears kept in ConvRot INT8 for int4_mixed or w4a8_mixed. Architecture-specific sensitive layers are prioritized; the remaining budget is distributed deterministically. 0 uses the aggressive mode's full low-bit target and 1 keeps all compatible linears in INT8.": "int4_mixed 또는 w4a8_mixed에서, W4 호환 조건을 만족하는 선형 레이어를 ConvRot INT8 비율로 유지합니다. 아키텍처별 민감 레이어를 우선 처리하고, 남은 예산은 결정적인 방식으로 배분합니다. 0은 공격적 모드의 전체 저비트 목표, 1은 호환되는 모든 선형 레이어를 INT8로 유지를 뜻합니다.",
+            "Controls the fp16/bf16 fallback for very small activation batches on Toolkit W8A8 layers. It does not alter native W4A4 or W4A8 execution. only_small_layers is the default; always can help tiny row counts but often slows larger layers; never forces the INT8 backend.": "Toolkit W8A8 레이어에서 극소 활성 배치일 때의 fp16/bf16 폴백을 제어합니다. 네이티브 W4A4 또는 W4A8 실행은 바꾸지 않습니다. only_small_layers가 기본값; always는 행수가 극히 적은 레이어에 도움이 되지만 보통 더 큰 레이어를 늦춥니다; never는 INT8 백엔드를 강제합니다.",
+            "Backend for non-ConvRot INT8 linear layers. int8_convrot always uses Comfy-Kitchen's native fused runtime. torch_int_mm is the default for other INT8 modes; triton may be faster on some shapes; triton_legacy_unsafe is diagnostic only and may be incorrect on tail shapes.": "ConvRot INT8가 아닌 선형 레이어의 백엔드. int8_convrot는 항상 Comfy-Kitchen의 네이티브 퓨전 런타임을 사용합니다. torch_int_mm는 다른 INT8 모드의 기본값, triton은 일부 형태에서 더 빠를 수 있음, triton_legacy_unsafe는 진단 전용이며 꼬리 형태에서 정확하지 않을 수 있습니다.",
+            "Experimental runtime weight prepacking. This currently applies only to Triton INT8 layers, where it keeps an extra transposed weight buffer so output columns are read contiguously. It may improve speed but adds roughly one extra INT8 copy of each affected weight.": "실험적 런타임 가중치 사전 패킹. 현재 Triton INT8 레이어에만 적용되며, 출력 열을 연속으로 읽을 수 있도록 전치 가중치 버퍼를 하나 더 유지합니다. 속도가 빨라질 수 있지만 영향받는 가중치마다 INT8 사본이 약 한 부 더 늘어납니다.",
+            "Apply existing stock LoRA weight patches, including sliced patches, before quantization, then remove the consumed patches to avoid applying them twice. If disabled, layers with pending patches are left unquantized.": "양자화 전에 기존 일반 LoRA 가중치 패치 (슬라이스 패치 포함) 를 적용한 뒤, 소진된 패치를 제거해 중복 적용을 막습니다. 끄면 대기 중인 패치가 있는 레이어는 양자화되지 않은 채로 남습니다.",
+            "Log quantization progress and layer counts to the ComfyUI console.": "ComfyUI 콘솔에 양자화 진행 상황과 레이어 수를 기록합니다.",
+            "enable_quantization": "'필요 시': FP8 및 부동소수점 입력만 변환하고 Toolkit이 지원하는 INT8/W4A4/W4A8/W6A8 레이어는 유지. '항상': 조건에 맞는 모든 레이어 변환. '건너뛰기': 모델을 원상태로 유지.",
+            "model_type": "아키텍처 프리셋. 모든 모드에서 품질에 민감하거나 안전하지 않은 것으로 알려진 레이어는 부동소수점으로 유지됩니다. Auto는 모델을 자동 감지합니다. flux2_fast_unsafe는 선택적 활성화로, 덜 방어적인 목표를 채택합니다. none은 실험용입니다.",
+            "quantization_mode": "양자화 모드. int4_mixed와 int4_full은 W4A4를, w4a8와 w4a8_mixed는 4-bit 가중치와 ConvRot INT8 활성을, w6a8은 6-bit 가중치를 사용합니다. 모든 저비트 모드는 부동소수점 레이어를 유지합니다.",
+            "small_batch_fallback": "Toolkit W8A8 레이어의 극소 활성 배치 시 fp16/bf16 폴백을 제어합니다. 네이티브 W4A4/W4A8 실행에는 영향이 없습니다. 기본값은 '작은 레이어만'; '항상'은 극소 행 수에 도움이 되지만 종종 큰 레이어를 늦춥니다; '사용 안 함'은 INT8 백엔드를 강제합니다.",
+            "runtime_backend": "ConvRot INT8가 아닌 선형 레이어의 백엔드. int8_convrot는 항상 Comfy-Kitchen 사용"
+        },
+        "outputs": {
+            "MODEL": "모델"
+        },
+        "description": "표준 방식으로 로드한 확산 모델을 Toolkit W8A8, 네이티브 ConvRot W4A4, W4A8, W6A8로 변환합니다. 「LoRA 로드」 뒤에 두면 양자화 전에 이미 로드한 LoRA를 구울 수 있습니다."
+    },
+    "INT8ModelSave": {
+        "title": "양자화 모델 저장(동적 VRAM 안전)",
+        "inputs": {
+            "model": "모델",
+            "filename_prefix": "파일명 접두사"
+        },
+        "description": "Toolkit INT8, 네이티브 ConvRot W4A4, W4A8 또는 W6A8 레이어를 포함한 모델 출력을 DynamicVRAM 안전한 저장 경로로 저장합니다."
+    },
+    "INT8LazyTorchCompile": {
+        "title": "양자화 지연 Torch 컴파일",
+        "inputs": {
+            "model": "모델",
+            "backend": "백엔드",
+            "fullgraph": "전체 그래프",
+            "mode": "최적화 모드",
+            "dynamic_shape_tracing": "동적 형태 추적",
+            "compile_transformer_blocks_only": "transformer 블록만 컴파일",
+            "dynamo_cache_size_limit": "Dynamo 캐시 크기 상한",
+            "use_guard_filter": "보호 필터 사용",
+            "disable_dynamic_vram": "동적 VRAM 끔",
+            "verbose": "상세 출력"
+        },
+        "widgets": {
+            "default": "기본",
+            "always": "항상",
+            "never": "절대",
+            "as_needed": "필요 시",
+            "bypass": "건너뛰기",
+            "auto": "자동",
+            "true": "켜기",
+            "false": "끄기",
+            "Stochastic": "랜덤",
+            "Dynamic": "동적",
+            "Standard": "표준",
+            "max-autotune": "최대 자동 튜닝",
+            "max-autotune-no-cudagraphs": "최대 자동 튜닝 (CUDA 그래프 없음)",
+            "reduce-overhead": "오버헤드 감소",
+            "Model to compile lazily at first sampling call, after Comfy object patches such as INT8 module replacement are active.": "첫 샘플 호출 시점에 지연 컴파일되는 모델로, 이때는 Comfy 객체 패치 (INT8 모듈 교체 등) 가 이미 적용된 상태입니다.",
+            "torch.compile backend.": "torch.compile 백엔드.",
+            "Require a single full graph. Usually leave off for Comfy workflows.": "단일 완전한 이미지를 요구합니다. 보통 Comfy 워크플로우에서는 끕니다.",
+            "torch.compile optimization mode.": "torch.compile 최적화 모드.",
+            "Use dynamic shape tracing. true is often safer for changing image sizes; false may be faster for fixed shapes.": "동적 형상 추적을 사용합니다. true는 변하는 이미지 크기에 보통 더 안전하고, false는 고정 형상에서 더 빠를 수 있습니다.",
+            "Compile recognized transformer block lists instead of the entire diffusion model.": "diffusion 모델 전체 대신 컴파일이 인식하는 transformer 블록 목록입니다.",
+            "torch._dynamo.config.cache_size_limit for this process.": "이 프로세스의 torch._dynamo.config.cache_size_limit.",
+            "Ignore volatile transformer_options guards, matching Comfy's stock TorchCompileModel behavior. Disabling this can retrace every transformer block and every LoRA change.": "변동하기 쉬운 transformer_options 보호를 무시하여 Comfy 네이티브 TorchCompileModel 동작과 맞춥니다. 이 옵션을 끄면 transformer 블록이 바뀔 때마다, LoRA가 바뀔 때마다 추적이 다시 실행됩니다.",
+            "Demote only this MODEL output to ComfyUI's non-dynamic patcher, matching the stock Torch Compile node. This does not disable Dynamic VRAM globally.": "이 MODEL 출력만 ComfyUI의 비동적 패처로 강등, 네이티브 Torch Compile 노드와 동일. 동적 VRAM을 전역으로 끄지는 않습니다.",
+            "Log compile preparation, graph-cache growth, dispatch timing, and Dynamo guard-failure diagnostics.": "컴파일 준비, 그래프 캐시 증가, 스케줄링 타이밍, Dynamo 보호 실패 진단을 기록합니다."
+        },
+        "outputs": {
+            "MODEL": "모델"
+        },
+        "description": "첫 샘플 호출에서 torch.compile의 적용을 지연합니다 (Comfy 객체 패치 설치 후 실행)."
+    },
+    "INT8LoraLoader": {
+        "title": "LoRA 로드(양자화)",
+        "inputs": {
+            "mode": "모드",
+            "model": "모델",
+            "lora_name": "LoRA 파일",
+            "strength": "강도"
+        },
+        "widgets": {
+            "Stochastic": "랜덤",
+            "Dynamic": "동적",
+            "Standard": "표준",
+            "Standard uses ComfyUI's regular MODEL patch path. Stochastic requantizes patched low-bit weights. Dynamic applies runtime deltas to INT8/W4A4 and falls back to Standard with a warning for W4A8/W6A8.": "Standard는 ComfyUI의 일반적인 MODEL 패치 경로를 사용합니다. Stochastic은 패치된 하위 비트폭 가중치를 재양자화합니다. Dynamic은 INT8/W4A4에 런타임 델타를 적용하고, W4A8/W6A8에서는 Standard로 폴백하기 전에 경고합니다.",
+            "Quantized or float diffusion model to receive the LoRA patch.": "LoRA 패치를 받는 양자화 또는 부동소수점 확산 모델.",
+            "LoRA file from ComfyUI's loras folder.": "ComfyUI loras 폴더의 LoRA 파일입니다.",
+            "LoRA strength for the diffusion model. Negative values invert the LoRA effect.": "확산 모델의 LoRA 강도입니다. 음수면 LoRA 효과가 반전됩니다.",
+            "mode": "표준 모드: ComfyUI 기본 패치를 사용합니다."
+        },
+        "outputs": {
+            "MODEL": "모델"
+        },
+        "description": "단일 LoRA를 로드하며 Toolkit W8A8, 네이티브 ConvRot W4A4, W4A8, W6A8 모델에 대한 형식 인식 패치를 지원합니다."
+    },
+    "INT8LoraLoaderStack": {
+        "title": "LoRA 스택 로드(양자화)",
+        "inputs": {
+            "mode": "모드",
+            "model": "모델"
+        },
+        "widgets": {
+            "lora_1": "LoRA 슬롯 1",
+            "lora_2": "LoRA 슬롯 2",
+            "lora_3": "LoRA 슬롯 3",
+            "lora_4": "LoRA 슬롯 4",
+            "lora_5": "LoRA 슬롯 5",
+            "lora_6": "LoRA 슬롯 6",
+            "lora_7": "LoRA 슬롯 7",
+            "lora_8": "LoRA 슬롯 8",
+            "lora_9": "LoRA 슬롯 9",
+            "lora_10": "LoRA 슬롯 10",
+            "strength_1": "슬롯 1 강도",
+            "strength_2": "슬롯 2 강도",
+            "strength_3": "슬롯 3 강도",
+            "strength_4": "슬롯 4 강도",
+            "strength_5": "슬롯 5 강도",
+            "strength_6": "슬롯 6 강도",
+            "strength_7": "슬롯 7 강도",
+            "strength_8": "슬롯 8 강도",
+            "strength_9": "슬롯 9 강도",
+            "strength_10": "슬롯 10 강도",
+            "Stochastic": "랜덤",
+            "Dynamic": "동적",
+            "Standard": "표준",
+            "Standard uses ComfyUI patching. Stochastic combines and requantizes patched weights. Dynamic preserves runtime deltas for INT8/W4A4 and falls back to Standard with a warning for W4A8/W6A8.": "Standard는 ComfyUI 패치를 사용합니다. Stochastic은 패치된 가중치를 병합하고 재양자화합니다. Dynamic은 INT8/W4A4의 런타임 델타를 유지하고, W4A8/W6A8에서는 Standard로 폴백하기 전에 경고합니다.",
+            "Quantized or float diffusion model to receive the LoRA stack.": "LoRA 스택을 받는 양자화 또는 부동소수점 확산 모델.",
+            "Optional LoRA slot 1. Choose None to leave this slot unused.": "선택적 LoRA 슬롯 1. None을 선택하면 이 슬롯을 사용하지 않습니다.",
+            "Strength for LoRA slot 1. Ignored when the slot is None or strength is 0.": "LoRA 슬롯 1의 강도입니다. 슬롯이 None이거나 강도가 0이면 무시됩니다.",
+            "Optional LoRA slot 2. Choose None to leave this slot unused.": "선택적 LoRA 슬롯 2. None을 선택하면 이 슬롯을 사용하지 않습니다.",
+            "Strength for LoRA slot 2. Ignored when the slot is None or strength is 0.": "LoRA 슬롯 2의 강도입니다. 슬롯이 None이거나 강도가 0이면 무시됩니다.",
+            "Optional LoRA slot 3. Choose None to leave this slot unused.": "선택적 LoRA 슬롯 3. None을 선택하면 이 슬롯을 사용하지 않습니다.",
+            "Strength for LoRA slot 3. Ignored when the slot is None or strength is 0.": "LoRA 슬롯 3의 강도입니다. 슬롯이 None이거나 강도가 0이면 무시됩니다.",
+            "Optional LoRA slot 4. Choose None to leave this slot unused.": "선택적 LoRA 슬롯 4. None을 선택하면 이 슬롯을 사용하지 않습니다.",
+            "Strength for LoRA slot 4. Ignored when the slot is None or strength is 0.": "LoRA 슬롯 4의 강도입니다. 슬롯이 None이거나 강도가 0이면 무시됩니다.",
+            "Optional LoRA slot 5. Choose None to leave this slot unused.": "선택적 LoRA 슬롯 5. None을 선택하면 이 슬롯을 사용하지 않습니다.",
+            "Strength for LoRA slot 5. Ignored when the slot is None or strength is 0.": "LoRA 슬롯 5의 강도입니다. 슬롯이 None이거나 강도가 0이면 무시됩니다.",
+            "Optional LoRA slot 6. Choose None to leave this slot unused.": "선택적 LoRA 슬롯 6. None을 선택하면 이 슬롯을 사용하지 않습니다.",
+            "Strength for LoRA slot 6. Ignored when the slot is None or strength is 0.": "LoRA 슬롯 6의 강도입니다. 슬롯이 None이거나 강도가 0이면 무시됩니다.",
+            "Optional LoRA slot 7. Choose None to leave this slot unused.": "선택적 LoRA 슬롯 7. None을 선택하면 이 슬롯을 사용하지 않습니다.",
+            "Strength for LoRA slot 7. Ignored when the slot is None or strength is 0.": "LoRA 슬롯 7의 강도입니다. 슬롯이 None이거나 강도가 0이면 무시됩니다.",
+            "Optional LoRA slot 8. Choose None to leave this slot unused.": "선택적 LoRA 슬롯 8. None을 선택하면 이 슬롯을 사용하지 않습니다.",
+            "Strength for LoRA slot 8. Ignored when the slot is None or strength is 0.": "LoRA 슬롯 8의 강도입니다. 슬롯이 None이거나 강도가 0이면 무시됩니다.",
+            "Optional LoRA slot 9. Choose None to leave this slot unused.": "선택적 LoRA 슬롯 9. None을 선택하면 이 슬롯을 사용하지 않습니다.",
+            "Strength for LoRA slot 9. Ignored when the slot is None or strength is 0.": "LoRA 슬롯 9의 강도입니다. 슬롯이 None이거나 강도가 0이면 무시됩니다.",
+            "Optional LoRA slot 10. Choose None to leave this slot unused.": "선택적 LoRA 슬롯 10. None을 선택하면 이 슬롯을 사용하지 않습니다.",
+            "Strength for LoRA slot 10. Ignored when the slot is None or strength is 0.": "LoRA 슬롯 10의 강도입니다. 슬롯이 None이거나 강도가 0이면 무시됩니다.",
+            "mode": "표준: ComfyUI 패치 사용. 랜덤: 조합하고 패치 가중치를 재양자화. 동적: INT8/W4A4용 런타임 델타를 보존하고, W4A8/W6A8에서는 표준 모드로 폴백하며 경고."
+        },
+        "outputs": {
+            "MODEL": "모델"
+        },
+        "description": "Toolkit W8A8, 네이티브 ConvRot W4A4, W4A8, W6A8 모델에 LoRA 스택을 적용합니다."
+    },
+    "QuantizedLoraConfig": {
+        "title": "LoRA 스택 항목 (양자화)",
+        "inputs": {
+            "path": "경로",
+            "strength": "강도"
+        },
+        "widgets": {
+            "LoRA path relative to ComfyUI's loras folder.": "ComfyUI loras 폴더 기준 상대 LoRA 경로.",
+            "LoRA strength. Set to 0 or bypass this node to disable the LoRA.": "LoRA 강도. 0으로 설정하거나 이 노드를 바이패스하면 해당 LoRA가 비활성화됩니다."
+        },
+        "outputs": {
+            "lora": "LoRA"
+        },
+        "description": "'LoRA 스택 적용(양자화)'용 LoRA를 구성. MODEL을 불러오거나 수정하지 않습니다."
+    },
+    "QuantizedLoraGate": {
+        "title": "LoRA 게이트 (양자화)",
+        "inputs": {
+            "lora": "LoRA",
+            "active_steps": "활성 스텝 수"
+        },
+        "widgets": {
+            "Active for the first N intervals of the sampler's actual sigma schedule. 0 disables this entry. Each sampling invocation starts a fresh gate; intermediate solver evaluations use the same sigma boundary.": "샘플러의 실제 sigma 계획 앞 N개 구간에서만 활성화됩니다. 0은 이 항목을 비활성화라는 뜻입니다. 샘플 호출마다 새로운 게이트가 시작되며, 중간 솔버 평가는 같은 sigma 경계를 사용합니다."
+        },
+        "outputs": {
+            "lora": "LoRA"
+        },
+        "description": "선택한 샘플링 스텝 이후의 sigma 경계 위에만 스택 항목을 적용. 게이트 항목은 스택 모드와 무관하게 런타임 LoRA를 사용하며, 혼합 정밀도 레이어를 포함한 일반 선형 LoRA를 지원."
+    },
+    "QuantizedLoraPatcher": {
+        "title": "LoRA 스택 적용(양자화)",
+        "inputs": {
+            "mode": "모드",
+            "pool_stochastic_stacks": "풀링 랜덤 스택",
+            "model": "모델",
+            "loras": "LoRA"
+        },
+        "widgets": {
+            "Stochastic": "랜덤",
+            "Dynamic": "동적",
+            "Standard": "표준",
+            "Standard uses ComfyUI patching. Stochastic requantizes patched weights. Dynamic preserves runtime deltas on INT8/W4A4 and warns before using Standard fallback on W4A8/W6A8.": "Standard는 ComfyUI 패치를 사용합니다. Stochastic은 패치된 가중치를 재양자화합니다. Dynamic은 INT8/W4A4에서 런타임 델타를 유지하며, W4A8/W6A8에 Standard 폴백을 쓰기 전에 경고합니다.",
+            "Off quantizes this stack independently, as before. On defers the merge: candidates from every pooled Apply LoRA Stack are combined and requantized once, just before inference. Stochastic mode only.": "끄면 이전처럼 이 스택을 따로 양자화합니다. 켜면 병합을 미룹니다. 각 풀링에서 나온 'LoRA 스택 적용' 후보를 추론 전에 한 번에 병합하고 다시 양자화합니다. 랜덤 모드에서만 동작합니다.",
+            "Quantized or floating-point diffusion model to receive the LoRAs.": "이들 LoRA를 받는 양자화 또는 부동소수점 확산 모델.",
+            "Connect LoRA Stack Entry (Quantized) outputs; another input appears as each one is connected.": "「LoRA 스택 항목(양자화)」의 출력을 연결합니다; 하나 연결할 때마다 새 입력이 생깁니다."
+        },
+        "outputs": {
+            "MODEL": "모델"
+        },
+        "description": "설정된 임의 개수의 LoRA를 양자화 또는 부동소수점 확산 MODEL에 패치합니다."
+    },
+    "INT8KernelConfigTuner": {
+        "title": "INT8 커널 구성",
+        "inputs": {
+            "model": "모델",
+            "run_microbench": "미세 벤치마크 실행",
+            "block_m": "BLOCK_M 분할",
+            "block_n": "BLOCK_N 분할",
+            "block_k": "BLOCK_K 분할",
+            "group_size_m": "GROUP_SIZE_M 그룹",
+            "num_warps": "warp 수",
+            "num_stages": "파이프라인 단계 수",
+            "bench_m": "기준 M 차원",
+            "bench_k": "기준 K 차원",
+            "bench_n": "기준 N 차원",
+            "bench_warmup": "워밍업 반복 횟수",
+            "bench_iterations": "타이밍 반복 횟수",
+            "bench_include_scalar": "스칼라 가중치 커널 포함"
+        },
+        "widgets": {
+            "INT8 model whose Triton kernel settings should be synchronized during sampling.": "샘플링 동안 Triton 커널 설정을 동기화해야 하는 INT8 모델.",
+            "Benchmark candidate kernel settings now and use the fastest result for this model.": "후커 커널 설정을 즉시 벤치마크하고 가장 빠른 결과를 이 모델에 적용합니다.",
+            "Triton BLOCK_M tile size for fixed INT8 matmul kernels.": "고정 INT8 행렬곱 커널의 Triton BLOCK_M 분할 크기.",
+            "Triton BLOCK_N tile size for fixed INT8 matmul kernels.": "고정 INT8 행렬곱 커널의 Triton BLOCK_N 분할 크기.",
+            "Triton BLOCK_K reduction tile size for fixed INT8 matmul kernels.": "고정 INT8 행렬곱 커널의 Triton BLOCK_K 축소 분할 크기.",
+            "Triton GROUP_SIZE_M launch grouping value for fixed INT8 matmul kernels.": "고정 INT8 행렬곱 커널의 Triton GROUP_SIZE_M 런치 그룹 값.",
+            "Number of Triton warps per program for fixed INT8 matmul kernels.": "고정 INT8 행렬곱 커널의 프로그램당 Triton warp 수.",
+            "Number of Triton pipeline stages for fixed INT8 matmul kernels.": "고정 INT8 행렬곱 커널의 Triton 파이프라인 단계 수.",
+            "M dimension used by the optional synthetic kernel microbenchmark.": "선택적 합성 커널 마이크로 벤치마크가 사용하는 M 차원.",
+            "K dimension used by the optional synthetic kernel microbenchmark.": "선택적 합성 커널 마이크로 벤치마크가 사용하는 K 차원.",
+            "N dimension used by the optional synthetic kernel microbenchmark.": "선택적 합성 커널 마이크로 벤치마크가 사용하는 N 차원.",
+            "Warmup iterations before timing each candidate kernel config.": "후보 커널 구성별 계측 전 워밍업 반복 횟수.",
+            "Timed iterations per candidate kernel config.": "후보 커널 구성별 타이밍 반복 횟수.",
+            "Include scalar-weight kernel candidates in the benchmark. Usually leave off for per-row INT8 models.": "벤치마크에 스칼라 가중치 커널 후보를 포함합니다. 레이어별 INT8 모델에서는 보통 끕니다."
+        },
+        "outputs": {
+            "MODEL": "모델"
+        },
+        "description": "INT8 Triton 커널 구성을 적용합니다. 필요 시 온디맨드 마이크로 벤치마크를 실행하고 권장 환경 변수를 기록할 수 있습니다."
+    }
+}

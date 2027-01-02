@@ -1,0 +1,258 @@
+{
+    "Load Audio Separation Model": {
+        "title": "Carregar modelo de separação de áudio",
+        "inputs": {
+            "model": "Modelo"
+        },
+        "widgets": {
+            "Audio separation model: Hybrid Demucs (fast, accurate) or Open-Unmix (alternative)": "Modelo de separação de áudio: Hybrid Demucs (rápido e preciso) ou Open-Unmix (alternativa)"
+        },
+        "outputs": {
+            "AUDIO_SEPARATION_MODEL": "Modelo de separação de áudio",
+            "audio_sep_model": "Modelo de separação de áudio"
+        },
+        "description": "Carrega um modelo de separação de áudio para extrair bateria, vozes, baixo e outros componentes. Se o modelo não estiver no armazenamento local, é baixado automaticamente para ComfyUI/models/audio_separation_model/. Escolha entre HybridDemucs (mais preciso, rápido e leve) e OpenUnmix (modelo alternativo). Conecte a saída audio_sep_model a um nó de análise de áudio ou mixer de áudio."
+    },
+    "Audio Analysis": {
+        "title": "Análise de áudio",
+        "inputs": {
+            "audio_sep_model": "Modelo de separação de áudio",
+            "batch_size": "Tamanho do lote",
+            "fps": "Taxa de quadros",
+            "audio": "Áudio",
+            "analysis_mode": "Modo de análise",
+            "threshold": "Limiar",
+            "multiply": "Fator de ampliação"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "Modelo carregado do nó \"Carregar modelo de separação de áudio\"",
+            "Number of frames to generate audio weights for": "Número de quadros para gerar os pesos de áudio",
+            "Frames per second for audio weight calculation": "Taxa de quadros para o cálculo do peso do áudio",
+            "Input audio file to analyze": "Arquivo de áudio de entrada a analisar",
+            "Audio component to analyze: Drums, Vocals, Bass, Others, or Full Audio": "Componente de áudio a analisar: bateria, voz, baixo, outros ou áudio completo",
+            "Minimum weight value to pass through (0-1)": "Valor mínimo de peso permitido (0-1)",
+            "Amplification factor applied to weights before normalization": "Amplificação aplicada aos pesos antes da normalização"
+        },
+        "outputs": {
+            "AUDIO": "Áudio",
+            "FLOATS": "Lista de números de ponto flutuante",
+            "IMAGE": "Imagem",
+            "processed_audio": "Áudio processado",
+            "original_audio": "Áudio Original",
+            "audio_weights": "Peso do áudio",
+            "graph_audio": "Gráfico de áudio"
+        },
+        "description": "Analisa o áudio para gerar pesos de reação e gráficos de visualização. Pode extrair componentes específicos do áudio, como bateria, voz ou baixo. A entrada exige audio_sep_model do nó de carregamento do modelo de separação de áudio, o arquivo de áudio, batch_size (número de quadros) e fps (quadros por segundo). Escolha o componente a analisar em analysis_mode. O parâmetro threshold define o valor mínimo de peso permitido (0.0 a 1.0), e multiply amplifica os pesos antes da normalização. As saídas incluem audio_weights (lista de pesos de reação), processed_audio (componente separado), original_audio (entrada sem alterações) e graph_audio (gráfico de visualização)."
+    },
+    "Audio Peaks Detection": {
+        "title": "Detecção de picos do áudio",
+        "inputs": {
+            "audio_weights": "Peso do áudio",
+            "peaks_threshold": "Limite de pico",
+            "min_peaks_distance": "Espaçamento mínimo entre picos"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis node": "Pesos de áudio do nó \"Análise de áudio\"",
+            "Minimum height for peak detection (0-1)": "Altura mínima para detecção de picos (0-1)",
+            "Minimum frames between peaks (removes close unwanted peaks)": "Número mínimo de quadros entre picos (remove picos próximos demais e inúteis)"
+        },
+        "outputs": {
+            "FLOATS": "Lista de números de ponto flutuante",
+            "STRING": "Texto",
+            "INT": "INT",
+            "IMAGE": "Imagem",
+            "peaks_weights": "Peso do pico",
+            "peaks_alternate_weights": "Peso de pico reserva",
+            "peaks_index": "Índice de quadros dos picos",
+            "peaks_count": "Quantidade de picos",
+            "graph_peaks": "Gráfico de picos"
+        },
+        "description": "Detecta picos nos pesos de áudio por limiar e distância mínima entre picos. O nó identifica eventos sonoros destacados, usados para disparar mudanças visuais ou ações. peaks_threshold controla a altura mínima necessária para detectar um pico (0.0 a 1.0); min_peaks_distance define a distância mínima em quadros entre picos vizinhos, ajudando a remover picos indesejados muito próximos de picos grandes. As saídas incluem peaks_weights (lista binária, 1 nos picos, 0 no restante), peaks_alternate_weights (padrão alternado), peaks_index (números de quadro separados por vírgula), peaks_count (total de picos detectados) e graph_peaks (sobreposição visual mostrando os picos detectados)."
+    },
+    "Audio IPAdapter Transitions": {
+        "title": "Áudio Transição IPAdapter",
+        "inputs": {
+            "images": "Imagem",
+            "peaks_weights": "peaks_weights",
+            "transition_mode": "Modo de transição",
+            "transition_length": "Duração da transição",
+            "min_IPA_weight": "Peso mínimo do IPAdapter",
+            "max_IPA_weight": "Peso máximo do IPAdapter"
+        },
+        "widgets": {
+            "Batch of images for transitions (loops if fewer than peaks)": "Lote de imagens para a transição (em loop se menor que o número de picos)",
+            "Peak weights from Audio Peaks Detection node": "Pesos de picos do nó \"Detecção de picos de áudio\"",
+            "Blending curve between images": "Curva de mesclagem entre imagens",
+            "Number of frames for each transition blend": "Quadros misturados a cada transição",
+            "Minimum IPAdapter weight per frame": "Peso mínimo do IPAdapter por quadro",
+            "Maximum IPAdapter weight per frame": "Peso máximo do IPAdapter por quadro"
+        },
+        "outputs": {
+            "IMAGE": "Imagem",
+            "FLOAT": "Ponto flutuante",
+            "image_1": "Imagem 1",
+            "weights": "Peso",
+            "image_2": "Imagem 2",
+            "weights_invert": "Inverter pesos",
+            "graph_transition": "Gráfico de transição"
+        },
+        "description": "Controla transições de imagem do IPAdapter sincronizadas com picos de áudio. Usa peaks_weights da detecção de picos para trocar imagens nos picos detectados, emitindo imagens e pesos de blend para dois nós de lote do IPAdapter. A entrada images aceita um lote de imagens e repete o ciclo se houver menos imagens que picos. transition_mode (linear, ease_in_out, ease_in, ease_out) define a curva de mistura e transition_length, os quadros que a mistura ocupa. min_IPA_weight e max_IPA_weight limitam a faixa de peso do IPAdapter por quadro. Conecte image_1 e weights ao primeiro lote do IPAdapter e image_2 e weights_invert ao segundo para obter transições fluidas reativas ao áudio."
+    },
+    "Audio Prompt Schedule": {
+        "title": "Plano de prompts de áudio",
+        "inputs": {
+            "peaks_index": "Índice dos picos",
+            "prompts": "Prompt (texto)"
+        },
+        "widgets": {
+            "Comma-separated frame indices from Audio Peaks Detection": "Índices de quadros separados por vírgula do nó \"Detecção de picos de áudio\"",
+            "One prompt per line, loops if fewer prompts than peaks": "Um prompt por linha, ciclando quando há menos que o número de picos"
+        },
+        "outputs": {
+            "STRING": "Texto",
+            "prompt_schedule": "Programação de prompts"
+        },
+        "description": "Associa os prompts ao peaks_index e gera um agendamento compatível com nós de agendamento de prompts em lote. peaks_index vem da detecção de picos de áudio (números de quadro separados por vírgula); prompts é uma string multilinha, um prompt por linha. Se houver menos prompts que picos, eles se repetem em ciclo. Deixe uma linha em branco entre prompts para manter o formato correto. A saída prompt_schedule mapeia cada índice de quadro de pico ao seu prompt, ligável diretamente ao agendamento de prompts em lote de ferramentas como Fizz Nodes."
+    },
+    "Edit Audio Weights": {
+        "title": "Peso do áudio de edição",
+        "inputs": {
+            "any_audio_weights": "Qualquer peso de áudio",
+            "smooth": "Suavidade",
+            "min_range": "Faixa mínima",
+            "max_range": "Faixa máxima"
+        },
+        "widgets": {
+            "Audio weights from Audio Analysis or Audio Peaks Detection": "Pesos de áudio do nó \"Análise de áudio\" ou \"Detecção de picos de áudio\"",
+            "Smoothing factor (0=none, 1=max smoothing)": "Coeficiente de suavização (0 = nenhuma, 1 = máxima)",
+            "Minimum output value after rescaling": "Valor mínimo de saída após o reescalamento",
+            "Maximum output value after rescaling": "Valor máximo de saída após o reescalamento"
+        },
+        "outputs": {
+            "FLOAT": "Ponto flutuante",
+            "IMAGE": "Imagem",
+            "process_weights": "Peso pós-processado",
+            "graph_audio": "Gráfico de áudio"
+        },
+        "description": "Suaviza e reescala pesos de áudio para controlar a animação. Conectando a saída ao Multival (Float List) do AnimateDiff-Evolved, o movimento é agendado pelo áudio; ou conecte ao Latent Keyframe From List para agendar a aplicação de ControlNet. O parâmetro smooth (0.0 a 1.0) define o coeficiente de suavização; quanto maior, mais suaves as transições. min_range e max_range definem os limites mínimo e máximo dos pesos reescalados, e o multival do AnimateDiff funciona melhor entre 0.9 e 1.3. As saídas incluem process_weights (pesos de áudio suavizados e reescalados, ligáveis direto ao multival do AD) e graph_audio (gráfico visual dos pesos processados)."
+    },
+    "Audio Remixer": {
+        "title": "Mixer de áudio",
+        "inputs": {
+            "audio_sep_model": "Modelo de separação de áudio",
+            "audio": "Áudio",
+            "drums_volume": "Volume da bateria",
+            "vocals_volume": "Volume da voz",
+            "bass_volume": "Volume do baixo",
+            "others_volume": "Outro volume"
+        },
+        "widgets": {
+            "Loaded model from Load Audio Separation Model node": "Modelo carregado do nó \"Carregar modelo de separação de áudio\"",
+            "Input audio file to remix": "Arquivo de áudio de entrada a mixar",
+            "Drums volume adjustment (-10=mute, 0=original, 10=boost)": "Ajuste do volume da bateria (-10 = mudo, 0 = original, 10 = reforçado)",
+            "Vocals volume adjustment (-10=mute, 0=original, 10=boost)": "Ajuste do volume da voz (-10 = mudo, 0 = original, 10 = realçado)",
+            "Bass volume adjustment (-10=mute, 0=original, 10=boost)": "Ajuste do volume do baixo (-10 = mudo, 0 = original, 10 = reforçado)",
+            "Other instruments volume (-10=mute, 0=original, 10=boost)": "Ajuste de volume dos outros instrumentos (-10 = mudo, 0 = original, 10 = realçado)"
+        },
+        "outputs": {
+            "AUDIO": "Áudio",
+            "merged_audio": "Mesclar Áudio"
+        },
+        "description": "Modifica o áudio de entrada ajustando o volume de bateria, baixo, voz ou outros componentes. Requer o audio_sep_model do carregador de modelos de separação de áudio e um arquivo de áudio de entrada. Use os parâmetros de volume (drums_volume, vocals_volume, bass_volume, others_volume) para ajustar cada componente. A faixa vai de -10.0 (silêncio) a 10.0 (reforço), com 0.0 como volume original. A saída merged_audio é a mistura de todas as faixas separadas modificadas pelos volumes definidos."
+    },
+    "Repeat Image To Count": {
+        "title": "Contagem de repetição da imagem",
+        "inputs": {
+            "image": "Imagem",
+            "count": "Quantidade"
+        },
+        "widgets": {
+            "Batch of images to repeat": "Lote de imagens a repetir",
+            "Number of output images (cycles if count > batch size)": "Número de imagens de saída (faz loop quando o número excede o lote)"
+        },
+        "outputs": {
+            "IMAGE": "Imagem",
+            "images": "Imagem"
+        },
+        "description": "Repete o lote de imagens até atingir a quantidade indicada. Se a quantidade for maior que o número de imagens de entrada, o nó repete as imagens em ciclo até atingir o alvo. Recebe um lote de imagens e a quantidade desejada (mínimo 1). A saída é um lote de imagens com exatamente a quantidade pedida, útil para sincronizar lotes de imagens com quadros de áudio ou outras operações de lote."
+    },
+    "Invert Floats": {
+        "title": "Inverter Float",
+        "inputs": {
+            "floats": "Ponto flutuante"
+        },
+        "widgets": {
+            "List of float values to invert relative to range midpoint": "Lista de valores float invertidos em relação ao ponto médio da faixa"
+        },
+        "outputs": {
+            "FLOATS": "Lista de números de ponto flutuante",
+            "inverted_floats": "Inverter valor de ponto flutuante"
+        },
+        "description": "Inverte cada valor de uma lista de floats em relação ao ponto médio da faixa. Pega um conjunto de valores float e o espelha em torno do ponto médio entre o mínimo e o máximo da lista. Por exemplo, numa faixa de 0.0 a 1.0, 0.3 vira 0.7. Serve para inverter pesos de áudio ou outras animações baseadas em float. A saída inverted_floats é a lista de floats invertida."
+    },
+    "Floats Visualizer": {
+        "title": "Visualização de Float",
+        "inputs": {
+            "floats": "Ponto flutuante",
+            "title": "Título",
+            "x_label": "Rótulo do eixo X",
+            "y_label": "Rótulo do eixo Y",
+            "floats_optional1": "Segundo grupo de valores decimais",
+            "floats_optional2": "Terceiro grupo de valores float"
+        },
+        "widgets": {
+            "Primary list of floats to visualize": "Lista de valores float principais a visualizar",
+            "Title displayed at top of graph": "Título exibido no topo do gráfico",
+            "Label for the horizontal axis": "Rótulo do eixo X",
+            "Label for the vertical axis": "Rótulo do eixo vertical",
+            "Second list of floats to compare (green dashed)": "Segundo conjunto de valores float para comparação (tracejado verde)",
+            "Third list of floats to compare (red dash-dot)": "Terceiro conjunto de valores float para comparação (traço-ponto vermelho)"
+        },
+        "outputs": {
+            "IMAGE": "Imagem",
+            "visual_graph": "Gráfico de visualização"
+        },
+        "description": "Gera um gráfico visual a partir de uma ou mais listas de valores de ponto flutuante, para comparação de dados. Ideal para comparar pesos de áudio diferentes ou analisar dados de ponto flutuante. Informe a lista principal de floats e, opcionalmente, floats_optional1 e floats_optional2 para comparar (até 3 grupos). Personalize o gráfico com os parâmetros title, x_label e y_label. Cada grupo é desenhado com cor e estilo de linha próprios, para facilitar a distinção. A saída visual_graph é uma imagem com todas as listas de floats desenhadas juntas."
+    },
+    "Mask To Float": {
+        "title": "Máscara para float",
+        "inputs": {
+            "mask": "Máscara"
+        },
+        "widgets": {
+            "Batch of masks to convert to mean float values": "Lote de máscaras a converter em valor float médio"
+        },
+        "outputs": {
+            "FLOATS": "Lista de números de ponto flutuante",
+            "floats": "Valor em ponto flutuante"
+        },
+        "description": "Converte um lote de máscaras em lista de valores flutuantes. Cada máscara do lote vira um único float pela média de todos os seus pixels. Aceita máscara única ou lote. Entrada: máscara (única ou lote); saída: floats, um valor por máscara representando sua intensidade média. Útil para transformar dados de máscara em pesos para animação ou outras operações com floats."
+    },
+    "Floats To Weights Strategy": {
+        "title": "Float para estratégia de ponderação",
+        "inputs": {
+            "floats": "Ponto flutuante"
+        },
+        "widgets": {
+            "List of floats to convert to IPAdapter weights strategy": "Lista de valores float a converter em estratégia de pesos IPAdapter"
+        },
+        "outputs": {
+            "WEIGHTS_STRATEGY": "Estratégia de pesos"
+        },
+        "description": "Converte uma lista de valores flutuantes para o formato de estratégia de pesos do IPAdapter. Este nó formata a lista como dicionário compatível com os nós IPAdapter Weights From Strategy ou Prompt Schedule From Weights Strategy. Entra a lista de floats; a saída WEIGHTS_STRATEGY é um dicionário correto com pesos, informação temporal, contagem de quadros e definição de método exigidos pelos nós do fluxo IPAdapter. Permite usar pesos flutuantes personalizados no sistema IPAdapter."
+    },
+    "Float to Int": {
+        "title": "Ponto flutuante para inteiro",
+        "inputs": {
+            "floats": "Ponto flutuante"
+        },
+        "widgets": {
+            "List of floats to round to nearest integers": "Lista de valores float a arredondar para inteiro"
+        },
+        "outputs": {
+            "INTS": "Lista de inteiros",
+            "ints": "Valor inteiro"
+        },
+        "description": "Converte uma lista de valores de ponto flutuante em inteiros por arredondamento. Recebe qualquer lista de floats e devolve uma lista de inteiros com o mesmo número de elementos (tipo INTS). Cada float é arredondado pela regra padrão (0.5 sobe). Serve para transformar pesos contínuos em índices ou contagens inteiras discretas para ações por quadro."
+    }
+}

@@ -1,0 +1,350 @@
+{
+    "ShotVaultPlan": {
+        "title": "ShotVault — Plan de découpage (planification visuelle du découpage / agencement des pistes audio)",
+        "widgets": {
+            "project_name": "Nom du projet",
+            "common_prompt": "Prompt commun",
+            "script_text": "Texte du script",
+            "megapixels": "Mégapixels",
+            "fps": "Fréquence d'images",
+            "stage3_json_text": "Texte JSON de l'étape 3",
+            "audio_per_shot_dir": "Dossier audio par plan",
+            "snap_cuts_to_beat": "Aimantation des coupes au rythme",
+            "seed_video_path": "Chemin de la vidéo de graine aléatoire",
+            "seed_trim_end_sec": "Secondes de coupe en fin de vidéo de graine aléatoire",
+            "assets_root_dir": "Racine des ressources",
+            "auto_split_turnaround": "Séparation automatique des contre-champs",
+            "director_plan_json": "JSON du plan du réalisateur"
+        },
+        "inputs": {
+            "script_format": "Format du script",
+            "aspect_ratio": "Ratio d'aspect",
+            "duration_mode": "Mode de durée",
+            "context_frames": "Nombre de trames de contexte",
+            "audio_drive_mode": "Mode piloté par l'audio",
+            "master_audio_in": "Entrée audio principale",
+            "vae": "VAE",
+            "audio_vae": "VAE audio"
+        },
+        "outputs": {
+            "SHOT_PIPE": "Pipeline de découpage",
+            "shot_pipe": "Pipeline de découpage",
+            "INT": "Entier",
+            "total_shots": "Nombre total de plans",
+            "STRING": "Chaîne",
+            "plan_summary_json": "JSON du résumé du plan"
+        },
+        "description": "[N1] Analyse le découpage, associe l'audio par plan via BFS ou l'audio MV principal, charge le plan 0 et établit l'index des ressources."
+    },
+    "ShotVaultLoad": {
+        "title": "ShotVault — Chargement (extrait / double queue et chargage multimodal)",
+        "inputs": {
+            "shot_pipe": "Pipeline de découpage",
+            "start_mode": "Mode de départ",
+            "continue_from": "Source de poursuite",
+            "seed_mode": "Mode de graine aléatoire",
+            "reuse_seed_images": "Réutiliser les images de la graine aléatoire",
+            "reuse_seed_audio": "Réutiliser l'audio de la graine aléatoire"
+        },
+        "widgets": {
+            "shot_numbers": "Numéros de plans",
+            "shot_seed": "Graine aléatoire du plan",
+            "seed_text": "Texte de la graine aléatoire",
+            "av_sync_lead_sec": "Avance de synchronisation audio-vidéo (s)",
+            "parent_take_override": "Remplacement de la version parente",
+            "keep_downstream_on_reroll": "Conserver l'aval lors d'une régénération"
+        },
+        "outputs": {
+            "SHOT_PIPE": "Pipeline de découpage",
+            "shot_pipe": "Pipeline de découpage",
+            "IMAGE": "Image de sortie",
+            "prev_clean_images": "Images propres du segment précédent",
+            "BOOLEAN": "Valeur booléenne",
+            "is_drama_mode": "Mode narratif",
+            "STRING": "Chaîne",
+            "prompt": "Prompt (texte)",
+            "INT": "Entier",
+            "width": "Largeur",
+            "height": "Hauteur",
+            "target_frames": "Nombre de trames cible",
+            "seed": "Graine aléatoire",
+            "asset_ref_1": "Référence de ressource 1",
+            "asset_ref_2": "Référence de ressource 2"
+        },
+        "description": "[N2] Chargeur compact à 10 sorties : synchronisation temporelle, queue propre, bascule du mode narratif, prompt, canevas, graine aléatoire et ressources séparées."
+    },
+    "ShotVaultLoopDispatch": {
+        "title": "ShotVault — Distribution en boucle (distribution externe / paliers 22·39 / 9 images)",
+        "inputs": {
+            "shot_pipe": "Pipeline de découpage",
+            "index_base": "Base de départ des index",
+            "seed_mode": "Mode de graine aléatoire",
+            "loop_carry": "Report de boucle"
+        },
+        "widgets": {
+            "segment_index": "Index du segment",
+            "honor_director_retry_lock": "Respecter le verrou de nouvelle tentative du réalisateur",
+            "base_seed": "Graine aléatoire de base",
+            "seed_text": "Texte de la graine aléatoire"
+        },
+        "outputs": {
+            "SHOT_PIPE": "Pipeline de découpage",
+            "shot_pipe": "Pipeline de découpage",
+            "INT": "Entier",
+            "total_segments": "Nombre total de segments",
+            "current_segment": "Segment actuel",
+            "STRING": "Chaîne",
+            "prompt": "Prompt (texte)",
+            "width": "Largeur",
+            "height": "Hauteur",
+            "target_frames": "Nombre de trames cible",
+            "keep_frames": "Nombre de trames conservées",
+            "BOOLEAN": "Valeur booléenne",
+            "is_drama_mode": "Mode narratif",
+            "is_continuation": "Mode poursuite",
+            "overlap_frames": "Nombre de trames de chevauchement",
+            "trim_head_frames": "Trames coupées en tête",
+            "taper_tail_frames": "Trames de fondu en queue",
+            "taper_ramp_frames": "Trames de rampe du fondu",
+            "audio_guide_frames": "Trames de guidage audio",
+            "audio_feather_ticks": "Crans d'adoucissement audio",
+            "seed": "Graine aléatoire",
+            "IMAGE": "Image de sortie",
+            "ref_image_1": "Image de référence 1",
+            "ref_image_2": "Image de référence 2",
+            "ref_image_3": "Image de référence 3",
+            "ref_image_4": "Image de référence 4",
+            "ref_image_5": "Image de référence 5",
+            "ref_image_6": "Image de référence 6",
+            "ref_image_7": "Image de référence 7",
+            "ref_image_8": "Image de référence 8",
+            "ref_image_9": "Image de référence 9",
+            "prev_clean_images": "Images propres du segment précédent"
+        },
+        "description": "[N2D] Distributeur mono-segment indépendant de la boucle, sortant les paramètres de palier et 9 images de référence."
+    },
+    "ShotVaultH3Conditioning": {
+        "title": "ShotVault — Encodage de condition H3 (références multimodales par plan)",
+        "inputs": {
+            "clip": "CLIP",
+            "shot_pipe": "Pipeline de découpage",
+            "ref_image_size": "Taille de l'image de référence",
+            "vae": "VAE",
+            "audio_vae": "VAE audio",
+            "extra_ref_image_1": "Image de référence supplémentaire 1",
+            "extra_ref_image_2": "Image de référence supplémentaire 2",
+            "extra_ref_video_1": "Vidéo de référence supplémentaire 1",
+            "extra_ref_video_audio_1": "Audio de la vidéo de référence supplémentaire 1",
+            "extra_ref_audio_1": "Audio de référence supplémentaire 1"
+        },
+        "outputs": {
+            "CONDITIONING": "Condition",
+            "positive": "Condition positive",
+            "LATENT": "Latent",
+            "latent": "Latent",
+            "STRING": "Chaîne",
+            "active_ref_map": "Mapping des références actuelles"
+        },
+        "description": "[N2B] Encodeur multimodal H3 dynamique par plan, associé aux balises `<Picture i> / <Video κ> / <Audio j>` de l'interface du réalisateur."
+    },
+    "ShotVaultWindowGuider": {
+        "title": "ShotVault — Guideur à fenêtre (guidage fenêtré sans dégradation)",
+        "inputs": {
+            "model": "Modèle",
+            "positive": "Condition positive",
+            "latent": "Latent",
+            "pass_stage": "Étape de traitement",
+            "window_mode": "Mode fenêtre",
+            "continuation_frames": "Trames de poursuite",
+            "vae": "VAE",
+            "audio_vae": "VAE audio",
+            "tapered_prev_images": "Images fondues du segment précédent",
+            "prev_audio": "Audio du segment précédent",
+            "prev_tail_latent": "Latent de queue du segment précédent",
+            "shot_audio_guide": "Guidage audio par plan",
+            "shot_pipe": "Pipeline de découpage",
+            "negative": "Condition négative"
+        },
+        "widgets": {
+            "window_frames": "Trames de la fenêtre",
+            "window_overlap": "Chevauchement de fenêtre",
+            "keyframe_until_sigma": "Valeur σ de coupure des images clés",
+            "audio_feather_ticks": "Crans d'adoucissement audio",
+            "rebase_2nd_pass_audio": "Réancrer l'audio de la deuxième passe",
+            "lock_target_audio": "Verrouiller l'audio cible",
+            "cfg": "CFG"
+        },
+        "outputs": {
+            "GUIDER": "Guideur",
+            "guider": "Guideur",
+            "LATENT": "Latent",
+            "latent": "Latent"
+        },
+        "description": "[N3] Ancrage X0 ContextWindows couplé par étape + guidage asymétrique première/deuxième passe + libération σ."
+    },
+    "ShotVaultSeamTrim": {
+        "title": "ShotVault — Retouche de couture (verrou colorimétrique ΔE intelligent / micro-pont RIFE)",
+        "inputs": {
+            "images": "Images d'entrée",
+            "color_match_mode": "Mode de correspondance des couleurs",
+            "audio": "Signal audio",
+            "reference_clean_tail": "Queue propre de référence",
+            "source_bg_frames": "Trames d'arrière-plan sources",
+            "shot_pipe": "Pipeline de découpage",
+            "rife_bridge_mode": "Mode de pontage RIFE"
+        },
+        "widgets": {
+            "trim_head_frames": "Trames coupées en tête",
+            "keep_frames": "Nombre de trames conservées",
+            "seam_frames": "Trames de la couture",
+            "strength_curve": "Courbe d'intensité",
+            "bridge_max_frames": "Nombre maximal de trames de pontage",
+            "color_deadzone_de": "Zone morte colorimétrique ΔE",
+            "global_lock_strength": "Force de verrouillage globale",
+            "jump_spike_threshold": "Seuil de pic de saut"
+        },
+        "outputs": {
+            "IMAGE": "Image de sortie",
+            "images": "Images de sortie",
+            "AUDIO": "Signal audio",
+            "audio": "Signal audio"
+        },
+        "description": "[N4] Opérateur `image -> image` aligné sur le port 0 : rogne le chevauchement/la queue, verrouille la couleur et comble les sauts avec RIFE."
+    },
+    "ShotVaultSave": {
+        "title": "ShotVault — Enregistrement (archivage à doubles pistes isolées)",
+        "inputs": {
+            "final_images": "Images finales",
+            "shot_pipe": "Pipeline de découpage",
+            "codec": "Codec vidéo",
+            "final_audio": "Audio final",
+            "clean_images": "Images propres",
+            "sampled_latent": "Latent après échantillonnage",
+            "delivery_audio_override": "Remplacement audio de livraison"
+        },
+        "widgets": {
+            "auto_queue_next": "Mettre automatiquement le plan suivant en file",
+            "crf": "CRF"
+        },
+        "outputs": {
+            "IMAGE": "Image de sortie",
+            "final_images": "Images finales",
+            "AUDIO": "Signal audio",
+            "audio": "Signal audio",
+            "SHOT_PIPE": "Pipeline de découpage",
+            "updated_pipe": "Pipeline mis à jour",
+            "STRING": "Chaîne",
+            "take_id": "ID de version",
+            "video_path": "Chemin de la vidéo",
+            "VIDEO": "Vidéo",
+            "video": "Vidéo"
+        },
+        "description": "[N5] Archive séparément le MP4 agrandi et le `.h3ctx` propre non agrandi + Latent de queue ; place le plan suivant en tête de file."
+    },
+    "ShotVaultAssemble": {
+        "title": "ShotVault — Montage final (master PCM en une passe)",
+        "widgets": {
+            "project_name": "Nom du projet",
+            "audio_crossfade_ms": "Millisecondes de fondu enchaîné audio",
+            "post_mux_offset_ms": "Décalage après multiplexage (ms)",
+            "prepend_seed_video": "Vidéo de graine aléatoire en préfixe",
+            "export_fcpxml": "Exporter FCPXML"
+        },
+        "inputs": {
+            "stale_policy": "Politique de péremption",
+            "audio_source_policy": "Politique de source audio",
+            "shot_pipe": "Pipeline de découpage",
+            "master_audio_override": "Remplacement audio principal"
+        },
+        "outputs": {
+            "STRING": "Chaîne",
+            "master_path": "Chemin du master",
+            "fcpxml_path": "Chemin FCPXML",
+            "report_json": "JSON du rapport",
+            "VIDEO": "Vidéo",
+            "master_video": "Vidéo master"
+        },
+        "description": "[N6] Applique le garde-fou de filiation STALE (ou le reporte automatiquement en cours d'exécution) et exporte le master PCM en une passe + `.fcpxml`."
+    },
+    "AchengSeamBridge": {
+        "title": "Acheng — Pont de couture · Réparation des coutures",
+        "inputs": {
+            "images": "Images d'entrée",
+            "Current segment after overlap removal, or a joined image batch.": "Segment courant après retrait du chevauchement, ou lot d'images assemblées.",
+            "mode": "Mode (sélection)",
+            "previous_tail": "Queue du segment précédent",
+            "Last few delivered frames of the previous segment. Leave empty on the first segment.": "Dernières trames livrées du segment précédent. Laissez vide pour le premier segment.",
+            "audio": "Signal audio",
+            "Optional passthrough. You can also keep audio wired directly to the encoder.": "Pass-through facultatif. Vous pouvez aussi laisser l'audio connecté directement à l'encodeur.",
+            "auto_bridge_backend": "Backend de pontage automatique",
+            "rife_checkpoint": "Point de contrôle RIFE"
+        },
+        "widgets": {
+            "join_frame": "Trame d'assemblage",
+            "0 = use previous_tail. Positive = index of first B frame in images (zero-based).": "0 = utiliser la queue du segment précédent. Valeur positive = index de la première trame « saturation » dans les images (numérotation à partir de 0).",
+            "max_bridge_frames": "Nombre maximal de trames de pontage",
+            "release_frames": "Trames de libération",
+            "sensitivity_ratio": "Ratio de sensibilité",
+            "protect_hard_cuts": "Protéger les coupes franches",
+            "repair_white_head": "Réparer les trames blanches initiales",
+            "is_continuation": "Mode poursuite",
+            "Wire the loop continuation flag here to skip the first segment and intentional cuts.": "Connectez ici le drapeau de poursuite de boucle pour sauter le premier segment et les coupes volontaires.",
+            "auto_align_color": "Alignement automatique des couleurs"
+        },
+        "outputs": {
+            "IMAGE": "Image de sortie",
+            "images": "Images de sortie",
+            "AUDIO": "Signal audio",
+            "audio_unchanged": "Audio inchangé",
+            "STRING": "Chaîne",
+            "diagnostics": "Informations de diagnostic"
+        },
+        "description": "Répare une jonction d'images connue à l'aide de la double garde-fou de coupe dure FuzzPuppy eI, de l'alignement non rigide à contours denses eS LK, ou du pont rife422lite ONNX. La temporalité reste inchangée."
+    },
+    "AchengFuzzPuppyClipMerge": {
+        "title": "Acheng FuzzPuppy — Fusion de segments · Assemblage vidéo sans couture",
+        "inputs": {
+            "video_a": "Vidéo Teinte",
+            "First clip (or accumulated video ending with previous segment).": "Premier segment (ou vidéo accumulée se terminant sur le segment précédent).",
+            "video_b": "Vidéo Saturation",
+            "Second clip to seamlessly merge after video_a.": "Deuxième segment à fusionner sans couture après Vidéo Teinte.",
+            "mode": "Mode (sélection)",
+            "rife: FuzzPuppy symmetric 3/5/7f rife422lite bridge; auto_align: FuzzPuppy eS dense LK + edge diffusion + 0.8s quintic release; cut: lossless hard cut.": "rife : pont rife422lite symétrique 3/5/7 trames FuzzPuppy ; correction automatique : LK dense eS FuzzPuppy + diffusion sur contours + libération quintique de 0.8 s ; bascule : coupe dure sans perte.",
+            "rife_bridge_frames": "Trames de pontage RIFE",
+            "Symmetric bridge frame count across seam (FuzzPuppy default = 5).": "Nombre symétrique de trames de pontage de part et d'autre de la couture (valeur par défaut FuzzPuppy = 5).",
+            "rife_backend": "Backend RIFE",
+            "auto prefers local FuzzPuppy rife422lite_fp32.onnx on GPU, falling back to ComfyUI RIFE.": "Le mode automatique préfère le FuzzPuppy rife422lite_fp32.onnx local sur GPU et se rabat sur ComfyUI RIFE s'il est indisponible.",
+            "codec": "Codec vidéo",
+            "Codec for the merged seam chunk (auto matches ComfyUI CreateVideo H.264 signature).": "Codec utilisé pour le fragment de couture après fusion (le mode automatique reprend la signature H.264 de ComfyUI CreateVideo).",
+            "retry_policy": "Politique de nouvelle tentative",
+            "off = run selected mode once; once_ladder = if seam QC warns, test 1 bounded orthogonal fallback round and pick lowest defect.": "Pipeline facultatif de bibliothèque de plans. Synchronise la bascule, l'option et les paramètres de réparation de chaque plan avec la console Plan Director de la bibliothèque de plans afin que l'aperçu et la vidéo assemblée restent en permanence parfaitement cohérents.",
+            "ui_lang": "Langue de l'interface",
+            "Preferred language for summary field in diagnostics JSON (both summary_zh and summary_en are always included).": "Langue préférée du champ de synthèse du JSON de diagnostic (summary_zh et summary_en sont toujours inclus).",
+            "shot_pipe": "Pipeline de découpage",
+            "Optional ShotVault pipe. Syncs per-shot repair toggle/choice/params with ShotVault Plan Director Console so preview and merged video stay 100% consistent.": "Pipeline ShotVault facultatif. Synchronise bascule/sélection/paramètres de réparation par plan avec la console ShotVault Plan Director afin que l'aperçu et la vidéo fusionnée restent parfaitement cohérents."
+        },
+        "widgets": {
+            "preserve_duration": "Conserver la durée",
+            "False = exact FuzzPuppy trim+4f overlap+30ms audio crossfade. True = zero frame_delta for strict external-audio MV sync.": "False = rognage FuzzPuppy exact + chevauchement de 4 trames + fondu enchaîné audio de 30 ms. True = décalage nul de trames pour une synchro stricte avec l'audio MV externe.",
+            "max_search_sec": "Secondes de recherche maximales",
+            "Seam search window at A tail & B head in seconds (FuzzPuppy default = 0.5s).": "Fenêtre de recherche de couture à la fin du segment Teinte et au début du segment Saturation, en secondes (valeur par défaut FuzzPuppy = 0.5 s).",
+            "structure_threshold": "Seuil de structure",
+            "FuzzPuppy eI max structureError gate (default 0.38). Higher = more permissive.": "Seuil maximal de garde-fou structureError pour FuzzPuppy eI (par défaut 0.38). Plus la valeur est élevée, plus elle est permissive.",
+            "coverage_threshold": "Seuil de couverture",
+            "FuzzPuppy eI min bidirectional block-match coverage gate (default 0.08).": "Seuil minimal de garde-fou de couverture pour la correspondance de blocs bidirectionnelle FuzzPuppy eI (par défaut 0.08).",
+            "release_seconds": "Secondes de libération",
+            "Release duration in seconds for auto_align quintic easing (FuzzPuppy default = 0.8s).": "Durée de libération en secondes de l'assouplissement quintique auto_align (valeur par défaut FuzzPuppy = 0.8 s).",
+            "is_continuation": "Mode poursuite",
+            "Wire ShotVault continuation flag here. False = instant zero-reencode lossless hard cut.": "Connectez ici le drapeau de poursuite ShotVault. False = coupe dure immédiate sans perte et sans réencodage.",
+            "enable_repair": "Activer la réparation",
+            "Global repair switch. Default False = lossless original concat unless a shot is explicitly enabled in ShotVault Plan Director Console.": "Interrupteur global de réparation. Par défaut False : assemblage sans perte des rushes d'origine sauf plan explicitement activé dans la console ShotVault Plan Director."
+        },
+        "outputs": {
+            "VIDEO": "Vidéo",
+            "video": "Vidéo",
+            "STRING": "Chaîne",
+            "diagnostics": "Informations de diagnostic"
+        },
+        "description": "Portage 1:1 de la fusion de segments FuzzPuppy pour le flux vidéo ComfyUI : garde-fou double de coupe dure eI (structureError<0.38 et flowCoverage>0.08), LK dense à trois horodatages eS + diffusion sensible aux contours en 64 itérations + libération quintique de 0.8 s, pont symétrique 3/5/7 trames rife422lite ONNX et fondu enchaîné audio de 30 ms."
+    }
+}

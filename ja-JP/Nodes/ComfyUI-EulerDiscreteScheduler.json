@@ -15,7 +15,8 @@
             "width": "幅",
             "height": "高さ",
             "filename": "ファイル名"
-        }
+        },
+        "description": "画像の PNG メタデータから生成パラメータ（ポジティブプロンプト、幅・高さ、ファイル名）を抽出します。"
     },
     "PatchFlashAttention": {
         "title": "フラッシュアテンション パッチ2",
@@ -40,13 +41,15 @@
         "outputs": {
             "model": "モデル",
             "string": "文字列"
-        }
+        },
+        "description": "モデルにパッチを適用し、Flash Attention 2 でアテンション計算を最適化します。flash_attn ライブラリのインストールと GPU の互換性が必要です。"
     },
     "NunchakuQwenPatches": {
         "title": "Nunchaku Qwenパッチ",
         "inputs": {
             "model": "モデル",
-            "image": "画像"
+            "image": "画像",
+            "mode": "モード"
         },
         "widgets": {
             "mode": "モード"
@@ -54,7 +57,8 @@
         "outputs": {
             "model": "モデル",
             "image": "画像"
-        }
+        },
+        "description": "Nunchaku 量子化の Qwen 画像モデルにパッチを適用します。"
     },
     "FlowMatchEulerDiscreteScheduler (Custom)": {
         "title": "FlowMatch Euler離散スケジューラ（カスタム）",
@@ -76,11 +80,51 @@
             "use_dynamic_shifting": "動的オフセットを使用",
             "use_exponential_sigmas": "指数Sigmasを使用",
             "use_karras_sigmas": "Karras Sigmasを使用",
-            "device": "デバイス"
+            "device": "デバイス",
+            "Total number of diffusion steps to generate the full sigma schedule.": "完全な Sigma シーケンスを生成するための総拡散ステップ数。",
+            "The starting step (index) of the sigma schedule to use. Set to 0 to start at the beginning (first step).": "Sigma 列の開始ステップ（インデックス）。0 にすると最初のステップから開始します。",
+            "The ending step (index) of the sigma schedule to use. Set higher than 'steps' to use all steps.": "Sigma 列の終了ステップ（インデックス）。steps より大きい値にすると全ステップを使用します。",
+            "Base sequence length for dynamic shifting. Should match model's training resolution (e.g., 256 for 512x512 images).": "動的オフセットの基準シーケンス長。モデルの学習解像度に一致させるべきです（512x512 画像なら 256 など）。",
+            "Stabilizes generation. Higher values = more consistent/predictable outputs. Z-Image-Turbo uses default 0.5.": "生成の安定性。値を上げるほど出力は一致し予測しやすくなります。Z-Image-Turbo のデフォルトは 0.5。",
+            "Reverses the sigma schedule. Keep disabled unless experimenting with advanced techniques.": "Sigma 列を反転します。上級テクニックを試さない限りオフのままにしてください。",
+            "Maximum sequence length for dynamic shifting. Affects how the scheduler adapts to large images.": "動的オフセットの最大シーケンス長。スケジューラが大きな画像に適応する方法に影響します。",
+            "Maximum variation allowed. Higher = more exaggerated/stylized results. Z-Image-Turbo uses default 1.15.": "許容される最大変化。値が大きいほど結果は大げさでスタイライズされます。Z-Image-Turbo のデフォルトは 1.15。",
+            "Timesteps the model was trained with. Should match your model's config (typically 1000).": "モデルの訓練時に使われたタイムステップ数。モデル設定と一致させる必要があります（通常は 1000）。",
+            "Global timestep schedule shift. Z-Image-Turbo uses 3.0 for optimal performance with the Turbo model.": "グローバルなタイムステップスケジューリングのオフセット。Z-Image-Turbo では Turbo モデルの最適性能に 3.0 を使用します。",
+            "End value for shifted schedule. Set to 0.0 to disable. Advanced parameter for timestep schedule control.": "シフト後のスケジューリング終端値。0.0 で無効になります。タイムステップスケジューリングの高度なパラメータです。",
+            "Adds controlled randomness to each step. Enable for more varied outputs (similar to ancestral samplers).": "各ステップに制御されたランダム性を追加します。有効にすると出力がより多様になります（祖先型サンプリングに類似）。",
+            "Method for resolution-dependent shifting. Use 'exponential' for most cases, 'linear' for experiments.": "解像度に応じて変わるオフセット方式。通常は exponential、実験用に linear。",
+            "Uses beta distribution for sigmas. Experimental alternative noise schedule.": "Beta 分布で Sigma を生成します。実験的な代替ノイズスケジュール。",
+            "Auto-adjusts timesteps based on image resolution. Z-Image-Turbo disables this for consistent Turbo performance.": "画像解像度に応じてタイムステップを自動調整します。Z-Image-Turbo は Turbo 性能を保つため無効にしてください。",
+            "Uses exponential sigma spacing. Try enabling for different noise distribution characteristics.": "指数間隔の Sigma を使用します。有効時はノイズ分布の特性が変わるので試す価値があります。",
+            "Uses Karras noise schedule for smoother results. Similar to DPM++ samplers, often improves quality.": "Karras ノイズスケジュールを使用、結果はより滑らかに。DPM++ サンプラーと同様に品質向上のことが多いです。",
+            "Device for sigma computation. 'auto' detects GPU if available, otherwise CPU. Using GPU avoids CPU->GPU transfers.": "Sigma 計算に使うデバイス。auto は GPU があれば GPU、無ければ CPU を使用します。GPU なら CPU→GPU 転送を回避できます。"
         },
         "outputs": {
-            "sigmas": "Sigmas"
-        }
+            "sigmas": "Sigmas",
+            "SIGMAS": "Sigma 列"
+        },
+        "inputs": {
+            "steps": "ステップ数",
+            "start_at_step": "開始ステップ",
+            "end_at_step": "終了ステップ",
+            "base_image_seq_len": "基準シーケンス長",
+            "base_shift": "基準オフセット",
+            "invert_sigmas": "Sigma 反転",
+            "max_image_seq_len": "最大シーケンス長",
+            "max_shift": "最大シフト",
+            "num_train_timesteps": "学習タイムステップ数",
+            "shift": "スケジュールオフセット",
+            "shift_terminal": "オフセット終端値",
+            "stochastic_sampling": "ランダムサンプリング",
+            "time_shift_type": "シフト方法",
+            "use_beta_sigmas": "Beta Sigma を使用",
+            "use_dynamic_shifting": "動的オフセット",
+            "use_exponential_sigmas": "指数 Sigma を使用",
+            "use_karras_sigmas": "Karras Sigma を使用",
+            "device": "計算デバイス"
+        },
+        "description": "FlowMatch Euler 離散スケジュール。全パラメータ操作に対応し、スケジュール区間の切り出し (start_at_step/end_at_step) が可能。"
     },
     "VQDiffusionSchedulerNode": {
         "title": "VQ拡散スケジューラノード",
@@ -96,6 +140,7 @@
         },
         "outputs": {
             "sigmas": "Sigmas"
-        }
+        },
+        "description": "VQ 拡散スケジューラ（実験的）。VQ-Diffusion モデル用。互換性維持のため仮想 sigma を返します。"
     }
 }

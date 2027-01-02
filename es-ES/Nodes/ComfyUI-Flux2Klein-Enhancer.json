@@ -5,7 +5,14 @@
             "model": "Modelo",
             "positive": "Condición positiva",
             "latent_image": "Imagen Latent",
-            "negative": "Condición inversa"
+            "negative": "Condición inversa",
+            "steps": "Pasos",
+            "seed": "Semilla aleatoria",
+            "denoise": "Denoizar",
+            "base_shift": "Desplazamiento base",
+            "max_shift": "Desplazamiento máximo",
+            "cfg_scale": "Escala CFG",
+            "guidance_embed": "Embedding de guía"
         },
         "widgets": {
             "steps": "Pasos",
@@ -14,30 +21,61 @@
             "base_shift": "Desplazamiento base",
             "max_shift": "Desplazamiento máximo",
             "cfg_scale": "Coeficiente de escala CFG",
-            "guidance_embed": "Embedding de guía"
+            "guidance_embed": "Embedding de guía",
+            "Denoising steps. Distilled: 4. Base: 25-50.": "Pasos de reducción de ruido. Modelos destilados: 4 pasos. Modelos base: 25-50 pasos.",
+            "1.0 = full denoise from pure noise. Lower values blend noise into the input latent for img2img.": "1.0 = reducción de ruido completa desde ruido puro. Valores menores mezclan ruido con el Latent de entrada para imagen a imagen.",
+            "Schedule shift at minimum resolution.": "Desplazamiento de programación a la resolución mínima.",
+            "Schedule shift at maximum resolution.": "Desplazamiento de programación a la resolución máxima.",
+            "Classifier-free guidance scale. 1.0 = disabled (distilled default). Base model uses ~4.0. Requires negative conditioning.": "Coeficiente de guía classifier-free. 1.0 = desactivado (predeterminado de modelos destilados). Unos 4.0 para modelos base. Requiere condicionamiento negativo.",
+            "Embedded guidance value. Only active if the loaded model has a guidance embedding layer. Klein 9B models do not — this will be ignored for them.": "Valor de guía incrustado. Solo tiene efecto si el modelo cargado tiene capa de embeddings de guía. Los modelos Klein 9B no la tienen; allí se ignora."
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "LATENT": "Espacio latente"
+        }
     },
     "Flux2KleinColorAnchor": {
         "title": "Anclador de color Flux2Klein",
         "inputs": {
             "model": "Modelo",
-            "conditioning": "Acondicionamiento"
+            "conditioning": "Acondicionamiento",
+            "strength": "Intensidad",
+            "ramp_curve": "Curva de rampa",
+            "ref_index": "Índice de referencia",
+            "channel_weights": "Pesos de canal",
+            "debug": "Depuración"
         },
         "widgets": {
             "strength": "Intensidad",
             "ramp_curve": "Curva de degradado",
             "ref_index": "Índice de referencia",
             "channel_weights": "Pesos de canal",
-            "debug": "Modo de depuración"
+            "debug": "Modo de depuración",
+            "Maximum correction strength. 0.3-0.6 is a good starting range. Too high and you override the model's color decisions entirely.": "Intensidad máxima de corrección. 0.3-0.6 es un buen rango inicial. Demasiado alta anulará por completo las decisiones de color del modelo.",
+            "Controls the shape of the correction ramp. Formula: progress^(1/curve). 1.0 = linear. >1 = fast start, tapers off  (e.g. sqrt for curve=2). <1 = slow start, aggressive late  (e.g. squared for curve=0.5). For few-step schedules (4-8 steps) values of 2-4 work well because they reach useful strength quickly.": "Controla la forma de la rampa de corrección. Fórmula: progress^(1/curve). 1.0 = lineal. >1 = arranque rápido y luego se debilita (raíz cuadrada con curve=2). <1 = arranque lento y parte final agresiva (cuadrado con curve=0.5). En programaciones de pocos pasos (4-8), los valores 2-4 funcionan mejor porque alcanzan pronto una intensidad útil.",
+            "Which reference latent to anchor colors from.": "Desde qué Latent de referencia anclar el color.",
+            "uniform": "Uniforme",
+            "by_variance": "Por varianza"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Modelo"
+        }
     },
     "Flux2KleinEnhancer": {
         "title": "Potenciador Flux2Klein",
         "inputs": {
             "conditioning": "Acondicionamiento",
-            "device": "Dispositivo de ejecución"
+            "device": "Dispositivo de ejecución",
+            "active_scale": "Escala de activación",
+            "per_token_whiten": "Blanqueamiento por token",
+            "norm_equalize": "Equilibrado de norma",
+            "early_layer_scale": "Escalado de capas iniciales",
+            "mid_layer_scale": "Escala de la capa intermedia",
+            "late_layer_scale": "Escala de capa posterior",
+            "preserve_original": "Conservar original",
+            "active_end_override": "Sobrescritura del fin de activación",
+            "debug": "Depuración"
         },
         "widgets": {
             "active_scale": "Escala de la zona activa",
@@ -48,15 +86,35 @@
             "late_layer_scale": "Coeficiente de escala de capa profunda",
             "preserve_original": "Conservar datos originales",
             "active_end_override": "Sobrescritura del punto final activo",
-            "debug": "Modo de depuración"
+            "debug": "Modo de depuración",
+            "Multiplier on every active-token embedding. 1.0 = unchanged. The model was trained on Qwen3's natural distribution; values far from 1.0 push it off-distribution.": "Multiplicador aplicado a cada incrustación de token activada. 1,0 = sin cambios. El modelo se entrenó sobre la distribución natural de Qwen3; valores lejos de 1,0 la alejan de esa distribución.",
+            "Amplifies per-token deviation from the sequence mean: (x - mean)*(1+w) + mean. >0 widens spread, <0 compresses. Was called 'contrast' in v1.": "Amplía la desviación de cada token respecto a la media de la secuencia: (x - mean)*(1+w) + mean. >0 ensancha la dispersión, <0 la comprime. En v1 se llamaba «contraste».",
+            "Blend each token toward the per-sequence mean L2 norm. Flattens magnitude variance — fights Qwen3's natural emphasis. 0 = no effect.": "Mezcla cada token hacia la norma L2 media de la secuencia. Aplana la varianza de amplitud, que contrarresta el énfasis natural de Qwen3. 0 = sin efecto.",
+            "Klein-specific. Scale the first Qwen3 layer slice (low-level / structural features). Klein conditioning stacks 3 layers along the embed dim; this targets the first.": "Exclusivo de Klein. Escala la primera porción de capas de Qwen3 (rasgos de bajo nivel/estructurales). La condición de Klein apila 3 capas a lo largo de la dimensión de embeddings; esto afecta a la primera.",
+            "Klein-specific. Scale the middle Qwen3 layer slice (intermediate semantic features).": "Exclusivo de Klein. Escala la porción de capas intermedias de Qwen3 (rasgos semánticos de nivel medio).",
+            "Klein-specific. Scale the last Qwen3 layer slice (high-level / abstract semantic features).": "Exclusivo de Klein. Escala la última porción de capas de Qwen3 (rasgos semánticos superiores/abstractos).",
+            "Linear blend back the unmodified active region. 0.0 = full enhancement, 1.0 = no change.": "Mezcla de vuelta linealmente las zonas activas sin modificar. 0.0 = realce completo, 1.0 = sin cambio.",
+            "Override the active-region end. 0 = auto-detect from attention_mask, falls back to full sequence length if mask missing.": "Anula la posición de fin de la zona activa. 0 = detectar automáticamente desde attention_mask; si falta la máscara, recurre a la longitud completa de la secuencia.",
+            "auto": "Automático"
         },
-        "description": "Aplica operaciones de escalar puro y blanqueamiento a las zonas activas del acondicionamiento de Klein y, además, ofrece el escalado por capas de Qwen3 exclusivo de Klein."
+        "description": "Aplica operaciones de escalar puro y blanqueamiento a las zonas activas del acondicionamiento de Klein y, además, ofrece el escalado por capas de Qwen3 exclusivo de Klein.",
+        "outputs": {
+            "CONDITIONING": "Condición"
+        }
     },
     "Flux2KleinDetailController": {
         "title": "Controlador de detalles Flux2Klein",
         "inputs": {
             "conditioning": "Acondicionamiento",
-            "device": "Dispositivo de ejecución"
+            "device": "Dispositivo de ejecución",
+            "front_mult": "Multiplicador del segmento inicial",
+            "mid_mult": "Multiplicador del tramo medio",
+            "end_mult": "Multiplicador del tramo final",
+            "emphasis_start": "Inicio del énfasis",
+            "emphasis_end": "Fin del énfasis",
+            "emphasis_mult": "Multiplicador de énfasis",
+            "preserve_original": "Conservar original",
+            "debug": "Depuración"
         },
         "widgets": {
             "front_mult": "Multiplicador de la parte inicial",
@@ -66,82 +124,148 @@
             "emphasis_end": "Posición de fin del énfasis",
             "emphasis_mult": "Multiplicador de énfasis",
             "preserve_original": "Conservar datos originales",
-            "debug": "Modo de depuración"
+            "debug": "Modo de depuración",
+            "Multiplier for the FRONT section. With Sectioned Encoder upstream this is the actual front token range; otherwise it's the first 25% of active tokens (arbitrary).": "Multiplicador del segmento inicial. Si aguas arriba se usa un codificador segmentado, este es el rango real de tokens iniciales; si no, son los primeros 25% de los tokens activos (aproximado).",
+            "Multiplier for the MID section.": "Multiplicador del tramo medio.",
+            "Multiplier for the END section.": "Multiplicador del tramo final.",
+            "Custom emphasis range start (token index).": "Inicio del rango de énfasis personalizado (índice de token).",
+            "Custom emphasis range end (0 = disabled).": "Fin del rango de énfasis personalizado (0 = desactivado).",
+            "Multiplier applied inside [emphasis_start, emphasis_end).": "Multiplicador aplicado dentro de [emphasis_start, emphasis_end).",
+            "Linear blend back the unmodified active region. 0 = full effect.": "Mezcla de vuelta linealmente las zonas activas sin modificar. 0 = efecto completo.",
+            "auto": "Automático"
         },
-        "description": "Regulador de multiplicadores de embeddings por secciones.\n\nModo real (recomendado): se usa junto con el codificador por secciones. El codificador genera rangos de tokens por sección como metadatos de acondicionamiento (`meta[\"klein_sections\"]`); este node ajusta el multiplicador de los embeddings activos dentro del rango correspondiente según los coeficientes definidos por el usuario.\n\nModo compatible (versión antigua, no recomendado): si no existen metadatos de secciones, el node divide automáticamente las zonas activas con las proporciones fijas 25%/50%/25%. Esos límites de división son arbitrarios —los tokens de Qwen3 no tienen una semántica posicional fija— y la versión 1 de este node prácticamente no tiene efecto real en este modo. Se conserva este modo por compatibilidad con flujos de trabajo antiguos; se recomienda pasar al codificador por secciones para obtener un escalado con conciencia de secciones realmente significativo."
+        "description": "Regulador de multiplicadores de embeddings por secciones.\n\nModo real (recomendado): se usa junto con el codificador por secciones. El codificador genera rangos de tokens por sección como metadatos de acondicionamiento (`meta[\"klein_sections\"]`); este node ajusta el multiplicador de los embeddings activos dentro del rango correspondiente según los coeficientes definidos por el usuario.\n\nModo compatible (versión antigua, no recomendado): si no existen metadatos de secciones, el node divide automáticamente las zonas activas con las proporciones fijas 25%/50%/25%. Esos límites de división son arbitrarios —los tokens de Qwen3 no tienen una semántica posicional fija— y la versión 1 de este node prácticamente no tiene efecto real en este modo. Se conserva este modo por compatibilidad con flujos de trabajo antiguos; se recomienda pasar al codificador por secciones para obtener un escalado con conciencia de secciones realmente significativo.",
+        "outputs": {
+            "CONDITIONING": "Condición"
+        }
     },
     "Flux2KleinMaskRefController": {
         "title": "Controlador de referencia con máscara Flux2Klein",
         "inputs": {
             "conditioning": "Acondicionamiento",
-            "mask": "Máscara"
+            "mask": "Máscara",
+            "strength": "Intensidad",
+            "invert_mask": "Invertir máscara",
+            "feather": "Difuminado",
+            "reference_index": "Índice de referencia",
+            "debug": "Depuración"
         },
         "widgets": {
             "strength": "Intensidad",
             "invert_mask": "Invertir máscara",
             "feather": "Desenfoque de máscara",
             "reference_index": "Índice de referencia",
-            "debug": "Modo de depuración"
+            "debug": "Modo de depuración",
+            "Attenuation strength in the BLACK regions of the mask. 1.0 = black regions multiplied by 0 (full attenuation). 0.5 = black regions kept at 50% of ref strength. 0.0 = mask ignored, ref passes through everywhere.": "Intensidad de atenuación de las zonas negras de la máscara. 1.0 = las zonas negras se multiplican por 0 (atenuación total). 0.5 = las zonas negras conservan el 50 % de la intensidad de referencia. 0.0 = ignora la máscara y deja pasar la referencia por completo.",
+            "Flip black/white. Enable if you painted the area you want attenuated rather than preserved.": "Invierte blanco y negro. Actívalo si lo que dibujas es la zona que se debe atenuar en lugar de conservar.",
+            "Gaussian blur radius (in latent pixels) on mask edges. 0 = hard edges.": "Radio del desenfoque gaussiano del borde de la máscara (píxeles latentes). 0 = borde duro.",
+            "Which reference latent to attenuate when multiple are connected (0 = first).": "Latent de referencia que se debe atenuar cuando hay varias referencias conectadas (0 = la primera)."
         },
-        "description": "Aplica una atenuación espacial al Latent de referencia usando la máscara dibujada.\n\nMultiplica el Latent de referencia por los escalares por píxel generados por la máscara. El Latent de acondicionamiento se modifica directamente in situ (se reemplaza meta['reference_Latents'])."
+        "description": "Aplica una atenuación espacial al Latent de referencia usando la máscara dibujada.\n\nMultiplica el Latent de referencia por los escalares por píxel generados por la máscara. El Latent de acondicionamiento se modifica directamente in situ (se reemplaza meta['reference_Latents']).",
+        "outputs": {
+            "CONDITIONING": "Condición"
+        }
     },
     "Flux2KleinRefLatentController": {
         "title": "Controlador de Latent de referencia Flux2Klein",
         "inputs": {
             "model": "Modelo",
-            "conditioning": "Acondicionamiento"
+            "conditioning": "Acondicionamiento",
+            "strength": "Intensidad",
+            "reference_index": "Índice de referencia",
+            "spatial_fade": "Atenuación espacial",
+            "spatial_fade_strength": "Intensidad de atenuación espacial",
+            "debug": "Depuración"
         },
         "widgets": {
             "strength": "Intensidad",
             "reference_index": "Índice de referencia",
             "spatial_fade": "Desvanecimiento espacial",
             "spatial_fade_strength": "Intensidad del desvanecimiento espacial",
-            "debug": "Modo de depuración"
+            "debug": "Modo de depuración",
+            "none": "Ninguno",
+            "center_out": "del centro hacia fuera",
+            "edges_out": "de los bordes hacia fuera",
+            "top_down": "De arriba abajo",
+            "left_right": "De izquierda a derecha"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Modelo",
+            "CONDITIONING": "Condición"
+        }
     },
     "Flux2KleinTextRefBalance": {
         "title": "Balanceador de texto y referencia Flux2Klein",
         "inputs": {
             "model": "Modelo",
-            "conditioning": "Acondicionamiento"
+            "conditioning": "Acondicionamiento",
+            "balance": "Equilibrado",
+            "debug": "Depuración"
         },
         "widgets": {
             "balance": "Coeficiente de equilibrio",
             "debug": "Modo de depuración"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Modelo",
+            "CONDITIONING": "Condición"
+        }
     },
     "Flux2KleinRefLatentWeight": {
         "title": "Regulador de pesos del Latent de referencia Flux2Klein",
         "inputs": {
-            "model": "Modelo"
+            "model": "Modelo",
+            "reference_index": "Índice de referencia",
+            "weight": "Peso"
         },
         "widgets": {
             "reference_index": "Índice de referencia",
             "weight": "Peso"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Modelo"
+        }
     },
     "Flux2KleinTextEnhancer": {
         "title": "Potenciador de texto Flux2Klein",
         "inputs": {
-            "conditioning": "Acondicionamiento"
+            "conditioning": "Acondicionamiento",
+            "magnitude": "Amplitud",
+            "contrast": "Contraste",
+            "normalize_strength": "Intensidad de normalización",
+            "skip_bos": "Omitir el token BOS",
+            "debug": "Depuración"
         },
         "widgets": {
             "magnitude": "Amplitud global",
             "contrast": "Contraste",
             "normalize_strength": "Intensidad de normalización",
             "skip_bos": "Omitir token inicial",
-            "debug": "Modo de depuración"
+            "debug": "Modo de depuración",
+            "Scale text embeddings. <1=weaker prompt, >1=stronger": "Escala la incrustación de texto. <1 = prompt más débil, >1 = prompt más fuerte",
+            "Token differentiation. >0=sharper, <0=blended": "Distinción entre tokens. >0 = más nítido, <0 = más fusionado",
+            "Equalize token magnitudes": "Amplitud de token de equilibrio",
+            "Skip token 0 (BOS token with huge norm)": "Omitir el token 0 (token BOS, norma extremadamente grande)"
         },
-        "description": "Modifica los tokens del acondicionamiento de texto.\n\nOrden de las operaciones:\n1. Normalizar: equilibra la amplitud de los tokens\n2. Contraste: amplía o reduce las diferencias entre tokens\n3. Amplitud: escalado global"
+        "description": "Modifica los tokens del acondicionamiento de texto.\n\nOrden de las operaciones:\n1. Normalizar: equilibra la amplitud de los tokens\n2. Contraste: amplía o reduce las diferencias entre tokens\n3. Amplitud: escalado global",
+        "outputs": {
+            "CONDITIONING": "Condición"
+        }
     },
     "Flux2KleinSectionedEncoder": {
         "title": "Codificador por secciones Flux2Klein",
         "inputs": {
             "clip": "Clip de entrada",
-            "separator": "Separador"
+            "separator": "Separador",
+            "front_text": "Texto del segmento inicial",
+            "mid_text": "Texto del tramo medio",
+            "end_text": "Texto del tramo final",
+            "combined_prompt": "Prompt combinado",
+            "show_preview": "Mostrar vista previa",
+            "debug": "Depuración"
         },
         "widgets": {
             "front_text": "Texto de la parte frontal",
@@ -149,7 +273,16 @@
             "end_text": "Texto de la parte trasera",
             "combined_prompt": "Indicación de texto fusionada",
             "show_preview": "Mostrar vista previa",
-            "debug": "Modo de depuración"
+            "debug": "Modo de depuración",
+            "FRONT section text.": "Texto del segmento inicial.",
+            "MID section text.": "Texto del tramo medio.",
+            "END section text.": "Texto del tramo final.",
+            "Optional. Single prompt with [FRONT]/[MID]/[END] markers — overrides the three text boxes when non-empty and contains markers.": "Opcional. Un solo prompt con marcas [FRONT]/[MID]/[END]: si no está vacío y contiene las marcas, sustituye los tres cuadros de texto.",
+            "How to join sections in the final prompt sent to Klein.": "Como unir las partes en el prompt que se envía finalmente a Klein.",
+            "comma": "Coma",
+            "period": "Punto",
+            "space": "Espacio",
+            "newline": "Salto de línea"
         },
         "outputs": {
             "conditioning": "Acondicionamiento",
@@ -163,22 +296,52 @@
     "IdentityFeatureTransfer": {
         "title": "Transferencia de rasgos de identidad",
         "inputs": {
-            "model": "Modelo"
+            "model": "Modelo",
+            "strength": "Intensidad",
+            "start_block": "Bloque inicial",
+            "end_block": "Bloque final",
+            "mode": "Modo",
+            "top_k_percent": "Porcentaje top-K"
         },
         "widgets": {
             "strength": "Intensidad",
             "start_block": "Bloque inicial",
             "end_block": "Bloque final",
             "mode": "Modo",
-            "top_k_percent": "Porcentaje Top K"
+            "top_k_percent": "Porcentaje Top K",
+            "Requires ReferenceLatent connected. The reference must be in the image stream.": "Se requiere conectar ReferenceLatent. La referencia debe estar en el flujo de imágenes.",
+            "Per-block blend factor. Fires at every active block so the effect is cumulative. Start at 0.10 to 0.20.": "Coeficiente de mezcla por bloque. Se dispara en cada bloque activado y los efectos se acumulan. Se recomienda empezar entre 0.10 y 0.20.",
+            "First block index to apply. 0 = earliest. Index is shared across double and single blocks (resets when single blocks begin).": "Índice del primer bloque aplicado. 0 = el más temprano. El índice se comparte entre bloques dobles y simples (se reinicia al empezar los simples).",
+            "Last block index to apply. Covers 8 double blocks (0-7) then 24 single blocks (index resets 0-23). Higher values extend coverage into later single blocks.": "Índice del último bloque aplicado. Cubre 8 bloques dobles (0-7) y luego 24 bloques simples (el índice se reinicia a 0-23). Los valores más altos se extienden a bloques simples más posteriores.",
+            "cosine_pull": "Extracción cosenoidal",
+            "topk_replace": "Reemplazo top-K",
+            "mean_transfer": "Media",
+            "topk_replace mode only. Fraction of generation tokens to affect. 0.25 = top 25%% most similar.": "Solo en modo topk_replace. Proporción de tokens generados afectados. 0.25 = el 25 % más parecido."
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Modelo"
+        }
     },
     "IdentityFeatureTransferAdvanced": {
         "title": "Transferencia de rasgos de identidad (versión avanzada)",
         "inputs": {
             "model": "Modelo",
-            "subject_mask": "Máscara del sujeto"
+            "subject_mask": "Máscara del sujeto",
+            "reference_index": "Índice de referencia",
+            "mode": "Modo",
+            "top_k_percent": "Porcentaje top-K",
+            "double_enable": "Activar doble bloque",
+            "double_strength": "Intensidad de doble bloque",
+            "double_start": "Inicio de doble bloque",
+            "double_end": "Fin de doble bloque",
+            "single_enable": "Activar bloque único",
+            "single_strength": "Intensidad de bloque único",
+            "single_start": "Inicio de bloque único",
+            "single_end": "Fin de bloque único",
+            "block_schedule": "Planificación de bloques",
+            "sim_floor": "Límite inferior de similitud",
+            "mask_threshold": "Umbral de máscara"
         },
         "widgets": {
             "reference_index": "Índice de referencia",
@@ -194,15 +357,51 @@
             "single_end": "Punto de fin de la transferencia simple",
             "block_schedule": "Planificación de bloques",
             "sim_floor": "Límite inferior de similitud",
-            "mask_threshold": "Umbral de máscara"
+            "mask_threshold": "Umbral de máscara",
+            "Requires ReferenceLatent connected. The reference must be in the image stream.": "Se requiere conectar ReferenceLatent. La referencia debe estar en el flujo de imágenes.",
+            "Which reference image to draw features from when multiple are connected (0 = first).": "Imagen de referencia de la que extraer las características cuando hay varias conectadas (0 = la primera).",
+            "cosine_pull": "Extracción cosenoidal",
+            "topk_replace": "Reemplazo top-K",
+            "mean_transfer": "Media",
+            "topk_replace mode only. Fraction of generation tokens to affect.": "Solo en modo topk_replace. Proporción de tokens generados afectados.",
+            "Apply transfer on double blocks (0-7). These shape pose, color, and identity early in the network.": "Aplica la migración en los bloques duales (0-7). Estos moldean postura, color e identidad en la red temprana.",
+            "Per-block blend factor for double blocks. Cumulative across blocks. Raise for stronger identity guidance, especially when the reference contains multiple subjects.": "Coeficiente de mezcla por bloque en doble bloque. Se acumula entre bloques. Sublelo para una guía de identidad más fuerte, sobre todo cuando la referencia contiene varios sujetos.",
+            "First double block to apply on (0-7).": "Primer bloque doble aplicado (0-7).",
+            "Last double block to apply on (0-7).": "Último bloque doble aplicado (0-7).",
+            "Apply transfer on single blocks (0-23). These refine style and texture later in the network.": "Aplica la migración en los bloques sencillos (0-23). Estos refinan estilo y textura en la red tardía.",
+            "Per-block blend factor for single blocks. Cumulative across blocks.": "Coeficiente de mezcla por bloque en bloque único. Se acumula entre bloques.",
+            "First single block to apply on (0-23).": "Primer bloque simple aplicado (0-23).",
+            "Last single block to apply on (0-23).": "Último bloque simple aplicado (0-23).",
+            "flat": "Plano",
+            "ramp_down": "Decreciente",
+            "ramp_up": "Creciente",
+            "peak_mid": "Pico intermedio",
+            "Strength curve across the active block range. flat = constant. ramp_down = stronger on early blocks. ramp_up = stronger on later blocks. peak_mid = strongest in the middle.": "Curva de intensidad dentro del rango de bloques activo. Plana = constante. Decreciente = más fuerte en los bloques iniciales. Creciente = más fuerte en los bloques finales. Pico central = máxima en el centro.",
+            "Cosine similarity threshold gating which reference-to-generation matches contribute. Low (~0.05) = wide pull, tight identity lock, suited to subtle edits like outfit swaps. High = sparse pull, more freedom for broader edits.": "Umbral de similitud cosenoidal que controla qué coincidencias de referencia a generación participan. Bajo (~0.05) = extracción amplia con bloqueo de identidad ceñido, ideal para ediciones sutiles como cambiar la ropa. Alto = extracción dispersa para ediciones más amplias y libres.",
+            "Used only when subject_mask is connected. Reference tokens whose pooled mask value falls below this are excluded from the pull. 0.5 keeps boundary tokens; raise toward 1.0 to shrink the effective mask inward.": "Solo se usa cuando subject_mask está conectado. Los tokens de referencia con valor de máscara agrupado por debajo de este umbral quedan excluidos de la extracción. 0.5 conserva los tokens de borde; súbelo a 1.0 para reducir la máscara efectiva hacia dentro.",
+            "Optional subject mask for the reference image. When connected, the cosine pull samples only from masked-in reference tokens, leaving everything else out of the transfer. The conditioning latent is not modified, so the model still sees the full reference. Mask aspect must match the encoded reference aspect.": "Máscara de sujeto opcional de la imagen de referencia. Al conectarse, el arrastre coseno solo toma tokens de referencia dentro de la máscara y excluye el resto de la transferencia. El Latente de condición no se modifica, así que el modelo sigue viendo la referencia completa. La proporción de la máscara debe coincidir con la de la referencia codificada."
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Modelo"
+        }
     },
     "IdentityFeatureTransferV3": {
         "title": "Transferencia de rasgos de identidad V3",
         "inputs": {
             "model": "Modelo",
-            "subject_mask": "Máscara del sujeto"
+            "subject_mask": "Máscara del sujeto",
+            "preset": "Preajuste",
+            "reference_index": "Índice de referencia",
+            "double_schedule": "Programación de doble bloque",
+            "single_schedule": "Programación de bloque único",
+            "double_sim": "Similitud de doble bloque",
+            "single_sim": "Similitud de bloque único",
+            "commit_margin": "Margen de aceptación",
+            "commit_confirm": "Confirmación de aceptación",
+            "commit_anchor": "Ancla de aceptación",
+            "mask_threshold": "Umbral de máscara",
+            "debug": "Depuración"
         },
         "widgets": {
             "preset": "Preajuste",
@@ -215,9 +414,29 @@
             "commit_confirm": "Confirmación de aceptación",
             "commit_anchor": "Ancla de aceptación",
             "mask_threshold": "Umbral de máscara",
-            "debug": "Modo de depuración"
+            "debug": "Modo de depuración",
+            "Connect this after your checkpoint model. ReferenceLatent must also be connected in the conditioning path.": "Conectalo después del modelo checkpoint. En la ruta de condición también debe conectarse ReferenceLatent.",
+            "Pick how strongly the reference should hold. Any preset except custom ignores the manual settings below.": "Elige la intensidad con la que debe mantenerse la referencia. Cualquier preset salvo custom ignora los ajustes manuales de abajo.",
+            "MIDUM_LOCK": "Bloqueo medio",
+            "HARD_LOCK": "Bloqueo fuerte",
+            "SOFT_LOCK": "Bloqueo débil",
+            "custom": "Personalizado",
+            "Which reference image to use. 0 means the first reference.": "Imagen de referencia usada. 0 significa la primera referencia.",
+            "Custom preset only. Double block schedule.": "Solo presets personalizados. Programación de doble bloque.",
+            "Custom preset only. Single block schedule.": "Solo presets personalizados. Programación de bloque único.",
+            "Custom preset only. Higher means fewer double-block matches are allowed.": "Solo presets personalizados. Más alto significa menos coincidencias de doble bloque permitidas.",
+            "Custom preset only. Higher means fewer single-block matches are allowed.": "Solo presets personalizados. Más alto significa menos coincidencias de bloque único permitidas.",
+            "Custom preset only. Higher means the match has to be more obvious before it locks.": "Solo presets personalizados. Más alto significa que la coincidencia debe ser más marcada antes de bloquearse.",
+            "Custom preset only. How many times the same match must repeat before it locks.": "Solo presets personalizados. Cuántas veces debe repetirse la misma coincidencia para bloquearse.",
+            "Custom preset only. How much pull remains after a token has locked.": "Solo presets personalizados. Cantidad de extracción restante tras bloquearse el token.",
+            "Used only when a mask is connected. Lower keeps more edge tokens. Higher keeps only the strongest mask area.": "Solo se usa cuando hay una máscara conectada. Un valor menor conserva más tokens de borde. Un valor mayor solo conserva las zonas de máscara más fuertes.",
+            "Print the active preset and schedules to the console.": "Imprime en consola el preset y la programación activos.",
+            "Optional mask for the reference image. Use it when the reference has more than one subject.": "Máscara opcional de la imagen de referencia. Úsala cuando la referencia contenga varios sujetos."
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Modelo"
+        }
     },
     "IdentityFeatureTransferFinal": {
         "title": "Transferencia final de rasgos de identidad",
@@ -230,7 +449,19 @@
             "subject_mask_5": "Máscara del sujeto 5",
             "subject_mask_6": "Máscara del sujeto 6",
             "subject_mask_7": "Máscara del sujeto 7",
-            "subject_mask_8": "Máscara del sujeto 8"
+            "subject_mask_8": "Máscara del sujeto 8",
+            "preset": "Preajuste",
+            "enabled": "Activar",
+            "reference_index": "Índice de referencia",
+            "reference_indices": "Lista de índices de referencia",
+            "similarity_floor": "Límite inferior de similitud",
+            "softmax_temperature": "Temperatura Softmax",
+            "mask_threshold": "Umbral de máscara",
+            "double_blocks": "Bloque doble",
+            "single_blocks": "Bloque individual",
+            "debug": "Depuración",
+            "mask_behavior": "Comportamiento de la máscara",
+            "sigmas": "Programación sigma"
         },
         "widgets": {
             "preset": "Preajuste",
@@ -243,23 +474,48 @@
             "double_blocks": "Rango de módulos dobles",
             "single_blocks": "Rango de módulos simples",
             "total_sampling_steps": "Número total de pasos de muestreo",
-            "debug": "Modo de depuración"
+            "debug": "Modo de depuración",
+            "HARD_LOCK": "Bloqueo fuerte",
+            "MID_LOCK": "Bloqueo intermedio",
+            "SOFT_LOCK": "Bloqueo débil",
+            "custom": "Personalizado",
+            "focus_only": "Solo enfoque",
+            "zero_unmasked_tokens": "Poner a cero los tokens sin máscara",
+            "focus_only preserves the original masking behavior: the mask limits this node's reference bank while Klein still sees the complete reference. zero_unmasked_tokens blocks each wired reference's unmasked tokens as attention sources in every block. References without a wired mask remain complete and unchanged.": "«Solo enfoque» conserva el comportamiento original de la máscara: la máscara limita la biblioteca de referencias de este nodo, mientras que Klein sigue viendo la referencia completa. Poner a cero los tokens sin máscara bloquea, en cada bloque, los tokens sin máscara de cada referencia conectada como fuente de atención. Las referencias sin máscara conectada permanecen completas e intactas.",
+            "Optional sampler sigma schedule. When connected, the existing block strengths decay per sampling step by delta_sigma_0 / delta_sigma_step.": "Programación Sigma del muestreador opcional. Al conectarse, las intensidades de bloque existentes decaen cada paso de muestreo por delta_sigma_0 / delta_sigma_step."
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Modelo"
+        }
     },
     "IdentityGuidance": {
         "title": "Guía de rasgos de identidad",
         "inputs": {
             "model": "Modelo",
-            "identity_latent": "Latent de rasgos de identidad"
+            "identity_latent": "Latent de rasgos de identidad",
+            "strength": "Intensidad",
+            "start_percent": "Porcentaje inicial",
+            "end_percent": "Porcentaje final",
+            "mode": "Modo"
         },
         "widgets": {
             "strength": "Intensidad",
             "start_percent": "Porcentaje de inicio de efectividad",
             "end_percent": "Porcentaje de fin de efectividad",
-            "mode": "Modo"
+            "mode": "Modo",
+            "VAE-encoded reference image at full resolution.": "Codifica la imagen de referencia con el VAE a resolución completa.",
+            "How hard to pull toward the reference each step. 0.3 = move 30% of the distance.": "Fuerza con la que cada paso tira hacia la referencia. 0.3 = el 30% de la distancia recorrida.",
+            "When to start correcting. 0.0 = beginning of denoising.": "Cuándo empezar a corregir. 0.0 = al inicio del denoising.",
+            "When to stop correcting. 0.8 = last 20% runs freely for texture refinement.": "Cuándo dejar de corregir. 0.8 = el último 20% corre libre para refinar las texturas.",
+            "adaptive": "Adaptativo",
+            "direct": "Directo",
+            "channel_match": "Coincidencia de canales"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "Modelo"
+        }
     },
     "Flux2KleinMultiReferenceLatent": {
         "title": "Procesamiento de múltiples Latents de referencia Flux2 Klein",

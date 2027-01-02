@@ -5,7 +5,14 @@
             "model": "模型",
             "positive": "正向條件",
             "latent_image": "Latent影像",
-            "negative": "反向條件"
+            "negative": "反向條件",
+            "steps": "步數",
+            "seed": "隨機種子",
+            "denoise": "降噪",
+            "base_shift": "基礎偏移",
+            "max_shift": "最大位移",
+            "cfg_scale": "CFG 引導係數",
+            "guidance_embed": "引導嵌入"
         },
         "widgets": {
             "steps": "步數",
@@ -14,30 +21,61 @@
             "base_shift": "基礎偏移量",
             "max_shift": "最大偏移量",
             "cfg_scale": "CFG縮放係數",
-            "guidance_embed": "引導嵌入"
+            "guidance_embed": "引導嵌入",
+            "Denoising steps. Distilled: 4. Base: 25-50.": "降噪步數。蒸餾模型：4 步。基礎模型：25-50 步。",
+            "1.0 = full denoise from pure noise. Lower values blend noise into the input latent for img2img.": "1.0 = 從純雜訊完全降噪。較低的值將雜訊混入輸入 Latent 以進行圖生圖。",
+            "Schedule shift at minimum resolution.": "最小解析度下的排程偏移。",
+            "Schedule shift at maximum resolution.": "最大解析度下的調度偏移。",
+            "Classifier-free guidance scale. 1.0 = disabled (distilled default). Base model uses ~4.0. Requires negative conditioning.": "無分類器引導係數。1.0 = 禁用（蒸餾模型預設）。基礎模型約 4.0。需要負面條件。",
+            "Embedded guidance value. Only active if the loaded model has a guidance embedding layer. Klein 9B models do not — this will be ignored for them.": "嵌入引導值。僅當載入的模型具有引導嵌入層時生效。Klein 9B 模型沒有——對它們會被忽略。"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "LATENT": "潛在空間"
+        }
     },
     "Flux2KleinColorAnchor": {
         "title": "Flux2Klein 顏色錨定器",
         "inputs": {
             "model": "模型",
-            "conditioning": "條件控制"
+            "conditioning": "條件控制",
+            "strength": "強度",
+            "ramp_curve": "斜坡曲線",
+            "ref_index": "參考索引",
+            "channel_weights": "通道權重",
+            "debug": "偵錯"
         },
         "widgets": {
             "strength": "強度",
             "ramp_curve": "漸變曲線",
             "ref_index": "參考索引",
             "channel_weights": "通道權重",
-            "debug": "偵錯模式"
+            "debug": "偵錯模式",
+            "Maximum correction strength. 0.3-0.6 is a good starting range. Too high and you override the model's color decisions entirely.": "最大校正強度。0.3-0.6 是不錯的起始範圍。太高會完全覆蓋模型的色彩決策。",
+            "Controls the shape of the correction ramp. Formula: progress^(1/curve). 1.0 = linear. >1 = fast start, tapers off  (e.g. sqrt for curve=2). <1 = slow start, aggressive late  (e.g. squared for curve=0.5). For few-step schedules (4-8 steps) values of 2-4 work well because they reach useful strength quickly.": "控制校正斜坡的形狀。公式：progress^(1/curve)。1.0 = 線性。>1 = 快速開始，隨後漸弱（如 curve=2 時為平方根）。<1 = 緩慢開始，後期激進（如 curve=0.5 時為平方）。對於少步數調度（4-8 步），2-4 的值效果較好，因為能快速達到有用強度。",
+            "Which reference latent to anchor colors from.": "從哪個參考 Latent 錨定顏色。",
+            "uniform": "均勻",
+            "by_variance": "按變異數"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "模型名稱"
+        }
     },
     "Flux2KleinEnhancer": {
         "title": "Flux2Klein 增強器",
         "inputs": {
             "conditioning": "條件控制",
-            "device": "執行裝置"
+            "device": "執行裝置",
+            "active_scale": "啟用縮放",
+            "per_token_whiten": "逐權杖白化",
+            "norm_equalize": "範數均衡",
+            "early_layer_scale": "早期層縮放",
+            "mid_layer_scale": "中間層縮放",
+            "late_layer_scale": "後期層縮放",
+            "preserve_original": "保留原始",
+            "active_end_override": "啟用結束覆寫",
+            "debug": "偵錯"
         },
         "widgets": {
             "active_scale": "啟用區域縮放",
@@ -48,15 +86,35 @@
             "late_layer_scale": "深層縮放係數",
             "preserve_original": "保留原始數據",
             "active_end_override": "啟用終點覆寫",
-            "debug": "偵錯模式"
+            "debug": "偵錯模式",
+            "Multiplier on every active-token embedding. 1.0 = unchanged. The model was trained on Qwen3's natural distribution; values far from 1.0 push it off-distribution.": "對每個激活令牌嵌入的倍率。1.0 = 不變。模型在 Qwen3 的自然分佈上訓練；遠離 1.0 的值會使其偏離分布。",
+            "Amplifies per-token deviation from the sequence mean: (x - mean)*(1+w) + mean. >0 widens spread, <0 compresses. Was called 'contrast' in v1.": "放大權杖相對序列均值的偏差：(x - mean)*(1+w) + mean。>0 擴大離散，<0 壓縮。v1 版本稱為「對比度」。",
+            "Blend each token toward the per-sequence mean L2 norm. Flattens magnitude variance — fights Qwen3's natural emphasis. 0 = no effect.": "將每個令牌向序列均值 L2 範數混合。平坦化幅度方差——抵消 Qwen3 的自然強調。0 = 無效果。",
+            "Klein-specific. Scale the first Qwen3 layer slice (low-level / structural features). Klein conditioning stacks 3 layers along the embed dim; this targets the first.": "Klein 專屬。縮放第一個 Qwen3 層切片（低階/結構特徵）。Klein 條件沿嵌入維度堆疊 3 層；此項針對第一層。",
+            "Klein-specific. Scale the middle Qwen3 layer slice (intermediate semantic features).": "Klein 專屬。縮放中間的 Qwen3 層切片（中級語意特徵）。",
+            "Klein-specific. Scale the last Qwen3 layer slice (high-level / abstract semantic features).": "Klein 專屬。縮放最後一個 Qwen3 層切片（高階/抽象語意特徵）。",
+            "Linear blend back the unmodified active region. 0.0 = full enhancement, 1.0 = no change.": "將未修改的激活區域線性混合回去。0.0 = 完全增強，1.0 = 無變化。",
+            "Override the active-region end. 0 = auto-detect from attention_mask, falls back to full sequence length if mask missing.": "覆寫啟用區域結束位置。0 = 從 attention_mask 自動偵測，遮罩缺失時回退到完整序列長度。",
+            "auto": "自動"
         },
-        "description": "對Klein條件控制的啟用區域執行純量/白化作業，同時提供Klein專屬的Qwen3分層縮放功能。"
+        "description": "對Klein條件控制的啟用區域執行純量/白化作業，同時提供Klein專屬的Qwen3分層縮放功能。",
+        "outputs": {
+            "CONDITIONING": "條件"
+        }
     },
     "Flux2KleinDetailController": {
         "title": "Flux2Klein 細節控制器",
         "inputs": {
             "conditioning": "條件控制",
-            "device": "執行裝置"
+            "device": "執行裝置",
+            "front_mult": "前段乘數",
+            "mid_mult": "中段乘數",
+            "end_mult": "後段乘數",
+            "emphasis_start": "強調起始",
+            "emphasis_end": "強調結束",
+            "emphasis_mult": "強調乘數",
+            "preserve_original": "保留原始",
+            "debug": "偵錯"
         },
         "widgets": {
             "front_mult": "前部分倍率",
@@ -66,82 +124,148 @@
             "emphasis_end": "強調結束位置",
             "emphasis_mult": "強調倍率",
             "preserve_original": "保留原始數據",
-            "debug": "偵錯模式"
+            "debug": "偵錯模式",
+            "Multiplier for the FRONT section. With Sectioned Encoder upstream this is the actual front token range; otherwise it's the first 25% of active tokens (arbitrary).": "前段乘數。上游使用分段編碼器時，這是實際的前段詞元範圍；否則為激發詞元的前 25%（任意）。",
+            "Multiplier for the MID section.": "中段乘數。",
+            "Multiplier for the END section.": "後段乘數。",
+            "Custom emphasis range start (token index).": "自訂強調範圍起始（權杖索引）。",
+            "Custom emphasis range end (0 = disabled).": "自訂強調範圍結束（0 = 停用）。",
+            "Multiplier applied inside [emphasis_start, emphasis_end).": "在 [emphasis_start, emphasis_end) 內應用的乘數。",
+            "Linear blend back the unmodified active region. 0 = full effect.": "將未修改的激活區域線性混合回去。0 = 完全效果。",
+            "auto": "自動"
         },
-        "description": "分段嵌入倍率調節器。\n\n真實模式（建議）：配合分段編碼器使用。編碼器會生成分段權杖範圍作為條件控制中繼數據 (`meta[\"klein_sections\"]`)；本節點會按照使用者設定的係數對對應範圍內的啟用嵌入進行倍率調整。\n\n相容模式（舊版/不建議）：如果不存在分段中繼數據，節點會自動將啟用區域按照25%/50%/25%的固定比例分割。這些分割邊界是任意的——Qwen3的權杖沒有固定的位置語義——本節點v1版本在此模式下基本沒有實際效果。保留此模式是為了相容舊工作流；建議切換到分段編碼器以獲得有實際意義的分段感知縮放效果。"
+        "description": "分段嵌入倍率調節器。\n\n真實模式（建議）：配合分段編碼器使用。編碼器會生成分段權杖範圍作為條件控制中繼數據 (`meta[\"klein_sections\"]`)；本節點會按照使用者設定的係數對對應範圍內的啟用嵌入進行倍率調整。\n\n相容模式（舊版/不建議）：如果不存在分段中繼數據，節點會自動將啟用區域按照25%/50%/25%的固定比例分割。這些分割邊界是任意的——Qwen3的權杖沒有固定的位置語義——本節點v1版本在此模式下基本沒有實際效果。保留此模式是為了相容舊工作流；建議切換到分段編碼器以獲得有實際意義的分段感知縮放效果。",
+        "outputs": {
+            "CONDITIONING": "條件"
+        }
     },
     "Flux2KleinMaskRefController": {
         "title": "Flux2Klein 遮罩參考控制器",
         "inputs": {
             "conditioning": "條件控制",
-            "mask": "遮罩"
+            "mask": "遮罩",
+            "strength": "強度",
+            "invert_mask": "反轉遮罩",
+            "feather": "羽化",
+            "reference_index": "參考索引",
+            "debug": "偵錯"
         },
         "widgets": {
             "strength": "強度",
             "invert_mask": "反轉遮罩",
             "feather": "遮罩羽化",
             "reference_index": "參考索引",
-            "debug": "偵錯模式"
+            "debug": "偵錯模式",
+            "Attenuation strength in the BLACK regions of the mask. 1.0 = black regions multiplied by 0 (full attenuation). 0.5 = black regions kept at 50% of ref strength. 0.0 = mask ignored, ref passes through everywhere.": "蒙版黑色區域的衰減強度。1.0 = 黑色區域乘以 0（完全衰減）。0.5 = 黑色區域保留參考強度的 50%。0.0 = 忽略蒙版，參考完全通過。",
+            "Flip black/white. Enable if you painted the area you want attenuated rather than preserved.": "翻轉黑白。如果繪製的是要衰減而非保留的區域，請啟用。",
+            "Gaussian blur radius (in latent pixels) on mask edges. 0 = hard edges.": "蒙版邊緣的高斯模糊半徑（Latent 像素）。0 = 硬邊緣。",
+            "Which reference latent to attenuate when multiple are connected (0 = first).": "當連接多個參考時要衰減的參考 Latent（0 = 第一個）。"
         },
-        "description": "使用繪製的遮罩對參考Latent進行空間衰減處理。\n\n將參考Latent與遮罩生成的逐像素純量相乘。條件控制Latent會直接原地修改（替換 meta['reference_Latents']）。"
+        "description": "使用繪製的遮罩對參考Latent進行空間衰減處理。\n\n將參考Latent與遮罩生成的逐像素純量相乘。條件控制Latent會直接原地修改（替換 meta['reference_Latents']）。",
+        "outputs": {
+            "CONDITIONING": "條件"
+        }
     },
     "Flux2KleinRefLatentController": {
         "title": "Flux2Klein 參考Latent控制器",
         "inputs": {
             "model": "模型",
-            "conditioning": "條件控制"
+            "conditioning": "條件控制",
+            "strength": "強度",
+            "reference_index": "參考索引",
+            "spatial_fade": "空間衰減",
+            "spatial_fade_strength": "空間衰減強度",
+            "debug": "偵錯"
         },
         "widgets": {
             "strength": "強度",
             "reference_index": "參考索引",
             "spatial_fade": "空間漸隱",
             "spatial_fade_strength": "空間漸隱強度",
-            "debug": "偵錯模式"
+            "debug": "偵錯模式",
+            "none": "無",
+            "center_out": "中心向外",
+            "edges_out": "邊緣向外",
+            "top_down": "從上到下",
+            "left_right": "從左到右"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "模型名稱",
+            "CONDITIONING": "條件"
+        }
     },
     "Flux2KleinTextRefBalance": {
         "title": "Flux2Klein 文字參考平衡器",
         "inputs": {
             "model": "模型",
-            "conditioning": "條件控制"
+            "conditioning": "條件控制",
+            "balance": "平衡",
+            "debug": "偵錯"
         },
         "widgets": {
             "balance": "平衡係數",
             "debug": "偵錯模式"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "模型名稱",
+            "CONDITIONING": "條件"
+        }
     },
     "Flux2KleinRefLatentWeight": {
         "title": "Flux2Klein 參考Latent權重調節器",
         "inputs": {
-            "model": "模型"
+            "model": "模型",
+            "reference_index": "參考索引",
+            "weight": "權重"
         },
         "widgets": {
             "reference_index": "參考索引",
             "weight": "權重"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "模型名稱"
+        }
     },
     "Flux2KleinTextEnhancer": {
         "title": "Flux2Klein 文字增強器",
         "inputs": {
-            "conditioning": "條件控制"
+            "conditioning": "條件控制",
+            "magnitude": "幅度",
+            "contrast": "對比",
+            "normalize_strength": "正規化強度",
+            "skip_bos": "跳過 BOS 權杖",
+            "debug": "偵錯"
         },
         "widgets": {
             "magnitude": "全域幅度",
             "contrast": "對比",
             "normalize_strength": "標準化強度",
             "skip_bos": "跳過起始權杖",
-            "debug": "偵錯模式"
+            "debug": "偵錯模式",
+            "Scale text embeddings. <1=weaker prompt, >1=stronger": "縮放文字嵌入。<1=提示詞較弱，>1=提示詞較強",
+            "Token differentiation. >0=sharper, <0=blended": "權杖區分度。>0=更銳利，<0=更融合",
+            "Equalize token magnitudes": "均衡權杖幅度",
+            "Skip token 0 (BOS token with huge norm)": "跳過第 0 個 token（BOS token，範數極大）"
         },
-        "description": "修改文字條件控制權杖。\n\n操作順序：\n1. 標準化：均衡權杖幅度\n2. 對比度：放大/縮小權杖之間的差異\n3. 幅度：全域縮放"
+        "description": "修改文字條件控制權杖。\n\n操作順序：\n1. 標準化：均衡權杖幅度\n2. 對比度：放大/縮小權杖之間的差異\n3. 幅度：全域縮放",
+        "outputs": {
+            "CONDITIONING": "條件"
+        }
     },
     "Flux2KleinSectionedEncoder": {
         "title": "Flux2Klein 分段編碼器",
         "inputs": {
             "clip": "剪輯",
-            "separator": "分隔符"
+            "separator": "分隔符",
+            "front_text": "前段文字",
+            "mid_text": "中段文字",
+            "end_text": "後段文字",
+            "combined_prompt": "合併提示詞",
+            "show_preview": "顯示預覽",
+            "debug": "偵錯"
         },
         "widgets": {
             "front_text": "前部文字",
@@ -149,7 +273,16 @@
             "end_text": "後部文字",
             "combined_prompt": "合併提示詞",
             "show_preview": "顯示預覽",
-            "debug": "偵錯模式"
+            "debug": "偵錯模式",
+            "FRONT section text.": "前段文字。",
+            "MID section text.": "中段文字。",
+            "END section text.": "後段文字。",
+            "Optional. Single prompt with [FRONT]/[MID]/[END] markers — overrides the three text boxes when non-empty and contains markers.": "可選。帶有 [FRONT]/[MID]/[END] 標記的單一提示詞——非空且包含標記時覆蓋三個文字框。",
+            "How to join sections in the final prompt sent to Klein.": "最終傳給 Klein 的提示詞中各段落的連接方式。",
+            "comma": "逗號",
+            "period": "句號",
+            "space": "空格",
+            "newline": "換行"
         },
         "outputs": {
             "conditioning": "條件控制",
@@ -163,22 +296,52 @@
     "IdentityFeatureTransfer": {
         "title": "身分特徵遷移",
         "inputs": {
-            "model": "模型"
+            "model": "模型",
+            "strength": "強度",
+            "start_block": "起始區塊",
+            "end_block": "結束區塊",
+            "mode": "軌道模式",
+            "top_k_percent": "Top-K 百分比"
         },
         "widgets": {
             "strength": "強度",
             "start_block": "起始區塊",
             "end_block": "結束區塊",
             "mode": "模式",
-            "top_k_percent": "Top K百分比"
+            "top_k_percent": "Top K百分比",
+            "Requires ReferenceLatent connected. The reference must be in the image stream.": "需要連接 ReferenceLatent。參考必須在圖像流中。",
+            "Per-block blend factor. Fires at every active block so the effect is cumulative. Start at 0.10 to 0.20.": "每塊混合係數。在每個啟用塊觸發，效果累積。建議從 0.10 到 0.20 開始。",
+            "First block index to apply. 0 = earliest. Index is shared across double and single blocks (resets when single blocks begin).": "應用的首個區塊索引。0 = 最早。索引在雙區塊和單區塊間共享（單區塊開始時重設）。",
+            "Last block index to apply. Covers 8 double blocks (0-7) then 24 single blocks (index resets 0-23). Higher values extend coverage into later single blocks.": "應用的末個區塊索引。覆蓋 8 個雙區塊（0-7）然後 24 個單區塊（索引重設 0-23）。更高的值擴展到更後的單區塊。",
+            "cosine_pull": "餘弦拉取",
+            "topk_replace": "Top-K 替換",
+            "mean_transfer": "均值遷移",
+            "topk_replace mode only. Fraction of generation tokens to affect. 0.25 = top 25%% most similar.": "僅 topk_replace 模式。影響的生成權杖比例。0.25 = 最相似的前 25%。"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "模型名稱"
+        }
     },
     "IdentityFeatureTransferAdvanced": {
         "title": "身分特徵遷移（進階版）",
         "inputs": {
             "model": "模型",
-            "subject_mask": "主體遮罩"
+            "subject_mask": "主體遮罩",
+            "reference_index": "參考索引",
+            "mode": "軌道模式",
+            "top_k_percent": "Top-K 百分比",
+            "double_enable": "啟用雙區塊",
+            "double_strength": "雙塊強度",
+            "double_start": "雙塊起始",
+            "double_end": "雙塊結束",
+            "single_enable": "啟用單區塊",
+            "single_strength": "單塊強度",
+            "single_start": "單塊起始",
+            "single_end": "單塊結束",
+            "block_schedule": "區塊調度",
+            "sim_floor": "相似度下限",
+            "mask_threshold": "蒙版閾值"
         },
         "widgets": {
             "reference_index": "參考索引",
@@ -194,15 +357,51 @@
             "single_end": "單次遷移結束點",
             "block_schedule": "區塊調度",
             "sim_floor": "相似度下限",
-            "mask_threshold": "遮罩閾值"
+            "mask_threshold": "遮罩閾值",
+            "Requires ReferenceLatent connected. The reference must be in the image stream.": "需要連接 ReferenceLatent。參考必須在圖像流中。",
+            "Which reference image to draw features from when multiple are connected (0 = first).": "當連接多個參考時從中提取特徵的參考圖像（0 = 第一個）。",
+            "cosine_pull": "餘弦拉取",
+            "topk_replace": "Top-K 替換",
+            "mean_transfer": "均值遷移",
+            "topk_replace mode only. Fraction of generation tokens to affect.": "僅 topk_replace 模式。影響的生成權杖比例。",
+            "Apply transfer on double blocks (0-7). These shape pose, color, and identity early in the network.": "在雙區塊（0-7）上套用遷移。這些區塊在早期網路中塑造姿態、顏色與身份。",
+            "Per-block blend factor for double blocks. Cumulative across blocks. Raise for stronger identity guidance, especially when the reference contains multiple subjects.": "雙塊的每塊混合係數。跨塊累積。為更強的身份引導而提高，尤其當參考包含多個主體時。",
+            "First double block to apply on (0-7).": "應用的首個雙區塊（0-7）。",
+            "Last double block to apply on (0-7).": "應用的末個雙區塊（0-7）。",
+            "Apply transfer on single blocks (0-23). These refine style and texture later in the network.": "在單區塊（0-23）上套用遷移。這些區塊在後期網路中細化風格與紋理。",
+            "Per-block blend factor for single blocks. Cumulative across blocks.": "單塊的每塊混合係數。跨塊累積。",
+            "First single block to apply on (0-23).": "應用的首個單區塊（0-23）。",
+            "Last single block to apply on (0-23).": "應用的末個單區塊（0-23）。",
+            "flat": "平坦",
+            "ramp_down": "遞減",
+            "ramp_up": "遞增",
+            "peak_mid": "中間峰值",
+            "Strength curve across the active block range. flat = constant. ramp_down = stronger on early blocks. ramp_up = stronger on later blocks. peak_mid = strongest in the middle.": "啟用塊範圍內的強度曲線。平坦 = 恆定。遞減 = 早期塊更強。遞增 = 後期塊更強。中間峰值 = 中間最強。",
+            "Cosine similarity threshold gating which reference-to-generation matches contribute. Low (~0.05) = wide pull, tight identity lock, suited to subtle edits like outfit swaps. High = sparse pull, more freedom for broader edits.": "餘弦相似度閾值，控制哪些參考到生成的匹配參與。低（~0.05）= 寬泛拉取，緊密身分鎖定，適合服裝更換等細微編輯。高 = 稀疏拉取，更自由的廣泛編輯。",
+            "Used only when subject_mask is connected. Reference tokens whose pooled mask value falls below this are excluded from the pull. 0.5 keeps boundary tokens; raise toward 1.0 to shrink the effective mask inward.": "僅當連接 subject_mask 時使用。池化遮罩值低於此的參考權杖被排除在拉取之外。0.5 保留邊界權杖；提高到 1.0 以向內縮小有效遮罩。",
+            "Optional subject mask for the reference image. When connected, the cosine pull samples only from masked-in reference tokens, leaving everything else out of the transfer. The conditioning latent is not modified, so the model still sees the full reference. Mask aspect must match the encoded reference aspect.": "參考圖像的可選主體遮罩。連接時，餘弦拉取僅從遮罩內的參考詞元取樣，其餘排除在移轉之外。條件 Latent 不被修改，因此模型仍看到完整參考。遮罩比例必須與編碼參考的比例相符。"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "模型名稱"
+        }
     },
     "IdentityFeatureTransferV3": {
         "title": "身分特徵遷移 V3",
         "inputs": {
             "model": "模型",
-            "subject_mask": "主體遮罩"
+            "subject_mask": "主體遮罩",
+            "preset": "預設",
+            "reference_index": "參考索引",
+            "double_schedule": "雙塊排程",
+            "single_schedule": "單塊排程",
+            "double_sim": "雙塊相似度",
+            "single_sim": "單塊相似度",
+            "commit_margin": "提交餘量",
+            "commit_confirm": "提交確認",
+            "commit_anchor": "提交錨點",
+            "mask_threshold": "蒙版閾值",
+            "debug": "偵錯"
         },
         "widgets": {
             "preset": "預設",
@@ -215,9 +414,29 @@
             "commit_confirm": "提交確認",
             "commit_anchor": "提交錨點",
             "mask_threshold": "遮罩閾值",
-            "debug": "偵錯模式"
+            "debug": "偵錯模式",
+            "Connect this after your checkpoint model. ReferenceLatent must also be connected in the conditioning path.": "接在檢查點模型之後。條件路徑中也必須連接 ReferenceLatent。",
+            "Pick how strongly the reference should hold. Any preset except custom ignores the manual settings below.": "選擇參考應保持的強度。除 custom 外的任何預設都會忽略下方的手動設置。",
+            "MIDUM_LOCK": "中等鎖定",
+            "HARD_LOCK": "強鎖定",
+            "SOFT_LOCK": "弱鎖定",
+            "custom": "自訂",
+            "Which reference image to use. 0 means the first reference.": "使用的參考圖像。0 表示第一個參考。",
+            "Custom preset only. Double block schedule.": "僅自訂預設。雙區塊排程。",
+            "Custom preset only. Single block schedule.": "僅自訂預設。單區塊排程。",
+            "Custom preset only. Higher means fewer double-block matches are allowed.": "僅自訂預設。更高意味著允許的雙區塊匹配更少。",
+            "Custom preset only. Higher means fewer single-block matches are allowed.": "僅自訂預設。更高意味著允許的單區塊匹配更少。",
+            "Custom preset only. Higher means the match has to be more obvious before it locks.": "僅自訂預設。更高意味著鎖定前匹配必須更明顯。",
+            "Custom preset only. How many times the same match must repeat before it locks.": "僅自訂預設。相同匹配必須重複多少次才會鎖定。",
+            "Custom preset only. How much pull remains after a token has locked.": "僅自訂預設。權杖鎖定後剩餘的拉取量。",
+            "Used only when a mask is connected. Lower keeps more edge tokens. Higher keeps only the strongest mask area.": "僅當連接蒙版時使用。更低保留更多邊緣權杖。更高僅保留最強遮罩區域。",
+            "Print the active preset and schedules to the console.": "將激活的預設與排程輸出到控制台。",
+            "Optional mask for the reference image. Use it when the reference has more than one subject.": "參考圖像的可選遮罩。當參考包含多個主體時使用。"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "模型名稱"
+        }
     },
     "IdentityFeatureTransferFinal": {
         "title": "最終身分特徵遷移",
@@ -230,7 +449,19 @@
             "subject_mask_5": "主體遮罩5",
             "subject_mask_6": "主體遮罩6",
             "subject_mask_7": "主體遮罩7",
-            "subject_mask_8": "主體遮罩8"
+            "subject_mask_8": "主體遮罩8",
+            "preset": "預設",
+            "enabled": "啟用",
+            "reference_index": "參考索引",
+            "reference_indices": "參考索引清單",
+            "similarity_floor": "相似度下限",
+            "softmax_temperature": "Softmax 溫度",
+            "mask_threshold": "蒙版閾值",
+            "double_blocks": "雙塊",
+            "single_blocks": "單塊",
+            "debug": "偵錯",
+            "mask_behavior": "蒙版行為",
+            "sigmas": "Sigma 排程"
         },
         "widgets": {
             "preset": "預設",
@@ -243,23 +474,48 @@
             "double_blocks": "雙模組範圍",
             "single_blocks": "單模組範圍",
             "total_sampling_steps": "總取樣步數",
-            "debug": "偵錯模式"
+            "debug": "偵錯模式",
+            "HARD_LOCK": "強鎖定",
+            "MID_LOCK": "中鎖定",
+            "SOFT_LOCK": "弱鎖定",
+            "custom": "自訂",
+            "focus_only": "僅聚焦",
+            "zero_unmasked_tokens": "歸零未遮罩記號",
+            "focus_only preserves the original masking behavior: the mask limits this node's reference bank while Klein still sees the complete reference. zero_unmasked_tokens blocks each wired reference's unmasked tokens as attention sources in every block. References without a wired mask remain complete and unchanged.": "僅聚焦保留原始蒙版行為：蒙版限制本節點的參考資料庫，而 Klein 仍看到完整參考。清零未蒙版權杖在每個區塊中將每個連接參考的未蒙版權杖作為注意力來源阻斷。未連接蒙版的參考保持完整不變。",
+            "Optional sampler sigma schedule. When connected, the existing block strengths decay per sampling step by delta_sigma_0 / delta_sigma_step.": "可選採樣器 Sigma 調度。連接時，現有區塊強度按每個採樣步 delta_sigma_0 / delta_sigma_step 衰減。"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "模型名稱"
+        }
     },
     "IdentityGuidance": {
         "title": "身分特徵引導",
         "inputs": {
             "model": "模型",
-            "identity_latent": "身分特徵Latent"
+            "identity_latent": "身分特徵Latent",
+            "strength": "強度",
+            "start_percent": "開始百分比",
+            "end_percent": "結束百分比",
+            "mode": "軌道模式"
         },
         "widgets": {
             "strength": "強度",
             "start_percent": "生效起始百分比",
             "end_percent": "生效結束百分比",
-            "mode": "模式"
+            "mode": "模式",
+            "VAE-encoded reference image at full resolution.": "全解析度 VAE 編碼參考圖像。",
+            "How hard to pull toward the reference each step. 0.3 = move 30% of the distance.": "每步向參考拉取的力量。0.3 = 移動距離的 30%。",
+            "When to start correcting. 0.0 = beginning of denoising.": "何時開始校正。0.0 = 降噪開始。",
+            "When to stop correcting. 0.8 = last 20% runs freely for texture refinement.": "何時停止校正。0.8 = 最後 20% 自由運行以細化紋理。",
+            "adaptive": "自適應",
+            "direct": "直接",
+            "channel_match": "通道匹配"
         },
-        "description": ""
+        "description": "",
+        "outputs": {
+            "MODEL": "模型名稱"
+        }
     },
     "Flux2KleinMultiReferenceLatent": {
         "title": "Flux2 Klein多參考Latent處理",

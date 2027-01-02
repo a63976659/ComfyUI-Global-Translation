@@ -1,0 +1,322 @@
+{
+    "OTUNetLoaderW8A8": {
+        "title": "Kuantize Diffusion Modeli Yükle",
+        "inputs": {
+            "unet_name": "Model (Ağırlık)",
+            "weight_dtype": "Ağırlık veri türü",
+            "model_type": "Mimari ön ayarı",
+            "on_the_fly_quantization": "Gerçek Zamanlı Niceleme",
+            "quantization_mode": "Kuantalama modu",
+            "int4_mixed_ratio": "INT4 Karışım Oranı",
+            "small_batch_fallback": "Küçük topluluk geri düşüşü",
+            "runtime_backend": "Çalışma zamanı arka ucu",
+            "prepack_weights": "Önceden paketlenmiş ağırlıklar"
+        },
+        "widgets": {
+            "default": "Varsayılan",
+            "only_small_layers": "Yalnızca küçük katmanlar",
+            "always": "Her zaman",
+            "never": "Asla",
+            "as_needed": "Gerektiğinde",
+            "bypass": "Atla",
+            "auto": "Otomatik",
+            "true": "Açık",
+            "false": "Kapalı",
+            "Stochastic": "Rastgele",
+            "Dynamic": "Dinamik",
+            "Standard": "Standart",
+            "max-autotune": "Azami otomatik ayar",
+            "max-autotune-no-cudagraphs": "Azami otomatik ayar (CUDA grafiği yok)",
+            "reduce-overhead": "Ek yükü azalt",
+            "Diffusion model checkpoint to load from ComfyUI's diffusion_models folder.": "ComfyUI'nin diffusion_models klasöründen yüklenen difüzyon model kontrol noktası.",
+            "Requested source weight dtype passed to ComfyUI during model construction. INT8 checkpoints still load as INT8 when weight_scale tensors are present.": "Model kurulurken ComfyUI'ye istenen kaynak ağırlık veri türü. weight_scale gerilimi varsa INT8 kontrol noktaları yine INT8 olarak yüklenir.",
+            "Architecture preset. Known quality-sensitive or unsafe layers remain floating-point in every mode. flux2_fast_unsafe is opt-in and less conservative.": "Mimari ön ayarı. Kalite açısından hassas veya güvensiz bilinen katmanlar her modda ondalık kalır. flux2_fast_unsafe isteğe bağlı olarak etkinleştirilir ve daha az muhafazakardır.",
+            "Quantize eligible float or FP8 weights using the selected mode during loading. Leave off for checkpoints that already contain native quantization metadata.": "Yükleme sırasında, uygun koşulları sağlayan float veya FP8 ağırlıklarını seçilen modla niceler. Yerel nicemleme üst verisi zaten içeren kontrol noktalarında bu seçeneği kapatın.",
+            "Quantization mode. int4_mixed and int4_full use W4A4; w4a8 and w4a8_mixed use 4-bit weights with ConvRot INT8 activations; w6a8 uses 6-bit weights. All low-bit modes preserve keep-float layers.": "Kuantalama modu. int4_mixed ve int4_full W4A4 kullanır; w4a8 ve w4a8_mixed 4 bit ağırlık ve ConvRot INT8 etkinleştirme kullanır; w6a8 6 bit ağırlık kullanır. Tüm düşük bit modları keep-float katmanlarını korur.",
+            "Fraction of W4-compatible eligible linears kept in ConvRot INT8 for int4_mixed or w4a8_mixed. Architecture-specific sensitive layers are prioritized; the remaining budget is distributed deterministically. 0 uses the aggressive mode's full low-bit target and 1 keeps all compatible linears in INT8.": "int4_mixed veya w4a8_mixed modunda, W4 uyumlu ve koşulları karşılayan doğrusal katmanların ConvRot INT8 olarak kalma oranını belirler. Mimariye özgü duyarlı katmanlar önce işlenir; kalan bütçe belirlenci bir wayla dağıtılır. 0, agresif modla tam düşük bit hedefini, 1 ise tüm uyumlu doğrusal katmanları INT8 olarak tutmayı ifade eder.",
+            "Controls the fp16/bf16 fallback for very small activation batches on Toolkit W8A8 layers. It does not alter native W4A4 or W4A8 execution. only_small_layers is the default; always can help tiny row counts but often slows larger layers; never forces the INT8 backend.": "Toolkit W8A8 katmanlarında çok küçük aktivasyon toplulukları için fp16/bf16 geri düşüşünü denetler. Asıl W4A4 veya W4A8 yürütmesini değiştirmez. only_small_layers varsayılandır; always çok az satırlı katmanlara yardım edebilir ama genellikle büyük katmanları yavaşlatır; never INT8 arka planını zorlar.",
+            "Backend for non-ConvRot INT8 linear layers. int8_convrot always uses Comfy-Kitchen's native fused runtime. torch_int_mm is the default for other INT8 modes; triton may be faster on some shapes; triton_legacy_unsafe is diagnostic only and may be incorrect on tail shapes.": "ConvRot INT8 olmayan doğrusal katmanların ark ucu. int8_convrot her zaman Comfy-Kitchen'ın yerel kaynaştırılmış çalışma zamanını kullanır. torch_int_mm diğer INT8 modlarının varsayılanıdır; triton bazı şekillerde daha hızlı olabilir; triton_legacy_unsafe yalnızca teşhis içindir ve kuyruk şekillerinde hatalı olabilir.",
+            "Experimental runtime weight prepacking. This currently applies only to Triton INT8 layers, where it keeps an extra transposed weight buffer so output columns are read contiguously. It may improve speed but adds roughly one extra INT8 copy of each affected weight.": "Deneysel çalışma zamanı ağırlık ön paketlemesi. Şimdilik yalnızca Triton INT8 katmanlarında geçerli; çıktı sütunlarının kesintisiz okunabilmesi için ek bir devrik ağırlık tamponu bulundurur. Hızı artırabilir ancak etkilenen her ağırlık için yaklaşık bir INT8 kopya daha ekler."
+        },
+        "outputs": {
+            "MODEL": "Model (Ağırlık)"
+        },
+        "description": "Yerel W8A8, W4A4, W4A8 veya W6A8 kontrol noktalarını yükler ya da float ve FP8 diffusion modellerini çalışırken kuantalar."
+    },
+    "INT8ModelAdapter": {
+        "title": "Modelde Nicelemeyi Etkinleştir",
+        "inputs": {
+            "model": "Model (Ağırlık)",
+            "enable_quantization": "Nicemlemeyi etkinleştir",
+            "model_type": "Mimari ön ayarı",
+            "quantization_mode": "Kuantalama modu",
+            "int4_mixed_ratio": "INT4 Karışım Oranı",
+            "small_batch_fallback": "Küçük topluluk geri düşüşü",
+            "runtime_backend": "Çalışma zamanı arka ucu",
+            "prepack_weights": "Önceden paketlenmiş ağırlıklar",
+            "bake_loaded_loras": "Yüklü LoRA'ları pişir",
+            "log_progress": "İlerlemeyi kaydet"
+        },
+        "widgets": {
+            "default": "Varsayılan",
+            "only_small_layers": "Yalnızca küçük katmanlar",
+            "always": "Her zaman",
+            "never": "Asla",
+            "as_needed": "Gerektiğinde",
+            "bypass": "Atla",
+            "auto": "Otomatik",
+            "true": "Açık",
+            "false": "Kapalı",
+            "Stochastic": "Rastgele",
+            "Dynamic": "Dinamik",
+            "Standard": "Standart",
+            "max-autotune": "Azami otomatik ayar",
+            "max-autotune-no-cudagraphs": "Azami otomatik ayar (CUDA grafiği yok)",
+            "reduce-overhead": "Ek yükü azalt",
+            "The stock-loaded diffusion model to convert to the selected quantization mode.": "Seçilen nicelleme kipine dönüştürülecek, normal şekilde yüklenmiş difüzyon modeli.",
+            "as_needed converts FP8 and floating-point inputs, but leaves MODEL inputs containing Toolkit-supported INT8, W4A4, W4A8, or W6A8 layers unchanged. always converts remaining eligible layers; bypass returns the MODEL unchanged.": "as_needed, FP8 ve kayan nokta girdilerini dönüştürür ancak Toolkit'in desteklediği INT8, W4A4, W4A8 veya W6A8 katmanları içeren MODEL girdilerini dokunulmaz bırakır. always kalan uygun katmanları dönüştürür; bypass MODEL'i olduğu gibi döndürür.",
+            "Architecture preset. Known quality-sensitive or unsafe layers remain floating-point in every mode. Auto inspects the loaded MODEL. flux2_fast_unsafe is opt-in and uses less defensive targeting. Use none only for experiments.": "Mimari ön ayarı. Kalite açısından hassas veya güvensiz bilinen katmanlar her modda ondalık kalır. Auto, yüklenmiş MODEL'i denetler. flux2_fast_unsafe isteğe bağlı olarak etkinleştirilir ve daha az savunmacı hedefler kullanır. none yalnızca deneyler için.",
+            "Quantization mode. int4_mixed and int4_full use W4A4; w4a8 and w4a8_mixed use 4-bit weights with ConvRot INT8 activations; w6a8 uses 6-bit weights. All low-bit modes preserve keep-float layers.": "Kuantalama modu. int4_mixed ve int4_full W4A4 kullanır; w4a8 ve w4a8_mixed 4 bit ağırlık ve ConvRot INT8 etkinleştirme kullanır; w6a8 6 bit ağırlık kullanır. Tüm düşük bit modları keep-float katmanlarını korur.",
+            "Fraction of W4-compatible eligible linears kept in ConvRot INT8 for int4_mixed or w4a8_mixed. Architecture-specific sensitive layers are prioritized; the remaining budget is distributed deterministically. 0 uses the aggressive mode's full low-bit target and 1 keeps all compatible linears in INT8.": "int4_mixed veya w4a8_mixed modunda, W4 uyumlu ve koşulları karşılayan doğrusal katmanların ConvRot INT8 olarak kalma oranını belirler. Mimariye özgü duyarlı katmanlar önce işlenir; kalan bütçe belirlenci bir wayla dağıtılır. 0, agresif modla tam düşük bit hedefini, 1 ise tüm uyumlu doğrusal katmanları INT8 olarak tutmayı ifade eder.",
+            "Controls the fp16/bf16 fallback for very small activation batches on Toolkit W8A8 layers. It does not alter native W4A4 or W4A8 execution. only_small_layers is the default; always can help tiny row counts but often slows larger layers; never forces the INT8 backend.": "Toolkit W8A8 katmanlarında çok küçük aktivasyon toplulukları için fp16/bf16 geri düşüşünü denetler. Asıl W4A4 veya W4A8 yürütmesini değiştirmez. only_small_layers varsayılandır; always çok az satırlı katmanlara yardım edebilir ama genellikle büyük katmanları yavaşlatır; never INT8 arka planını zorlar.",
+            "Backend for non-ConvRot INT8 linear layers. int8_convrot always uses Comfy-Kitchen's native fused runtime. torch_int_mm is the default for other INT8 modes; triton may be faster on some shapes; triton_legacy_unsafe is diagnostic only and may be incorrect on tail shapes.": "ConvRot INT8 olmayan doğrusal katmanların ark ucu. int8_convrot her zaman Comfy-Kitchen'ın yerel kaynaştırılmış çalışma zamanını kullanır. torch_int_mm diğer INT8 modlarının varsayılanıdır; triton bazı şekillerde daha hızlı olabilir; triton_legacy_unsafe yalnızca teşhis içindir ve kuyruk şekillerinde hatalı olabilir.",
+            "Experimental runtime weight prepacking. This currently applies only to Triton INT8 layers, where it keeps an extra transposed weight buffer so output columns are read contiguously. It may improve speed but adds roughly one extra INT8 copy of each affected weight.": "Deneysel çalışma zamanı ağırlık ön paketlemesi. Şimdilik yalnızca Triton INT8 katmanlarında geçerli; çıktı sütunlarının kesintisiz okunabilmesi için ek bir devrik ağırlık tamponu bulundurur. Hızı artırabilir ancak etkilenen her ağırlık için yaklaşık bir INT8 kopya daha ekler.",
+            "Apply existing stock LoRA weight patches, including sliced patches, before quantization, then remove the consumed patches to avoid applying them twice. If disabled, layers with pending patches are left unquantized.": "Nicemlemeden önce mevcut olağan LoRA ağırlık yamalarını (dilim yamaları dahil) uygular, ardından yinelenen uygulamayı önlemek için tüketilen yamaları kaldırır. Devre dışı bırakılırsa, bekleyen yaması olan katmanlar nicelenmemiş kalır.",
+            "Log quantization progress and layer counts to the ComfyUI console.": "Nicemleme ilerlemesini ve katman sayısını ComfyUI konsoluna kaydeder.",
+            "enable_quantization": "\"İhtiyaç halinde\": FP8 ve kayan nokta girdilerini dönüştürür ama Toolkit'in desteklediği INT8/W4A4/W4A8/W6A8 katmanlarını olduğu gibi bırakır. \"Her zaman\": uygun tüm katmanları dönüştürür. \"Atla\": modeli olduğu gibi bırakır.",
+            "model_type": "Mimari ön ayarı. Tüm modlarda kalite açısından hassas veya güvensiz bilinen katmanlar ondalık kalır. Auto modeli otomatik algılar. flux2_fast_unsafe seçmeli olarak açılır ve daha az savunmacı hedefler kullanır. none yalnızca deneyler içindir.",
+            "quantization_mode": "Kuantalama modu. int4_mixed ve int4_full W4A4 kullanır; w4a8 ve w4a8_mixed 4-bit ağırlık ve ConvRot INT8 etkinleştirme kullanır; w6a8 6-bit ağırlık kullanır. Tüm düşük bit modları float katmanlarını korur.",
+            "small_batch_fallback": "Toolkit W8A8 katmanlarının çok küçük aktivasyon topluluklarında fp16/bf16 geri düşüşünü denetler. Asıl W4A4/W4A8 yürütmesini etkilemez. Varsayılan «yalnız küçük katmanlar»; «daima» çok az satıra yardım edebilir ama genelde büyük katmanları yavaşlatır; «asla» INT8 arka planını zorlar.",
+            "runtime_backend": "ConvRot INT8 olmayan doğrusal katmanların ark ucu. int8_convrot her zaman Comfy-Kitchen kullanır"
+        },
+        "outputs": {
+            "MODEL": "Model (Ağırlık)"
+        },
+        "description": "Standart şekilde yüklenmiş difüzyon modelini Toolkit W8A8, yerel ConvRot W4A4, W4A8 veya W6A8'e dönüştürür. Bunu 'Yükle LoRA' sonrasına yerleştirin; böylece yüklenmiş LoRA'lar nicemlemeden önce gömülür."
+    },
+    "INT8ModelSave": {
+        "title": "Kuantize modeli kaydet (dinamik VRAM güvenli)",
+        "inputs": {
+            "model": "Model (Ağırlık)",
+            "filename_prefix": "Dosya adı ön eki"
+        },
+        "description": "Toolkit INT8, yerel ConvRot W4A4, W4A8 veya W6A8 katmanları içeren model çıktısını DynamicVRAM güvenli kayıt yoluyla kaydet."
+    },
+    "INT8LazyTorchCompile": {
+        "title": "Kuantalama için tembel Torch derlemesi",
+        "inputs": {
+            "model": "Model (Ağırlık)",
+            "backend": "Arka uç",
+            "fullgraph": "Tam grafik",
+            "mode": "Optimizasyon Modu",
+            "dynamic_shape_tracing": "Dinamik şekil takibi",
+            "compile_transformer_blocks_only": "Yalnızca transformer bloklarını derle",
+            "dynamo_cache_size_limit": "Dynamo önbellek boyutu üst sınırı",
+            "use_guard_filter": "Koruma filtresi kullan",
+            "disable_dynamic_vram": "Dinamik VRAM'i devre dışı bırak",
+            "verbose": "Ayrıntılı Çıktı"
+        },
+        "widgets": {
+            "default": "Varsayılan",
+            "always": "Her zaman",
+            "never": "Asla",
+            "as_needed": "Gerektiğinde",
+            "bypass": "Atla",
+            "auto": "Otomatik",
+            "true": "Açık",
+            "false": "Kapalı",
+            "Stochastic": "Rastgele",
+            "Dynamic": "Dinamik",
+            "Standard": "Standart",
+            "max-autotune": "Azami otomatik ayar",
+            "max-autotune-no-cudagraphs": "Azami otomatik ayar (CUDA grafiği yok)",
+            "reduce-overhead": "Ek yükü azalt",
+            "Model to compile lazily at first sampling call, after Comfy object patches such as INT8 module replacement are active.": "Comfy nesne yamaları (INT8 modül değiştirmeleri gibi) devreye girdiğinde, ilk örnekleme çağrısında tembel (lazy) derlenen modeller.",
+            "torch.compile backend.": "torch.compile arka ucu.",
+            "Require a single full graph. Usually leave off for Comfy workflows.": "Tek bir tam görsel istenir. Genellikle Comfy iş akışlarında kapalıdır.",
+            "torch.compile optimization mode.": "torch.compile optimizasyon modu.",
+            "Use dynamic shape tracing. true is often safer for changing image sizes; false may be faster for fixed shapes.": "Dinamik şekil takibi kullan. true değişen görüntü boyutlarında genelde daha güvenli; false sabit şekillerde daha hızlı olabilir.",
+            "Compile recognized transformer block lists instead of the entire diffusion model.": "Tüm difüzyon modelini değil, derleyicinin tanıdığı transformer bloklarının listesini derler.",
+            "torch._dynamo.config.cache_size_limit for this process.": "Bu sürecin torch._dynamo.config.cache_size_limit değeri.",
+            "Ignore volatile transformer_options guards, matching Comfy's stock TorchCompileModel behavior. Disabling this can retrace every transformer block and every LoRA change.": "Değişken transformer_options korumasını yoksayar ve Comfy'nin yerel TorchCompileModel davranışıyla uyumlu olur. Bu seçeneğin devre dışı bırakılması her transformer blok ve her LoRA değişikliğinde yeniden izlemeye yol açar.",
+            "Demote only this MODEL output to ComfyUI's non-dynamic patcher, matching the stock Torch Compile node. This does not disable Dynamic VRAM globally.": "Yalnızca bu MODEL çıkışını, yerel Torch Compile düğümleriyle aynı şekilde ComfyUI'nin dinamik olmayan patcher'ına düşürür. Bu, dinamik VRAM'i genel olarak kapatmaz.",
+            "Log compile preparation, graph-cache growth, dispatch timing, and Dynamo guard-failure diagnostics.": "Derleme hazırlığı, grafik önbellek büyümesi, planlama zamanlaması ve Dynamo koruma hatalarının tanısını kaydeder."
+        },
+        "outputs": {
+            "MODEL": "Model (Ağırlık)"
+        },
+        "description": "İlk örnekleme çağrısında torch.compile uygulamayı geciktirir (Comfy nesne yaması kurulduktan sonra çalıştırır)."
+    },
+    "INT8LoraLoader": {
+        "title": "LoRA Yükle (kuantize)",
+        "inputs": {
+            "mode": "Mod",
+            "model": "Model (Ağırlık)",
+            "lora_name": "LoRA dosyası",
+            "strength": "Şiddet"
+        },
+        "widgets": {
+            "Stochastic": "Rastgele",
+            "Dynamic": "Dinamik",
+            "Standard": "Standart",
+            "Standard uses ComfyUI's regular MODEL patch path. Stochastic requantizes patched low-bit weights. Dynamic applies runtime deltas to INT8/W4A4 and falls back to Standard with a warning for W4A8/W6A8.": "Standard, ComfyUI'nin normal MODEL yama yolunu kullanır. Stochastic, yamalanmış düşük bit ağırlıklarını yeniden niceleme uygular; Dynamic, INT8/W4A4 için çalışma zamanı eklemeleri uygular ve W4A8/W6A8 için Standard'a dönmeden önce uyarı verir.",
+            "Quantized or float diffusion model to receive the LoRA patch.": "LoRA yamasını alan nicealanmış veya float difüzyon modeli.",
+            "LoRA file from ComfyUI's loras folder.": "ComfyUI loras klasöründeki LoRA dosyası.",
+            "LoRA strength for the diffusion model. Negative values invert the LoRA effect.": "Difüzyon modelinin LoRA şiddeti. Negatif değer LoRA etkisini tersine çevirir.",
+            "mode": "Standart mod: ComfyUI varsayılan yamalarını kullanır."
+        },
+        "outputs": {
+            "MODEL": "Model (Ağırlık)"
+        },
+        "description": "Tek LoRA yükler; Toolkit W8A8 ve yerel ConvRot W4A4, W4A8, W6A8 modelleri için biçim-duyarlı yamaları destekler."
+    },
+    "INT8LoraLoaderStack": {
+        "title": "LoRA Yığınını Yükle (kuantize)",
+        "inputs": {
+            "mode": "Mod",
+            "model": "Model (Ağırlık)"
+        },
+        "widgets": {
+            "lora_1": "LoRA yuvası 1",
+            "lora_2": "LoRA yuvası 2",
+            "lora_3": "LoRA yuvası 3",
+            "lora_4": "LoRA yuvası 4",
+            "lora_5": "LoRA yuvası 5",
+            "lora_6": "LoRA yuvası 6",
+            "lora_7": "LoRA yuvası 7",
+            "lora_8": "LoRA yuvası 8",
+            "lora_9": "LoRA yuvası 9",
+            "lora_10": "LoRA yuvası 10",
+            "strength_1": "Yuva 1 Şiddeti",
+            "strength_2": "Yuva 2 Şiddeti",
+            "strength_3": "Yuva 3 Şiddeti",
+            "strength_4": "Yuva 4 Şiddeti",
+            "strength_5": "Yuva 5 Şiddeti",
+            "strength_6": "Yuva 6 Şiddeti",
+            "strength_7": "Yuva 7 Şiddeti",
+            "strength_8": "Yuva 8 Şiddeti",
+            "strength_9": "Yuva 9 Şiddeti",
+            "strength_10": "Yuva 10 Şiddeti",
+            "Stochastic": "Rastgele",
+            "Dynamic": "Dinamik",
+            "Standard": "Standart",
+            "Standard uses ComfyUI patching. Stochastic combines and requantizes patched weights. Dynamic preserves runtime deltas for INT8/W4A4 and falls back to Standard with a warning for W4A8/W6A8.": "Standard, ComfyUI yamalarını kullanır. Stochastic, yamalanmış ağırlıkları birleştirir ve yeniden niceleme uygular; Dynamic, INT8/W4A4 için çalışma zamanı eklemelerini korur ve W4A8/W6A8 için Standard'a dönmeden önce uyarı verir.",
+            "Quantized or float diffusion model to receive the LoRA stack.": "LoRA yığınını alan nicealanmış veya float difüzyon modeli.",
+            "Optional LoRA slot 1. Choose None to leave this slot unused.": "İsteğe bağlı LoRA yuvası 1. None, bu yuvanın kullanılmadığı anlamına gelir.",
+            "Strength for LoRA slot 1. Ignored when the slot is None or strength is 0.": "LoRA yuvası 1'in gücü. Yuva None ise veya güç 0 ise yok sayılır.",
+            "Optional LoRA slot 2. Choose None to leave this slot unused.": "İsteğe bağlı LoRA yuvası 2. None, bu yuvanın kullanılmadığı anlamına gelir.",
+            "Strength for LoRA slot 2. Ignored when the slot is None or strength is 0.": "LoRA yuvası 2'nin gücü. Yuva None ise veya güç 0 ise yok sayılır.",
+            "Optional LoRA slot 3. Choose None to leave this slot unused.": "İsteğe bağlı LoRA yuvası 3. None, bu yuvanın kullanılmadığı anlamına gelir.",
+            "Strength for LoRA slot 3. Ignored when the slot is None or strength is 0.": "LoRA yuvası 3'ün gücü. Yuva None ise veya güç 0 ise yok sayılır.",
+            "Optional LoRA slot 4. Choose None to leave this slot unused.": "İsteğe bağlı LoRA yuvası 4. None, bu yuvanın kullanılmadığı anlamına gelir.",
+            "Strength for LoRA slot 4. Ignored when the slot is None or strength is 0.": "LoRA yuvası 4'ün gücü. Yuva None ise veya güç 0 ise yok sayılır.",
+            "Optional LoRA slot 5. Choose None to leave this slot unused.": "İsteğe bağlı LoRA yuvası 5. None, bu yuvanın kullanılmadığı anlamına gelir.",
+            "Strength for LoRA slot 5. Ignored when the slot is None or strength is 0.": "LoRA yuvası 5'in gücü. Yuva None ise veya güç 0 ise yok sayılır.",
+            "Optional LoRA slot 6. Choose None to leave this slot unused.": "İsteğe bağlı LoRA yuvası 6. None, bu yuvanın kullanılmadığı anlamına gelir.",
+            "Strength for LoRA slot 6. Ignored when the slot is None or strength is 0.": "LoRA yuvası 6'nın gücü. Yuva None ise veya güç 0 ise yok sayılır.",
+            "Optional LoRA slot 7. Choose None to leave this slot unused.": "İsteğe bağlı LoRA yuvası 7. None, bu yuvanın kullanılmadığı anlamına gelir.",
+            "Strength for LoRA slot 7. Ignored when the slot is None or strength is 0.": "LoRA yuvası 7'nin gücü. Yuva None ise veya güç 0 ise yok sayılır.",
+            "Optional LoRA slot 8. Choose None to leave this slot unused.": "İsteğe bağlı LoRA yuvası 8. None, bu yuvanın kullanılmadığı anlamına gelir.",
+            "Strength for LoRA slot 8. Ignored when the slot is None or strength is 0.": "LoRA yuvası 8'in gücü. Yuva None ise veya güç 0 ise yok sayılır.",
+            "Optional LoRA slot 9. Choose None to leave this slot unused.": "İsteğe bağlı LoRA yuvası 9. None, bu yuvanın kullanılmadığı anlamına gelir.",
+            "Strength for LoRA slot 9. Ignored when the slot is None or strength is 0.": "LoRA yuvası 9'un gücü. Yuva None ise veya güç 0 ise yok sayılır.",
+            "Optional LoRA slot 10. Choose None to leave this slot unused.": "İsteğe bağlı LoRA yuvası 10. None, bu yuvanın kullanılmadığı anlamına gelir.",
+            "Strength for LoRA slot 10. Ignored when the slot is None or strength is 0.": "LoRA yuvası 10'un gücü. Yuva None ise veya güç 0 ise yok sayılır.",
+            "mode": "Standart: ComfyUI yamalarını kullanır. Rastgele: yamaları birleştirir ve ağırlıkları yeniden nicekler. Dinamik: INT8/W4A4 için çalışma zamanı artıklarını korur; W4A8/W6A8 için uyarı verip standart moda döner."
+        },
+        "outputs": {
+            "MODEL": "Model (Ağırlık)"
+        },
+        "description": "Toolkit W8A8 ve yerel ConvRot W4A4, W4A8 ve W6A8 modellerine LoRA yığını uygular."
+    },
+    "QuantizedLoraConfig": {
+        "title": "LoRA yığını girdisi (niceleme)",
+        "inputs": {
+            "path": "Yol",
+            "strength": "Şiddet"
+        },
+        "widgets": {
+            "LoRA path relative to ComfyUI's loras folder.": "ComfyUI loras klasörüne göreli LoRA yolu.",
+            "LoRA strength. Set to 0 or bypass this node to disable the LoRA.": "LoRA gücü. Bu LoRA'yı devre dışı bırakmak için 0 yapın veya düğümü atlayın."
+        },
+        "outputs": {
+            "lora": "LoRA"
+        },
+        "description": "'LoRA Yığınını Uygula (Niceullanmış)' için MODEL yüklemeden veya MODEL'i değiştirmeden bir LoRA yapılandırır."
+    },
+    "QuantizedLoraGate": {
+        "title": "LoRA kapısı (niceleme)",
+        "inputs": {
+            "lora": "LoRA",
+            "active_steps": "Etkin adım sayısı"
+        },
+        "widgets": {
+            "Active for the first N intervals of the sampler's actual sigma schedule. 0 disables this entry. Each sampling invocation starts a fresh gate; intermediate solver evaluations use the same sigma boundary.": "Örneklemeleyicinin gerçek sigma planının ilk N aralığında etkin olur. 0 bu girdiyi devre dışı bırakır. Her örnekleme çağrısı yeni bir kapı başlatır; ara çözücü değerlendirmeleri aynı sigma sınırlarını kullanır."
+        },
+        "outputs": {
+            "lora": "LoRA"
+        },
+        "description": "Yalnızca seçilen sampler adım sayısından sonraki sigma sınırlarının üstünde yığın öğelerini uygular. Kapılı öğeler yığın modundan bağımsız olarak çalışma zamanı LoRA'sı kullanır; karışık hassasiyetli katmanlar dahil normal doğrusal LoRA'ları destekler."
+    },
+    "QuantizedLoraPatcher": {
+        "title": "LoRA yığınını uygula (nicemlenmiş)",
+        "inputs": {
+            "mode": "Mod",
+            "pool_stochastic_stacks": "Havuzlanmış Rastgele Yığın",
+            "model": "Model (Ağırlık)",
+            "loras": "LoRA"
+        },
+        "widgets": {
+            "Stochastic": "Rastgele",
+            "Dynamic": "Dinamik",
+            "Standard": "Standart",
+            "Standard uses ComfyUI patching. Stochastic requantizes patched weights. Dynamic preserves runtime deltas on INT8/W4A4 and warns before using Standard fallback on W4A8/W6A8.": "Standard, ComfyUI yamalarını kullanır. Stochastic, yamalanmış ağırlıkları yeniden niceleme uygular; Dynamic, INT8/W4A4 üzerinde çalışma zamanı eklemelerini korur ve W4A8/W6A8 için Standard'a dönmeden önce uyarı verir.",
+            "Off quantizes this stack independently, as before. On defers the merge: candidates from every pooled Apply LoRA Stack are combined and requantized once, just before inference. Stochastic mode only.": "Kapalıyken bu yığını eskiden olduğu gibi bağımsız nicelendirir. Açıkken birleştirmeyi erteler: her havuzdan Uygula LoRA yığını adayları çıkarım öncesi bir kez birleştirilip yeniden nicelenir. Yalnızca rastgele mod.",
+            "Quantized or floating-point diffusion model to receive the LoRAs.": "Bu LoRA'ları alan nicealanmış veya float difüzyon modeli.",
+            "Connect LoRA Stack Entry (Quantized) outputs; another input appears as each one is connected.": "«LoRA yığını girdisi (nicekleme)» düğümünün çıkışına bağlayın; her bağlantı yeni bir giriş oluşturur."
+        },
+        "outputs": {
+            "MODEL": "Model (Ağırlık)"
+        },
+        "description": "Rastgele sayıda ayarlanmış LoRA'yı, nicemlenmiş veya kayan noktalı difüzyon MODEL'ine yama olarak uygular."
+    },
+    "INT8KernelConfigTuner": {
+        "title": "INT8 Çekirdek Yapılandırması",
+        "inputs": {
+            "model": "Model (Ağırlık)",
+            "run_microbench": "Mikro kıyaslama çalıştır",
+            "block_m": "BLOCK_M Bloklama",
+            "block_n": "BLOCK_N Bloklama",
+            "block_k": "BLOCK_K Bloklama",
+            "group_size_m": "GROUP_SIZE_M Gruplaması",
+            "num_warps": "Warp sayısı",
+            "num_stages": "Hattı aşama sayısı",
+            "bench_m": "Referans M boyutu",
+            "bench_k": "Referans K boyutu",
+            "bench_n": "Referans N boyutu",
+            "bench_warmup": "Isınma yineleme sayısı",
+            "bench_iterations": "Zamanlanan yineleme sayısı",
+            "bench_include_scalar": "Skaler ağırlık çekirdeğini içer"
+        },
+        "widgets": {
+            "INT8 model whose Triton kernel settings should be synchronized during sampling.": "Örnekleme sırasında Triton çekirdek ayarlarını eşitlemesi gereken INT8 modeller.",
+            "Benchmark candidate kernel settings now and use the fastest result for this model.": "Aday çekirdek yapılandırmalarını hemen test eder ve en hızlı sonucu bu model için kullanır.",
+            "Triton BLOCK_M tile size for fixed INT8 matmul kernels.": "Sabit INT8 matris çarpma çekirdeğinin Triton BLOCK_M blok boyutu.",
+            "Triton BLOCK_N tile size for fixed INT8 matmul kernels.": "Sabit INT8 matris çarpma çekirdeğinin Triton BLOCK_N blok boyutu.",
+            "Triton BLOCK_K reduction tile size for fixed INT8 matmul kernels.": "Sabit INT8 matris çarpma çekirdeğinin Triton BLOCK_K indirgeme blok boyutu.",
+            "Triton GROUP_SIZE_M launch grouping value for fixed INT8 matmul kernels.": "Sabit INT8 matris çarpma çekirdeğinin Triton GROUP_SIZE_M başlatma gruplama değeri.",
+            "Number of Triton warps per program for fixed INT8 matmul kernels.": "Sabit INT8 matris çarpma çekirdeğinde program başına Triton warp sayısı.",
+            "Number of Triton pipeline stages for fixed INT8 matmul kernels.": "Sabit INT8 matris çarpma çekirdeğinin Triton boru hattı aşama sayısı.",
+            "M dimension used by the optional synthetic kernel microbenchmark.": "İsteğe bağlı sentez çekirdeği mikro kıyaslamasının kullandığı M boyutu.",
+            "K dimension used by the optional synthetic kernel microbenchmark.": "İsteğe bağlı sentez çekirdeği mikro kıyaslamasının kullandığı K boyutu.",
+            "N dimension used by the optional synthetic kernel microbenchmark.": "İsteğe bağlı sentez çekirdeği mikro kıyaslamasının kullandığı N boyutu.",
+            "Warmup iterations before timing each candidate kernel config.": "Her aday çekirdek yapılandırması zamanlanmadan önceki ısınma yineleme sayısı.",
+            "Timed iterations per candidate kernel config.": "Aday çekirdek yapılandırması başına zamanlama yinelemesi sayısı.",
+            "Include scalar-weight kernel candidates in the benchmark. Usually leave off for per-row INT8 models.": "Kıyaslamaya skaler ağırlıklı çekirdek adaylarını dahil eder. Satır bazlı INT8 modellerde genellikle kapalıdır."
+        },
+        "outputs": {
+            "MODEL": "Model (Ağırlık)"
+        },
+        "description": "INT8 Triton çekirdek yapılandırmasını uygula. İsteğe bağlı olarak istem üzerine mikrokıyaslama çalıştırır ve önerilen ortam değişkenlerini günlüğe yazar."
+    }
+}

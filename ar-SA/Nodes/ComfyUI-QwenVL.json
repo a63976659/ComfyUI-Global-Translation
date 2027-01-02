@@ -31,7 +31,11 @@
             "custom_prompt": "موجّه مخصّص",
             "max_tokens": "أقصى عدد Token",
             "keep_model_loaded": "إبقاء النموذج محمّلًا",
-            "seed": "البذرة"
+            "seed": "البذرة",
+            "Maximum number of new tokens to decode. Larger values yield longer answers but consume more time and memory.": "أقصى عدد من الرموز الجديدة للتوليد. القيم الأكبر تعطي إجابات أطول وتستهلك وقتًا وذاكرة فيديو أكثر.",
+            "Keeps the model resident in VRAM/RAM after the run so the next prompt skips loading.": "إبقاء النموذج في ذاكرة الرسم/الذاكرة بعد التشغيل لتفادي التحميل في الطلب التالي.",
+            "Optional override—when filled it completely replaces the preset template.": "عنصر تجاوز اختياري، عند التعبئة يستبدل القالب الافتراضي بالكامل.",
+            "Seed controlling sampling and frame picking; reuse it to reproduce results.": "البذرة العشوائية التي تتحكم في النسخ وسحب الإطارات؛ وإعادة استخدام القيمة نفسها تجعل النتائج قابلة للتكرار."
         },
         "outputs": {
             "RESPONSE": "الاستجابة"
@@ -41,7 +45,10 @@
         "title": "QwenVL المتقدم (GGUF)",
         "inputs": {
             "image": "صورة",
-            "video": "فيديو"
+            "video": "فيديو",
+            "top_p": "أخذ عينات النواة Top-P",
+            "top_k": "مرشحو Top-K",
+            "video_frame_size": "أبعاد إطار الفيديو"
         },
         "widgets": {
             "model_name": "اسم النموذج",
@@ -70,7 +77,10 @@
         "title": "QwenVL المتقدم",
         "inputs": {
             "image": "صورة",
-            "video": "فيديو"
+            "video": "فيديو",
+            "top_p": "أخذ عينات النواة Top-P",
+            "top_k": "مرشحو Top-K",
+            "video_frame_size": "أبعاد إطار الفيديو"
         },
         "widgets": {
             "model_name": "اسم النموذج",
@@ -87,7 +97,23 @@
             "repetition_penalty": "عقوبة التكرار",
             "frame_count": "عدد الإطارات",
             "keep_model_loaded": "إبقاء النموذج محمّلًا",
-            "seed": "البذرة"
+            "seed": "البذرة",
+            "Pick the Qwen-VL checkpoint. First run downloads weights into models/LLM/Qwen-VL, so leave disk space.": "اختيار نقطة تفتيش نموذج Qwen-VL. سيحمّل أول تشغيل الأوزان إلى models/LLM/Qwen-VL، لذا خصّص مساحة على القرص.",
+            "Precision vs VRAM. FP16 gives the best quality if memory allows; 8-bit suits 8–16 GB GPUs; 4-bit fits 6 GB or lower but is slower.": "مقايضة بين الدقة وذاكرة العرض. FP16 هي الأفضل جودة عند توفر ذاكرة كافية؛ و8-bit مناسبة لكروت 8-16 GB؛ و4-bit مناسبة لـ 6 GB أو أقل لكن سرعتها أبطأ.",
+            "auto tries flash-attn v2 when installed and falls back to SDPA. Only override when debugging attention backends.": "يحاول auto استخدام flash-attn v2 إن كان مثبتًا ثم يعود إلى SDPA. لا حاجة لتجاوزه إلا عند تصحيح أخطاء الواجهة الخلفية للانتباه.",
+            "Enable torch.compile('reduce-overhead') on supported CUDA/Torch 2.1+ builds for extra throughput after the first compile.": "فعّل torch.compile (reduce-overhead) في بيئات CUDA/Torch 2.1+ المدعومة، فيحسّن الإنتاج بعد أول تجميع.",
+            "Choose where to run the model: auto, cpu, mps, or cuda:x for multi-GPU systems.": "اختيار موضع تشغيل النموذج: auto أو cpu أو mps أو cuda:x للأنظمة متعددة البطاقات.",
+            "Built-in instruction describing how Qwen-VL should analyze the media input.": "تعليمات مدمجة تصف كيف ينبغي على Qwen-VL تحليل الوسيط المدخل.",
+            "Optional override—when filled it completely replaces the preset template.": "عنصر تجاوز اختياري، عند التعبئة يستبدل القالب الافتراضي بالكامل.",
+            "Maximum number of new tokens to decode. Larger values yield longer answers but consume more time and memory.": "أقصى عدد من الرموز الجديدة للتوليد. القيم الأكبر تعطي إجابات أطول وتستهلك وقتًا وذاكرة فيديو أكثر.",
+            "Sampling randomness when num_beams == 1. 0.2–0.4 is focused, 0.7+ is creative.": "عشوائية العينات عندما تكون قيمة num_beams هي 1. النطاق 0.2-0.4 أكثر صرامة، وفوق 0.7 أكثر إبداعاً.",
+            "Nucleus sampling cutoff when num_beams == 1. Lower values keep only top tokens; 0.9–0.95 allows more variety.": "بتر العينات النووية عندما تكون قيمة num_beams هي 1. القيم المنخفضة تُبقي على الرموز tokenالأكثر أولوية فقط؛ و0.9-0.95 تعطي تنوعاً أكبر.",
+            "Beam-search width. Values >1 disable temperature/top_p and trade speed for more stable answers.": "عرض البحث الشعاعي. القيم الأكبر من 1 تعطّل temperature/top_p، فتُستبدل السرعة بإجابات أكثر ثباتًا.",
+            "Values >1 (e.g., 1.1–1.3) penalize repeated phrases; 1.0 leaves logits untouched.": "قيم أكبر من 1 (مثل 1.1-1.3) تعاقب العبارات المكرّرة؛ والقيمة 1.0 لا تُجري تعديلا.",
+            "Number of frames extracted from video inputs before prompting Qwen-VL. More frames provide context but cost time.": "عدد الإطارات المستخرجة من فيديو الإدخال قبل تمريره إلى Qwen-VL. الإطارات أكثر تعني سياقًا أوفر ووقتًا أطول.",
+            "Control the maximum resolution for video frames. 'auto' computes safe budget to prevent OOM/overflow while keeping small videos untouched.": "أقصى دقة لإطارات الفيديو المتحكَّم بها. يحسب auto ميزانية آمنة لمنع فيضان ذاكرة GPU، ويبقي الفيديو الصغير كما هو.",
+            "Keeps the model resident in VRAM/RAM after the run so the next prompt skips loading.": "إبقاء النموذج في ذاكرة الرسم/الذاكرة بعد التشغيل لتفادي التحميل في الطلب التالي.",
+            "Seed controlling sampling and frame picking; reuse it to reproduce results.": "البذرة العشوائية التي تتحكم في النسخ وسحب الإطارات؛ وإعادة استخدام القيمة نفسها تجعل النتائج قابلة للتكرار."
         },
         "outputs": {
             "RESPONSE": "الاستجابة"
@@ -109,10 +135,19 @@
             "top_p": "Top-P",
             "repetition_penalty": "عقوبة التكرار",
             "keep_model_loaded": "إبقاء النموذج محمّلًا",
-            "seed": "البذرة"
+            "seed": "البذرة",
+            "Pick the Qwen-VL checkpoint. First run downloads weights into models/LLM/Qwen-VL, so leave disk space.": "اختيار نقطة تفتيش نموذج Qwen-VL. سيحمّل أول تشغيل الأوزان إلى models/LLM/Qwen-VL، لذا خصّص مساحة على القرص.",
+            "Precision vs VRAM. FP16 gives the best quality if memory allows; 8-bit suits 8–16 GB GPUs; 4-bit fits 6 GB or lower but is slower.": "مقايضة بين الدقة وذاكرة العرض. FP16 هي الأفضل جودة عند توفر ذاكرة كافية؛ و8-bit مناسبة لكروت 8-16 GB؛ و4-bit مناسبة لـ 6 GB أو أقل لكن سرعتها أبطأ.",
+            "auto tries flash-attn v2 when installed and falls back to SDPA. Only override when debugging attention backends.": "يحاول auto استخدام flash-attn v2 إن كان مثبتًا ثم يعود إلى SDPA. لا حاجة لتجاوزه إلا عند تصحيح أخطاء الواجهة الخلفية للانتباه.",
+            "Enable torch.compile('reduce-overhead') on supported CUDA/Torch 2.1+ builds for extra throughput after the first compile.": "فعّل torch.compile (reduce-overhead) في بيئات CUDA/Torch 2.1+ المدعومة، فيحسّن الإنتاج بعد أول تجميع."
         },
         "outputs": {
             "ENHANCED_OUTPUT": "المخرج المعزز"
+        },
+        "inputs": {
+            "top_p": "أخذ عينات النواة Top-P",
+            "top_k": "مرشحو Top-K",
+            "video_frame_size": "أبعاد إطار الفيديو"
         }
     },
     "AILab_QwenVL_GGUF_PromptEnhancer": {
@@ -128,10 +163,136 @@
             "repetition_penalty": "عقوبة التكرار",
             "english_output": "الإخراج بالإنجليزية",
             "device": "الجهاز",
-            "seed": "البذرة"
+            "seed": "البذرة",
+            "GGUF model entry defined in gguf_models.json.": "مدخل نماذج GGUF المعرَّف في gguf_models.json.",
+            "Prompt text to enhance. Leave blank to just emit the preset instruction.": "نص المطالبة المراد تحسينه. تركه فارغا يُخرج تعليمات الإعداد المسبق فقط.",
+            "Force final output in English using translation prompt.": "فرض أن يكون المخرج النهائي بالإنجليزية باستخدام مطالبة ترجمة.",
+            "Select device; auto prefers GPU when available.": "اختيار موضع تشغيل النموذج: auto أو cpu أو mps أو cuda:x للأنظمة متعددة البطاقات."
         },
         "outputs": {
             "ENHANCED_OUTPUT": "المخرج المعزز"
+        },
+        "inputs": {
+            "top_p": "أخذ عينات النواة Top-P",
+            "top_k": "مرشحو Top-K",
+            "video_frame_size": "أبعاد إطار الفيديو"
+        }
+    },
+    "QwenVL HuggingFace Downloader 📥": {
+        "title": "محمّل QwenVL من HuggingFace 📥",
+        "inputs": {
+            "mmproj_filename": "اسم ملف mmproj",
+            "Optional: Specific mmproj file to download (leave empty to auto-detect mmproj from repo)": "اختياري: حدّد ملف mmproj المراد تنزيله (اتركه فارغًا للكشف التلقائي من المستودع)"
+        },
+        "widgets": {
+            "repo_id": "معرّف المستودع",
+            "HuggingFace Repo ID (e.g., Qwen/Qwen2.5-VL-3B-Instruct or unsloth/Qwen3.8-27B-GGUF)": "معرّف مستودع HuggingFace (مثل Qwen/Qwen2.5-VL-3B-Instruct أو unsloth/Qwen3.8-27B-GGUF)",
+            "filename": "اسم الملف",
+            "Specific filename to download (e.g., Qwen3.8-27B-UD-Q3_K_XL.gguf). Leave empty to download the entire repository.": "اسم الملف المحدد المراد تنزيله (مثل Qwen3.8-27B-UD-Q3_K_XL.gguf). تركه فارغا ينزل المستودع بالكامل.",
+            "download_source": "مصدر التنزيل",
+            "Download source endpoint. Choose hf-mirror for fast acceleration in mainland China.": "عنوان نقطة نهاية التنزيل. يمكن داخل البر الرئيسي الصيني استخدام hf-mirror للتسريع.",
+            "save_folder": "دليل الحفظ",
+            "Destination folder. 'auto' automatically saves GGUF to models/LLM/GGUF and Transformers to models/LLM.": "المجلد الهدف. توجّه القيمة 'auto' ملفات GGUF تلقائيًا إلى models/LLM/GGUF ونماذج Transformers إلى models/LLM.",
+            "auto": "تلقائي",
+            "checkpoints": "نقطة التفتيش",
+            "auto_add_to_custom_models": "إضافة تلقائية إلى custom_models.json بعد التنزيل",
+            "Automatically add this model to custom_models.json upon download completion": "إضافة هذا النموذج تلقائيًا إلى custom_models.json بعد اكتمال التنزيل",
+            "model_category": "تصنيف النموذج",
+            "Category to place in custom_models.json": "التصنيف الموضوع في custom_models.json",
+            "vision_language": "لغة بصرية",
+            "text_only": "نص مجرّد"
+        },
+        "outputs": {
+            "MODEL_INFO": "معلومات النموذج"
+        }
+    },
+    "QwenVL": {
+        "inputs": {
+            "image": "صورة",
+            "video": "فيديو"
+        },
+        "widgets": {
+            "model_name": "اسم النموذج",
+            "Pick the Qwen-VL checkpoint. First run downloads weights into models/LLM/Qwen-VL, so leave disk space.": "اختيار نقطة تفتيش Qwen-VL. سيحمّل أول تشغيل الأوزان إلى models/LLM/Qwen-VL، لذا خصّص مساحة على القرص.",
+            "quantization": "تكميم",
+            "Precision vs VRAM. FP16 gives the best quality if memory allows; 8-bit suits 8–16 GB GPUs; 4-bit fits 6 GB or lower but is slower.": "مقايضة بين الدقة وذاكرة العرض. FP16 هي الأفضل جودة عندما تسمح الذاكرة؛ و8-bit مناسبة لكروت 8–16 GB؛ و4-bit مناسبة لـ 6 GB فأقل لكنها أبطأ.",
+            "4-bit (VRAM-friendly)": "4-bit (توفير ذاكرة الفيديو)",
+            "8-bit (Balanced)": "8-bit (توازن)",
+            "None (FP16)": "لا شيء (FP16)",
+            "attention_mode": "وضع الانتباه",
+            "auto tries flash-attn v2 when installed and falls back to SDPA. Only override when debugging attention backends.": "يُفضَّل auto استخدام flash-attn v2 إن كان مثبتًا، وإلا يعود إلى SDPA. حدّده يدويًا فقط عند تصحيح أخطاء الواجهة الخلفية للانتباه.",
+            "preset_prompt": "الموجّه المُعدّ مسبقًا",
+            "Built-in instruction describing how Qwen-VL should analyze the media input.": "تعليمات مدمجة تصف كيف ينبغي على Qwen-VL تحليل المدخل الوسائط.",
+            "🖼️ Tags": "🖼️ الوسوم",
+            "🖼️ Simple Description": "🖼️ وصف مبسّط",
+            "🖼️ Detailed Description": "🖼️ وصف مفصّل",
+            "🖼️ Ultra Detailed Description": "🖼️ وصف مفصّل للغاية",
+            "🎬 Cinematic Description": "🎬 وصف بأجواء سينمائية",
+            "🖼️ Detailed Analysis": "🖼️ تحليل مفصّل",
+            "📹 Video Summary": "📹 ملخص الفيديو",
+            "📖 Short Story": "📖 قصة قصيرة",
+            "🪄 Prompt Refine & Expand": "🪄 تحسين المطالبة وتوسيعها",
+            "custom_prompt": "موجّه مخصّص",
+            "Optional override—when filled it completely replaces the preset template.": "تجاوز اختياري — عند التعبئة يستبدل القالب الافتراضي بالكامل.",
+            "max_tokens": "أقصى عدد للرموز token",
+            "Maximum number of new tokens to decode. Larger values yield longer answers but consume more time and memory.": "أقصى عدد رموز جديدة يُفك تشفيرها. القيم الأكبر تعطي ردودا أطول لكنها تستغرق وقتا وتستهلك ذاكرة أكثر.",
+            "keep_model_loaded": "إبقاء النموذج محمّلًا",
+            "Keeps the model resident in VRAM/RAM after the run so the next prompt skips loading.": "إبقاء النموذج مقيمًا في ذاكرة الرسم/الذاكرة بعد التشغيل، ليتخطى التحميل عند المطالب التالي.",
+            "seed": "البذرة",
+            "Seed controlling sampling and frame picking; reuse it to reproduce results.": "بذرة تحكّم للنسخ واختيار الإطارات؛ إعادة استخدامها تجعل النتائج قابلة للتكرار."
+        },
+        "outputs": {
+            "RESPONSE": "الاستجابة"
+        }
+    },
+    "QwenVL (GGUF)": {
+        "inputs": {
+            "image": "صورة",
+            "video": "فيديو"
+        },
+        "widgets": {
+            "model_name": "اسم النموذج",
+            "preset_prompt": "الموجّه المُعدّ مسبقًا",
+            "🖼️ Tags": "🖼️ الوسوم",
+            "🖼️ Simple Description": "🖼️ وصف مبسّط",
+            "🖼️ Detailed Description": "🖼️ وصف مفصّل",
+            "🖼️ Ultra Detailed Description": "🖼️ وصف مفصّل للغاية",
+            "🎬 Cinematic Description": "🎬 وصف بأجواء سينمائية",
+            "🖼️ Detailed Analysis": "🖼️ تحليل مفصّل",
+            "📹 Video Summary": "📹 ملخص الفيديو",
+            "📖 Short Story": "📖 قصة قصيرة",
+            "🪄 Prompt Refine & Expand": "🪄 تحسين المطالبة وتوسيعها",
+            "custom_prompt": "موجّه مخصّص",
+            "max_tokens": "أقصى عدد للرموز token",
+            "keep_model_loaded": "إبقاء النموذج محمّلًا",
+            "seed": "البذرة"
+        },
+        "outputs": {
+            "RESPONSE": "الاستجابة"
+        }
+    },
+    "AILab_HuggingFaceDownloader": {
+        "title": "أداة تنزيل HuggingFace",
+        "inputs": {
+            "repo_id": "معرّف المستودع",
+            "filename": "اسم الملف",
+            "download_source": "مصدر التنزيل",
+            "save_folder": "مجلد الحفظ",
+            "auto_add_to_custom_models": "الإضافة التلقائية إلى النماذج المخصصة",
+            "model_category": "فئة النموذج",
+            "mmproj_filename": "اسم ملف mmproj"
+        },
+        "widgets": {
+            "HuggingFace Repo ID (e.g., Qwen/Qwen2.5-VL-3B-Instruct or unsloth/Qwen3.8-27B-GGUF)": "معرّف مستودع HuggingFace (مثل Qwen/Qwen2.5-VL-3B-Instruct أو unsloth/Qwen3.8-27B-GGUF)",
+            "Specific filename to download (e.g., Qwen3.8-27B-UD-Q3_K_XL.gguf). Leave empty to download the entire repository.": "اسم الملف المحدد المراد تنزيله (مثل Qwen3.8-27B-UD-Q3_K_XL.gguf). تركه فارغا ينزل المستودع بالكامل.",
+            "Download source endpoint. Choose hf-mirror for fast acceleration in mainland China.": "عنوان نقطة نهاية التنزيل. للتسريع في البر الرئيسي الصيني اختر hf-mirror.",
+            "Destination folder. 'auto' automatically saves GGUF to models/LLM/GGUF and Transformers to models/LLM.": "المجلد الهدف. تحفظ القيمة 'auto' ملفات GGUF تلقائيًا في models/LLM/GGUF ونماذج Transformers في models/LLM.",
+            "Automatically add this model to custom_models.json upon download completion": "إضافة هذا النموذج تلقائيًا إلى custom_models.json بعد اكتمال التنزيل",
+            "Category to place in custom_models.json": "التصنيف داخل custom_models.json",
+            "Optional: Specific mmproj file to download (leave empty to auto-detect mmproj from repo)": "اختياري: ملف mmproj معيّن للتنزيل (اتركه فارغًا للكشف التلقائي عن mmproj من المستودع)"
+        },
+        "outputs": {
+            "MODEL_INFO": "معلومات النموذج"
         }
     }
 }

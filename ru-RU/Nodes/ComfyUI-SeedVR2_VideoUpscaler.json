@@ -4,7 +4,19 @@
         "inputs": {
             "image": "Входное изображение",
             "dit": "Конфигурация модели DiT",
-            "vae": "Конфигурация модели VAE"
+            "vae": "Конфигурация модели VAE",
+            "seed": "Зерно",
+            "resolution": "Целевое разрешение",
+            "max_resolution": "Максимальное разрешение",
+            "batch_size": "Кадров в пакете",
+            "uniform_batch_size": "Заполнить последним пакетом",
+            "color_correction": "Коррекция цвета",
+            "temporal_overlap": "Перекрываемые кадры между пакетами",
+            "prepend_frames": "Кадры в начале",
+            "input_noise_scale": "Интенсивность входного шума",
+            "latent_noise_scale": "Интенсивность шума латентного пространства",
+            "offload_device": "Устройство для хранения промежуточных тензоров",
+            "enable_debug": "Отладочный журнал"
         },
         "widgets": {
             "seed": "Случайное зерно",
@@ -18,16 +30,39 @@
             "input_noise_scale": "Масштаб входного шума",
             "latent_noise_scale": "Коэффициент шума Latent",
             "offload_device": "Устройство для выгрузки промежуточных тензоров",
-            "enable_debug": "Включить отладку"
+            "enable_debug": "Включить отладку",
+            "Input video frames as image batch.\nAccepts both RGB (3-channel) and RGBA (4-channel) formats.\nOutput format will match input format.": "Видеокадры, поданные пакетом изображений.\nПоддерживаются форматы RGB (3 канала) и RGBA (4 канала).\nВыходной формат совпадает с входным.",
+            "DiT model configuration from SeedVR2 (Down)Load DiT Model node": "Конфигурация DiT-модели из узла загрузки DiT-модели SeedVR2",
+            "VAE model configuration from SeedVR2 (Down)Load VAE Model node": "Конфигурация VAE-модели из узла загрузки VAE-модели SeedVR2",
+            "Random seed for reproducible generation (default: 42).\nSame seed with same inputs produces identical output.": "Случайное зерно для воспроизводимой генерации (по умолчанию 42).\nОдинаковое зерно и одинаковый вход дают полностью одинаковый вывод.",
+            "Target resolution for the shortest edge in pixels (default: 1080).\nAutomatically maintains aspect ratio of input.\nEven values required for optimal processing.": "Целевое разрешение кратчайшей стороны (пиксели, по умолчанию 1080).\nПропорции входа сохраняются автоматически.\nДля лучшей обработки нужно чётное число.",
+            "Maximum resolution limit for any dimension (default: 0, no limit).\nIf any edge exceeds this after applying resolution,\nboth dimensions are scaled down proportionally.\nUseful to prevent excessive VRAM usage on extreme aspect ratios.": "Предел разрешения по любому измерению (по умолчанию 0, без ограничения).\nЕсли после масштабирования по разрешению какая-то сторона превышает этот максимум,\nоба измерения пропорционально уменьшаются.\nПредотвращает чрезмерный расход VRAM при экстремальных соотношениях сторон.",
+            "Number of frames processed together per batch (default: 5).\nMust follow pattern 4n+1: 1, 5, 9, 13, 17, 21, ...\n\n• Higher values: Better temporal consistency and faster processing\n• Lower values: Reduced VRAM usage\n\nIdeally match to shot length for best quality.": "Кадры, обрабатываемые вместе за пакет (по умолчанию 5).\nНужно правило 4n+1: 1, 5, 9, 13, 17, 21 и т. д.\n\n• Больше значение: лучше согласованность по времени и быстрее обработка\n• Меньше значение: ниже расход VRAM\n\nВ идеале совпадать с длиной плана съёмки для лучшего качества.",
+            "Pad final batch to match batch_size (default: False).\nPrevents temporal artifacts caused by small final batch.\nAdd extra compute but recommended for optimal quality.": "Дополняет последнюю партию до размера batch_size (по умолчанию выключено).\nПредотвращает временные артефакты от слишком маленькой последней партии.\nДобавляет немного вычислений, но включение рекомендуется для лучшего качества.",
+            "Corrects color shifts in upscaled output to match original input (default: lab).\nThe upscaling process may alter colors; this applies color grading to restore them.\n\n• lab: Perceptual color matching with detail preservation (recommended)\n• wavelet: Frequency-based natural colors, preserves fine details\n• wavelet_adaptive: Wavelet base with targeted saturation correction\n• hsv: Hue-conditional saturation matching\n• adain: Statistical style transfer approach\n• none: No color correction applied": "Компенсирует цветовые сдвиги на выходе апскейла, подбирая их к исходному входу (по умолчанию lab).\nАпскейл может менять цвета; этот параметр возвращает их через цветокоррекцию.\n\n• lab: перцептивное совпадение цветов с сохранением деталей (рекомендуется)\n• wavelet: естественная частотная передача цвета, сохраняет тонкие детали\n• wavelet_adaptive: точечная коррекция насыщенности поверх вейвлет-основы\n• hsv: совпадение насыщенности по условию оттенков\n• adain: статистическая передача стиля\n• none: без цветовой коррекции",
+            "Overlapping frames between consecutive batches (default: 0, disabled).\nImproves temporal consistency across batch boundaries through blending.\nValues 1-4 work well for most content.": "Число перекрывающихся кадров между соседними пакетами (по умолчанию 0, выключено).\nУлучшает временную согласованность на стыках пакетов за счёт смешивания перекрывающихся кадров.\nДля большинства материалов хорошо подходят 1-4.",
+            "Number of frames to prepend (reversed from start) before processing (default: 0).\nHelps reduce artifacts at video beginning.\nPrepended frames are automatically removed from final output.": "Число кадров, добавленных в начало перед обработкой (берутся в обратном порядке от первого кадра, по умолчанию 0).\nПомогает уменьшить артефакты в начале видео.\nДобавленные кадры автоматически удаляются из итогового вывода.",
+            "Input noise injection scale (default: 0.0, disabled).\nAdds controlled variation to input images before encoding.\nRange: 0.0 (no noise) to 1.0 (maximum noise).\nCan help with certain types of artifacts.": "Интенсивность добавляемого на входе шума (по умолчанию 0.0, отключено).\nПеред кодированием во входное изображение вносятся управляемые изменения.\nДиапазон от 0.0 (без шума) до 1.0 (максимум шума).\nПомогает при некоторых типах артефактов.",
+            "Latent space noise injection scale (default: 0.0, disabled).\nAdds controlled variation during the diffusion process.\nRange: 0.0 (no noise) to 1.0 (maximum noise).\nCan soften details if input_noise_scale doesn't help.": "Интенсивность внедрения шума в латентное пространство (по умолчанию 0.0, выключено).\nДобавляет управляемые изменения в процессе диффузии.\nДиапазон от 0.0 (без шума) до 1.0 (максимум шума).\nЕсли input_noise_scale не действует, попробуйте этот параметр для смягчения деталей.",
+            "Device for storing intermediate tensors between processing phases (default: cpu).\n• 'none': Keep all tensors on inference device (fastest but highest VRAM usage)\n• 'cpu': Offload to system RAM (recommended for long videos, slower transfers)\n• 'cuda:X': Offload to another GPU (good balance if available, faster than CPU)": "Устройство для хранения промежуточных тензоров между этапами обработки (по умолчанию cpu).\n• none: всё остаётся на устройстве вывода (быстрее всего, но максимальное потребление VRAM)\n• cpu: перенос в системную память (рекомендуется для длинных видео, передача медленнее)\n• cuda:X: перенос на другой GPU (если доступен — хороший компромисс скорости и VRAM)",
+            "Enable detailed debug logging (default: False).\nShows memory usage, timing information, and processing details.\nUseful for troubleshooting errors and performance issues.": "Включить подробный отладочный журнал (по умолчанию выключен).\nПоказывает расход VRAM, время выполнения и детали обработки.\nПолезен при поиске ошибок и проблем производительности."
         },
         "outputs": {
             "IMAGE": "Изображение суперразрешения"
-        }
+        },
+        "description": "Главный узел суперразрешения SeedVR2: обрабатывает кадры видео моделями DiT и VAE через диффузионное усиление. Поддерживает форматы RGB/RGBA, временну́ю согласованность кадров и цветокоррекцию."
     },
     "SeedVR2LoadDiTModel": {
         "title": "SeedVR2 Загрузка модели DiT",
         "inputs": {
-            "torch_compile_args": "Параметры компиляции Torch"
+            "torch_compile_args": "Параметры компиляции Torch",
+            "model": "Модель DiT",
+            "device": "Устройство вывода",
+            "blocks_to_swap": "Число обмениваемых блоков",
+            "swap_io_components": "Пересохранение слоя эмбеддингов",
+            "offload_device": "Устройство выгрузки в простое",
+            "cache_model": "Сохранять кэш моделей",
+            "attention_mode": "Бэкенд внимания"
         },
         "widgets": {
             "model": "Выбор модели",
@@ -36,16 +71,36 @@
             "swap_io_components": "Поменять местами компоненты IO",
             "offload_device": "Устройство выгрузки",
             "cache_model": "Модель кэша",
-            "attention_mode": "Режим внимания"
+            "attention_mode": "Режим внимания",
+            "DiT (Diffusion Transformer) model for video upscaling.\nModels automatically download on first use.\nAdditional models can be added to the ComfyUI models folder.": "DiT (diffusion Transformer) модель для суперразрешения видео.\nПри первом использовании скачивается автоматически.\nБольше моделей можно поместить в каталог моделей ComfyUI.",
+            "GPU device for DiT model inference (upscaling phase)": "GPU-устройство для инференса модели DiT (этап апскейла)",
+            "Number of transformer blocks to swap between devices for VRAM optimization.\n• 0: Disabled (default)\n• 3B model: 0-32 blocks\n• 7B model: 0-36 blocks\n\nRequires offload_device to be set and different from device.\nNot available on macOS (unified memory architecture).": "Число transformer-блоков, перемещаемых между устройствами для экономии VRAM.\n• 0: выкл (по умолчанию)\n• Модель 3B: 0-32 блока\n• Модель 7B: 0-36 блоков\n\nТребует установленный offload_device, отличный от device.\nНедоступно на macOS (единая память).",
+            "Offload input/output embeddings and normalization layers to reduce VRAM.\nRequires offload_device to be set and different from device.\nNot available on macOS (unified memory architecture).": "Выгружает слои эмбеддингов входа/выхода и нормализации для снижения VRAM.\nТребует установленного offload_device, отличного от device.\nНедоступно на macOS (единая память).",
+            "Device to offload DiT model when not actively processing.\n• 'none': Keep model on inference device (default, fastest)\n• 'cpu': Offload to system RAM (reduces VRAM usage)\n• 'cuda:X': Offload to another GPU (good balance if available)\n\nRequired for BlockSwap (blocks_to_swap or swap_io_components).": "Устройство выгрузки модели DiT в простое.\n• none: остаётся на устройстве инференса (по умолчанию, быстрее всего)\n• cpu: выгрузка в системную память (снижает потребление VRAM)\n• cuda:X: выгрузка на другой GPU (если доступен — лучший баланс)\n\nОбязательно для BlockSwap (blocks_to_swap или swap_io_components).",
+            "Keep DiT model loaded on offload_device between workflow runs.\nUseful for batch processing to avoid repeated loading.\nRequires offload_device to be set.": "Держит модель DiT на переносном устройстве между запусками рабочего процесса.\nИзбегает повторных загрузок при пакетной обработке.\nТребует заданного offload_device.",
+            "Attention computation backend:\n• sdpa: PyTorch scaled_dot_product_attention (default, stable, always available)\n• flash_attn_2: Flash Attention 2 (Ampere+, requires flash-attn package)\n• flash_attn_3: Flash Attention 3 (Hopper+, requires flash-attn with FA3 support)\n• sageattn_2: SageAttention 2 (requires sageattention package)\n• sageattn_3: SageAttention 3 (Blackwell/RTX 50xx only, requires sageattn3 package)\n\nSDPA is recommended - stable and works everywhere.\nFlash Attention and SageAttention provide speedup through optimized CUDA kernels on compatible GPUs.": "Бэкенд вычисления внимания:\n• sdpa: PyTorch scaled_dot_product_attention (по умолчанию, стабилен, всегда доступен)\n• flash_attn_2: Flash Attention 2 (Ampere и новее, нужен пакет flash-attn)\n• flash_attn_3: Flash Attention 3 (Hopper и новее, нужен flash-attn с поддержкой FA3)\n• sageattn_2: SageAttention 2 (нужен пакет sageattention)\n• sageattn_3: SageAttention 3 (только Blackwell/RTX 50, нужен пакет sageattn3)\n\nРекомендуется SDPA — стабилен и доступен везде.\nFlash Attention и SageAttention ускоряют работу на совместимых GPU за счёт оптимизированных CUDA-ядер.",
+            "Optional torch.compile optimization settings from SeedVR2 Torch Compile Settings node.\nProvides 20-40% speedup with compatible PyTorch 2.0+ and Triton installation.": "Дополнительная конфигурация оптимизации torch.compile из узла настроек SeedVR2 Torch Compile.\nПозволяет ускорить работу на 20-40% в PyTorch 2.0+ со Triton."
         },
         "outputs": {
             "SEEDVR2_DIT": "Конфигурация модели DiT"
-        }
+        },
+        "description": "Загружает и настраивает модель SeedVR2 DiT (диффузионный Transformer) для суперразрешения видео. Поддерживает оптимизацию VRAM через BlockSwap (устройства с малой VRAM), кэширование моделей (пакетная обработка) и распределение по нескольким GPU."
     },
     "SeedVR2LoadVAEModel": {
         "title": "SeedVR2 Загрузка модели VAE",
         "inputs": {
-            "torch_compile_args": "Параметры компиляции Torch"
+            "torch_compile_args": "Параметры компиляции Torch",
+            "model": "VAE-модель",
+            "device": "Устройство вывода",
+            "encode_tiled": "Блочное кодирование",
+            "encode_tile_size": "Размер блоков кодирования",
+            "encode_tile_overlap": "Перекрытие блоков кодирования",
+            "decode_tiled": "Блочное декодирование",
+            "decode_tile_size": "Размер блоков декодирования",
+            "decode_tile_overlap": "Перекрытие блоков декодирования",
+            "tile_debug": "Отладочная визуализация блоков",
+            "offload_device": "Устройство выгрузки в простое",
+            "cache_model": "Сохранять кэш моделей"
         },
         "widgets": {
             "model": "Выбор модели",
@@ -58,11 +113,24 @@
             "decode_tile_overlap": "Перекрытие блоков декодирования",
             "tile_debug": "Режим отладки блоков",
             "offload_device": "Устройство выгрузки",
-            "cache_model": "Модель кэша"
+            "cache_model": "Модель кэша",
+            "VAE (Variational Autoencoder) model for encoding/decoding.\nModels automatically download on first use.\nAdditional models can be added to the ComfyUI models folder.": "Модель VAE (вариационного автокодирования) для кодирования/декодирования.\nПри первом использовании скачивается автоматически.\nБольше моделей можно поместить в каталог моделей ComfyUI.",
+            "GPU device for VAE model inference (encoding/decoding phases)": "GPU-устройство для инференса модели VAE (этапы кодирования/декодирования)",
+            "Enable tiled encoding to reduce VRAM usage during the encoding phase": "Включить блочное кодирование для снижения расхода VRAM на этапе кодирования",
+            "Encoding tile size in pixels (default: 1024).\nApplied to both height and width.\nLower values reduce VRAM usage but may increase processing time.\nOnly used when encode_tiled is enabled.": "Размер блока кодирования (пиксели, по умолчанию 1024).\nПрименяется и к высоте, и к ширине.\nМеньшее значение снижает использование VRAM, но может увеличить время обработки.\nДействует только при включённом encode_tiled.",
+            "Pixel overlap between encoding tiles (default: 128).\nReduces visible seams between tiles through blending.\nHigher values improve quality but slow processing.\nOnly used when encode_tiled is enabled.": "Перекрытие пикселей между блоками кодирования (по умолчанию 128).\nУменьшает видимые швы между блоками через смешивание.\nБольше значение — выше качество, но медленнее обработка.\nДействует только при включённом encode_tiled.",
+            "Enable tiled decoding to reduce VRAM usage during the decoding phase": "Включить блочное декодирование для снижения расхода VRAM на этапе декодирования",
+            "Decoding tile size in pixels (default: 1024).\nApplied to both height and width.\nLower values reduce VRAM usage but may increase processing time.\nOnly used when decode_tiled is enabled.": "Размер блока декодирования (в пикселях, по умолчанию 1024).\nПрименяется и к высоте, и к ширине.\nМеньшее значение экономит VRAM, но время обработки может вырасти.\nДействует только при включённом decode_tiled.",
+            "Pixel overlap between decoding tiles (default: 128).\nReduces visible seams between tiles through blending.\nHigher values improve quality but slow processing.\nOnly used when decode_tiled is enabled.": "Перекрытие пикселей между блоками декодирования (по умолчанию 128).\nСмешивание уменьшает видимые стыки между блоками.\nБольше значение — выше качество, но медленнее обработка.\nДействует только при включённом decode_tiled.",
+            "Tile debug visualization mode:\n• 'false': No visualization overlay (default)\n• 'encode': Show encoding tile boundaries\n• 'decode': Show decoding tile boundaries\n\nOnly works when respective tiling is enabled.": "Режим отладочной визуализации блоков:\n• false: без наложения (по умолчанию)\n• encode: границы блоков кодирования\n• decode: границы блоков декодирования\n\nДействует только при включённом соответствующем блочном режиме.",
+            "Device to offload VAE model when not actively processing.\n• 'none': Keep model on inference device (default, fastest)\n• 'cpu': Offload to system RAM (reduces VRAM usage)\n• 'cuda:X': Offload to another GPU (good balance if available)": "Устройство хранения модели VAE в простое.\n• none: остаётся на устройстве инференса (по умолчанию, быстрее всего)\n• cpu: перенос в системную память (снижает использование VRAM)\n• cuda:X: перенос на другой GPU (если доступен, более сбалансированно)",
+            "Keep VAE model loaded on offload_device between workflow runs.\nUseful for batch processing to avoid repeated loading.\nRequires offload_device to be set.": "Держит модель VAE на переносном устройстве между запусками рабочего процесса.\nИзбегает повторных загрузок при пакетной обработке.\nТребует заданного offload_device.",
+            "Optional torch.compile optimization settings from SeedVR2 Torch Compile Settings node.\nProvides 15-25% speedup with compatible PyTorch 2.0+ and Triton installation.": "Дополнительная конфигурация оптимизации torch.compile из узла настроек SeedVR2 Torch Compile.\nПозволяет ускорить работу на 15-25% в PyTorch 2.0+ со Triton."
         },
         "outputs": {
             "SEEDVR2_VAE": "Конфигурация модели VAE"
-        }
+        },
+        "description": "Загружает и настраивает VAE SeedVR2 (вариационный автоэнкодер) для кодирования и декодирования между кадрами видео и латентным пространством. Поддерживает поблочную обработку (высокое разрешение при малой VRAM), кэширование моделей и распределение по нескольким GPU."
     },
     "SeedVR2TorchCompileSettings": {
         "title": "SeedVR2 Настройки компиляции Torch",
@@ -72,10 +140,25 @@
             "fullgraph": "Компиляция полного графа",
             "dynamic": "Динамические формы",
             "dynamo_cache_size_limit": "Ограничение размера кэша",
-            "dynamo_recompile_limit": "Ограничение числа перекомпиляций"
+            "dynamo_recompile_limit": "Ограничение числа перекомпиляций",
+            "Compilation backend:\n• inductor: Full optimization with Triton kernel generation and fusion (recommended)\n• cudagraphs: Lightweight wrapper using CUDA graphs, no kernel optimization": "Бэкенд компиляции:\n• inductor: полная оптимизация, генерация и слияние ядер Triton (рекомендуется)\n• cudagraphs: лёгкая обёртка поверх CUDA-графов, без оптимизации ядер",
+            "Optimization level (compilation time vs runtime performance):\n• default: Fast compilation with good speedup (recommended for development)\n• reduce-overhead: Lower overhead, optimized for smaller models\n• max-autotune: Slowest compilation, best runtime performance (recommended for production)\n• max-autotune-no-cudagraphs: Like max-autotune but without CUDA graphs": "Уровень оптимизации (компромисс между временем компиляции и производительностью в рантайме):\n• default: быстрая компиляция, заметное ускорение (рекомендуется для разработки)\n• reduce-overhead: ниже накладные расходы, подходит для небольших моделей\n• max-autotune: самая долгая компиляция, лучшая производительность (рекомендуется для продакшена)\n• max-autotune-no-cudagraphs: как max-autotune, но без CUDA-графов",
+            "Compile entire model as single graph without breaks.\n• False: Allow graph breaks for better compatibility (default)\n• True: Enforce no breaks for maximum optimization (may fail with dynamic shapes)": "Компилирует всю модель в единый граф вычислений без разрывов.\n• False: разрешать разрывы графа ради лучшей совместимости (по умолчанию)\n• True: запрещать разрывы ради максимальной оптимизации (динамические формы могут завершиться ошибкой)",
+            "Handle varying input shapes without recompilation.\n• False: Specialize for exact input shapes (default)\n• True: Create dynamic kernels that adapt to shape variations\n\nEnable when processing different resolutions or batch sizes.": "Обрабатывает меняющиеся входные формы без повторной компиляции.\n• False: специализация под точную входную форму (по умолчанию)\n• True: генерирует динамическое ядро, адаптируемое к смене формы\n\nВключите при работе с разным разрешением или размером пакета.",
+            "Maximum cached compiled versions per function (default: 64).\nControls how many shape variations to compile before stopping.\n\n• Increase: When processing many different input shapes (more memory usage)\n• Decrease: When recompilation cost outweighs benefits (faster fallback to eager)": "Максимум кэшируемых скомпилированных версий на функцию (по умолчанию 64).\nОпределяет, сколько вариаций форм компилируется до остановки.\n\n• Больше: когда много разных входных форм (занимает больше памяти)\n• Меньше: когда переузловка дороже выгоды (быстрее откат к eager)",
+            "Maximum recompilation attempts before fallback to eager mode (default: 128).\nSafety limit to prevent infinite compilation loops.\n\nOnly increase if you see 'hit config.recompile_limit' warnings and have bounded shape variations.": "Максимум перекомпиляций перед откатом в режим eager (по умолчанию 128).\nСтраховка от бесконечных циклов компиляции.\n\nУвеличивайте только если видите предупреждение hit config.recompile_limit и изменения форм ограничены."
         },
         "outputs": {
             "TORCH_COMPILE_ARGS": "Конфигурация компиляции Torch"
-        }
+        },
+        "inputs": {
+            "backend": "Бэкенд компиляции",
+            "mode": "Режим оптимизации",
+            "fullgraph": "Полный граф вычислений",
+            "dynamic": "Динамические формы",
+            "dynamo_cache_size_limit": "Лимит кэша компиляции",
+            "dynamo_recompile_limit": "Предел перекомпиляций"
+        },
+        "description": "Настройка ускорения SeedVR2 через torch.compile: DiT быстрее примерно на 20-40%, VAE — на 15-25%; более долгое первое компилирование в обмен на более быстрый вывод. Подключайте к загрузчикам моделей DiT и/или VAE."
     }
 }
